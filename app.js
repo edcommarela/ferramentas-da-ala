@@ -217,7 +217,10 @@ function paginaConfig(){
   Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
   h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
   h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
-  h+='<section class="bloco"><h2>Conta</h2><p class="nota">'+esc(U.nome||U.email||'')+' · '+esc(PAPEIS[U.papel]||'')+'</p></section>';
+  h+='<section class="bloco"><h2>Conta</h2><p class="nota">'+esc(U.nome||U.email||'')+' · '+esc(PAPEIS[U.papel]||'')+'</p>';
+  if(DEMO){ h+='<p class="nota">Alterar senha fica disponível quando o site está ligado ao banco de dados.</p>'; }
+  else { h+='<form id="formSenha" class="bloco" style="max-width:380px" autocomplete="off"><h2 style="font-size:22px">Alterar senha</h2><label>Nova senha<input type="password" id="senhaNova" autocomplete="new-password" minlength="8" required></label><label>Repita a nova senha<input type="password" id="senhaRep" autocomplete="new-password" minlength="8" required></label><div class="erro" id="senhaMsg" role="status"></div><button class="btn" type="submit" id="senhaSalvar">Salvar nova senha</button><p class="nota">Use pelo menos 8 caracteres.</p></form>'; }
+  h+='</section>';
   return h+'</div></div>';
 }
 
@@ -252,6 +255,19 @@ function desenhar(){
     [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(b){ b.onclick=function(){ escolherTema(b.getAttribute('data-tema')); [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(x){ x.setAttribute('aria-pressed',String(x===b)); }); }; });
     var bi=document.getElementById('cfgInstalar'); if(bi) bi.onclick=instalarApp;
     var ba=document.getElementById('cfgAtualizar'); if(ba) ba.onclick=atualizarApp;
+    var fs=document.getElementById('formSenha');
+    if(fs) fs.onsubmit=async function(ev){
+      ev.preventDefault();
+      var n=document.getElementById('senhaNova').value, r=document.getElementById('senhaRep').value, m=document.getElementById('senhaMsg'), bt=document.getElementById('senhaSalvar');
+      m.style.color='';
+      if(n.length<8){ m.textContent='A senha precisa ter pelo menos 8 caracteres.'; return; }
+      if(n!==r){ m.textContent='As duas senhas não são iguais.'; return; }
+      bt.disabled=true; m.textContent='Salvando…';
+      var x=await sb.auth.updateUser({ password:n });
+      bt.disabled=false;
+      if(x.error){ m.textContent='Não foi possível alterar: '+(x.error.message||'tente de novo'); return; }
+      fs.reset(); m.style.color='var(--ok)'; m.textContent='Senha alterada.';
+    };
   }
   if(f && pode(f)){
     var at=document.getElementById('atual'); if(at) at.onclick=function(){ receber(f); };
