@@ -420,7 +420,7 @@
     <div class="stage-body">
     <div class="actions">
       <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
-      <button class="btn btn-outline" id="btnPrevia">👁 Pré-visualizar PDF</button>
+      <button class="btn btn-outline" id="btnPrevia">👁 Atualizar pré-visualização</button>
       <button class="btn btn-outline" id="btnListaPdf">📋 Listas Rápidas (PDF)</button>
       <button class="btn btn-gold" id="btnExcel">Exportar Planilha</button>
       <button class="btn btn-outline" id="btnImportarPlanilha">Importar Planilha</button>
@@ -1955,7 +1955,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
   const nomeArq = `LEMBRE DE MIM ${dataRelatorio||'sem data'}.pdf`;
   { const totalPg = doc.getNumberOfPages(); for(let i=1;i<=totalPg;i++){ doc.setPage(i); doc.setFont('helvetica','italic'); doc.setFontSize(5.5); doc.setTextColor(150,150,150); doc.text('Página '+i+' de '+totalPg, 196, 293, { align:'right' }); } }
   const pdfBlob = doc.output('blob');
-  if(window.__previaPdf){ window.__previaPdf = false; await mostrarPreviaPdf(pdfBlob, nomeArq); setStatus('Pré-visualização pronta.' + (falhasPdf.length ? ' Atenção, algumas partes falharam: ' + falhasPdf.join(' | ') : '')); return; }
+  if(window.__previaPdf){ window.__previaPdf = false; await mostrarPreviaFixa(pdfBlob, nomeArq); setStatus('Pré-visualização pronta.' + (falhasPdf.length ? ' Atenção, algumas partes falharam: ' + falhasPdf.join(' | ') : '')); return; }
   const resultado = await salvarArquivo(nomeArq, pdfBlob);
   if(resultado.ok){ setStatus('PDF gerado: '+nomeArq + (falhasPdf.length ? ' — atenção, algumas partes falharam: '+falhasPdf.join(' | ') : '')); }
   else if(resultado.motivo==='declined'){ setStatus('Download cancelado.'); }
@@ -2809,6 +2809,41 @@ async function mostrarPreviaPdf(blob, nomeArq){
     }
   }catch(e){
     corpo.innerHTML = '<div class="previa-msg">Não foi possível exibir a prévia aqui (' + ((e && e.message) || 'erro') + '). Use "Abrir em outra aba" ou "Baixar PDF".</div>';
+  }
+}
+/* ---------------- Pré-visualização fixa do relatório (sempre visível) ---------------- */
+(function(){
+  const st = document.createElement('style');
+  st.textContent = '#previaFixa{display:flex;flex-direction:column;background:var(--card,#fff);border:1px solid var(--line,#DCD2B6);border-radius:12px;overflow:hidden;margin:16px auto;max-width:900px;height:75vh;}#previaFixa .pf-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--paper-2,#F2ECDC);border-bottom:1px solid var(--line,#DCD2B6);}#previaFixa .pf-titulo{flex:1;min-width:120px;font-weight:600;color:var(--navy,#2C3A46);font-size:14px;}#previaFixa .pf-corpo{flex:1;overflow:auto;padding:12px 8px;text-align:center;background:var(--paper-2,#F2ECDC);-webkit-overflow-scrolling:touch;}#previaFixa canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:100%;}#previaFixa .pf-msg{color:var(--ink-soft,#5B5548);font-size:14px;padding:24px 12px;line-height:1.5;}@media (min-width:1100px){body{padding-right:calc(42vw + 12px);}#previaFixa{position:fixed;top:8px;right:8px;bottom:8px;width:42vw;height:auto;margin:0;max-width:none;z-index:50;}}';
+  document.head.appendChild(st);
+  const box = document.createElement('section'); box.id = 'previaFixa'; box.setAttribute('aria-label','Pré-visualização do PDF');
+  box.innerHTML = '<div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="btn btn-gold" id="pfAtualizar">Atualizar</button><button type="button" class="btn btn-outline" id="pfBaixar" disabled>Baixar PDF</button><button type="button" class="btn btn-outline" id="pfAbrir" disabled>Abrir em outra aba</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em <b>Atualizar</b> para ver aqui como o relatório vai ficar em PDF.</div></div>';
+  document.body.appendChild(box);
+  document.getElementById('pfAtualizar').addEventListener('click', () => document.getElementById('btnPrevia').click());
+})();
+async function mostrarPreviaFixa(blob, nomeArq){
+  const corpo = document.getElementById('pfCorpo');
+  document.getElementById('pfTitulo').textContent = 'Pré-visualização — ' + nomeArq;
+  const bx = document.getElementById('pfBaixar'), ab = document.getElementById('pfAbrir');
+  bx.disabled = false; ab.disabled = false;
+  bx.onclick = async () => { const r = await salvarArquivo(nomeArq, blob); setStatus(r && r.ok ? 'PDF gerado: ' + nomeArq : (r && r.motivo === 'declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.')); };
+  ab.onclick = () => { const u = URL.createObjectURL(blob); const w = window.open(u, '_blank'); if(!w) setStatus('O navegador bloqueou a nova aba. Use "Baixar PDF".'); };
+  corpo.innerHTML = '<div class="pf-msg">Montando a pré-visualização…</div>';
+  try{
+    await garantirPdfJs();
+    const pdf = await window.pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+    corpo.innerHTML = '';
+    const larg = Math.min(corpo.clientWidth - 16, 820), dpr = window.devicePixelRatio || 1;
+    for(let i = 1; i <= pdf.numPages; i++){
+      const page = await pdf.getPage(i), v0 = page.getViewport({ scale:1 });
+      const vp = page.getViewport({ scale: (larg / v0.width) * dpr });
+      const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      cv.style.width = larg + 'px'; cv.style.height = Math.floor(vp.height / dpr) + 'px';
+      corpo.appendChild(cv);
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    }
+  }catch(e){
+    corpo.innerHTML = '<div class="pf-msg">Não foi possível exibir a prévia aqui (' + ((e && e.message) || 'erro') + '). Use "Abrir em outra aba" ou "Baixar PDF".</div>';
   }
 }
 </script>
