@@ -108,6 +108,7 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
 .tema[aria-pressed=true]{border-color:var(--gold)}
 .tema .am{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid rgba(0,0,0,.12)}
 .tema .am i{flex:1}
-.cfg .bloco{display:flex;flex-direction:column;gap:12px}
-.cfg .acoes{display:flex;gap:10px;flex-wrap:wrap}
-.cfg .nota{font-size:13px;color:var(--soft);margin:0;line-height:1.5}
+.bloco{display:flex;flex-direction:column;gap:12px}
+.acoes{display:flex;gap:10px;flex-wrap:wrap}
+.nota{font-size:13px;color:var(--soft);margin:0;line-height:1.5}
+#quadroAc{margin-top:16px}
