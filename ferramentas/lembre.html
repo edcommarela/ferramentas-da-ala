@@ -257,26 +257,12 @@
 <div class="page">
   <header class="top">
     <div class="brand">
-      <div class="logo-slot" id="logoSlot" title="Clique para adicionar o logotipo oficial">
-        <span class="hint" id="logoHint">Adicionar<br>logotipo</span>
-        <input type="file" id="logoInput" accept="image/*">
-      </div>
       <div class="titles">
         <h1>LEMBRE DE MIM</h1>
-        <p style="font-size:10px; color:var(--ink-soft); margin:0;">V2026.10.2</p>
-        <p>A Igreja de Jesus Cristo dos Santos dos Últimos Dias</p>
       </div>
     </div>
     <div class="date-slot">
       <div style="display:flex; gap:8px; align-items:flex-end; justify-content:flex-end; flex-wrap:wrap;">
-        <div>
-          <label for="nomeEstaca">Estaca (opcional)</label>
-          <input type="text" id="nomeEstaca" placeholder="Estaca (opcional)" style="font-family:'Source Serif 4',serif; font-size:14px; max-width:180px;">
-        </div>
-        <div>
-          <label for="nomeAla">Ala/Ramo</label>
-          <input type="text" id="nomeAla" placeholder="Ala Sapucaia do Sul" style="font-family:'Source Serif 4',serif; font-size:14px; max-width:180px;">
-        </div>
         <div>
           <label for="dataRelatorio">Data</label>
           <input type="date" id="dataRelatorio">
@@ -441,12 +427,29 @@
       <input type="file" id="inputPlanilha" accept=".xlsx" style="display:none">
       <button class="btn btn-outline" id="btnLimpar">Limpar Formulário</button>
       <button class="btn btn-outline" id="btnSalvarFormulario">Salvar Formulário</button>
-      <button class="btn btn-outline" id="btnPin">🔒 PIN</button>
-      <button class="btn btn-outline" id="btnBio">👆 Biometria</button>
-      <button class="btn btn-outline" id="btnInstalar">📲 Instalar no celular</button>
-      <button class="btn btn-outline" id="btnAtualizar">🔄 Atualizar</button>
+      <button class="btn btn-outline" id="btnPin" style="display:none">🔒 PIN</button>
+      <button class="btn btn-outline" id="btnBio" style="display:none">👆 Biometria</button>
+      <button class="btn btn-outline" id="btnInstalar" style="display:none">📲 Instalar no celular</button>
+      <button class="btn btn-outline" id="btnAtualizar" style="display:none">🔄 Atualizar</button>
 
     </div>
+    <details class="grupos-gerenciar" id="dadosRelatorio" style="margin-top:14px;">
+      <summary>⚙ Dados do relatório (logotipo, estaca, ala)</summary>
+      <div style="display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; margin-top:10px;">
+        <div class="logo-slot" id="logoSlot" title="Clique para adicionar o logotipo oficial">
+        <span class="hint" id="logoHint">Adicionar<br>logotipo</span>
+        <input type="file" id="logoInput" accept="image/*">
+      </div>
+        <div>
+          <label for="nomeEstaca">Estaca (opcional)</label>
+          <input type="text" id="nomeEstaca" placeholder="Estaca (opcional)" style="font-family:'Source Serif 4',serif; font-size:14px; max-width:180px;">
+        </div>
+        <div>
+          <label for="nomeAla">Ala/Ramo</label>
+          <input type="text" id="nomeAla" placeholder="Ala Sapucaia do Sul" style="font-family:'Source Serif 4',serif; font-size:14px; max-width:180px;">
+        </div>
+      </div>
+    </details>
     </div>
   </section>
   <div class="status-msg" id="statusMsg"></div>
@@ -518,11 +521,12 @@ function setStatus(msg){
 /* Relatórios salvos: lista do histórico com abrir, excluir e exclusão em lote */
 function renderizarRelatoriosSalvos(){
   const lista = document.getElementById('salvosLista'); if(!lista) return;
-  const h = [...loadJSON(LS.historico, [])].filter(d => d && d.data).sort((a,b) => b.data.localeCompare(a.data));
+  const anoCorrente = String(new Date().getFullYear());
+  const h = [...loadJSON(LS.historico, [])].filter(d => d && d.data && d.data.slice(0,4) === anoCorrente).sort((a,b) => b.data.localeCompare(a.data));
   document.getElementById('salvosCount').textContent = h.length;
   const atual = document.getElementById('dataRelatorio').value;
   lista.innerHTML = '';
-  if(!h.length){ lista.innerHTML = '<p class="hint-small" style="margin:0;">Nenhum relatório salvo ainda.</p>'; return; }
+  if(!h.length){ lista.innerHTML = '<p class="hint-small" style="margin:0;">Nenhum relatório salvo em ' + anoCorrente + ' ainda.</p>'; return; }
   const NOMES_MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   let mesAtual = '';
   h.forEach(d => {
@@ -539,6 +543,7 @@ function renderizarRelatoriosSalvos(){
     l.querySelector('[data-a=del]').addEventListener('click', () => excluirRelatoriosSalvos([d.data]));
     lista.appendChild(l);
   });
+  const nota = document.createElement('p'); nota.className = 'hint-small'; nota.style.margin = '8px 0 0'; nota.textContent = 'Aqui aparecem os relatórios de ' + anoCorrente + '. Anos anteriores: use a planilha exportada.'; lista.appendChild(nota);
 }
 function excluirRelatoriosSalvos(datas){
   if(!datas.length){ setStatus('Selecione ao menos um relatório.'); return; }

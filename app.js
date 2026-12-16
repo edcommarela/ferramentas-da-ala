@@ -24,6 +24,7 @@ var ICONES = {
  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
  dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
  key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -154,6 +155,72 @@ function telaAguardando(){
   document.getElementById('sair').onclick=sair;
 }
 function visiveis(){ return FERR.filter(pode); }
+
+/* ---------- Aparência (cores) ---------- */
+var TEMAS = {
+ classico:{ nome:'Clássico', am:['#2C3A46','#FAF6EC','#A9812E'], v:null },
+ escuro:{ nome:'Escuro', am:['#000000','#161616','#D8C48C'], v:{ paper:'#121212', paper2:'#1C1C1C', ink:'#ECECEC', soft:'#A9A9A9', navy:'#D8C48C', gold:'#D8C48C', 'gold-t':'#D8C48C', line:'#333333', card:'#1E1E1E', danger:'#E08A7A', lat:'#000000', 'lat-t':'#ECECEC', 'lat-s':'#A9A9A9', aviso:'#3A3012', 'gold-s':'#6B5A2A', sel:'rgba(255,255,255,.12)', escuro:1 } },
+ cinza:{ nome:'Cinza', am:['#3C4650','#F1F2F4','#6B7785'], v:{ paper:'#F1F2F4', paper2:'#E4E6EA', ink:'#1F2328', soft:'#5A6068', navy:'#3C4650', gold:'#6B7785', 'gold-t':'#4A5561', line:'#CDD1D7', card:'#FFFFFF', danger:'#A23B3B', lat:'#3C4650', 'lat-t':'#F1F2F4', 'lat-s':'#C9CED6', aviso:'#E8EAEE', 'gold-s':'#B9C0CA', sel:'rgba(255,255,255,.16)' } },
+ rosa:{ nome:'Rosa', am:['#8E3A5B','#FFF4F7','#C2587F'], v:{ paper:'#FFF4F7', paper2:'#FBE4EC', ink:'#3A2430', soft:'#7A5565', navy:'#8E3A5B', gold:'#C2587F', 'gold-t':'#9A3A60', line:'#F0CAD8', card:'#FFFFFF', danger:'#B03A4A', lat:'#8E3A5B', 'lat-t':'#FFF4F7', 'lat-s':'#F6D5E1', aviso:'#FCE8EF', 'gold-s':'#EBB4C8', sel:'rgba(255,255,255,.18)' } },
+ verde:{ nome:'Verde', am:['#2F5D46','#F3F7F1','#6E8F3A'], v:{ paper:'#F3F7F1', paper2:'#E3ECDF', ink:'#1F2A22', soft:'#55645A', navy:'#2F5D46', gold:'#6E8F3A', 'gold-t':'#4E6B22', line:'#CBD9C4', card:'#FFFFFF', danger:'#A23B3B', lat:'#2F5D46', 'lat-t':'#F3F7F1', 'lat-s':'#CFE0D3', aviso:'#E6EFD9', 'gold-s':'#B5CBA0', sel:'rgba(255,255,255,.16)' } }
+};
+function temaAtual(){ var t=null; try{ t=localStorage.getItem('fta_tema'); }catch(e){} return TEMAS[t]?t:'classico'; }
+function cssTema(t,seletor){
+  var d=TEMAS[t]; if(!d||!d.v) return '';
+  var v=d.v, m={ paper:'--paper', paper2:'--paper-2', ink:'--ink', soft:'--ink-soft', navy:'--navy', gold:'--gold', 'gold-t':'--gold-soft', line:'--line', card:'--card', danger:'--danger' };
+  var o=seletor+'{';
+  Object.keys(m).forEach(function(k){ o+=m[k]+':'+v[k]+';'; });
+  o+='--gold-soft:'+v['gold-s']+';--shadow:rgba(0,0,0,.25);color-scheme:'+(v.escuro?'dark':'light')+'}';
+  return o;
+}
+function aplicarTemaShell(t){
+  var r=document.documentElement, d=TEMAS[t];
+  ['paper','paper2','ink','soft','navy','gold','gold-t','line','card','danger','lat','lat-t','lat-s','aviso','gold-s','sel'].forEach(function(k){ r.style.removeProperty('--'+k); });
+  if(d && d.v){ Object.keys(d.v).forEach(function(k){ if(k!=='escuro') r.style.setProperty('--'+k,d.v[k]); }); }
+  r.style.colorScheme=(d&&d.v&&d.v.escuro)?'dark':'light';
+  var mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.setAttribute('content',(d&&d.v)?d.v.lat:'#2C3A46');
+}
+function aplicarTemaQuadro(){
+  var fr=document.getElementById('quadro'); if(!fr) return;
+  try{
+    var doc=fr.contentDocument; if(!doc||!doc.documentElement) return;
+    var el=doc.getElementById('fta-tema'); if(el) el.remove();
+    var t=temaAtual(); doc.documentElement.classList.remove('fta-t');
+    var css=cssTema(t,'html:root.fta-t'); if(!css) return;
+    doc.documentElement.classList.add('fta-t');
+    el=doc.createElement('style'); el.id='fta-tema'; el.textContent=css+'html.fta-t body{background:var(--paper);color:var(--ink)}'; doc.head.appendChild(el);
+  }catch(e){}
+}
+function escolherTema(t){ try{ localStorage.setItem('fta_tema',t); }catch(e){} aplicarTemaShell(t); aplicarTemaQuadro(); }
+aplicarTemaShell(temaAtual());
+
+/* ---------- Instalar e atualizar o aplicativo ---------- */
+var PEDIDO_INSTALAR=null;
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); PEDIDO_INSTALAR=e; var b=document.getElementById('cfgInstalar'); if(b) b.disabled=false; });
+window.addEventListener('appinstalled',function(){ PEDIDO_INSTALAR=null; });
+async function instalarApp(){
+  if(PEDIDO_INSTALAR){ PEDIDO_INSTALAR.prompt(); try{ await PEDIDO_INSTALAR.userChoice; }catch(e){} PEDIDO_INSTALAR=null; return; }
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  aviso(ios?'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Para instalar: abra o menu do navegador e escolha "Instalar aplicativo" ou "Adicionar à tela inicial".');
+}
+async function atualizarApp(){
+  aviso('Procurando versão nova…');
+  try{
+    if('serviceWorker' in navigator){ var rs=await navigator.serviceWorker.getRegistrations(); for(var i=0;i<rs.length;i++){ try{ await rs[i].update(); }catch(e){} } }
+    if(window.caches){ var ks=await caches.keys(); for(var j=0;j<ks.length;j++){ await caches.delete(ks[j]); } }
+  }catch(e){}
+  setTimeout(function(){ location.reload(); },600);
+}
+function paginaConfig(){
+  var at=temaAtual(), h='<div class="conteudo"><div class="pagina cfg"><div class="cab"><div><h1>Configurações</h1><p>Aparência e opções do aplicativo neste aparelho.</p></div></div>';
+  h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
+  Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
+  h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
+  h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
+  h+='<section class="bloco"><h2>Conta</h2><p class="nota">'+esc(U.nome||U.email||'')+' · '+esc(PAPEIS[U.papel]||'')+'</p></section>';
+  return h+'</div></div>';
+}
+
 function abasMovel(){ var v=visiveis(), a=[{id:'inicio',rot:'Início',ic:'home'}]; v.slice(0,3).forEach(function(f){ a.push({id:f.id,rot:f.curto,ic:f.icone}); }); a.push({id:'mais',rot:'Mais',ic:'dots'}); return a; }
 function desenhar(){
   var v=visiveis(), h='', f=FERR.filter(function(x){return x.id===VISAO;})[0];
@@ -162,6 +229,7 @@ function desenhar(){
   v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
   side+='</nav><div class="rodape"><div class="quem">'+esc(U.nome||U.email)+'<br>'+esc(CHIP[U.papel])+'</div>';
   if(U.papel==='bispado' && !DEMO){ side+='<button class="item" data-ir="acessos" '+(VISAO==='acessos'?'aria-current="page"':'')+'>'+ico('key',20)+'Acessos</button><button class="item" data-ir="atividade" '+(VISAO==='atividade'?'aria-current="page"':'')+'>'+ico('clock',20)+'Atividade</button>'; }
+  side+='<button class="item" data-ir="config" '+(VISAO==='config'?'aria-current="page"':'')+'>'+ico('gear',20)+'Configurações</button>';
   side+='<button class="item" id="sair">'+ico('out',20)+'Sair</button></div></aside>';
   var corpo='';
   if(f && pode(f)){
@@ -170,8 +238,9 @@ function desenhar(){
       (f.arquivo?'<iframe id="quadro" title="'+esc(f.nome)+'"></iframe>':'<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>'+esc(f.nome)+'</h1><p>Esta ferramenta será integrada na próxima etapa.</p></div></div></div></div>')+'</div>';
   } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra e defina o perfil de cada pessoa.</p></div></div><div id="listaAc" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso.</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
+  else if(VISAO==='config'){ corpo=paginaConfig(); }
   else { VISAO='inicio'; corpo=paginaInicio(); }
-  var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade'].indexOf(VISAO)>=0 ) || (a.id==='mais' && f && v.slice(0,3).indexOf(f)<0); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
+  var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','config'].indexOf(VISAO)>=0 ) || (a.id==='mais' && f && v.slice(0,3).indexOf(f)<0); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
   abas+='</nav>';
   var topo='<header class="topo"><div class="marca">FERRAMENTAS DA ALA<small>Ala Sapucaia do Sul</small></div></header>';
   raiz.innerHTML='<div class="app'+(f?' ferr-ativa':'')+'">'+side+'<div class="principal">'+topo+corpo+abas+'</div></div>';
@@ -179,6 +248,11 @@ function desenhar(){
   [].forEach.call(raiz.querySelectorAll('[data-abrir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-abrir')); }; });
   [].forEach.call(raiz.querySelectorAll('[data-aba]'),function(b){ b.onclick=function(){ var id=b.getAttribute('data-aba'); if(id==='mais') folhaMais(); else ir(id); }; });
   var s=document.getElementById('sair'); if(s) s.onclick=sair;
+  if(VISAO==='config'){
+    [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(b){ b.onclick=function(){ escolherTema(b.getAttribute('data-tema')); [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(x){ x.setAttribute('aria-pressed',String(x===b)); }); }; });
+    var bi=document.getElementById('cfgInstalar'); if(bi) bi.onclick=instalarApp;
+    var ba=document.getElementById('cfgAtualizar'); if(ba) ba.onclick=atualizarApp;
+  }
   if(f && pode(f)){
     var at=document.getElementById('atual'); if(at) at.onclick=function(){ receber(f); };
     if(f.arquivo){ abrirFerramenta(f); }
@@ -207,7 +281,7 @@ async function abrirFerramenta(f){
   try{ sessionStorage.setItem(f.prefixo+'pin_ok','1'); }catch(e){} /* o acesso já é protegido pelo login */
   await preparar(f);
   S.f=f; auditar(f.id,'abriu'); vigiar(f);
-  var alvo=document.getElementById('quadro'); if(alvo) alvo.src=f.arquivo;
+  var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.src=f.arquivo; }
 }
 async function ir(id){
   if(S.f && S.f.id!==id){ await fecharFerramenta(); } else if(S.f && id==='inicio'){ await fecharFerramenta(); }
@@ -217,6 +291,7 @@ function folhaMais(){
   var v=visiveis().slice(3), h='<div class="folha" id="folha"><div class="miolo" role="dialog" aria-label="Mais">';
   v.forEach(function(f){ h+='<button class="item" data-ir2="'+f.id+'">'+ico(f.icone,22)+esc(f.nome)+'</button>'; });
   if(U.papel==='bispado' && !DEMO) h+='<button class="item" data-ir2="acessos">'+ico('key',22)+'Acessos</button><button class="item" data-ir2="atividade">'+ico('clock',22)+'Atividade</button>';
+  h+='<button class="item" data-ir2="config">'+ico('gear',22)+'Configurações</button>';
   h+='<button class="item" id="sair2">'+ico('out',22)+'Sair</button><button class="item" id="fechar2" style="justify-content:center">Fechar</button></div></div>';
   var d=document.createElement('div'); d.innerHTML=h; var el=d.firstChild; document.body.appendChild(el);
   var fim=function(){ el.remove(); };
