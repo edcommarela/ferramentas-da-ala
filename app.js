@@ -272,7 +272,7 @@ function desenhar(){
     corpo='<div class="ferr"><div class="barra"><b>'+esc(f.nome)+'</b><span class="estado" id="estado"><i></i>'+(DEMO?'Salvo neste aparelho':'Sincronizando…')+'</span></div>'+
       '<div class="faixa" id="faixa" hidden><span>Alguém atualizou esta ferramenta.</span><button class="btn claro" id="atual">Atualizar agora</button></div>'+
       (f.arquivo?'<iframe id="quadro" title="'+esc(f.nome)+'"></iframe>':'<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>'+esc(f.nome)+'</h1><p>Esta ferramenta será integrada na próxima etapa.</p></div></div></div></div>')+'</div>';
-  } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><div id="listaAc" class="lista"><div class="vazio">Carregando…</div></div><section class="bloco" id="quadroAc"></section></div></div>'; }
+  } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><section class="bloco" id="novoAcesso"></section><div id="listaAc" class="lista"><div class="vazio">Carregando…</div></div><section class="bloco" id="quadroAc"></section></div></div>'; }
   else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso.</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='config'){ corpo=paginaConfig(); }
   else { VISAO='inicio'; corpo=paginaInicio(); }
@@ -355,9 +355,37 @@ function folhaMais(){
   el.querySelector('#sair2').onclick=function(){ fim(); sair(); };
   el.querySelector('#fechar2').onclick=fim;
 }
+function gerarSenha(){ var c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', s='', a=new Uint32Array(10); crypto.getRandomValues(a); for(var i=0;i<10;i++) s+=c[a[i]%c.length]; return s; }
+function linkSite(){ return location.origin+location.pathname.replace(/index\.html$/,''); }
+function textoConvite(email,senha){ return 'Você foi convidado(a) para o Ferramentas da Ala'+(CFGALA.ala?' ('+CFGALA.ala+')':'')+'.\n\nEndereço: '+linkSite()+(email?'\nE-mail: '+email:'')+(senha?'\nSenha provisória: '+senha+'\n\nAo entrar, troque a senha em Configurações > Alterar senha.':'\n\nEntre com o e-mail e a senha que o Bispado lhe passou.'); }
+function compartilharTexto(t){ if(navigator.share){ navigator.share({ title:'Convite — Ferramentas da Ala', text:t }).catch(function(){}); } else if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ aviso('Convite copiado. Cole na conversa.'); }); } else { aviso('Seu navegador não permite copiar.'); } }
+function copiarTexto(t){ if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ aviso('Convite copiado.'); }); } }
+function novoAcesso(){
+  var el=document.getElementById('novoAcesso'); if(!el||el.getAttribute('data-ok')) return; el.setAttribute('data-ok','1');
+  el.innerHTML='<h2>Novo acesso</h2><p class="nota">Cria a conta da pessoa já ativa, com o perfil escolhido. A senha provisória aparece só uma vez, para você enviar em mensagem privada.</p>'+
+    '<form id="fNovoAc" class="bloco" style="max-width:460px" autocomplete="off"><label>Nome<input type="text" id="naNome" maxlength="80" required></label><label>E-mail<input type="email" id="naEmail" required></label>'+
+    '<label>Perfil<select id="naPapel">'+PAPEIS_ORD.map(function(k){ return '<option value="'+k+'"'+(k==='lider'?' selected':'')+'>'+esc(PAPEIS[k])+'</option>'; }).join('')+'</select></label>'+
+    '<label>Senha provisória<span style="display:flex;gap:8px"><input type="text" id="naSenha" minlength="8" maxlength="72" required style="flex:1"><button type="button" class="btn claro" id="naGerar">Gerar</button></span></label>'+
+    '<div class="acoes"><button class="btn" type="submit" id="naCriar">Criar acesso</button><button class="btn claro" type="button" id="naSoLink">Compartilhar só o link</button></div><div class="erro" id="naMsg" role="status"></div><div id="naRes"></div></form>';
+  document.getElementById('naSenha').value=gerarSenha();
+  document.getElementById('naGerar').onclick=function(){ document.getElementById('naSenha').value=gerarSenha(); };
+  document.getElementById('naSoLink').onclick=function(){ compartilharTexto(textoConvite('','')); };
+  document.getElementById('fNovoAc').onsubmit=async function(ev){
+    ev.preventDefault(); var m=document.getElementById('naMsg'), btn=document.getElementById('naCriar'); m.textContent=''; btn.disabled=true;
+    var body={ nome:document.getElementById('naNome').value.trim(), email:document.getElementById('naEmail').value.trim(), papel:document.getElementById('naPapel').value, senha:document.getElementById('naSenha').value };
+    var r=await sb.functions.invoke('criar-acesso',{ body:body }); btn.disabled=false;
+    if(r.error){ var msg='Não foi possível criar o acesso.'; try{ if(r.error.context&&r.error.context.status===404) msg='A função de criar acessos ainda não foi ativada no Supabase. Siga o guia supabase/functions/GUIA.md.'; else if(r.error.context){ var j=await r.error.context.json(); if(j&&j.erro) msg=j.erro; } }catch(e){} m.textContent=msg; return; }
+    var t=textoConvite(body.email,body.senha);
+    document.getElementById('naRes').innerHTML='<p class="nota"><b>Acesso criado.</b> Envie o convite abaixo em mensagem privada. A senha não será mostrada de novo.</p><pre style="white-space:pre-wrap;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px">'+esc(t)+'</pre><div class="acoes"><button type="button" class="btn" id="naShare">Compartilhar convite</button><button type="button" class="btn claro" id="naCopy">Copiar</button></div>';
+    document.getElementById('naShare').onclick=function(){ compartilharTexto(t); };
+    document.getElementById('naCopy').onclick=function(){ copiarTexto(t); };
+    document.getElementById('naNome').value=''; document.getElementById('naEmail').value=''; document.getElementById('naSenha').value=gerarSenha();
+    carregarAcessos(); aviso('Acesso criado.');
+  };
+}
 async function carregarAcessos(){
   var el=document.getElementById('listaAc'); if(!el) return;
-  quadroAcessos();
+  novoAcesso(); quadroAcessos();
   var r=await sb.from('perfis').select('id,email,nome,papel,ativo').order('criado_em');
   if(r.error){ el.innerHTML='<div class="vazio">Não foi possível carregar.</div>'; return; }
   if(!r.data.length){ el.innerHTML='<div class="vazio">Nenhum usuário ainda.</div>'; return; }
@@ -409,7 +437,7 @@ function quadroAcessos(){
     var p=b.getAttribute('data-apagar'); if(!confirm('Apagar o perfil "'+(PAPEIS[p]||p)+'"? Só funciona se nenhuma pessoa estiver com ele.')) return;
     var d=await sb.from('papeis').delete().eq('id',p);
     if(d.error){ aviso('Há pessoas com este perfil. Mude o perfil delas antes.'); return; }
-    await carregarPermissoes(); quadroAcessos(); carregarAcessos(); aviso('Perfil apagado.');
+    await carregarPermissoes(); (function(n){ if(n) n.removeAttribute('data-ok'); })(document.getElementById('novoAcesso')); quadroAcessos(); carregarAcessos(); aviso('Perfil apagado.');
   }; });
   document.getElementById('formPerfil').onsubmit=async function(ev){
     ev.preventDefault();
@@ -419,7 +447,7 @@ function quadroAcessos(){
     var ordem=PAPEIS_ORD.length+1;
     var x=await sb.from('papeis').insert({ id:id, nome:nome, ordem:ordem, fixo:false });
     if(x.error){ aviso('Não foi possível criar o perfil.'); return; }
-    await carregarPermissoes(); quadroAcessos(); carregarAcessos(); aviso('Perfil criado. Marque o que ele acessa.');
+    await carregarPermissoes(); (function(n){ if(n) n.removeAttribute('data-ok'); })(document.getElementById('novoAcesso')); quadroAcessos(); carregarAcessos(); aviso('Perfil criado. Marque o que ele acessa.');
   };
 }
 async function carregarAtividade(){
