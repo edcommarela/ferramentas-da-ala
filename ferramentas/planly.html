@@ -507,6 +507,8 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
           <label class="radio-opt"><input type="radio" name="modelo" value="limpeza"><span>Cronograma de Limpeza da Capela<small>Grupos de responsáveis se revezam por semana, cada integrante com uma área</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="hierarquia"><span>Hierarquia de Liderança<small>Organograma das organizações: quem lidera cada uma, com cargos e nomes, e a quem cada uma está ligada</small></span></label>
           <div class="radio-opt" aria-disabled="true" style="opacity:.55;cursor:default"><span>Ministração da Ala<small>Em breve: duplas de ministração e as famílias de cada uma</small></span></div>
+          <label class="radio-opt"><input type="radio" name="modelo" value="jmocas"><span>Atividades das Moças<small>Ficha de planejamento feita pelas próprias jovens, com os três pilares, e visão do trimestre</small></span></label>
+          <label class="radio-opt"><input type="radio" name="modelo" value="jrapazes"><span>Atividades dos Rapazes<small>Ficha de planejamento feita pelos próprios jovens, com os três pilares, e visão do trimestre</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="w5h2"><span>Planejamento 5W2H<small>Plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa</small></span></label>
 
         </div>
@@ -608,6 +610,11 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
         <div id="hiLista"></div>
         <button type="button" class="add-btn" id="addHi">+ Adicionar pessoa no topo</button>
         <datalist id="dl_chamados"><option value="Bispo"></option><option value="1º Conselheiro"></option><option value="2º Conselheiro"></option><option value="Secretário Executivo"></option><option value="Secretário da Ala"></option><option value="Presidente do Quórum de Élderes"></option><option value="Presidente da Sociedade de Socorro"></option><option value="Presidente das Moças"></option><option value="Presidente da Primária"></option><option value="Presidente da Escola Dominical"></option><option value="Consultor do Quórum de Sacerdotes"></option><option value="Consultor do Quórum de Mestres"></option><option value="Consultor do Quórum de Diáconos"></option><option value="Presidente do Quórum de Mestres"></option><option value="Presidente do Quórum de Diáconos"></option><option value="1º Assistente"></option><option value="2º Assistente"></option><option value="1ª Conselheira"></option><option value="2ª Conselheira"></option><option value="Secretário"></option><option value="Secretária"></option><option value="Líder da Música"></option><option value="Líder missionário da ala"></option></datalist>
+      </div>
+      <div id="jvBox" hidden>
+        <p class="hint-small" style="margin:0 0 12px">Cada atividade vira uma ficha de uma página e entra na visão do trimestre. Preencha com respostas curtas, uma pergunta por vez. A presidência acompanha e orienta.</p>
+        <div id="jvLista"></div>
+        <button type="button" class="add-btn" id="addJov">+ Nova atividade</button>
       </div>
       <div id="w5Box" hidden>
         <p class="hint-small" style="margin:0 0 12px">Cada ação do plano responde às 7 perguntas do 5W2H: <b>O quê</b> será feito, <b>Por quê</b>, <b>Onde</b>, <b>Quando</b>, <b>Quem</b> faz, <b>Como</b> e <b>Quanto</b> custa. Use o subtítulo da Etapa I para o objetivo do plano.</p>
@@ -792,14 +799,18 @@ const novoItem=(tipo='pessoa')=>({id:uid(),tipo,nome:'',membros:[],obs:'',ativid
 const ehAtiv=()=>estado.modelo==='atividades';
 const ehSem=()=>ehAtiv()&&estado.ativFormato==='semanal';
 const eh5w=()=>estado.modelo==='w5h2';
+const ehJov=()=>estado.modelo==='jmocas'||estado.modelo==='jrapazes';
 const ehAula=()=>estado.modelo==='aulas';
 const ehHier=()=>estado.modelo==='hierarquia';
 const HCORES=['#2C3A46','#A9812E','#3D6EA8','#4E8B57','#7A5A9E','#B5483B','#2E8C8C','#B0703A','#9C5B7A','#5C6470'];
 const novoHi=(titulo='',parent='')=>({id:uid(),titulo,parent,cor:'',membros:[{cargo:'',nome:''}],aberta:true});
 const CLASSES_SUG=['Primária','Berçário','Escola Dominical — Jovens','Escola Dominical — Adultos','Doutrina do Evangelho','Princípios do Evangelho','Preparação para o Templo','Moças','Edificadoras da Fé','Mensageiras da Esperança','Guardiãs da Luz','Rapazes','Sociedade de Socorro','Quórum de Élderes','Seminário','Instituto'];
-const NOME_TIPO={atividades:'Cronograma de Atividades',aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Hierarquia de Liderança'};
+const NOME_TIPO={jmocas:'Planejamento · Moças',jrapazes:'Planejamento · Rapazes',atividades:'Cronograma de Atividades',aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Hierarquia de Liderança'};
 const novaAulaData=(data='')=>({id:uid(),data,aberta:true,itens:[]});
 const novaAula=()=>({id:uid(),classe:'',titulo:'',hIni:'',hFim:'',prof:''});
+const novaJov=()=>({id:uid(),nome:'',porque:'',data:'',hora:'',local:'',convidar:'',pilar:'',quemFaz:'',levar:'',custo:'',aberta:true});
+const JOV_ORG={jmocas:{org:'Moças',cor:'#9A3F66',cor2:'#D9A9BE',bg:'#FFF8FA'},jrapazes:{org:'Rapazes',cor:'#2F5F8F',cor2:'#9DB8D3',bg:'#F7FAFD'}};
+const PILARES=[['Acreditar','Fortalecer a fé em Jesus Cristo','✦','#B08A2E'],['Pertencer','Sentir que fazemos parte e acolher a todos','◎','#8E3A5B'],['Tornar-se','Crescer para ser mais como o Salvador','↗','#2F8B8B']];
 const novaAcao=()=>({id:uid(),oque:'',porque:'',onde:'',ini:'',fim:'',quando:'',quem:'',como:'',quanto:'',status:'',aberta:true});
 const STATUS5=[['','Sem status','#9A927E'],['afazer','A fazer','#7A8794'],['andamento','Em andamento','#C08A1E'],['concluido','Concluído','#3F8A5A']];
 const PLURAL_T=['Todos os domingos','Todas as segundas-feiras','Todas as terças-feiras','Todas as quartas-feiras','Todas as quintas-feiras','Todas as sextas-feiras','Todos os sábados'];
@@ -862,7 +873,7 @@ function hpAutoMoldura(P){const by=new Map(P.map(p=>[p.id,p]));const raiz=P.find
   const rap=c=>/^consultor(?!a)/i.test(c)&&!/mo[çc]as|jovens mulheres/i.test(c);
   P.forEach(p=>{if(!rap(String(p.cargo||'').trim()))return;const s=by.get(p.sup);if(!s)return; /* sempre: consultores dos rapazes do Bispo e dos conselheiros ficam juntos na moldura, na fileira dos conselheiros */
     if(s===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=''}else if(by.get(s.sup)===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=raiz.id}})}
-function normalizar(e){if(!Array.isArray(e.hier))e.hier=[];e.hier.forEach(n=>{if(!Array.isArray(n.membros))n.membros=[]});if(!Array.isArray(e.pess))e.pess=hierParaPessoas(e.hier);hpAutoMoldura(e.pess);if(!Array.isArray(e.aulas))e.aulas=[];e.aulas.forEach(g=>{if(!Array.isArray(g.itens))g.itens=[]});if(!Array.isArray(e.semana))e.semana=[];if(!Array.isArray(e.acoes))e.acoes=[];if(e.ativFormato!=='semanal')e.ativFormato='datas';if(!Array.isArray(e.orgs)){e.orgs=[];if(Array.isArray(e.atividades)&&e.atividades.length||e.modelo==='atividades'){const o=novaOrg(e.organizacao||'');o.atividades=e.atividades||[];e.orgs.push(o)}}delete e.atividades;e.rod=migrarRod(e.rod,(e.itens||[]).length);if(e.areas&&!Array.isArray(e.areas.dias)){const a=e.areas.diaIni??2,b=e.areas.diaFim??6;e.areas.dias=[];for(let d=a;d<=(b<a?b+7:b);d++)e.areas.dias.push(d%7)}if(!e.modelo)e.modelo=(e.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao';if(e.rod&&e.rod.fim==='voltas'){e.rod.fim='qtd';e.rod.qtd=String((parseInt(e.rod.voltas)||1)*Math.max(1,(e.itens||[]).filter(i=>(i.nome||'').trim()||(i.membros||[]).length).length))}if(e.exemplo&&e.titulo==='Revezamento da Limpeza da Capela'||e.titulo==='Rodízio da Limpeza da Capela'&&e.exemplo)e.titulo='Revezamento da Limpeza da Capela';e.tipo='rotation';(e.itens||[]).forEach(i=>{if(i.tipo!=='grupo')i.tipo='pessoa';if(!Array.isArray(i.membros))i.membros=[];if(i.obs==null)i.obs=''});e.rod=Object.assign(rodPadrao(),e.rod||{});e.areas=Object.assign(areasPadrao(),e.areas||{});if(e.areas.orient==null)e.areas.orient=areasPadrao().orient;if(['cartoes','quem','calendario'].includes(e.areas.estilo))e.areas.estilo='classico';if(!Array.isArray(e.areas.lista))e.areas.lista=areasPadrao().lista;e.areas.ativo=true;(e.itens||[]).forEach(i=>{if(e.modelo==='limpeza')i.tipo='grupo';else if(i.tipo==='grupo'){i.tipo='pessoa';if(!i.nome&&(i.membros||[]).length){i.nome=i.membros.join(', ');i.nomeAuto=true}}});if(e.areas.paginas!=='trimestre')e.areas.paginas='todas';if(!Array.isArray(e.rod.pular))e.rod.pular=[];return e}
+function normalizar(e){if(!Array.isArray(e.jov))e.jov=[];if(!Array.isArray(e.hier))e.hier=[];e.hier.forEach(n=>{if(!Array.isArray(n.membros))n.membros=[]});if(!Array.isArray(e.pess))e.pess=hierParaPessoas(e.hier);hpAutoMoldura(e.pess);if(!Array.isArray(e.aulas))e.aulas=[];e.aulas.forEach(g=>{if(!Array.isArray(g.itens))g.itens=[]});if(!Array.isArray(e.semana))e.semana=[];if(!Array.isArray(e.acoes))e.acoes=[];if(e.ativFormato!=='semanal')e.ativFormato='datas';if(!Array.isArray(e.orgs)){e.orgs=[];if(Array.isArray(e.atividades)&&e.atividades.length||e.modelo==='atividades'){const o=novaOrg(e.organizacao||'');o.atividades=e.atividades||[];e.orgs.push(o)}}delete e.atividades;e.rod=migrarRod(e.rod,(e.itens||[]).length);if(e.areas&&!Array.isArray(e.areas.dias)){const a=e.areas.diaIni??2,b=e.areas.diaFim??6;e.areas.dias=[];for(let d=a;d<=(b<a?b+7:b);d++)e.areas.dias.push(d%7)}if(!e.modelo)e.modelo=(e.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao';if(e.rod&&e.rod.fim==='voltas'){e.rod.fim='qtd';e.rod.qtd=String((parseInt(e.rod.voltas)||1)*Math.max(1,(e.itens||[]).filter(i=>(i.nome||'').trim()||(i.membros||[]).length).length))}if(e.exemplo&&e.titulo==='Revezamento da Limpeza da Capela'||e.titulo==='Rodízio da Limpeza da Capela'&&e.exemplo)e.titulo='Revezamento da Limpeza da Capela';e.tipo='rotation';(e.itens||[]).forEach(i=>{if(i.tipo!=='grupo')i.tipo='pessoa';if(!Array.isArray(i.membros))i.membros=[];if(i.obs==null)i.obs=''});e.rod=Object.assign(rodPadrao(),e.rod||{});e.areas=Object.assign(areasPadrao(),e.areas||{});if(e.areas.orient==null)e.areas.orient=areasPadrao().orient;if(['cartoes','quem','calendario'].includes(e.areas.estilo))e.areas.estilo='classico';if(!Array.isArray(e.areas.lista))e.areas.lista=areasPadrao().lista;e.areas.ativo=true;(e.itens||[]).forEach(i=>{if(e.modelo==='limpeza')i.tipo='grupo';else if(i.tipo==='grupo'){i.tipo='pessoa';if(!i.nome&&(i.membros||[]).length){i.nome=i.membros.join(', ');i.nomeAuto=true}}});if(e.areas.paginas!=='trimestre')e.areas.paginas='todas';if(!Array.isArray(e.rod.pular))e.rod.pular=[];return e}
 normalizar(estado);
 
 /* ---------- revezamento: gera as datas e distribui os participantes em ordem ---------- */
@@ -942,6 +953,68 @@ function gerarRodizio(){
   const out=datas.map((t,i)=>{const p=part[i%part.length];return {atividade:(p.atividade||'').trim(),hora:horario(p),etiqueta:(p.etiqueta||'').trim(),etqCor:p.etqCor||CORES_ETQ[0],s:t,e:null,nome:nomeDe(p),obs:notaDe(p),pid:p.id,grupo:p.tipo==='grupo',membros:p.tipo==='grupo'?p.membros.slice():[],obsPura:p.obs||''}});
   return {datas:out,cortado};
 }
+/* ---------- Atividades das Moças e dos Rapazes ---------- */
+const jovCfg=()=>JOV_ORG[estado.modelo]||JOV_ORG.jmocas;
+const jovTit=x=>esc((x.nome||'').trim()||'Nova atividade');
+function renderJov(){
+  if(!ehJov())return;
+  if(!estado.jov.length)estado.jov.push(novaJov());
+  const n=estado.jov.filter(x=>(x.nome||'').trim()).length;$('etapa2Conta').textContent=n+' '+(n===1?'atividade':'atividades');
+  const C=jovCfg(),I=(k,id,l,ph,tipo)=>`<div class="field"><label for="jv_${k}_${id}">${l}</label><input type="${tipo||'text'}" id="jv_${k}_${id}" data-jv="${k}" maxlength="140" placeholder="${ph||''}"></div>`;
+  $('jvLista').innerHTML=estado.jov.map((x,i)=>`<div class="item" data-jvid="${x.id}">
+    <div class="item-head"><b id="jvt_${x.id}">${jovTit(x)}</b><span><button type="button" class="mini" data-jva="up" aria-label="Subir">↑</button><button type="button" class="mini" data-jva="down" aria-label="Descer">↓</button><button type="button" class="mini" data-jva="del" aria-label="Remover">✕</button></span></div>
+    <div class="item-body">
+      <div class="field"><label for="jv_nome_${x.id}">Qual é a nossa atividade?</label><input type="text" id="jv_nome_${x.id}" data-jv="nome" maxlength="90" placeholder="Ex.: Noite de pizza e jogos"></div>
+      <div class="field"><label for="jv_porque_${x.id}">Por que vamos fazer? (o propósito)</label><input type="text" id="jv_porque_${x.id}" data-jv="porque" maxlength="140" placeholder="Ex.: Receber bem quem é novo e criar laços"></div>
+      <div class="field"><div class="lbl">Em qual pilar essa atividade ajuda?</div><div class="dsem" role="group">${PILARES.map(p=>`<button type="button" data-jvp="${p[0]}" aria-pressed="${x.pilar===p[0]}" title="${p[1]}">${p[2]} ${p[0]}</button>`).join('')}</div></div>
+      <div class="row2"><div class="field"><label for="jv_data_${x.id}">Data</label><input type="date" id="jv_data_${x.id}" data-jv="data"></div><div class="field"><label for="jv_hora_${x.id}">Horário</label><input type="text" id="jv_hora_${x.id}" data-jv="hora" maxlength="20" placeholder="Ex.: 19h"></div></div>
+      ${I('local',x.id,'Onde?','Ex.: Casa da Irmã Costa')}${I('convidar',x.id,'Quem vamos convidar?','Ex.: Todos os jovens e 2 amigos')}
+      <div class="field"><label for="jv_quemFaz_${x.id}">Quem faz o quê?</label><textarea id="jv_quemFaz_${x.id}" data-jv="quemFaz" rows="3" maxlength="300" placeholder="Ex.: Ana: convites · Bia: jogos"></textarea></div>
+      ${I('levar',x.id,'O que precisamos levar?','Ex.: Massa, queijo, jogos, som')}${I('custo',x.id,'Custo e como vamos arrecadar','Ex.: R$ 80 · cada um leva um ingrediente')}
+    </div></div>`).join('');
+  estado.jov.forEach(x=>{['nome','porque','data','hora','local','convidar','quemFaz','levar','custo'].forEach(k=>{const el=$('jv_'+k+'_'+x.id);if(el)el.value=x[k]||''})});
+}
+const jovDe=el=>estado.jov.find(x=>x.id===el.closest('[data-jvid]').dataset.jvid);
+$('jvLista').addEventListener('input',e=>{const k=e.target.dataset.jv;if(!k)return;const x=jovDe(e.target);x[k]=e.target.value;if(k==='nome'){const t=$('jvt_'+x.id);if(t)t.innerHTML=jovTit(x);const n=estado.jov.filter(q=>(q.nome||'').trim()).length;$('etapa2Conta').textContent=n+' '+(n===1?'atividade':'atividades')}alterou()});
+$('jvLista').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-jvp]');if(p){const x=jovDe(p);x.pilar=x.pilar===p.dataset.jvp?'':p.dataset.jvp;renderJov();alterou();return}
+  const a=e.target.closest('[data-jva]');if(!a)return;const x=jovDe(a),i=estado.jov.indexOf(x);
+  if(a.dataset.jva==='up'&&i>0){estado.jov.splice(i,1);estado.jov.splice(i-1,0,x)}
+  else if(a.dataset.jva==='down'&&i<estado.jov.length-1){estado.jov.splice(i,1);estado.jov.splice(i+1,0,x)}
+  else if(a.dataset.jva==='del'){if((x.nome||x.porque)&&!(await confirmar('Remover atividade',`Remover "${x.nome||'esta atividade'}"?`,'Remover')))return;estado.jov=estado.jov.filter(q=>q!==x)}
+  else return;renderJov();alterou()});
+$('addJov').onclick=()=>{const x=novaJov();estado.jov.push(x);renderJov();alterou();const el=$('jv_nome_'+x.id);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})}};
+function montarFolhasJov(){
+  const acts=estado.jov.filter(x=>(x.nome||'').trim()||(x.porque||'').trim()).map(x=>Object.assign({},x,{s:parse(x.data)||null,e:null})).sort((a,b)=>(a.s||9e15)-(b.s||9e15));
+  if(!acts.length)return [montarFolha([],1,1)];
+  const tot=acts.length+1,out=[];
+  try{
+    window._jv={tipo:'tri',tot:acts.length};out.push(montarFolha(acts,1,tot,'Atividades'));
+    acts.forEach((a,i)=>{window._jv={tipo:'ficha',tot:acts.length};out.push(montarFolha([a],i+2,tot))});
+  }finally{window._jv=null}
+  return out;
+}
+function montarJov(body,r,h,W,land){
+  const C=jovCfg(),JV=window._jv||{tipo:'tri'};const pc=n=>(PILARES.find(p=>p[0]===n)||['','','','#8A7F66']);
+  const dataTxt=x=>x.s?`${WD[dObj(x.s).getUTCDay()]}, ${dd(dObj(x.s).getUTCDate())} ${MON[dObj(x.s).getUTCMonth()]}${x.hora?' · '+esc(x.hora):''}`:(x.hora?esc(x.hora):'—');
+  if(JV.tipo==='tri'){
+    const leg=PILARES.map(p=>`<span style="margin-right:16px;font-size:12px"><b style="color:${p[3]}">${p[2]}</b> ${p[0]}</span>`).join('');
+    const meses=[];r.forEach(x=>{const k=x.s?dObj(x.s).getUTCFullYear()*100+dObj(x.s).getUTCMonth():0;let m=meses.find(z=>z.k===k);if(!m){m={k,itens:[]};meses.push(m)}m.itens.push(x)});
+    meses.sort((a,b)=>(a.k||9e9)-(b.k||9e9));
+    const nc=Math.min(3,meses.length||1);
+    const cols=meses.map(m=>`<div><div style="font:700 17px Georgia;color:${C.cor};border-bottom:2px solid ${C.cor};padding-bottom:3px;margin-bottom:8px">${m.k?['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][m.k%100]+' '+Math.floor(m.k/100):'Sem data'}<span style="float:right;font:600 9px Inter;letter-spacing:.12em;color:#8A7F66;margin-top:7px">${m.itens.length} ${m.itens.length===1?'ATIVIDADE':'ATIVIDADES'}</span></div>`+m.itens.map(x=>{const p=pc(x.pilar);return `<div style="display:flex;gap:10px;align-items:center;background:#fff;border:1px solid ${C.cor2};border-left:6px solid ${p[3]};border-radius:10px;padding:8px 10px;margin-bottom:8px"><div style="font:700 26px Georgia;color:${p[3]};width:40px;text-align:center">${x.s?dd(dObj(x.s).getUTCDate()):'—'}</div><div style="min-width:0"><div style="font:700 13.5px Inter;color:#2C3A46">${esc(x.nome||'Atividade')}</div><div style="font-size:11px;color:#6b5f6b;margin-top:2px">${[x.hora,x.local].filter(Boolean).map(esc).join(' · ')}</div>${x.pilar?`<div style="font:700 10px Inter;color:${p[3]};margin-top:3px">${p[2]} ${p[0].toUpperCase()}</div>`:''}</div></div>`}).join('')+'</div>').join('');
+    body.innerHTML=`<div style="font-size:12px;margin-bottom:10px"><span style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#8A7F66;margin-right:8px">Pilares</span>${leg}<span style="color:#8A7F66">Cada pilar tem a sua cor, para ver se o trimestre está equilibrado.</span></div><div style="display:grid;grid-template-columns:repeat(${nc},minmax(0,1fr));gap:24px;align-items:start">${cols}</div>`;
+    return;
+  }
+  const x=r[0],box=(t,v,extra)=>`<div style="border:1.5px dashed ${C.cor2};border-radius:12px;padding:8px 12px;background:#fff;${extra||''}"><div style="font:700 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:${C.cor}">${t}</div><div style="font-size:13.5px;color:#2C3A46;margin-top:3px;line-height:1.35;white-space:pre-line">${v||'<span style="color:#b9b19b">—</span>'}</div></div>`;
+  const pil=PILARES.map(p=>`<div style="flex:1;border:2px solid ${x.pilar===p[0]?p[3]:C.cor2};border-radius:14px;padding:10px 12px;background:#fff"><div style="font:700 15px Georgia;color:${p[3]}">${p[2]} ${p[0]}</div><div style="font-size:11px;color:#4b5560;margin-top:3px">${p[1]}</div><div style="margin-top:6px;font-size:12px;color:#2C3A46">${x.pilar===p[0]?'☑':'☐'} Esta atividade ajuda aqui</div></div>`).join('');
+  body.innerHTML=`<div style="display:flex;gap:12px;margin-bottom:12px">${pil}</div>
+  <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:12px"><div style="display:grid;gap:10px;align-content:start">${box('Qual é a nossa atividade?',esc(x.nome))}${box('Por que vamos fazer? (o propósito)',esc(x.porque))}
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${box('Quando',dataTxt(x))}${box('Onde',esc(x.local))}${box('Quem convidar',esc(x.convidar))}</div>
+  <div style="border:1.5px dashed ${C.cor2};border-radius:12px;padding:8px 12px;background:#fff"><div style="font:700 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:${C.cor};margin-bottom:3px">Passo a passo</div>${['Escolher a data com a presidência','Dividir as tarefas','Enviar os convites','Fazer a atividade','Avaliar juntos'].map((t,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13px;color:#2C3A46"><span style="width:20px;height:20px;border-radius:50%;background:${C.cor};color:#fff;font:700 11px/20px Inter;text-align:center;flex:none">${i+1}</span>${t}</div>`).join('')}</div></div>
+  <div style="display:grid;gap:10px;align-content:start">${box('Quem faz o quê',esc(x.quemFaz))}${box('O que precisamos levar',esc(x.levar))}${box('Custo e como vamos arrecadar',esc(x.custo))}${box('Depois da atividade: como foi?','☐ Todos se sentiram bem-vindos &nbsp; ☐ Aprendemos algo &nbsp; ☐ Faríamos de novo\nO que melhorar: ______________')}</div></div>
+  <div style="margin-top:10px;font:italic 12px Georgia;color:${C.cor}">Planejado pelos próprios jovens, com a orientação da presidência e do bispado.</div>`;
+}
 /* ---------- Noites de Integração: definir automaticamente ---------- */
 const ORGS_INT=['Primária','Moças','Sociedade de Socorro','Rapazes','Quórum de Élderes'];
 function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return Date.UTC(y,mes-1,dia)}
@@ -985,9 +1058,9 @@ function aplicarModelo(){
   $('dicaParticipantes').textContent=lim?'Cada linha é um grupo de responsáveis. Os grupos se revezam a cada semana, na ordem da lista, e cada integrante recebe uma área na Etapa III.'
     :estado.modelo==='atividades'?'Cada linha é uma atividade com o seu responsável, horário e etiqueta. As linhas se revezam nas datas, na ordem da lista.'
     :'Cada linha é um responsável (pessoa ou família). O primeiro da lista começa na data inicial; depois segue a ordem e recomeça do início.';
-  const atv=ehAtiv(),w5=eh5w(),au=ehAula(),hi=ehHier(),fora=atv||w5||au||hi;
+  const atv=ehAtiv(),w5=eh5w(),au=ehAula(),hi=ehHier(),jv=ehJov(),fora=atv||w5||au||hi||jv;$('jvBox').hidden=!jv;
   $('rodizioCfg').hidden=fora;$('dicaParticipantes').hidden=fora;$('itensWrap').hidden=fora;$('addPart').hidden=fora;$('ativBox').hidden=!atv;$('w5Box').hidden=!w5;$('auBox').hidden=!au;$('hiBox').hidden=!hi;
-  $('etapa2Titulo').textContent=atv?'Atividades':w5?'Ações (5W2H)':au?'Aulas':hi?'Hierarquia':'Revezamento';
+  $('etapa2Titulo').textContent=jv?'Atividades':atv?'Atividades':w5?'Ações (5W2H)':au?'Aulas':hi?'Hierarquia':'Revezamento';
   $('lblOrg').textContent=w5?'Organização ou responsável pelo plano (opcional)':'Organização responsável (opcional)';
   $('subtitulo').placeholder=w5?'Objetivo do plano. Ex.: Reativar as famílias da ala até dezembro':'';
   if(atv){const sem=ehSem();$('ativFmt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmt===(sem?'semanal':'datas'))));
@@ -1001,7 +1074,7 @@ function trocarModelo(m){
     if(m!=='limpeza'&&i.tipo==='grupo'){i.tipo='pessoa';i.nomeAuto=!i.nome&&i.membros.length>0;if(i.nomeAuto)i.nome=i.membros.join(', ')}
     else if(m==='limpeza'&&i.tipo==='pessoa'){i.tipo='grupo';if(i.nomeAuto&&i.nome===i.membros.join(', '))i.nome='';delete i.nomeAuto}
   });
-  const titulos={integracao:'Noites de Integração',limpeza:'Revezamento da Limpeza da Capela',atividades:'Cronograma de Atividades',w5h2:'Planejamento 5W2H',aulas:'Cronograma de Aulas',hierarquia:'Hierarquia das Organizações'},tarefas={integracao:'Noite de integração',limpeza:'Limpeza da capela',atividades:'',w5h2:'',aulas:'',hierarquia:''};
+  const titulos={jmocas:'Atividades das Moças',jrapazes:'Atividades dos Rapazes',integracao:'Noites de Integração',limpeza:'Revezamento da Limpeza da Capela',atividades:'Cronograma de Atividades',w5h2:'Planejamento 5W2H',aulas:'Cronograma de Aulas',hierarquia:'Hierarquia das Organizações'},tarefas={integracao:'Noite de integração',limpeza:'Limpeza da capela',atividades:'',w5h2:'',aulas:'',hierarquia:''};
   if(estado.exemplo||!estado.titulo||Object.values(titulos).includes(estado.titulo))estado.titulo=titulos[m];if(estado.exemplo)estado.subtitulo=m==='limpeza'?'Leve luvas e materiais; a limpeza pode ser feita de terça a sábado':'';
   if(!estado.rod.tarefa||Object.values(tarefas).includes(estado.rod.tarefa))estado.rod.tarefa=tarefas[m];
   const eraSalvo=!!estado.id;if(eraSalvo)estado.id=null;
@@ -1022,7 +1095,7 @@ function renderForm(){
   $('orient').value=estado.orient||'land';$('papel').value=estado.papel==='a3'?'a3':'a4';estado.cabCompleto=true;$('cabCompleto').checked=true;
   const r=estado.rod;
   $('rodTarefa').value=r.tarefa||'';$('rodInicio').value=r.inicio||'';$('rodAte').value=r.ate||'';$('rodQtd').value=r.qtd||'';
-  ajustarCamposRod();renderPular();renderItens();renderAreas();renderAtiv();renderW5();renderAulas();renderHier();
+  ajustarCamposRod();renderPular();renderItens();renderAreas();renderAtiv();renderW5();renderJov();renderAulas();renderHier();
 }
 function ajustarCamposRod(){
   const r=estado.rod,lim=estado.modelo==='limpeza';
@@ -1170,7 +1243,7 @@ function rotuloIntervalo(rg){
 }
 function montarFolha(r,pag,tot,rotTri,kTri){
   const LM=window._limp||null;const land=LM?LM.land:estado.orient!=='port';const a3=estado.papel==='a3';const L1=a3?1587:1123,L2=a3?1123:794;const W=land?L1:L2,H=land?L2:L1;
-  const tab=modoTabela();const SEM=ehSem(),W5=eh5w(),AUL=ehAula(),HI=ehHier();const enfUsados=ehAtiv()?ENFOQUES.filter(e=>r.some(x=>enfsDe(x.enfoque).some(q=>q[0]===e[0]))):[];const rg=SEM?null:ehAtiv()&&kTri?[Date.UTC(kTri.y,kTri.q*3,1),Date.UTC(kTri.y,kTri.q*3+3,0)]:tab&&r.length?[semanaDe(r[0].s)[0],semanaDe(r[r.length-1].s)[1]]:intervalo(r);
+  const tab=modoTabela();const SEM=ehSem(),W5=eh5w(),AUL=ehAula(),HI=ehHier(),JV=ehJov();const enfUsados=ehAtiv()?ENFOQUES.filter(e=>r.some(x=>enfsDe(x.enfoque).some(q=>q[0]===e[0]))):[];const rg=SEM?null:ehAtiv()&&kTri?[Date.UTC(kTri.y,kTri.q*3,1),Date.UTC(kTri.y,kTri.q*3+3,0)]:tab&&r.length?[semanaDe(r[0].s)[0],semanaDe(r[r.length-1].s)[1]]:intervalo(r);
   const ala=$('nomeAla').value.trim(),est=$('nomeEstaca').value.trim();
   const semBisp=t=>String(t||'').replace(/\bbispado\b/gi,'').replace(/^[\s·,;\-–]+|[\s·,;\-–]+$/g,'').replace(/\s{2,}/g,' ');
   const org=[(ehAtiv()&&!SEM)||estado.modelo==='limpeza'?'':semBisp(estado.organizacao),semBisp(ala),semBisp(est)].map(s=>(s||'').trim()).filter(Boolean).join(' · ');
@@ -1188,16 +1261,17 @@ function montarFolha(r,pag,tot,rotTri,kTri){
         ${estado.cabCompleto&&org?`<p class="p-org">${esc(org)}</p>`:''}</div></div>
       ${!estado.cabCompleto?'':SEM?`<div class="p-range"><div class="k">Programação</div><div class="v">Semanal</div></div>`:rg?`<div class="p-range"><div class="k">${rotTri?esc(rotTri):'Período'}</div><div class="v">${rotuloIntervalo(rg)}</div></div>`:''}
     </div>
-    ${(W5||AUL||HI)?'':ehAtiv()?(enfUsados.length?`<div class="p-meta"><span class="k" style="margin-right:0">Enfoque</span><span class="p-leg">${enfUsados.map(([k,r,c])=>`<span><span class="d-dot" style="background:${c};width:9px;height:9px"></span>${r}</span>`).join('')}</span></div>`:''):(estado.rod.tarefa||rg)?`<div class="p-meta">${estado.rod.tarefa?`<span><span class="k">Tarefa</span><b>${esc(estado.rod.tarefa)}</b></span>`:''}${rg&&!tab?`<span><span class="k">Repetição</span><b>${esc(descreverRep(estado.rod))}</b></span>`:''}${tab?`<span><span class="k">Limpeza</span><b>${listaDias(diasLimpeza(),true)}</b></span>`:''}</div>`:''}
+    ${(W5||AUL||HI||JV)?'':ehAtiv()?(enfUsados.length?`<div class="p-meta"><span class="k" style="margin-right:0">Enfoque</span><span class="p-leg">${enfUsados.map(([k,r,c])=>`<span><span class="d-dot" style="background:${c};width:9px;height:9px"></span>${r}</span>`).join('')}</span></div>`:''):(estado.rod.tarefa||rg)?`<div class="p-meta">${estado.rod.tarefa?`<span><span class="k">Tarefa</span><b>${esc(estado.rod.tarefa)}</b></span>`:''}${rg&&!tab?`<span><span class="k">Repetição</span><b>${esc(descreverRep(estado.rod))}</b></span>`:''}${tab?`<span><span class="k">Limpeza</span><b>${listaDias(diasLimpeza(),true)}</b></span>`:''}</div>`:''}
     ${tab&&oriL.length?`<div class="p-ori"><span class="k">Orientações</span>${oriL.map((o,i)=>`<span><b>${i+1}</b>${esc(o)}</span>`).join('')}</div>`:''}
     <div class="p-body"></div>
-    <div class="p-foot"><span>PLANLY ${VERSAO} · Desenvolvido por Commarela</span><span>${tot>1?`Página ${pag} de ${tot} · `:''}${HI?`${qtd} ${qtd===1?'pessoa':'pessoas'}`:W5?`${qtd} ${qtd===1?'ação':'ações'}`:AUL?`${qtd} ${qtd===1?'aula':'aulas'} · ${r.length} ${r.length===1?'data':'datas'}`:ehAtiv()?`${qtd} ${qtd===1?'atividade':'atividades'}${SEM?' por semana':''}`:`${qtd} ${qtd===1?(tab?'semana':'data'):(tab?'semanas':'datas')} · ${pessoas} ${pessoas===1?(tab?'grupo':'participante'):(tab?'grupos':'participantes')}`} · emitido em ${dd(hoje.getDate())}/${dd(hoje.getMonth()+1)}/${hoje.getFullYear()}</span></div>
+    <div class="p-foot"><span>PLANLY ${VERSAO} · Desenvolvido por Commarela</span><span>${tot>1?`Página ${pag} de ${tot} · `:''}${JV?`${(window._jv&&window._jv.tot)||qtd} ${((window._jv&&window._jv.tot)||qtd)===1?'atividade':'atividades'}`:HI?`${qtd} ${qtd===1?'pessoa':'pessoas'}`:W5?`${qtd} ${qtd===1?'ação':'ações'}`:AUL?`${qtd} ${qtd===1?'aula':'aulas'} · ${r.length} ${r.length===1?'data':'datas'}`:ehAtiv()?`${qtd} ${qtd===1?'atividade':'atividades'}${SEM?' por semana':''}`:`${qtd} ${qtd===1?(tab?'semana':'data'):(tab?'semanas':'datas')} · ${pessoas} ${pessoas===1?(tab?'grupo':'participante'):(tab?'grupos':'participantes')}`} · emitido em ${dd(hoje.getDate())}/${dd(hoje.getMonth()+1)}/${hoje.getFullYear()}</span></div>
   </div>`;
   const body=el.querySelector('.p-body');
   const innerW=tab?W-42-36:W-80-64;
-  const topoH=86+(estado.cabCompleto?(a3?44:38)+(estado.subtitulo?22:0)+(org?16:0):0)+(((W5||AUL||HI)?false:ehAtiv()?enfUsados.length>0:(estado.rod.tarefa||rg))?26:0)+(oriL.length?26:0);
+  const topoH=86+(estado.cabCompleto?(a3?44:38)+(estado.subtitulo?22:0)+(org?16:0):0)+(((W5||AUL||HI||JV)?false:ehAtiv()?enfUsados.length>0:(estado.rod.tarefa||rg))?26:0)+(oriL.length?26:0);
   const bodyH=tab?H-42-24-topoH-10-20:H-80-40-topoH-16-24;
-  if(!r.length&&(SEM||W5||AUL||HI))body.innerHTML=`<div class="p-empty">${HI?'Adicione os quadros da hierarquia na Etapa II.':SEM?'Adicione as atividades da semana na Etapa II.':AUL?'Adicione as datas e as aulas na Etapa II.':'Adicione as ações do plano na Etapa II.'}</div>`;
+  if(!r.length&&(SEM||W5||AUL||HI||JV))body.innerHTML=`<div class="p-empty">${HI?'Adicione os quadros da hierarquia na Etapa II.':SEM?'Adicione as atividades da semana na Etapa II.':AUL?'Adicione as datas e as aulas na Etapa II.':'Adicione as ações do plano na Etapa II.'}</div>`;
+  else if(JV)montarJov(body,r,bodyH,innerW,land);
   else if(AUL)montarAulas(body,r,bodyH,innerW,land);
   else if(HI)montarHier(body,r,bodyH,innerW,land);
   else if(SEM)montarSemana(body,r,bodyH,innerW,land);
@@ -1231,6 +1305,7 @@ function montarFolhas(){
     const pags=[];let cur=[],n=0;gs.forEach(g=>{if(cur.length&&n+g.itens.length>max){pags.push(cur);cur=[];n=0}cur.push(g);n+=g.itens.length});if(cur.length)pags.push(cur);
     return pags.map((p,i)=>montarFolha(p,i+1,pags.length));
   }
+  if(ehJov())return montarFolhasJov();
   if(eh5w())return [montarFolha(estado.acoes.filter(x=>Object.keys(x).some(k=>!['id','aberta','status'].includes(k)&&String(x[k]||'').trim())).map(x=>Object.assign({},x,{s:parse(x.ini)||parse(x.fim)||null,e:parse(x.fim)||null})),1,1)];
   const r=linhasVisiveis();
   if(usaFolhaGrupos()&&r.length)return montarFolhasLimpeza(r);
@@ -2260,7 +2335,7 @@ function linhasVisiveis(){
   if(ehAtiv()){const sel=new Set(triSelAtiv());return linhas().filter(x=>sel.has(chaveTri(x)))}
   const ocult=new Set(estado.triOcultos||[]);return linhas().filter(x=>!ocult.has(chaveTri(x)))}
 function renderTrimestres(){
-  if(ehSem()||eh5w()||ehAula()||ehHier()){$('triBox').hidden=true;return}
+  if(ehSem()||eh5w()||ehAula()||ehHier()||ehJov()){$('triBox').hidden=true;return}
   if(ehAtiv()){
     const ops=triOpcoesAtiv(),sel=new Set(triSelAtiv()),L=linhas();
     $('triBox').hidden=false;$('triDica').textContent='Escolha os trimestres que vão sair no PDF. Cada trimestre ocupa uma página, com os seus três meses; um trimestre sem atividades sai com os meses vazios.';
@@ -2365,6 +2440,7 @@ $('btnPdf').onclick=async()=>{
     if(ehSem()){if(!estado.semana.length){setStatus('Adicione as atividades da semana na Etapa II antes de gerar o PDF.');return}}
     else if(ehHier()){if(!estado.pess.some(p=>p.nome||p.cargo)){setStatus('Adicione ao menos uma pessoa na Etapa II antes de gerar o PDF.');return}}
     else if(ehAula()){if(!estado.aulas.some(g=>parse(g.data)&&g.itens.some(a=>a.titulo||a.classe||a.prof))){setStatus('Informe ao menos uma data com uma aula na Etapa II antes de gerar o PDF.');return}}
+    else if(ehJov()){if(!estado.jov.some(x=>(x.nome||'').trim())){setStatus('Preencha ao menos o nome de uma atividade na Etapa II antes de gerar o PDF.');return}}
     else if(eh5w()){if(!estado.acoes.some(x=>x.oque.trim())){setStatus('Preencha ao menos uma ação (O quê?) na Etapa II antes de gerar o PDF.');return}}
     else if(ehAtiv()&&!triSelAtiv().length){setStatus('Marque ao menos um trimestre em "Trimestres exibidos no PDF".');return}
     else if(!ehAtiv()&&!linhasVisiveis().length){if(linhas().length){setStatus('Marque ao menos um trimestre em "Trimestres exibidos no PDF".');return}setStatus('Informe a data inicial, a repetição e os participantes na Etapa II antes de gerar o PDF.');return}
@@ -2393,7 +2469,7 @@ $('btnPdf').onclick=async()=>{
 
 /* ---------- cronogramas salvos ---------- */
 function historico(){return loadJSON(LS.historico,[])}
-const TIPOS=[['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
+const TIPOS=[['jmocas','Atividades das Moças'],['jrapazes','Atividades dos Rapazes'],['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
 function modeloDe(c){return c.modelo||((c.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao')}
 function renderSalvos(){
   const h=historico().slice().sort((a,b)=>(b.salvoEm||0)-(a.salvoEm||0));
@@ -2421,12 +2497,12 @@ $('btnSalvar').onclick=()=>{
 };
 $('btnNovo').onclick=async()=>{
   if(!(await confirmar('Novo cronograma','Começar um cronograma em branco? O que não foi salvo no atual será descartado.','Começar')))return;
-  estado={id:null,tipo:'rotation',modelo:estado.modelo,ativFormato:estado.ativFormato,semana:[],acoes:[],aulas:[],hier:[],pess:[],orgs:[],titulo:'',subtitulo:'',organizacao:estado.organizacao||'',orient:estado.orient,rod:rodPadrao(),areas:Object.assign(JSON.parse(JSON.stringify(estado.areas)),{}),itens:[novoItem()]};
+  estado={id:null,tipo:'rotation',modelo:estado.modelo,ativFormato:estado.ativFormato,semana:[],acoes:[],jov:[],aulas:[],hier:[],pess:[],orgs:[],titulo:'',subtitulo:'',organizacao:estado.organizacao||'',orient:estado.orient,rod:rodPadrao(),areas:Object.assign(JSON.parse(JSON.stringify(estado.areas)),{}),itens:[novoItem()]};
   salvarRascunho();renderForm();atualizarPrevia();renderSalvos();$('titulo').focus();setStatus('Novo cronograma iniciado.');
 };
 $('btnLimpar').onclick=async()=>{
   if(!(await confirmar('Limpar formulário','Apagar as linhas da Etapa II e os textos da Etapa I? Os cronogramas salvos não são afetados.','Limpar')))return;
-  estado.titulo='';estado.subtitulo='';estado.rod=rodPadrao();estado.itens=[novoItem()];estado.orgs=[];estado.semana=[];estado.acoes=[];estado.aulas=[];estado.hier=[];estado.pess=[];salvarRascunho();renderForm();atualizarPrevia();setStatus('Formulário limpo.');
+  estado.titulo='';estado.subtitulo='';estado.rod=rodPadrao();estado.itens=[novoItem()];estado.orgs=[];estado.semana=[];estado.acoes=[];estado.jov=[];estado.aulas=[];estado.hier=[];estado.pess=[];salvarRascunho();renderForm();atualizarPrevia();setStatus('Formulário limpo.');
 };
 
 /* ---------- planilha (backup e importação) ---------- */
