@@ -243,10 +243,7 @@ async function atualizarApp(){
   setTimeout(function(){ location.reload(); },600);
 }
 function paginaConfig(){
-  var at=temaAtual(), h='<div class="conteudo"><div class="pagina cfg"><div class="cab"><div><h1>Configurações</h1><p>Aparência e opções do aplicativo neste aparelho.</p></div></div>';
-  h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
-  Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
-  h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
+  var at=temaAtual(), h='<div class="conteudo"><div class="pagina cfg"><div class="cab"><div><h1>Configurações</h1><p>Dados da ala, aplicativo, conta e aparência.</p></div></div>';
   var edA=(U.papel==='bispado'||DEMO);
   h+='<section class="bloco"><h2>Dados da ala</h2><p class="nota">Aparecem no cabeçalho de todos os relatórios. Preencha uma vez.</p><form id="formAla" class="bloco" style="max-width:420px" autocomplete="off"><label>Nome da ala ou ramo<input type="text" id="cfgAla" maxlength="80" value="'+esc(CFGALA.ala)+'"'+(edA?'':' disabled')+'></label><label>Nome da estaca<input type="text" id="cfgEstaca" maxlength="80" value="'+esc(CFGALA.estaca)+'"'+(edA?'':' disabled')+'></label>'+(edA?'<div class="acoes"><button class="btn" type="submit">Salvar</button></div>':'<p class="nota">Só o Bispado altera estes dados.</p>')+'<div class="erro" id="alaMsg" role="status"></div></form></section>';
   h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
@@ -254,6 +251,9 @@ function paginaConfig(){
   if(DEMO){ h+='<p class="nota">Alterar senha fica disponível quando o site está ligado ao banco de dados.</p>'; }
   else { h+='<form id="formSenha" class="bloco" style="max-width:380px" autocomplete="off"><h2 style="font-size:22px">Alterar senha</h2><label>Nova senha<input type="password" id="senhaNova" autocomplete="new-password" minlength="8" required></label><label>Repita a nova senha<input type="password" id="senhaRep" autocomplete="new-password" minlength="8" required></label><div class="erro" id="senhaMsg" role="status"></div><button class="btn" type="submit" id="senhaSalvar">Salvar nova senha</button><p class="nota">Use pelo menos 8 caracteres.</p></form>'; }
   h+='</section>';
+  h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
+  Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
+  h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
   return h+'</div></div>';
 }
 
