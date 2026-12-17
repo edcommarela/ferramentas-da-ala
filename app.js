@@ -234,6 +234,18 @@ async function instalarApp(){
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   aviso(ios?'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Para instalar: abra o menu do navegador e escolha "Instalar aplicativo" ou "Adicionar à tela inicial".');
 }
+function explicarAtalhos(){
+  var instalado=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  aviso(ios?'No iPhone o ícone não tem atalhos. Use "Instalar no celular" e abra a ferramenta pelo menu do app.':(instalado?'Segure o ícone do app na tela do celular: aparecem atalhos para Planejamento, Lembre de Mim, Reunião Sacramental e Comunicação.':'Primeiro toque em "Instalar no celular". Depois, segure o ícone do app: aparecem atalhos para cada ferramenta.'));
+}
+function abrirPorLink(){
+  try{
+    var q=new URLSearchParams(location.search).get('ir'); if(!q) return;
+    var f=FERR.filter(function(x){ return x.id===q; })[0]; if(f && pode(f) && f.arquivo) VISAO=f.id;
+    if(history.replaceState) history.replaceState(null,'',location.pathname);
+  }catch(e){}
+}
 async function atualizarApp(){
   aviso('Procurando versão nova…');
   try{
@@ -246,7 +258,7 @@ function paginaConfig(){
   var at=temaAtual(), h='<div class="conteudo"><div class="pagina cfg"><div class="cab"><div><h1>Configurações</h1><p>Dados da ala, aplicativo, conta e aparência.</p></div></div>';
   var edA=(U.papel==='bispado'||DEMO);
   h+='<section class="bloco"><h2>Dados da ala</h2><p class="nota">Aparecem no cabeçalho de todos os relatórios. Preencha uma vez.</p><form id="formAla" class="bloco" style="max-width:420px" autocomplete="off"><label>Nome da ala ou ramo<input type="text" id="cfgAla" maxlength="80" value="'+esc(CFGALA.ala)+'"'+(edA?'':' disabled')+'></label><label>Nome da estaca<input type="text" id="cfgEstaca" maxlength="80" value="'+esc(CFGALA.estaca)+'"'+(edA?'':' disabled')+'></label>'+(edA?'<div class="acoes"><button class="btn" type="submit">Salvar</button></div>':'<p class="nota">Só o Bispado altera estes dados.</p>')+'<div class="erro" id="alaMsg" role="status"></div></form></section>';
-  h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
+  h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtalhos">Atalhos no ícone</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
   h+='<section class="bloco"><h2>Conta</h2><p class="nota">'+esc(U.nome||U.email||'')+' · '+esc(PAPEIS[U.papel]||'')+'</p>';
   if(DEMO){ h+='<p class="nota">Alterar senha fica disponível quando o site está ligado ao banco de dados.</p>'; }
   else { h+='<form id="formSenha" class="bloco" style="max-width:380px" autocomplete="off"><h2 style="font-size:22px">Alterar senha</h2><label>Nova senha<input type="password" id="senhaNova" autocomplete="new-password" minlength="8" required></label><label>Repita a nova senha<input type="password" id="senhaRep" autocomplete="new-password" minlength="8" required></label><div class="erro" id="senhaMsg" role="status"></div><button class="btn" type="submit" id="senhaSalvar">Salvar nova senha</button><p class="nota">Use pelo menos 8 caracteres.</p></form>'; }
@@ -287,6 +299,7 @@ function desenhar(){
   if(VISAO==='config'){
     [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(b){ b.onclick=function(){ escolherTema(b.getAttribute('data-tema')); [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(x){ x.setAttribute('aria-pressed',String(x===b)); }); }; });
     var bi=document.getElementById('cfgInstalar'); if(bi) bi.onclick=instalarApp;
+    var ba=document.getElementById('cfgAtalhos'); if(ba) ba.onclick=explicarAtalhos;
     var ba=document.getElementById('cfgAtualizar'); if(ba) ba.onclick=atualizarApp;
     var fa=document.getElementById('formAla');
     if(fa) fa.onsubmit=async function(ev){ ev.preventDefault(); var m=document.getElementById('alaMsg');
@@ -486,7 +499,7 @@ async function iniciarSessao(){
   var r=await sb.from('perfis').select('*').eq('id',s.data.session.user.id).maybeSingle();
   if(r.error||!r.data){ telaEntrada('entrar','Não foi possível carregar seu perfil.'); return; }
   if(!r.data.ativo){ U=null; telaAguardando(); return; }
-  U=r.data; await carregarPermissoes(); await carregarCfgAla(); desenhar();
+  U=r.data; await carregarPermissoes(); await carregarCfgAla(); abrirPorLink(); desenhar();
 }
 if(!DEMO && sb){ sb.auth.onAuthStateChange(function(ev){ if(ev==='PASSWORD_RECOVERY'){ telaEntrada('nova'); } else if(ev==='SIGNED_IN' && !U){ iniciarSessao(); } else if(ev==='SIGNED_OUT' && U){ U=null; telaEntrada('entrar'); } }); }
 if('serviceWorker' in navigator && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
