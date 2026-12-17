@@ -272,7 +272,7 @@ function paginaConfig(){
 function abasMovel(){ var v=visiveis(), a=[{id:'inicio',rot:'Início',ic:'home'}]; v.slice(0,3).forEach(function(f){ a.push({id:f.id,rot:f.curto,ic:f.icone}); }); a.push({id:'mais',rot:'Mais',ic:'dots'}); return a; }
 function desenhar(){
   var v=visiveis(), h='', f=FERR.filter(function(x){return x.id===VISAO;})[0];
-  var side='<aside class="lateral"><div><div class="marca">FERRAMENTAS DA ALA</div><div class="sub">'+esc(nomeAlaTxt())+'</div></div><nav aria-label="Principal">'+
+  var side='<aside class="lateral"><div class="cab-lat"><img src="icones/icone-192.png" width="64" height="64" alt=""><div class="marca">FERRAMENTAS<br>DA ALA</div><div class="sub">'+esc(nomeAlaTxt())+'</div></div><nav aria-label="Principal">'+
     '<button class="item" data-ir="inicio" '+(VISAO==='inicio'?'aria-current="page"':'')+'>'+ico('home',20)+'Início</button>';
   v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
   side+='</nav><div class="rodape"><div class="quem">'+esc(U.nome||U.email)+'<br>'+esc(CHIP[U.papel])+'</div>';

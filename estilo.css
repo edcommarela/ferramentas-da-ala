@@ -118,3 +118,8 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
 .pagina.inicio::before{top:22px;right:-6px;width:min(430px,72%);aspect-ratio:3/2;opacity:.34}
 .pagina.inicio::after{bottom:10px;left:-18px;width:min(260px,46%);aspect-ratio:3/2;opacity:.16;transform:scaleX(-1) scaleY(-1)}
 .pagina.inicio>*{position:relative;z-index:1}
+
+.cab-lat{text-align:center}
+.cab-lat img{display:block;margin:0 auto 10px;border-radius:14px}
+.lateral .cab-lat .marca{padding:0;font-size:22px;letter-spacing:.05em}
+.lateral .cab-lat .sub{margin:6px 0 0}
