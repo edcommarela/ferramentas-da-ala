@@ -316,7 +316,7 @@ function desenhar(){
   if(VISAO==='atividade') carregarAtividade();
 }
 function paginaInicio(){
-  var h='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Olá, '+esc((U.nome||'').split(' ')[0]||'bem-vindo')+'</h1><p>Escolha uma ferramenta para começar.</p></div><span class="chip">'+esc(CHIP[U.papel])+'</span></div><section aria-label="Ferramentas" class="grade">';
+  var h='<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Olá, '+esc((U.nome||'').split(' ')[0]||'bem-vindo')+'</h1><p>Escolha uma ferramenta para começar.</p></div><span class="chip">'+esc(CHIP[U.papel])+'</span></div><section aria-label="Ferramentas" class="grade">';
   FERR.forEach(function(f){
     if(pode(f)) h+='<button class="cartao'+(f.arquivo?'':' breve')+'" data-abrir="'+f.id+'"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+esc(f.arquivo?f.desc:f.desc+' · em integração')+'</span></span></button>';
     else h+='<div class="cartao trava"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+ico('lock',16)+' Somente '+(f.papeis.length===1?'bispado':'liderança')+'</span></span></div>';
