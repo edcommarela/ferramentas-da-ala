@@ -269,10 +269,10 @@ function paginaConfig(){
   else { h+='<form id="formSenha" class="bloco" style="max-width:380px" autocomplete="off"><h2 style="font-size:22px">Alterar senha</h2><label>Nova senha<input type="password" id="senhaNova" autocomplete="new-password" minlength="8" required></label><label>Repita a nova senha<input type="password" id="senhaRep" autocomplete="new-password" minlength="8" required></label><div class="erro" id="senhaMsg" role="status"></div><button class="btn" type="submit" id="senhaSalvar">Salvar nova senha</button><p class="nota">Use pelo menos 8 caracteres.</p></form>'; }
   h+='</section>';
   if(!DEMO&&cryptoOk()){ h+='<section class="bloco"><h2>Bloqueio do app</h2><p class="nota">Neste aparelho, o app pede o PIN'+(bioDisponivel()?' ou a biometria':'')+' ao abrir e ao voltar a ele depois de 1 minuto fora.</p><div class="acoes"><button class="btn claro" id="cfgPin">Trocar PIN</button>'+(bioDisponivel()?'<button class="btn claro" id="cfgBio">'+(lsGet(bk('bio'))?'Desativar biometria':'Ativar biometria')+'</button>':'')+'</div><div class="erro" id="blqMsg" role="status"></div></section>'; }
-  h+='<section class="bloco"><h2>Contato do desenvolvedor</h2><p style="margin:0"><b>Ezequiel Daniele Commarela</b></p><p class="nota" style="margin:4px 0 0">Fone: <a href="tel:+5551984080878" style="color:inherit">+55 (51) 98408-0878</a></p></section>';
   h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
   Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
   h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
+  h+='<section class="bloco"><h2>Contato do desenvolvedor</h2><p style="margin:0"><b>Ezequiel Daniele Commarela</b></p><p class="nota" style="margin:4px 0 0">Fone: <a href="tel:+5551984080878" style="color:inherit">+55 (51) 98408-0878</a></p></section>';
   return h+'</div></div>';
 }
 
