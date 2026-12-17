@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<div id="abertura" aria-hidden="true"></div>
+<script>(function(){var C={classico:'#2C3A46',escuro:'#000000',cinza:'#3C4650',rosa:'#8E3A5B',verde:'#2F5D46'},t='classico';try{t=localStorage.getItem('fta_tema')||'classico';}catch(e){}if(!C[t])t='classico';var a=document.getElementById('abertura');a.style.cssText='position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:'+C[t];a.innerHTML='<img src="icones/logo-'+t+'.png" width="96" height="96" alt="" style="border-radius:22px">';document.documentElement.style.background=C[t];setTimeout(function(){if(a.parentNode)a.remove();},12000);})();</script>
 <div id="raiz"></div>
 <div id="aviso" role="status" aria-live="polite" hidden></div>
 <script src="config.js"></script>

@@ -124,3 +124,7 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
 .lateral .cab-lat .marca{padding:0;font-size:22px;letter-spacing:.05em}
 .lateral .cab-lat .sub{margin:6px 0 0}
 .cab-lat img{box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.bloqueio{position:fixed;inset:0;z-index:10000;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.bloqueio .nota{max-width:320px}
+.bq-campo{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px;color:var(--soft);width:min(260px,80vw)}
+.bq-campo input{text-align:center;letter-spacing:.4em;font-size:22px}

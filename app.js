@@ -155,7 +155,8 @@ window.addEventListener('pagehide',function(){ if(S.f && sujo(S.f)) enviar(S.f,f
 window.addEventListener('online',function(){ if(S.f && sujo(S.f)) enviar(S.f,false); });
 
 /* ---------- Telas ---------- */
-function telaEntrada(modo,msg){
+function tirarAbertura(){ var a=document.getElementById('abertura'); if(a) a.remove(); }
+function telaEntrada(modo,msg){ tirarAbertura();
   var h;
   if(DEMO){
     h='<div class="entrar"><div class="caixa"><h1>FERRAMENTAS DA ALA</h1><p>Acesso restrito à liderança</p>'+
@@ -181,7 +182,7 @@ function telaEntrada(modo,msg){
   if($('fEsq')) $('fEsq').onsubmit=async function(ev){ ev.preventDefault(); var r=await sb.auth.resetPasswordForEmail($('em').value.trim(),{ redirectTo: location.href.split('#')[0].split('?')[0] }); $('err').textContent = r.error ? 'Não foi possível enviar agora.' : 'Se o e-mail existir, o link foi enviado.'; };
   if($('fNova')) $('fNova').onsubmit=async function(ev){ ev.preventDefault(); var r=await sb.auth.updateUser({ password:$('sn1').value, data:{ trocar_senha:false } }); if(r.error){ $('err').textContent='Use uma senha de pelo menos 8 caracteres.'; } else { aviso('Senha alterada.'); iniciarSessao(); } };
 }
-function telaAguardando(){
+function telaAguardando(){ tirarAbertura();
   raiz.innerHTML='<div class="entrar"><div class="caixa"><h1>AGUARDANDO LIBERAÇÃO</h1><p>Seu acesso ainda não foi liberado pelo bispado. Avise o bispado e entre de novo depois.</p><button class="btn claro" id="sair">Sair</button></div></div>';
   document.getElementById('sair').onclick=sair;
 }
@@ -267,6 +268,7 @@ function paginaConfig(){
   if(DEMO){ h+='<p class="nota">Alterar senha fica disponível quando o site está ligado ao banco de dados.</p>'; }
   else { h+='<form id="formSenha" class="bloco" style="max-width:380px" autocomplete="off"><h2 style="font-size:22px">Alterar senha</h2><label>Nova senha<input type="password" id="senhaNova" autocomplete="new-password" minlength="8" required></label><label>Repita a nova senha<input type="password" id="senhaRep" autocomplete="new-password" minlength="8" required></label><div class="erro" id="senhaMsg" role="status"></div><button class="btn" type="submit" id="senhaSalvar">Salvar nova senha</button><p class="nota">Use pelo menos 8 caracteres.</p></form>'; }
   h+='</section>';
+  if(!DEMO&&cryptoOk()){ h+='<section class="bloco"><h2>Bloqueio do app</h2><p class="nota">Neste aparelho, o app pede o PIN'+(bioDisponivel()?' ou a biometria':'')+' ao abrir e ao voltar a ele depois de 1 minuto fora.</p><div class="acoes"><button class="btn claro" id="cfgPin">Trocar PIN</button>'+(bioDisponivel()?'<button class="btn claro" id="cfgBio">'+(lsGet(bk('bio'))?'Desativar biometria':'Ativar biometria')+'</button>':'')+'</div><div class="erro" id="blqMsg" role="status"></div></section>'; }
   h+='<section class="bloco"><h2>Contato do desenvolvedor</h2><p style="margin:0"><b>Ezequiel Daniele Commarela</b></p><p class="nota" style="margin:4px 0 0">Fone: <a href="tel:+5551984080878" style="color:inherit">+55 (51) 98408-0878</a></p></section>';
   h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
   Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
@@ -275,7 +277,7 @@ function paginaConfig(){
 }
 
 function abasMovel(){ var v=visiveis(), a=[{id:'inicio',rot:'Início',ic:'home'}]; v.slice(0,3).forEach(function(f){ a.push({id:f.id,rot:f.curto,ic:f.icone}); }); a.push({id:'mais',rot:'Mais',ic:'dots'}); return a; }
-function desenhar(){
+function desenhar(){ tirarAbertura();
   var v=visiveis(), h='', f=FERR.filter(function(x){return x.id===VISAO;})[0];
   var side='<aside class="lateral"><div class="cab-lat"><img src="icones/logo-'+temaAtual()+'.png" width="64" height="64" alt=""><div class="marca">FERRAMENTAS<br>DA ALA</div><div class="sub">'+esc(nomeAlaTxt())+'</div></div><nav aria-label="Principal">'+
     '<button class="item" data-ir="inicio" '+(VISAO==='inicio'?'aria-current="page"':'')+'>'+ico('home',20)+'Início</button>';
@@ -305,6 +307,8 @@ function desenhar(){
     [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(b){ b.onclick=function(){ escolherTema(b.getAttribute('data-tema')); [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(x){ x.setAttribute('aria-pressed',String(x===b)); }); }; });
     var bi=document.getElementById('cfgInstalar'); if(bi) bi.onclick=instalarApp;
     var ba=document.getElementById('cfgAtualizar'); if(ba) ba.onclick=atualizarApp;
+    var bp=document.getElementById('cfgPin'); if(bp) bp.onclick=async function(){ if(await criarPinTela('trocar')){ var m=document.getElementById('blqMsg'); if(m) m.textContent='PIN alterado.'; desenhar(); } };
+    var bbio=document.getElementById('cfgBio'); if(bbio) bbio.onclick=async function(){ var m=document.getElementById('blqMsg'); if(lsGet(bk('bio'))){ lsDel(bk('bio')); desenhar(); } else if(await bioCadastrar()){ desenhar(); } else if(m) m.textContent='Não foi possível ativar a biometria neste aparelho.'; };
     var fa=document.getElementById('formAla');
     if(fa) fa.onsubmit=async function(ev){ ev.preventDefault(); var m=document.getElementById('alaMsg');
       CFGALA.ala=document.getElementById('cfgAla').value.trim(); CFGALA.estaca=document.getElementById('cfgEstaca').value.trim(); gravarCfgLocal();
@@ -504,13 +508,99 @@ async function carregarAtividade(){
   if(!r.data.length){ el.innerHTML='<div class="vazio">Sem registros ainda.</div>'; return; }
   el.innerHTML=r.data.map(function(a){ return '<div class="linha"><div class="nome"><b>'+esc(nomes[a.usuario]||'—')+'</b><span>'+esc(a.acao==='abriu'?'abriu':'salvou')+' · '+esc(rot[a.app]||a.app||'')+'</span></div><span style="font-size:13px;color:var(--soft)">'+esc(new Date(a.quando).toLocaleString('pt-BR'))+'</span></div>'; }).join('');
 }
+/* ---------- Bloqueio por PIN / biometria (neste aparelho) ---------- */
+var BLQ_MIN=60000, saiuEm=0, emSessao=false;
+function bk(k){ return 'fta_'+k+'_'+((U&&U.id)||''); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function aB64(b){ var a=new Uint8Array(b),s=''; for(var i=0;i<a.length;i++) s+=String.fromCharCode(a[i]); return btoa(s); }
+function deB64(s){ var b=atob(s),a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function cryptoOk(){ return !!(window.crypto&&window.crypto.subtle); }
+async function hashPin(pin,salt){ var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']); return aB64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:100000,hash:'SHA-256'},k,256)); }
+function temPin(){ return !!lsGet(bk('pin')); }
+async function gravarPin(pin){ var salt=crypto.getRandomValues(new Uint8Array(16)); lsSet(bk('pin'),JSON.stringify({s:aB64(salt),h:await hashPin(pin,salt)})); }
+async function conferePin(pin){ try{ var o=JSON.parse(lsGet(bk('pin'))); return (await hashPin(pin,deB64(o.s)))===o.h; }catch(e){ return false; } }
+function bioDisponivel(){ return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext); }
+async function bioCadastrar(){
+  try{
+    var c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Ferramentas da Ala'},user:{id:new TextEncoder().encode(String(U.id)),name:U.email||String(U.id),displayName:U.nome||U.email||'Usuário'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    lsSet(bk('bio'),aB64(c.rawId)); return true;
+  }catch(e){ return false; }
+}
+async function bioVerificar(){
+  try{
+    var id=lsGet(bk('bio')); if(!id) return false;
+    await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:deB64(id)}],userVerification:'required',timeout:60000}});
+    return true;
+  }catch(e){ return false; }
+}
+function fecharBloq(){ var d=document.getElementById('bloqueio'); if(d) d.remove(); }
+function overlayBloq(html){ tirarAbertura(); fecharBloq(); var d=document.createElement('div'); d.className='bloqueio'; d.id='bloqueio'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.innerHTML='<div class="marca" style="font-size:26px">FERRAMENTAS<br>DA ALA</div>'+html; document.body.appendChild(d); return d; }
+function campoPin(id,rot){ return '<label class="bq-campo">'+rot+'<input type="password" id="'+id+'" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>'; }
+/* Pede o PIN (ou biometria). Resolve true ao liberar, false se a pessoa saiu da conta. */
+function pedirDesbloqueio(){
+  return new Promise(function(res){
+    var bio=!!lsGet(bk('bio'))&&bioDisponivel(), falhas=0, ate=0, esq=false;
+    var d=overlayBloq('<p class="nota">Digite seu PIN para continuar.</p>'+campoPin('bqPin','PIN')+'<div class="erro" id="bqMsg" role="status"></div><div class="acoes" style="justify-content:center"><button class="btn" id="bqOk">Entrar</button>'+(bio?'<button class="btn claro" id="bqBio">Usar biometria</button>':'')+'</div><button class="link" id="bqEsq">Esqueci o PIN</button>');
+    var pin=d.querySelector('#bqPin'), msg=d.querySelector('#bqMsg');
+    function liberar(){ fecharBloq(); res(true); }
+    async function tentar(){
+      var agora=Date.now(); if(agora<ate){ msg.textContent='Aguarde '+Math.ceil((ate-agora)/1000)+' s para tentar de novo.'; return; }
+      var v=pin.value.trim(); if(v.length<4){ msg.textContent='Digite o PIN (4 a 6 números).'; return; }
+      if(await conferePin(v)){ liberar(); return; }
+      falhas++; pin.value=''; if(falhas>=5){ ate=Date.now()+30000; falhas=0; msg.textContent='PIN incorreto várias vezes. Aguarde 30 s.'; } else msg.textContent='PIN incorreto.';
+    }
+    d.querySelector('#bqOk').onclick=tentar;
+    pin.addEventListener('keydown',function(e){ if(e.key==='Enter') tentar(); });
+    var bb=d.querySelector('#bqBio'); if(bb){ bb.onclick=async function(){ if(await bioVerificar()) liberar(); else msg.textContent='Biometria não reconhecida. Use o PIN.'; }; }
+    d.querySelector('#bqEsq').onclick=async function(){
+      if(!esq){ esq=true; this.textContent='Toque de novo: isso sai da conta e apaga o PIN deste aparelho'; return; }
+      lsDel(bk('pin')); lsDel(bk('bio')); fecharBloq(); await sair(); res(false);
+    };
+    setTimeout(function(){ if(bio&&bb) bb.click(); else pin.focus(); },150);
+  });
+}
+/* Cria (modo 'novo') ou troca (modo 'trocar') o PIN. Resolve true se concluiu. */
+function criarPinTela(modo){
+  return new Promise(function(res){
+    var troca=(modo==='trocar');
+    var d=overlayBloq('<p class="nota">'+(troca?'Troque o PIN deste aparelho.':'Crie um PIN de 4 a 6 números. Ele será pedido sempre que você abrir o app neste aparelho.')+'</p>'+(troca?campoPin('bqAtual','PIN atual'):'')+campoPin('bqNovo','Novo PIN')+campoPin('bqRep','Repita o novo PIN')+'<div class="erro" id="bqMsg" role="status"></div><div class="acoes" style="justify-content:center"><button class="btn" id="bqOk">Salvar PIN</button>'+(troca?'<button class="btn claro" id="bqCancel">Cancelar</button>':'')+'</div>');
+    var msg=d.querySelector('#bqMsg');
+    async function oferecerBio(){
+      if(!bioDisponivel()||lsGet(bk('bio'))){ fecharBloq(); res(true); return; }
+      var dd=overlayBloq('<p class="nota">PIN salvo. Deseja entrar também com a biometria (digital ou rosto) deste aparelho?</p><div class="erro" id="bqMsg" role="status"></div><div class="acoes" style="justify-content:center"><button class="btn" id="bqSim">Ativar biometria</button><button class="btn claro" id="bqNao">Agora não</button></div>');
+      dd.querySelector('#bqNao').onclick=function(){ fecharBloq(); res(true); };
+      dd.querySelector('#bqSim').onclick=async function(){ if(await bioCadastrar()){ fecharBloq(); res(true); } else dd.querySelector('#bqMsg').textContent='Não foi possível ativar. Você pode tentar depois em Configurações.'; };
+    }
+    d.querySelector('#bqOk').onclick=async function(){
+      var n=d.querySelector('#bqNovo').value.trim(), r=d.querySelector('#bqRep').value.trim();
+      if(troca&&!(await conferePin(d.querySelector('#bqAtual').value.trim()))){ msg.textContent='O PIN atual está incorreto.'; return; }
+      if(!/^[0-9]{4,6}$/.test(n)){ msg.textContent='Use de 4 a 6 números.'; return; }
+      if(n!==r){ msg.textContent='Os dois PINs não são iguais.'; return; }
+      await gravarPin(n); await oferecerBio();
+    };
+    var c=d.querySelector('#bqCancel'); if(c) c.onclick=function(){ fecharBloq(); res(false); };
+    setTimeout(function(){ var f=d.querySelector('input'); if(f) f.focus(); },150);
+  });
+}
+async function exigirBloqueio(){
+  if(DEMO||!U||!cryptoOk()) return true;
+  if(!temPin()){ await criarPinTela('novo'); return true; }
+  return await pedirDesbloqueio();
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){ saiuEm=Date.now(); return; }
+  if(U&&!DEMO&&cryptoOk()&&saiuEm&&Date.now()-saiuEm>=BLQ_MIN&&temPin()&&!document.getElementById('bloqueio')){ saiuEm=0; pedirDesbloqueio(); }
+});
 async function sair(){
   await fecharFerramenta();
   if(!DEMO && sb){ await sb.auth.signOut(); }
   limparLocal(); try{ sessionStorage.removeItem('fta_demo'); }catch(e){}
   U=null; VISAO='inicio'; telaEntrada('entrar');
 }
-async function iniciarSessao(){
+async function iniciarSessao(){ if(emSessao) return; emSessao=true; try{ await iniciarSessao2(); } finally{ emSessao=false; } }
+async function iniciarSessao2(){
   if(DEMO){ var p=null; try{ p=sessionStorage.getItem('fta_demo'); }catch(e){} if(p){ U={ id:'demo', email:'demonstracao', nome:'Demonstração', papel:p, ativo:true }; lerCfgLocal(); desenhar(); } else telaEntrada('entrar'); return; }
   var s=await sb.auth.getSession();
   if(!s.data.session){ telaEntrada('entrar'); return; }
@@ -518,7 +608,7 @@ async function iniciarSessao(){
   var r=await sb.from('perfis').select('*').eq('id',s.data.session.user.id).maybeSingle();
   if(r.error||!r.data){ telaEntrada('entrar','Não foi possível carregar seu perfil.'); return; }
   if(!r.data.ativo){ U=null; telaAguardando(); return; }
-  U=r.data; await carregarPermissoes(); await carregarCfgAla(); abrirPorLink(); desenhar();
+  U=r.data; if(!(await exigirBloqueio())) return; await carregarPermissoes(); await carregarCfgAla(); abrirPorLink(); desenhar();
 }
 if(!DEMO && sb){ sb.auth.onAuthStateChange(function(ev){ if(ev==='PASSWORD_RECOVERY'){ telaEntrada('nova'); } else if(ev==='SIGNED_IN' && !U){ iniciarSessao(); } else if(ev==='SIGNED_OUT' && U){ U=null; telaEntrada('entrar'); } }); }
 if('serviceWorker' in navigator && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
