@@ -533,7 +533,7 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
         <div class="field"><label for="papel">Tamanho do papel</label>
           <select id="papel"><option value="a4">A4 (210 × 297 mm)</option><option value="a3">A3 (297 × 420 mm)</option></select></div>
       </div>
-      <label class="chk-line" style="margin-top:4px"><input type="checkbox" id="cabCompleto"><span>Cabeçalho completo no PDF<small>Mostra o logotipo, o nome da Igreja, o tipo de cronograma ou planejamento, o subtítulo, a ala e a estaca e o período no topo de cada página. Desligado, o PDF mostra só o título.</small></span></label>
+      <label class="chk-line" style="margin-top:4px;display:none"><input type="checkbox" id="cabCompleto"><span>Cabeçalho completo no PDF<small>Mostra o logotipo, o nome da Igreja, o tipo de cronograma ou planejamento, o subtítulo, a ala e a estaca e o período no topo de cada página. Desligado, o PDF mostra só o título.</small></span></label>
     </div>
   </section>
 
@@ -996,7 +996,7 @@ document.body.classList.add('menu-tipos');
 function renderForm(){
   aplicarModelo();
   $('titulo').value=estado.titulo||'';$('subtitulo').value=estado.subtitulo||'';$('organizacao').value=estado.organizacao||'';
-  $('orient').value=estado.orient||'land';$('papel').value=estado.papel==='a3'?'a3':'a4';$('cabCompleto').checked=!!estado.cabCompleto;
+  $('orient').value=estado.orient||'land';$('papel').value=estado.papel==='a3'?'a3':'a4';estado.cabCompleto=true;$('cabCompleto').checked=true;
   const r=estado.rod;
   $('rodTarefa').value=r.tarefa||'';$('rodInicio').value=r.inicio||'';$('rodAte').value=r.ate||'';$('rodQtd').value=r.qtd||'';
   ajustarCamposRod();renderPular();renderItens();renderAreas();renderAtiv();renderW5();renderAulas();renderHier();
@@ -1116,7 +1116,7 @@ $('orient').onchange=e=>{estado.orient=e.target.value;alterou()};
 $('papel').onchange=e=>{estado.papel=e.target.value;alterou()};
 $('cabCompleto').onchange=e=>{estado.cabCompleto=e.target.checked;alterou()};
 (function(){
-  const a=$('nomeAla'),s=$('nomeEstaca');a.value=loadJSON(LS.ala,'');s.value=loadJSON(LS.estaca,'');
+  const a=$('nomeAla'),s=$('nomeEstaca');let fa='',fe='';try{fa=localStorage.getItem('fta_ala')||'';fe=localStorage.getItem('fta_estaca')||''}catch(e){}a.value=fa||loadJSON(LS.ala,'');s.value=fe||loadJSON(LS.estaca,'');
   a.addEventListener('input',()=>{saveJSON(LS.ala,a.value.trim());atualizarPrevia()});
   s.addEventListener('input',()=>{saveJSON(LS.estaca,s.value.trim());atualizarPrevia()});
 })();
@@ -1125,11 +1125,11 @@ $('cabCompleto').onchange=e=>{estado.cabCompleto=e.target.checked;alterou()};
 let logo=loadJSON(LS.logo,null);
 let logoMarca=null,logoQuad=null,_logoProm=Promise.resolve();
 function prepararLogo(){
-  logoMarca=logoQuad=null;if(!logo){_logoProm=Promise.resolve();return _logoProm}
+  logoMarca=logoQuad=null;
   _logoProm=new Promise(res=>{const img=new Image();img.onload=()=>{
     const mk=(lado,alfa)=>{const c=document.createElement('canvas');c.width=c.height=lado;const g=c.getContext('2d');
       const k=Math.min(lado/img.width,lado/img.height),w=img.width*k,h=img.height*k;g.globalAlpha=alfa;g.drawImage(img,(lado-w)/2,(lado-h)/2,w,h);return c.toDataURL('image/png')};
-    try{logoMarca=mk(600,0.07);logoQuad=mk(240,1)}catch(e){}res()};img.onerror=()=>res();img.src=logo});
+    try{logoQuad=mk(240,1)}catch(e){}res()};img.onerror=()=>res();img.src='../icones/logo-classico.png'});
   return _logoProm.then(()=>{try{atualizarPrevia()}catch(e){}});
 }
 function renderLogo(){const slot=$('logoSlot');slot.querySelectorAll('img').forEach(i=>i.remove());$('logoHint').hidden=!!logo;if(logo){const img=document.createElement('img');img.src=logo;img.alt='Logotipo';slot.insertBefore(img,slot.firstChild)}}
