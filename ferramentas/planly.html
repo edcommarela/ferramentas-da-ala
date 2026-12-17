@@ -654,7 +654,7 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
       <div class="tri-box" id="triBox">
         <div class="lbl" style="margin:0">Trimestres exibidos no PDF</div>
         <div class="tri-chips" id="triChips"></div>
-        <div class="tri-acoes"><button type="button" id="triTodos">Marcar todos</button><button type="button" id="triProximo">Só o próximo trimestre</button></div>
+        <div class="tri-acoes"><button type="button" id="triAnual">Ano todo</button><button type="button" id="triAtual">Só o trimestre atual</button><button type="button" id="triProximo">Só o próximo trimestre</button><button type="button" id="triTodos">Marcar todos</button></div>
         <p class="hint-small" id="triDica">Esconder um trimestre não muda o revezamento: as datas e a ordem continuam as mesmas.</p>
       </div>
       <div class="lbl" style="display:flex;justify-content:space-between;gap:10px"><span>Pré-visualização do PDF</span><span id="prevMeta" style="font-weight:500">A4</span></div>
@@ -2222,6 +2222,7 @@ const chaveTri=x=>{if(!x.s)return 'sem';const k=trimestreDe(x.s);return String(k
 const kDeChave=c=>({y:Math.floor(+c/10),q:+c%10});
 function triOpcoesAtiv(){
   const h=trimestreDe(HOJE);const set=new Set();
+  for(let q=0;q<4;q++)set.add(String(h.y*10+q));
   for(let i=-1;i<=4;i++){let q=h.q+i,y=h.y;while(q<0){q+=4;y--}while(q>3){q-=4;y++}set.add(String(y*10+q))}
   linhas().forEach(x=>set.add(chaveTri(x)));
   return [...set].filter(c=>c!=='sem').sort();
@@ -2252,6 +2253,14 @@ function renderTrimestres(){
 $('triChips').addEventListener('change',e=>{const ch=e.target.dataset.tri;if(!ch)return;
   if(ehAtiv()){const sel=new Set(triSelAtiv());e.target.checked?sel.add(ch):sel.delete(ch);estado.triAtiv=[...sel].sort();alterou();return}const o=new Set(estado.triOcultos||[]);e.target.checked?o.delete(ch):o.add(ch);estado.triOcultos=[...o];alterou()});
 $('triTodos').onclick=()=>{if(ehAtiv())estado.triAtiv=triOpcoesAtiv();else estado.triOcultos=[];alterou()};
+function triEscolher(pred){
+  if(ehAtiv()){const sel=triOpcoesAtiv().filter(c=>pred(kDeChave(c)));if(sel.length)estado.triAtiv=sel;alterou();return}
+  const grupos=agruparTrimestres(linhas()).filter(b=>b.k);const mant=grupos.filter(b=>pred(b.k)).map(b=>String(b.chave));
+  if(!mant.length){setStatus('Não há atividades nesse período; nada foi escondido.');return}
+  estado.triOcultos=agruparTrimestres(linhas()).map(b=>b.k?String(b.chave):'sem').filter(c=>!mant.includes(c));alterou();
+}
+$('triAnual').onclick=()=>{const y=trimestreDe(HOJE).y;triEscolher(k=>k.y===y)};
+$('triAtual').onclick=()=>{const h=trimestreDe(HOJE);triEscolher(k=>k.y===h.y&&k.q===h.q)};
 $('triProximo').onclick=()=>{
   if(ehAtiv()){const h=trimestreDe(HOJE);let q=h.q+1,y=h.y;if(q>3){q=0;y++}estado.triAtiv=[String(y*10+q)];alterou();return}
   const grupos=agruparTrimestres(linhas()).filter(b=>b.k);if(!grupos.length)return;
