@@ -211,6 +211,8 @@ function aplicarTemaShell(t){
   r.style.colorScheme=(d&&d.v&&d.v.escuro)?'dark':'light';
   var li=document.querySelector('.cab-lat img'); if(li) li.setAttribute('src','icones/logo-'+t+'.png');
   var fv=document.querySelector('link[rel=icon]'); if(fv) fv.setAttribute('href','icones/favicon-'+t+'.png');
+  var mf=document.querySelector('link[rel=manifest]'); if(mf) mf.setAttribute('href','manifest-'+t+'.webmanifest');
+  var at=document.querySelector('link[rel=apple-touch-icon]'); if(at) at.setAttribute('href','icones/apple-touch-'+t+'.png');
   var mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.setAttribute('content',(d&&d.v)?d.v.lat:'#2C3A46');
 }
 function aplicarTemaQuadro(){
