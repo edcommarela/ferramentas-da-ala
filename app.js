@@ -263,6 +263,7 @@ function paginaConfig(){
   if(DEMO){ h+='<p class="nota">Alterar senha fica disponível quando o site está ligado ao banco de dados.</p>'; }
   else { h+='<form id="formSenha" class="bloco" style="max-width:380px" autocomplete="off"><h2 style="font-size:22px">Alterar senha</h2><label>Nova senha<input type="password" id="senhaNova" autocomplete="new-password" minlength="8" required></label><label>Repita a nova senha<input type="password" id="senhaRep" autocomplete="new-password" minlength="8" required></label><div class="erro" id="senhaMsg" role="status"></div><button class="btn" type="submit" id="senhaSalvar">Salvar nova senha</button><p class="nota">Use pelo menos 8 caracteres.</p></form>'; }
   h+='</section>';
+  h+='<section class="bloco"><h2>Contato do desenvolvedor</h2><p style="margin:0"><b>Ezequiel Daniele Commarela</b></p><p class="nota" style="margin:4px 0 0">Fone: <a href="tel:+5551984080878" style="color:inherit">+55 (51) 98408-0878</a></p></section>';
   h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
   Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
   h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
@@ -350,6 +351,7 @@ async function abrirFerramenta(f){
   try{ sessionStorage.setItem(f.prefixo+'pin_ok','1'); }catch(e){} /* o acesso já é protegido pelo login */
   await preparar(f);
   S.f=f; auditar(f.id,'abriu'); vigiar(f);
+  try{ if(f.id==='lembre' && !DEMO && U && U.papel!=='bispado') sessionStorage.setItem('fta_orgs',JSON.stringify(U.organizacoes||[])); else sessionStorage.removeItem('fta_orgs'); }catch(e){}
   var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.addEventListener('load',preencherDadosAla); alvo.src=f.arquivo; }
 }
 async function ir(id){
@@ -380,8 +382,10 @@ function novoAcesso(){
   el.innerHTML='<h2>Novo acesso</h2><p class="nota">Cria a conta da pessoa já ativa, com o perfil escolhido. A senha provisória aparece só uma vez, para você enviar em mensagem privada.</p>'+
     '<form id="fNovoAc" class="bloco" style="max-width:460px" autocomplete="off"><label>Nome<input type="text" id="naNome" maxlength="80" required></label><label>E-mail<input type="email" id="naEmail" required></label>'+
     '<label>Perfil<select id="naPapel">'+PAPEIS_ORD.map(function(k){ return '<option value="'+k+'"'+(k==='lider'?' selected':'')+'>'+esc(PAPEIS[k])+'</option>'; }).join('')+'</select></label>'+
+    '<div id="naOrgs" style="display:none"><span class="nota" style="display:block;margin:6px 0 2px">Organizações que esta pessoa acessa no Lembre de Mim:</span><span style="display:flex;flex-wrap:wrap;gap:4px 16px">'+caixasOrgs([],'naOrg')+'</span></div>'+
     '<label>Senha provisória<span style="display:flex;gap:8px"><input type="text" id="naSenha" minlength="8" maxlength="72" required style="flex:1"><button type="button" class="btn claro" id="naGerar">Gerar</button></span></label>'+
     '<div class="acoes"><button class="btn" type="submit" id="naCriar">Criar acesso</button><button class="btn claro" type="button" id="naSoLink">Compartilhar só o link</button><button class="btn claro" type="button" id="naCopiarLink">Copiar link</button></div><div class="erro" id="naMsg" role="status"></div><div id="naRes"></div></form>';
+  var naP=document.getElementById('naPapel'); naP.onchange=function(){ document.getElementById('naOrgs').style.display=precisaOrgs(naP.value)?'':'none'; };
   document.getElementById('naSenha').value=gerarSenha();
   document.getElementById('naGerar').onclick=function(){ document.getElementById('naSenha').value=gerarSenha(); };
   document.getElementById('naSoLink').onclick=function(){ compartilharTexto(textoConvite('','')); };
@@ -389,8 +393,11 @@ function novoAcesso(){
   document.getElementById('fNovoAc').onsubmit=async function(ev){
     ev.preventDefault(); var m=document.getElementById('naMsg'), btn=document.getElementById('naCriar'); m.textContent=''; btn.disabled=true;
     var body={ nome:document.getElementById('naNome').value.trim(), email:document.getElementById('naEmail').value.trim(), papel:document.getElementById('naPapel').value, senha:document.getElementById('naSenha').value };
+    var orgsNovo=precisaOrgs(body.papel)?orgsMarcadas(document.getElementById('naOrgs'),'naOrg'):[];
+    if(precisaOrgs(body.papel)&&!orgsNovo.length){ m.textContent='Marque ao menos uma organização para esta pessoa.'; btn.disabled=false; return; }
     var r=await sb.functions.invoke('criar-acesso',{ body:body }); btn.disabled=false;
     if(r.error){ var msg='Não foi possível criar o acesso.'; try{ if(r.error.context&&r.error.context.status===404) msg='A função de criar acessos ainda não foi ativada no Supabase. Siga o guia supabase/functions/GUIA.md.'; else if(r.error.context){ var j=await r.error.context.json(); if(j&&j.erro) msg=j.erro; } }catch(e){} m.textContent=msg; return; }
+    if(orgsNovo.length && r.data && r.data.id){ var uo=await sb.from('perfis').update({ organizacoes:orgsNovo }).eq('id',r.data.id); if(uo.error) aviso('Acesso criado, mas as organizações não foram salvas. Rode o arquivo supabase/organizacoes.sql e marque de novo em Acessos.'); }
     var t=textoConvite(body.email,body.senha);
     document.getElementById('naRes').innerHTML='<p class="nota"><b>Acesso criado.</b> Envie o convite abaixo em mensagem privada. A senha não será mostrada de novo.</p><pre style="white-space:pre-wrap;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px">'+esc(t)+'</pre><div class="acoes"><button type="button" class="btn" id="naShare">Compartilhar convite</button><button type="button" class="btn claro" id="naCopy">Copiar convite</button><button type="button" class="btn claro" id="naCopyLink">Copiar link</button></div>';
     document.getElementById('naShare').onclick=function(){ compartilharTexto(t); };
@@ -400,10 +407,14 @@ function novoAcesso(){
     carregarAcessos(); aviso('Acesso criado.');
   };
 }
+var ORGS_LEMBRE=[['OM','Organização das Moças'],['OP','Organização da Primária'],['OR','Organização dos Rapazes'],['QE','Quórum de Élderes'],['SS','Sociedade de Socorro']];
+function precisaOrgs(papel){ return papel==='presidente'||papel==='secretario'; }
+function caixasOrgs(sel,cls){ return ORGS_LEMBRE.map(function(o){ return '<label class="ck"><input type="checkbox" class="'+cls+'" value="'+o[0]+'"'+(sel&&sel.indexOf(o[0])>=0?' checked':'')+'> '+esc(o[1])+'</label>'; }).join(''); }
+function orgsMarcadas(raiz,cls){ return [].map.call(raiz.querySelectorAll('input.'+cls+':checked'),function(i){ return i.value; }); }
 async function carregarAcessos(){
   var el=document.getElementById('listaAc'); if(!el) return;
   novoAcesso(); quadroAcessos();
-  var r=await sb.from('perfis').select('id,email,nome,papel,ativo').order('criado_em');
+  var r=await sb.from('perfis').select('*').order('criado_em');
   if(r.error){ el.innerHTML='<div class="vazio">Não foi possível carregar.</div>'; return; }
   if(!r.data.length){ el.innerHTML='<div class="vazio">Nenhum usuário ainda.</div>'; return; }
   el.innerHTML=r.data.map(function(p){
@@ -412,9 +423,14 @@ async function carregarAcessos(){
       '<label class="ck"><input type="checkbox" class="ativo" '+(p.ativo?'checked':'')+(self?' disabled':'')+'> Liberado</label>'+
       '<select class="papel" aria-label="Perfil de '+esc(p.nome||p.email)+'"'+(self?' disabled':'')+'>'+PAPEIS_ORD.map(function(k){ return '<option value="'+k+'"'+(p.papel===k?' selected':'')+'>'+esc(PAPEIS[k])+'</option>'; }).join('')+'</select>'+
       '<button class="btn claro salvar"'+(self?' disabled':'')+'>Salvar</button>'+
-      (self?'':'<button class="btn claro excluir" title="Excluir este acesso de vez" style="border-color:var(--danger);color:var(--danger)">Excluir</button>')+'</div>';
+      (self?'':'<button class="btn claro excluir" title="Excluir este acesso de vez" style="border-color:var(--danger);color:var(--danger)">Excluir</button>')+
+      '<div class="orgs-ac" style="flex-basis:100%;'+(precisaOrgs(p.papel)?'':'display:none;')+'"><span class="nota" style="display:block;margin:6px 0 2px">Organizações que esta pessoa acessa no Lembre de Mim:</span><span style="display:flex;flex-wrap:wrap;gap:4px 16px">'+caixasOrgs(p.organizacoes||[],'org')+'</span></div></div>';
   }).join('');
-  [].forEach.call(el.querySelectorAll('.linha'),function(l){ l.querySelector('.salvar').onclick=async function(){ var u=await sb.from('perfis').update({ ativo:l.querySelector('.ativo').checked, papel:l.querySelector('.papel').value }).eq('id',l.getAttribute('data-id')); aviso(u.error?'Não foi possível salvar.':'Salvo.'); };
+  [].forEach.call(el.querySelectorAll('.linha'),function(l){ var pp=l.querySelector('.papel'), og=l.querySelector('.orgs-ac'); pp.onchange=function(){ og.style.display=precisaOrgs(pp.value)?'':'none'; };
+    l.querySelector('.salvar').onclick=async function(){ var papel=pp.value, orgs=precisaOrgs(papel)?orgsMarcadas(l,'org'):[];
+      if(precisaOrgs(papel)&&!orgs.length){ aviso('Marque ao menos uma organização para esta pessoa.'); return; }
+      var u=await sb.from('perfis').update({ ativo:l.querySelector('.ativo').checked, papel:papel, organizacoes:orgs }).eq('id',l.getAttribute('data-id'));
+      aviso(u.error?(/organizacoes/.test(u.error.message||'')?'Falta rodar o arquivo supabase/organizacoes.sql no Supabase.':'Não foi possível salvar.'):'Salvo.'); };
     var ex=l.querySelector('.excluir'); if(ex) ex.onclick=async function(){
       var nome=(l.querySelector('.nome b')||{}).textContent||'esta pessoa';
       if(!window.confirm('Excluir de vez o acesso de '+nome+'?\n\nA conta some e não tem volta. Para voltar a ter acesso, será preciso criar um acesso novo.\n\nPara só bloquear por um tempo, use Cancelar e desmarque "Liberado".')) return;

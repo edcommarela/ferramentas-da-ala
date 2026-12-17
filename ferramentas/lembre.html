@@ -567,10 +567,40 @@ const LS = {
   ocultarMA: "lembrados_ocultar_ma",
   ocultarMN: "lembrados_ocultar_mn"
 };
+/* ---- Acesso por organização (presidências e secretarias): o shell grava as organizações liberadas em sessionStorage.fta_orgs ---- */
+const ORGS_LIM = (function(){ try{ const v = sessionStorage.getItem('fta_orgs'); const a = v ? JSON.parse(v) : null; return Array.isArray(a) ? a : null; }catch(e){ return null; } })();
+const _temOrg = et => Array.isArray(et) && et.some(ch => ORGS_LIM.includes(ch));
+const _pessoaVisivel = p => _temOrg(Array.isArray(p.etiquetas) ? p.etiquetas : (p.organizacao ? [p.organizacao] : []));
 function loadJSON(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
 function saveJSON(key, value){
   try{ localStorage.setItem(key, JSON.stringify(value)); return { ok:true }; }
   catch(e){ const cheio = e && (e.name==='QuotaExceededError'||e.code===22||e.code===1014); return { ok:false, quotaExcedida: !!cheio, erro:e }; }
+}
+
+if(ORGS_LIM){
+  const _load0 = loadJSON, _save0 = saveJSON;
+  const _raw = (key) => { try{ const v = localStorage.getItem(key); const a = v ? JSON.parse(v) : []; return Array.isArray(a) ? a : []; }catch(e){ return []; } };
+  loadJSON = function(key, fallback){
+    const v = _load0(key, fallback);
+    if(key === LS.ausentesCadastro && Array.isArray(v)) return v.filter(_pessoaVisivel);
+    if(key === LS.historico && Array.isArray(v)) return v.map(d => { const c = Object.assign({}, d);
+      if(Array.isArray(d.ausentes)) c.ausentes = d.ausentes.filter(a => _temOrg(a.etiquetas));
+      if(d.ausentesResumo){ const r = {}; let t = 0; Object.keys(d.ausentesResumo).forEach(k => { if(ORGS_LIM.includes(k)){ r[k] = d.ausentesResumo[k]; t += parseFloat(d.ausentesResumo[k]) || 0; } }); r.Total = t; c.ausentesResumo = r; }
+      delete c.quantidadePresentes; delete c.quantidadeVisitantes; return c; });
+    return v;
+  };
+  saveJSON = function(key, value){
+    if(key === LS.ausentesCadastro && Array.isArray(value)) return _save0(key, value.concat(_raw(key).filter(p => !_pessoaVisivel(p))));
+    if(key === LS.historico && Array.isArray(value)){
+      const antes = {}; _raw(key).forEach(d => { antes[d.data] = d; }); const vistos = new Set(), out = [];
+      value.forEach(n => { vistos.add(n.data); const o = antes[n.data]; if(!o){ out.push(n); return; }
+        const m = Object.assign({}, o); if(Array.isArray(o.ausentes) || Array.isArray(n.ausentes)) m.ausentes = (o.ausentes || []).filter(a => !_temOrg(a.etiquetas)).concat((n.ausentes || []).filter(a => _temOrg(a.etiquetas))); out.push(m); });
+      Object.keys(antes).forEach(dt => { if(vistos.has(dt)) return; const o = antes[dt], m = Object.assign({}, o); if(Array.isArray(o.ausentes)) m.ausentes = o.ausentes.filter(a => !_temOrg(a.etiquetas));
+        if((m.ausentes && m.ausentes.length) || o.ausentesResumo || o.quantidadePresentes || o.quantidadeVisitantes) out.push(m); });
+      return _save0(key, out);
+    }
+    return _save0(key, value);
+  };
 }
 function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function setStatus(msg){
@@ -2935,6 +2965,13 @@ async function mostrarPreviaFixa(blob, nomeArq){
   $('barraIdentRod').appendChild($('btnSalvarFormulario'));
   $('barraIdentRod').appendChild($('btnLimpar'));
   document.body.classList.add('v-menu');
+  if(typeof ORGS_LIM !== 'undefined' && ORGS_LIM){
+    ['quantidadePresentes','quantidadeAusentes','quantidadeVisitantes'].forEach(id => { const e = $(id); if(e && e.parentElement) e.parentElement.style.display = 'none'; });
+    ['btnExcel','btnImportarPlanilha','cadTipoVisitante'].forEach(id => { const e = $(id); if(e) e.style.display = 'none'; });
+    document.querySelectorAll('details.grupos-gerenciar').forEach(d => { const sm = d.querySelector('summary'); if(sm && /Gerenciar grupos/.test(sm.textContent)) d.style.display = 'none'; });
+    const info = document.createElement('p'); info.className = 'hint-small'; info.style.margin = '6px 0 0';
+    info.textContent = 'Acesso limitado às organizações liberadas para você.'; const b = $('barraVista'); if(b) b.appendChild(info);
+  }
 
   /* ---------- dados ---------- */
   function registros(){
@@ -3034,7 +3071,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       const pct = (mp!=null && ma!=null && (mp+ma)>0) ? ma/(mp+ma)*100 : null;
       const sub = periodoTxt(h)+' · média: '+f1(mp)+' presentes, '+f1(ma)+' ausentes, '+f1(mv)+' visitantes'+(pct!=null?' ('+f1(pct)+'% de ausentes)':'');
       return { svg: graficoPaineis('Frequência semanal', sub, h.map(d => dm(d.data)), [
-        { nome:'Presentes', cor:SEQ[0], valores:pres }, { nome:'Ausentes', cor:SEQ[1], valores:aus }, { nome:'Visitantes', cor:SEQ[2], valores:vis } ]), n:h.length };
+        { nome:'Presentes', cor:SEQ[0], valores:pres }, { nome:'Ausentes', cor:SEQ[1], valores:aus }, { nome:'Visitantes', cor:SEQ[2], valores:vis } ].filter(x => !(typeof ORGS_LIM !== 'undefined' && ORGS_LIM) || x.nome==='Ausentes')), n:h.length };
     }
     if(tipo==='grupos'){
       const hs = h.filter(d => d.ausentesResumo || (Array.isArray(d.ausentes) && d.ausentes.length));
