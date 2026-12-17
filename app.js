@@ -308,7 +308,7 @@ function desenhar(){ tirarAbertura();
     var bi=document.getElementById('cfgInstalar'); if(bi) bi.onclick=instalarApp;
     var ba=document.getElementById('cfgAtualizar'); if(ba) ba.onclick=atualizarApp;
     var bp=document.getElementById('cfgPin'); if(bp) bp.onclick=async function(){ if(await criarPinTela('trocar')){ var m=document.getElementById('blqMsg'); if(m) m.textContent='PIN alterado.'; desenhar(); } };
-    var bbio=document.getElementById('cfgBio'); if(bbio) bbio.onclick=async function(){ var m=document.getElementById('blqMsg'); if(lsGet(bk('bio'))){ lsDel(bk('bio')); desenhar(); } else if(await bioCadastrar()){ desenhar(); } else if(m) m.textContent='Não foi possível ativar a biometria neste aparelho.'; };
+    var bbio=document.getElementById('cfgBio'); if(bbio) bbio.onclick=async function(){ var m=document.getElementById('blqMsg'); if(lsGet(bk('bio'))){ lsDel(bk('bio')); lsSet(bk('bionao'),'1'); desenhar(); } else if(await bioCadastrar()){ desenhar(); } else if(m) m.textContent='Não foi possível ativar a biometria neste aparelho.'; };
     var fa=document.getElementById('formAla');
     if(fa) fa.onsubmit=async function(ev){ ev.preventDefault(); var m=document.getElementById('alaMsg');
       CFGALA.ala=document.getElementById('cfgAla').value.trim(); CFGALA.estaca=document.getElementById('cfgEstaca').value.trim(); gravarCfgLocal();
@@ -538,6 +538,15 @@ async function bioVerificar(){
 function fecharBloq(){ var d=document.getElementById('bloqueio'); if(d) d.remove(); }
 function overlayBloq(html){ tirarAbertura(); fecharBloq(); var d=document.createElement('div'); d.className='bloqueio'; d.id='bloqueio'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.innerHTML='<div class="marca" style="font-size:26px">FERRAMENTAS<br>DA ALA</div>'+html; document.body.appendChild(d); return d; }
 function campoPin(id,rot){ return '<label class="bq-campo">'+rot+'<input type="password" id="'+id+'" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>'; }
+/* Oferece a biometria uma vez (se disponivel, ainda nao ativada e nao recusada). Resolve true ao ativar. */
+function ofertaBio(texto){
+  return new Promise(function(res){
+    if(!bioDisponivel()||lsGet(bk('bio'))||lsGet(bk('bionao'))){ res(false); return; }
+    var dd=overlayBloq('<p class="nota">'+(texto||'Deseja entrar também com a biometria (digital ou rosto) deste aparelho?')+'</p><div class="erro" id="bqMsg" role="status"></div><div class="acoes" style="justify-content:center"><button class="btn" id="bqSim">Ativar biometria</button><button class="btn claro" id="bqNao">Agora não</button></div>');
+    dd.querySelector('#bqNao').onclick=function(){ lsSet(bk('bionao'),'1'); fecharBloq(); res(false); };
+    dd.querySelector('#bqSim').onclick=async function(){ if(await bioCadastrar()){ lsDel(bk('bionao')); fecharBloq(); res(true); } else dd.querySelector('#bqMsg').textContent='Não foi possível ativar agora. Você pode tentar depois em Configurações.'; };
+  });
+}
 /* Pede o PIN (ou biometria). Resolve true ao liberar, false se a pessoa saiu da conta. */
 function pedirDesbloqueio(){
   return new Promise(function(res){
@@ -567,12 +576,7 @@ function criarPinTela(modo){
     var troca=(modo==='trocar');
     var d=overlayBloq('<p class="nota">'+(troca?'Troque o PIN deste aparelho.':'Crie um PIN de 4 a 6 números. Ele será pedido sempre que você abrir o app neste aparelho.')+'</p>'+(troca?campoPin('bqAtual','PIN atual'):'')+campoPin('bqNovo','Novo PIN')+campoPin('bqRep','Repita o novo PIN')+'<div class="erro" id="bqMsg" role="status"></div><div class="acoes" style="justify-content:center"><button class="btn" id="bqOk">Salvar PIN</button>'+(troca?'<button class="btn claro" id="bqCancel">Cancelar</button>':'')+'</div>');
     var msg=d.querySelector('#bqMsg');
-    async function oferecerBio(){
-      if(!bioDisponivel()||lsGet(bk('bio'))){ fecharBloq(); res(true); return; }
-      var dd=overlayBloq('<p class="nota">PIN salvo. Deseja entrar também com a biometria (digital ou rosto) deste aparelho?</p><div class="erro" id="bqMsg" role="status"></div><div class="acoes" style="justify-content:center"><button class="btn" id="bqSim">Ativar biometria</button><button class="btn claro" id="bqNao">Agora não</button></div>');
-      dd.querySelector('#bqNao').onclick=function(){ fecharBloq(); res(true); };
-      dd.querySelector('#bqSim').onclick=async function(){ if(await bioCadastrar()){ fecharBloq(); res(true); } else dd.querySelector('#bqMsg').textContent='Não foi possível ativar. Você pode tentar depois em Configurações.'; };
-    }
+    async function oferecerBio(){ await ofertaBio('PIN salvo. Deseja entrar também com a biometria (digital ou rosto) deste aparelho?'); fecharBloq(); res(true); }
     d.querySelector('#bqOk').onclick=async function(){
       var n=d.querySelector('#bqNovo').value.trim(), r=d.querySelector('#bqRep').value.trim();
       if(troca&&!(await conferePin(d.querySelector('#bqAtual').value.trim()))){ msg.textContent='O PIN atual está incorreto.'; return; }
@@ -587,7 +591,9 @@ function criarPinTela(modo){
 async function exigirBloqueio(){
   if(DEMO||!U||!cryptoOk()) return true;
   if(!temPin()){ await criarPinTela('novo'); return true; }
-  return await pedirDesbloqueio();
+  var ok=await pedirDesbloqueio();
+  if(ok) await ofertaBio('Deseja entrar também com a biometria (digital ou rosto) deste aparelho? Assim você não precisa digitar o PIN.');
+  return ok;
 }
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){ saiuEm=Date.now(); return; }
