@@ -31,6 +31,23 @@ Deno.serve(async (req) => {
 
     // 3) Valida os dados.
     const b = await req.json().catch(() => ({}));
+
+    // Excluir um acesso de vez (não tem volta).
+    if (b.acao === 'excluir') {
+      const id = String(b.id || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return resp(400, { erro: 'Pessoa inválida.' });
+      if (id === quem.user.id) return resp(400, { erro: 'Você não pode excluir o seu próprio acesso.' });
+      const { data: alvo } = await admin.from('perfis').select('papel,ativo').eq('id', id).maybeSingle();
+      if (alvo?.papel === 'bispado' && alvo?.ativo) {
+        const { count } = await admin.from('perfis').select('id', { count: 'exact', head: true }).eq('papel', 'bispado').eq('ativo', true);
+        if ((count ?? 0) <= 1) return resp(400, { erro: 'Não é possível excluir o único Bispado ativo.' });
+      }
+      const { error: eDel } = await admin.auth.admin.deleteUser(id);
+      if (eDel) return resp(500, { erro: 'Não foi possível excluir a conta.' });
+      await admin.from('perfis').delete().eq('id', id);
+      await admin.from('auditoria').insert({ usuario: quem.user.id, app: null, acao: 'excluiu acesso' });
+      return resp(200, { ok: true });
+    }
     const nome = String(b.nome || '').trim().slice(0, 80);
     const email = String(b.email || '').trim().toLowerCase();
     const papel = String(b.papel || '').trim();

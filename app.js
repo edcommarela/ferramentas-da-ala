@@ -397,9 +397,17 @@ async function carregarAcessos(){
     return '<div class="linha" data-id="'+esc(p.id)+'"><div class="nome"><b>'+esc(p.nome||p.email)+(self?' (você)':'')+'</b><span>'+esc(p.email)+'</span></div>'+
       '<label class="ck"><input type="checkbox" class="ativo" '+(p.ativo?'checked':'')+(self?' disabled':'')+'> Liberado</label>'+
       '<select class="papel" aria-label="Perfil de '+esc(p.nome||p.email)+'"'+(self?' disabled':'')+'>'+PAPEIS_ORD.map(function(k){ return '<option value="'+k+'"'+(p.papel===k?' selected':'')+'>'+esc(PAPEIS[k])+'</option>'; }).join('')+'</select>'+
-      '<button class="btn claro salvar"'+(self?' disabled':'')+'>Salvar</button></div>';
+      '<button class="btn claro salvar"'+(self?' disabled':'')+'>Salvar</button>'+
+      (self?'':'<button class="btn claro excluir" title="Excluir este acesso de vez" style="border-color:var(--danger);color:var(--danger)">Excluir</button>')+'</div>';
   }).join('');
-  [].forEach.call(el.querySelectorAll('.linha'),function(l){ l.querySelector('.salvar').onclick=async function(){ var u=await sb.from('perfis').update({ ativo:l.querySelector('.ativo').checked, papel:l.querySelector('.papel').value }).eq('id',l.getAttribute('data-id')); aviso(u.error?'Não foi possível salvar.':'Salvo.'); }; });
+  [].forEach.call(el.querySelectorAll('.linha'),function(l){ l.querySelector('.salvar').onclick=async function(){ var u=await sb.from('perfis').update({ ativo:l.querySelector('.ativo').checked, papel:l.querySelector('.papel').value }).eq('id',l.getAttribute('data-id')); aviso(u.error?'Não foi possível salvar.':'Salvo.'); };
+    var ex=l.querySelector('.excluir'); if(ex) ex.onclick=async function(){
+      var nome=(l.querySelector('.nome b')||{}).textContent||'esta pessoa';
+      if(!window.confirm('Excluir de vez o acesso de '+nome+'?\n\nA conta some e não tem volta. Para voltar a ter acesso, será preciso criar um acesso novo.\n\nPara só bloquear por um tempo, use Cancelar e desmarque "Liberado".')) return;
+      ex.disabled=true; var r2=await sb.functions.invoke('criar-acesso',{ body:{ acao:'excluir', id:l.getAttribute('data-id') } });
+      if(r2.error){ ex.disabled=false; var msg='Não foi possível excluir.'; try{ if(r2.error.context&&r2.error.context.status===404) msg='A função ainda não foi ativada no Supabase.'; else if(r2.error.context){ var j=await r2.error.context.json(); if(j&&j.erro) msg=j.erro; } }catch(e){} aviso(msg); return; }
+      aviso('Acesso excluído.'); carregarAcessos();
+    }; });
 }
 function slugPerfil(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40); }
 function quadroAcessos(){

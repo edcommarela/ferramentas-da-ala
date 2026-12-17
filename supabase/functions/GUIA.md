@@ -16,3 +16,9 @@ Não precisa digitar nenhuma chave: o Supabase já entrega as chaves do projeto 
 2. Procure a linha `email, password: senha, email_confirm: true, user_metadata: { nome },`
 3. Troque `user_metadata: { nome },` por `user_metadata: { nome, trocar_senha: true },`
 4. Clique em **Deploy updates**.
+
+## Atualização: excluir acesso pelo site
+Para o botão **Excluir** em Acessos funcionar, substitua TODO o código da função `criar-acesso`:
+1. Edge Functions > `criar-acesso` > **Code**.
+2. Clique dentro do editor, Ctrl+A (seleciona tudo) e cole o conteúdo de `supabase/functions/criar-acesso/index.ts`.
+3. Clique em **Deploy updates**.
