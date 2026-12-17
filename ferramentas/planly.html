@@ -615,7 +615,7 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
         <div id="w5Lista"></div>
         <button type="button" class="add-btn" id="addAcao">+ Adicionar ação</button>
       </div>
-      <div class="actions" id="addPart" style="gap:10px"><button type="button" class="add-btn" id="addPessoa">+ Adicionar responsável</button><button type="button" class="add-btn" id="addGrupo">+ Adicionar grupo de responsáveis</button></div>
+      <div class="actions" id="addPart" style="gap:10px"><button type="button" class="add-btn" id="addPessoa">+ Adicionar responsável</button><button type="button" class="add-btn" id="addGrupo">+ Adicionar grupo de responsáveis</button><button type="button" class="add-btn" id="autoInt" hidden style="border-style:solid;background:var(--navy);color:#fff">✨ Definir automaticamente</button></div>
     </div>
   </section>
 
@@ -942,6 +942,28 @@ function gerarRodizio(){
   const out=datas.map((t,i)=>{const p=part[i%part.length];return {atividade:(p.atividade||'').trim(),hora:horario(p),etiqueta:(p.etiqueta||'').trim(),etqCor:p.etqCor||CORES_ETQ[0],s:t,e:null,nome:nomeDe(p),obs:notaDe(p),pid:p.id,grupo:p.tipo==='grupo',membros:p.tipo==='grupo'?p.membros.slice():[],obsPura:p.obs||''}});
   return {datas:out,cortado};
 }
+/* ---------- Noites de Integração: definir automaticamente ---------- */
+const ORGS_INT=['Primária','Moças','Sociedade de Socorro','Rapazes','Quórum de Élderes'];
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return Date.UTC(y,mes-1,dia)}
+function feriadosBR(y){
+  const fx=[[1,1,'Confraternização Universal'],[4,21,'Tiradentes'],[5,1,'Dia do Trabalho'],[9,7,'Independência'],[10,12,'N. Sra. Aparecida'],[11,2,'Finados'],[11,15,'Proclamação da República'],[11,20,'Consciência Negra'],[12,25,'Natal']];
+  const out=fx.map(([m,d,n])=>({t:Date.UTC(y,m-1,d),n}));out.push({t:pascoa(y)-2*DAY,n:'Sexta-feira Santa'});return out;
+}
+function autoIntegracao(){
+  const hoje=new Date();let ano=hoje.getFullYear();if(hoje.getMonth()>=10)ano++;
+  const temDados=estado.itens.some(i=>(i.nome||'').trim());
+  if(temDados&&!window.confirm('Definir automaticamente vai substituir a lista de responsáveis e as datas atuais por: '+ORGS_INT.join(', ')+', todas as sextas de '+ano+'. Continuar?'))return;
+  let t=Date.UTC(ano,0,1);while(new Date(t).getUTCDay()!==5)t+=DAY;
+  const fim=Date.UTC(ano,11,31);
+  const fer=feriadosBR(ano).filter(f=>new Date(f.t).getUTCDay()===5);
+  const iso=t=>new Date(t).toISOString().slice(0,10);
+  estado.itens=ORGS_INT.map(n=>{const it=novoItem('pessoa');it.nome=n;return it});
+  Object.assign(estado.rod,{tarefa:'Noite de integração',inicio:iso(t),ate:iso(fim),rec:'semanal',intervalo:'1',dias:[5],qtd:'',pular:fer.map(f=>iso(f.t))});
+  estado.titulo='Noites de Integração '+ano;estado.orient='land';
+  renderForm();alterou();
+  setStatus('Pronto: '+ORGS_INT.join(' → ')+' se revezam todas as sextas de '+ano+'.'+(fer.length?' Sextas puladas por feriado: '+fer.map(f=>fmtBR(iso(f.t))+' ('+f.n+')').join(', ')+'. Confira e acrescente conferências na lista de datas sem designação.':' Acrescente conferências na lista de datas sem designação.'));
+}
+$('autoInt').onclick=autoIntegracao;
 function salvarRascunho(){saveJSON(LS.rascunho,estado)}
 
 /* ---------- memória de nomes (autocompletar) ---------- */
@@ -959,7 +981,7 @@ function aplicarModelo(){
   document.querySelectorAll('input[name=modelo]').forEach(r=>{r.checked=r.value===estado.modelo;r.closest('.radio-opt').classList.toggle('checked',r.checked)});
   {const ch=document.querySelector('input[name=modelo]:checked');if(ch&&$('tipoAtual'))$('tipoAtual').textContent=ch.nextElementSibling.firstChild.textContent}
   const st=$('stageAreasHead').closest('.stage');st.classList.toggle('desab',!lim);$('areasDesab').hidden=lim;$('areasConta').hidden=!lim;
-  $('addPessoa').hidden=lim;$('addGrupo').hidden=!lim;
+  $('addPessoa').hidden=lim;$('addGrupo').hidden=!lim;$('autoInt').hidden=estado.modelo!=='integracao';
   $('dicaParticipantes').textContent=lim?'Cada linha é um grupo de responsáveis. Os grupos se revezam a cada semana, na ordem da lista, e cada integrante recebe uma área na Etapa III.'
     :estado.modelo==='atividades'?'Cada linha é uma atividade com o seu responsável, horário e etiqueta. As linhas se revezam nas datas, na ordem da lista.'
     :'Cada linha é um responsável (pessoa ou família). O primeiro da lista começa na data inicial; depois segue a ordem e recomeça do início.';
@@ -984,6 +1006,7 @@ function trocarModelo(m){
   if(!estado.rod.tarefa||Object.values(tarefas).includes(estado.rod.tarefa))estado.rod.tarefa=tarefas[m];
   const eraSalvo=!!estado.id;if(eraSalvo)estado.id=null;
   estado.modelo=m;renderForm();alterou();renderSalvos();
+  if(m==='integracao'&&!estado.itens.some(i=>(i.nome||'').trim()))autoIntegracao();
   if(eraSalvo)setStatus('Este agora é um novo cronograma de '+(TIPOS.find(t=>t[0]===m)||['',''])[1]+'. O cronograma salvo anteriormente continua na lista.');
 }
 document.querySelectorAll('input[name=modelo]').forEach(r=>r.addEventListener('change',()=>trocarModelo(r.value)));
@@ -1533,8 +1556,8 @@ function montarSimples(body,r,h,land){
   let sub=1;while(sub<4&&blocoH/Math.ceil(maior/sub)<30&&blocoW/(sub+1)>=170)sub++;
   const porCol=Math.ceil(maior/sub);
   const rowH=Math.max(19,Math.min(68,blocoH/porCol));
-  const big=Math.max(15,Math.min(gc>=3||sub>1?28:38,rowH*.55));
-  const fs=Math.max(10,Math.min(gc>=4?12.5:gc>=3||sub>1?14:17,rowH*.27));
+  const big=Math.max(15,Math.min(gc>=3||sub>1?32:38,rowH*.55));
+  const fs=Math.max(10,Math.min(gc>=4?15:gc>=3||sub>1?15:17,rowH*.3));
   const qFs=Math.max(14,Math.min(20,blocoW/14));
   const grid=document.createElement('div');grid.className='q-grid';
   grid.style.gridTemplateColumns=`repeat(${gc},minmax(0,1fr))`;
@@ -1695,7 +1718,7 @@ const usaFolhaGrupos=()=>estado.modelo==='limpeza'&&modoTabela()&&estado.areas.f
 const corTxt=c=>{const m=/^#?([0-9a-f]{6})/i.exec(c||'');if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#222':'#fff'};
 function montarFolhasLimpeza(r){
   const gs=validos().filter(p=>r.some(x=>x.pid===p.id));
-  const tris=agruparTrimestres(r);const pares=[];for(let i=0;i<gs.length;i+=2)pares.push(gs.slice(i,i+2));
+  const tris=[{k:null,itens:r}];const pares=[];for(let i=0;i<gs.length;i+=2)pares.push(gs.slice(i,i+2));
   const itens=[];tris.forEach(t=>pares.forEach(p=>itens.push({t,p})));
   const mapa=estado.areas.mapa!==false;const tot=itens.length+(mapa?1:0);const out=[];let n=0;
   try{
@@ -1734,31 +1757,32 @@ function montarMapa(body,h,w){
   <div class="t-leg" style="margin-top:10px">${L.map((a,k)=>`<span><span class="t-chip" style="width:${estado.papel==='a3'?24:20}px;height:${estado.papel==='a3'?24:20}px;font-size:${estado.papel==='a3'?13:11}px;background:${a.cor};color:${corTxt(a.cor)};border-radius:3px;box-shadow:inset 0 0 0 1px #0003">${k+1}</span>${esc(a.nome||'Área '+(k+1))}</span>`).join('')}</div>`;
 }
 function montarGrupos2(body,r,gs,h,w){
-  const L=estado.areas.lista,A=estado.papel==='a3'?1.45:1,n=Math.max(1,r.length);
+  const L=estado.areas.lista,A=estado.papel==='a3'?1.45:1;const rDe=g=>r.filter(x=>x.pid===g.id);const n=Math.max(1,...gs.map(g=>rDe(g).length));
   const ids=validos().map(x=>x.id);const corG=p=>CORES[Math.max(0,ids.indexOf(p.id))%CORES.length];
   const memDe=g=>g.tipo==='grupo'&&g.membros.length?g.membros:[nomeDe(g)];
   const legH=(Math.ceil(L.length/3)*24+14)*A,gap=16*A;
   const blockH=(h-legH-gap*(gs.length-1))/Math.max(1,gs.length);
   const maxMem=Math.max(1,...gs.map(g=>memDe(g).length));
+  const nomesLongos=gs.some(g=>memDe(g).some(m=>m.length>26));
   let nomeW=Math.round(Math.min(w*.42,Math.max(190*A,0)));
   const colW0=(w-nomeW)/n;
   const dfs=Math.max(8,Math.min(12.5*A,colW0*.4)),dateH=Math.round(dfs*7.6+12);
-  const rowH=Math.max(15,Math.min(34*A,(blockH-dateH-4)/maxMem));
-  const fs=Math.max(11,Math.min(17*A,rowH*.62));
+  const rowH=Math.max(nomesLongos?30*A:15,Math.min(nomesLongos?40*A:34*A,(blockH-dateH-4)/maxMem));
+  const fs=nomesLongos?Math.max(9.5,Math.min(12*A,rowH*.36)):Math.max(11,Math.min(17*A,rowH*.62));
   const cv=larguraNomes.c||(larguraNomes.c=document.createElement('canvas').getContext('2d'));cv.font=`700 ${fs}px Inter, Arial, sans-serif`;
   let mw=0;gs.forEach(g=>memDe(g).forEach(m=>mw=Math.max(mw,cv.measureText(m).width)));
   cv.font=`700 ${fs*1.1}px Inter, Arial, sans-serif`;gs.forEach(g=>mw=Math.max(mw,cv.measureText(nomeDe(g)).width+fs*2));
-  nomeW=Math.round(Math.max(150*A,Math.min(w*.46,mw+34)));
-  const colW=(w-nomeW)/n,chip=Math.max(9,Math.min(28*A,rowH-3,colW-4));
+  nomeW=nomesLongos?Math.round(Math.min(w*.36,Math.max(210*A,w*.3))):Math.round(Math.max(150*A,Math.min(w*.46,mw+34)));
+  const colW=(w-nomeW)/n,chip=Math.max(9,Math.min(nomesLongos?20*A:28*A,rowH-3,colW-4));
   const blocos=gs.map(g=>{
     const k0=gs.indexOf(g),num=validos().indexOf(g)+1,cg=corG(g);
-    const cab=`<tr class="t-bh" style="height:${dateH}px"><td class="t-nome" style="font-size:${fs*1.1}px;vertical-align:middle"><span class="t-gq" style="width:${fs*1.3}px;height:${fs*1.3}px;font-size:${fs*.8}px;background:${cg};margin-right:8px;vertical-align:-3px">${num}</span>${esc(nomeDe(g))}</td>${r.map(x=>{const [a,z]=semanaDe(x.s);return `<td style="${x.pid===g.id?`background:${cg}22;`:''}vertical-align:middle"><span class="t-rot" style="font-size:${dfs}px">${fmtNum(a)} a ${fmtNum(z)}</span></td>`}).join('')}</tr>`;
-    const linhas=memDe(g).map((m,k)=>`<tr style="height:${rowH}px"><td class="t-nome" style="font-size:${fs}px;font-weight:700;padding-left:6px">${esc(m)}</td>${r.map(x=>{
-      if(x.pid!==g.id)return '<td></td>';const ai=x.areaDe[k];
-      const bg=`background:${cg}22`;
+    const cab=`<tr class="t-bh" style="height:${dateH}px"><td class="t-nome" style="font-size:${fs*1.1}px;vertical-align:middle"><span class="t-gq" style="width:${fs*1.3}px;height:${fs*1.3}px;font-size:${fs*.8}px;background:${cg};margin-right:8px;vertical-align:-3px">${num}</span>${esc(nomeDe(g))}</td>${rDe(g).map((x,xi)=>{const [a,z]=semanaDe(x.s);return `<td style="${xi%2?`background:${cg}18;`:''}vertical-align:middle"><span class="t-rot" style="font-size:${dfs}px">${fmtNum(a)} a ${fmtNum(z)}</span></td>`}).join('')}</tr>`;
+    const linhas=memDe(g).map((m,k)=>`<tr style="height:${rowH}px"><td class="t-nome" style="font-size:${fs}px;font-weight:700;padding-left:6px;${nomesLongos?'white-space:normal;line-height:1.2;':''}">${esc(m)}</td>${rDe(g).map((x,xi)=>{
+      const ai=x.areaDe[k];
+      const bg=xi%2?`background:${cg}18`:'';
       if(ai<0||!L[ai])return `<td style="${bg}"></td>`;
       return `<td style="${bg}"><span class="t-chip" style="width:${chip}px;height:${chip}px;font-size:${chip*.62}px;background:${L[ai].cor};color:${corTxt(L[ai].cor)};border-radius:3px;box-shadow:inset 0 0 0 1px #0003">${ai+1}</span></td>`}).join('')}</tr>`).join('');
-    return `<table class="t-tab" style="width:100%"><colgroup><col style="width:${nomeW}px">${'<col>'.repeat(n)}</colgroup><tbody>${cab}${linhas}</tbody></table>`;
+    return `<table class="t-tab" style="width:${nomeW+colW*rDe(g).length}px;table-layout:fixed"><colgroup><col style="width:${nomeW}px">${`<col style="width:${colW}px">`.repeat(rDe(g).length)}</colgroup><tbody>${cab}${linhas}</tbody></table>`;
   });
   body.innerHTML=blocos.join(`<div style="height:${gap}px"></div>`)+`<div class="t-leg" style="margin-top:${10*A}px">${L.map((a,i)=>`<span><span class="t-chip" style="width:${20*A}px;height:${20*A}px;font-size:${11*A}px;background:${a.cor};color:${corTxt(a.cor)};border-radius:3px;box-shadow:inset 0 0 0 1px #0003">${i+1}</span>${esc(a.nome||'Área '+(i+1))}</span>`).join('')}</div>`;
 }
