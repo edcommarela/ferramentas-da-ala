@@ -10,3 +10,9 @@
 7. No site, entre como Bispado, abra **Acessos** e use **Novo acesso**.
 
 Não precisa digitar nenhuma chave: o Supabase já entrega as chaves do projeto para a função.
+
+## Atualizar a função já criada (troca obrigatória da senha no primeiro acesso)
+1. Supabase > Edge Functions > `criar-acesso` > aba **Code**.
+2. Procure a linha `email, password: senha, email_confirm: true, user_metadata: { nome },`
+3. Troque `user_metadata: { nome },` por `user_metadata: { nome, trocar_senha: true },`
+4. Clique em **Deploy updates**.

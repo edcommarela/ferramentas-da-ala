@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
 
     // 4) Cria a conta já confirmada. O gatilho do banco cria a linha em "perfis".
     const { data: novo, error: eNovo } = await admin.auth.admin.createUser({
-      email, password: senha, email_confirm: true, user_metadata: { nome },
+      email, password: senha, email_confirm: true, user_metadata: { nome, trocar_senha: true },
     });
     if (eNovo || !novo?.user) {
       const jaExiste = /already|registered|exists/i.test(eNovo?.message || '');

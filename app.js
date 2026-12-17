@@ -163,7 +163,7 @@ function telaEntrada(modo,msg){
     Object.keys(PAPEIS).forEach(function(p){ h+='<button class="btn claro" data-demo="'+p+'">Entrar como '+esc(CHIP[p])+'</button>'; });
     h+='</div></div>';
   } else if(modo==='nova'){
-    h='<div class="entrar"><form id="fNova"><h1>NOVA SENHA</h1><p>Escolha uma nova senha para a sua conta.</p><label>Nova senha<input id="sn1" type="password" autocomplete="new-password" minlength="8" required></label><div class="erro" id="err"></div><button class="btn" type="submit">Salvar senha</button></form></div>';
+    h='<div class="entrar"><form id="fNova"><h1>NOVA SENHA</h1><p>Escolha uma senha só sua, com pelo menos 8 caracteres. A senha provisória deixa de valer.</p><label>Nova senha<input id="sn1" type="password" autocomplete="new-password" minlength="8" required></label><div class="erro" id="err"></div><button class="btn" type="submit">Salvar senha</button></form></div>';
   } else if(modo==='esqueci'){
     h='<div class="entrar"><form id="fEsq"><h1>RECUPERAR SENHA</h1><p>Enviaremos um link para o seu e-mail.</p><label>E-mail<input id="em" type="email" autocomplete="username" required></label><div class="erro" id="err">'+esc(msg||'')+'</div><button class="btn" type="submit">Enviar link</button><button class="link" type="button" id="voltar">Voltar</button></form></div>';
   } else {
@@ -179,7 +179,7 @@ function telaEntrada(modo,msg){
   if($('voltar')) $('voltar').onclick=function(){ telaEntrada('entrar'); };
   if($('fEnt')) $('fEnt').onsubmit=async function(ev){ ev.preventDefault(); $('err').textContent=''; var r=await sb.auth.signInWithPassword({ email:$('em').value.trim(), password:$('pw').value }); if(r.error){ $('err').textContent='E-mail ou senha incorretos.'; } };
   if($('fEsq')) $('fEsq').onsubmit=async function(ev){ ev.preventDefault(); var r=await sb.auth.resetPasswordForEmail($('em').value.trim(),{ redirectTo: location.href.split('#')[0].split('?')[0] }); $('err').textContent = r.error ? 'Não foi possível enviar agora.' : 'Se o e-mail existir, o link foi enviado.'; };
-  if($('fNova')) $('fNova').onsubmit=async function(ev){ ev.preventDefault(); var r=await sb.auth.updateUser({ password:$('sn1').value }); if(r.error){ $('err').textContent='Use uma senha de pelo menos 8 caracteres.'; } else { aviso('Senha alterada.'); iniciarSessao(); } };
+  if($('fNova')) $('fNova').onsubmit=async function(ev){ ev.preventDefault(); var r=await sb.auth.updateUser({ password:$('sn1').value, data:{ trocar_senha:false } }); if(r.error){ $('err').textContent='Use uma senha de pelo menos 8 caracteres.'; } else { aviso('Senha alterada.'); iniciarSessao(); } };
 }
 function telaAguardando(){
   raiz.innerHTML='<div class="entrar"><div class="caixa"><h1>AGUARDANDO LIBERAÇÃO</h1><p>Seu acesso ainda não foi liberado pelo bispado. Avise o bispado e entre de novo depois.</p><button class="btn claro" id="sair">Sair</button></div></div>';
@@ -473,6 +473,7 @@ async function iniciarSessao(){
   if(DEMO){ var p=null; try{ p=sessionStorage.getItem('fta_demo'); }catch(e){} if(p){ U={ id:'demo', email:'demonstracao', nome:'Demonstração', papel:p, ativo:true }; lerCfgLocal(); desenhar(); } else telaEntrada('entrar'); return; }
   var s=await sb.auth.getSession();
   if(!s.data.session){ telaEntrada('entrar'); return; }
+  var md=(s.data.session.user&&s.data.session.user.user_metadata)||{}; if(md.trocar_senha===true){ telaEntrada('nova'); return; }
   var r=await sb.from('perfis').select('*').eq('id',s.data.session.user.id).maybeSingle();
   if(r.error||!r.data){ telaEntrada('entrar','Não foi possível carregar seu perfil.'); return; }
   if(!r.data.ativo){ U=null; telaAguardando(); return; }
