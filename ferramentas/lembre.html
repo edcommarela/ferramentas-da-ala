@@ -280,6 +280,7 @@
   body:not(.v-arq):not(.v-ident) #previaFixa{display:none!important}
   #relPainel .recolher-btn{display:none!important}
 </style>
+<style>#btnExcel,#btnImportarPlanilha,#btnImportar{display:none!important}</style>
 </head>
 <body>
 <div class="page">
@@ -525,6 +526,7 @@
 
 <script>
 window.addEventListener('error', (ev) => {
+  if(/ResizeObserver loop/i.test(ev.message||'')){ ev.stopImmediatePropagation(); return; }
   const el = document.getElementById('statusMsg');
   if(el) el.textContent = 'Erro no app: ' + (ev.message || 'desconhecido');
 });

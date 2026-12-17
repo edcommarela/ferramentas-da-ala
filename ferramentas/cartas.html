@@ -704,6 +704,7 @@
 <script src="convite-modelo.js"></script>
 <script>
 window.addEventListener('error', (ev) => {
+  if(/ResizeObserver loop/i.test(ev.message||'')){ ev.stopImmediatePropagation(); return; }
   const el = document.getElementById('statusMsg');
   if(el) el.textContent = 'Erro no app: ' + (ev.message || 'desconhecido');
 });
@@ -1994,9 +1995,9 @@ function salvarFormulario(forcarNova){
   let acao;
   if(atualizar){ hist[idx] = compactar({ ...dados, id: cartaAtualId, criadoEm: hist[idx].criadoEm || agora, salvoEm: agora }); acao = 'atualizada'; }
   else { cartaAtualId = novoId(); hist.push(compactar({ ...dados, id: cartaAtualId, criadoEm: agora, salvoEm: agora })); acao = 'salva como nova'; }
-  if(!gravarLS(LS_HIST, hist)){ setStatus('O espaço deste aparelho para cartas salvas acabou. Use “Exportar Planilha” para guardar uma cópia e exclua cartas antigas da lista.'); return; }
+  if(!gravarLS(LS_HIST, hist)){ setStatus('O espaço deste aparelho para cartas salvas acabou. O backup fica em Configurações → Planilha de dados e exclua cartas antigas da lista.'); return; }
   renderSalvas();
-  setStatus(`Carta ${acao} (${hist.length} no total). Use “Exportar Planilha” para guardar uma cópia.`);
+  setStatus(`Carta ${acao} (${hist.length} no total). O backup fica em Configurações → Planilha de dados.`);
 }
 $('btnSalvarNova').addEventListener('click', () => salvarFormulario(true));
 $('buscaSalvas').addEventListener('input', (e) => { e.stopPropagation(); renderSalvas(); });
@@ -2059,7 +2060,7 @@ $('btnExcel').addEventListener('click', async () => {
   const hist = lerHistorico();
   const b = $('btnExcel');
   if(!hist.length && !excelArmado){
-    setStatus('Nenhuma carta salva neste aparelho. Se você tem uma planilha de cópia, use “Importar Planilha” antes; exportar agora gera uma planilha vazia. Clique de novo para exportar mesmo assim.');
+    setStatus('Nenhuma carta salva neste aparelho. Se você tem uma planilha de cópia, use Configurações → Planilha de dados → Importar antes; exportar agora gera uma planilha vazia. Clique de novo para exportar mesmo assim.');
     excelArmado = setTimeout(() => { excelArmado = null; }, 6000); return;
   }
   clearTimeout(excelArmado); excelArmado = null;

@@ -269,6 +269,7 @@ function paginaConfig(){
   else { h+='<form id="formSenha" class="bloco" style="max-width:380px" autocomplete="off"><h2 style="font-size:22px">Alterar senha</h2><label>Nova senha<input type="password" id="senhaNova" autocomplete="new-password" minlength="8" required></label><label>Repita a nova senha<input type="password" id="senhaRep" autocomplete="new-password" minlength="8" required></label><div class="erro" id="senhaMsg" role="status"></div><button class="btn" type="submit" id="senhaSalvar">Salvar nova senha</button><p class="nota">Use pelo menos 8 caracteres.</p></form>'; }
   h+='</section>';
   if(!DEMO&&cryptoOk()){ h+='<section class="bloco"><h2>Bloqueio do app</h2><p class="nota">Neste aparelho, o app pede o PIN'+(bioDisponivel()?' ou a biometria':'')+' ao abrir e ao voltar a ele depois de 1 minuto fora.</p><div class="acoes"><button class="btn claro" id="cfgPin">Trocar PIN</button>'+(bioDisponivel()?'<button class="btn claro" id="cfgBio">'+(lsGet(bk('bio'))?'Desativar biometria':'Ativar biometria')+'</button>':'')+'</div><div class="erro" id="blqMsg" role="status"></div></section>'; }
+  if(U.papel==='bispado'||DEMO){ h+='<section class="bloco"><h2>Planilha de dados</h2><p class="nota">Uma única planilha com os dados de todas as ferramentas (uma aba por ferramenta). Use para guardar uma cópia ou levar os dados de outro lugar. Só o Bispado vê esta opção.</p><div class="acoes"><button class="btn claro" id="planExp">Exportar planilha</button><button class="btn claro" id="planImp">Importar planilha</button></div><fieldset style="border:0;padding:0;margin:0"><legend class="nota" style="padding:0">Ao importar:</legend><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="planModo" value="add" checked> Adicionar aos dados atuais (mantém o que já existe)</label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="radio" name="planModo" value="subst"> Substituir tudo pelo que está na planilha</label></fieldset><input type="file" id="planArq" accept=".xlsx" style="display:none"><div class="nota" id="planMsg" role="status" aria-live="polite"></div></section>'; }
   h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
   Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
   h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
@@ -307,6 +308,12 @@ function desenhar(){ tirarAbertura();
     [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(b){ b.onclick=function(){ escolherTema(b.getAttribute('data-tema')); [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(x){ x.setAttribute('aria-pressed',String(x===b)); }); }; });
     var bi=document.getElementById('cfgInstalar'); if(bi) bi.onclick=instalarApp;
     var ba=document.getElementById('cfgAtualizar'); if(ba) ba.onclick=atualizarApp;
+    var pe=document.getElementById('planExp'), pi=document.getElementById('planImp'), pa=document.getElementById('planArq'), pm=document.getElementById('planMsg');
+    function planMsg(t){ if(pm) pm.textContent=t; }
+    function planBloq(v){ if(pe) pe.disabled=v; if(pi) pi.disabled=v; }
+    if(pe) pe.onclick=async function(){ planBloq(true); try{ var r=await exportarCentral(planMsg); planMsg('Planilha gerada: '+r.nome+' ('+r.abas+' abas).'+(r.vazias.length?' Sem dados em: '+r.vazias.join(', ')+'.':'')+(r.erros.length?' Não foi possível ler: '+r.erros.join(', ')+'.':'')); }catch(e){ planMsg('Não foi possível exportar: '+(e&&e.message?e.message:e)); } planBloq(false); };
+    if(pi) pi.onclick=function(){ pa.click(); };
+    if(pa) pa.onchange=async function(){ var f=pa.files[0]; pa.value=''; if(!f) return; var modo=(document.querySelector('input[name=planModo]:checked')||{}).value||'add'; if(modo==='subst' && !window.confirm('Substituir tudo apaga os dados atuais das ferramentas que estão na planilha e coloca os da planilha no lugar. Continuar?')) return; planBloq(true); try{ var rel=await importarCentral(f,modo,planMsg); planMsg('Importação concluída. '+rel.join(' · ')); }catch(e){ planMsg('Não foi possível importar: '+(e&&e.message?e.message:e)); } planBloq(false); };
     var bp=document.getElementById('cfgPin'); if(bp) bp.onclick=async function(){ if(await criarPinTela('trocar')){ var m=document.getElementById('blqMsg'); if(m) m.textContent='PIN alterado.'; desenhar(); } };
     var bbio=document.getElementById('cfgBio'); if(bbio) bbio.onclick=async function(){ var m=document.getElementById('blqMsg'); if(lsGet(bk('bio'))){ lsDel(bk('bio')); lsSet(bk('bionao'),'1'); desenhar(); } else if(await bioCadastrar()){ desenhar(); } else if(m) m.textContent='Não foi possível ativar a biometria neste aparelho.'; };
     var fa=document.getElementById('formAla');
@@ -599,6 +606,90 @@ document.addEventListener('visibilitychange',function(){
   if(document.hidden){ saiuEm=Date.now(); return; }
   if(U&&!DEMO&&cryptoOk()&&saiuEm&&Date.now()-saiuEm>=BLQ_MIN&&temPin()&&!document.getElementById('bloqueio')){ saiuEm=0; pedirDesbloqueio(); }
 });
+/* ---------- Planilha única (Configurações, só Bispado): reaproveita a exportação e a importação de cada ferramenta ---------- */
+var ABA_PREF = { lembre:'Lembre', reuniao:'Reunião', planejamento:'Planejamento', comunicacao:'Comunicação' };
+function carregarXlsx(){
+  return new Promise(function(res,rej){
+    if(window.XLSX) return res();
+    var u=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],i=0;
+    (function t(){ var s=document.createElement('script'); s.src=u[i]; s.onload=function(){ res(); }; s.onerror=function(){ i++; if(i<u.length) t(); else rej(new Error('Não foi possível carregar a biblioteca de planilha. Verifique a internet.')); }; document.head.appendChild(s); })();
+  });
+}
+function esperarAte(cond,ms){ return new Promise(function(res){ var t0=Date.now(); (function p(){ var v=cond(); if(v) return res(v); if(Date.now()-t0>ms) return res(null); setTimeout(p,200); })(); }); }
+function ferramentaOculta(f){
+  return new Promise(function(res){
+    var fr=document.createElement('iframe'); fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1;
+    fr.style.cssText='position:fixed;left:-9999px;top:0;width:1100px;height:900px;border:0;visibility:hidden';
+    try{ sessionStorage.setItem(f.prefixo+'pin_ok','1'); sessionStorage.removeItem('fta_orgs'); }catch(e){}
+    fr.onload=function(){ setTimeout(function(){ res(fr); },1800); };
+    fr.src=f.arquivo; document.body.appendChild(fr);
+  });
+}
+function ferrCentral(){ return FERR.filter(function(f){ return f.arquivo && ABA_PREF[f.id]; }); }
+async function exportarCentral(msg){
+  await carregarXlsx();
+  var U2=XLSX.utils.book_new(), vazias=[], erros=[], n=0;
+  var lista=ferrCentral();
+  for(var i=0;i<lista.length;i++){
+    var f=lista[i]; msg('Lendo '+f.nome+'… ('+(i+1)+' de '+lista.length+')');
+    try{
+      await preparar(f);
+      var fr=await ferramentaOculta(f), w=fr.contentWindow, blob=null;
+      w.confirm=function(){ return true; }; w.alert=function(){};
+      w.salvarArquivo=function(nome,b){ blob=b; return Promise.resolve({ ok:true }); };
+      var btn=w.document.getElementById('btnExcel');
+      if(!btn){ fr.remove(); erros.push(f.nome); continue; }
+      var st0=w.document.getElementById('statusMsg'); if(st0) st0.textContent='';
+      btn.click();
+      await esperarAte(function(){ if(blob) return true; var t=st0?st0.textContent:''; return (t && !/^Gerando/i.test(t)) ? true : null; },45000);
+      if(!blob) await new Promise(function(r){ setTimeout(r,400); });
+      var buf=blob ? await new Response(blob).arrayBuffer() : null;
+      fr.remove();
+      if(!buf){ vazias.push(f.nome); continue; }
+      var wb=XLSX.read(buf,{type:'array'});
+      wb.SheetNames.forEach(function(nome){ var nm=(ABA_PREF[f.id]+' - '+nome).slice(0,31); XLSX.utils.book_append_sheet(U2,wb.Sheets[nome],nm); n++; });
+    }catch(e){ erros.push(f.nome); }
+  }
+  if(!n) throw new Error('Não há dados salvos nas ferramentas para exportar.');
+  var d=new Date(), dia=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var nome='Ferramentas da Ala - Dados '+dia+'.xlsx';
+  var out=XLSX.write(U2,{bookType:'xlsx',type:'array'});
+  var b=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=nome; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+  return { nome:nome, abas:n, vazias:vazias, erros:erros };
+}
+async function importarCentral(arquivo,modo,msg){
+  await carregarXlsx();
+  var wb=XLSX.read(await arquivo.arrayBuffer(),{type:'array'}), rel=[], algum=false;
+  var lista=ferrCentral();
+  for(var i=0;i<lista.length;i++){
+    var f=lista[i], pref=ABA_PREF[f.id]+' - ';
+    var abas=wb.SheetNames.filter(function(s){ return s.indexOf(pref)===0; });
+    if(!abas.length) continue;
+    algum=true; msg('Importando '+f.nome+'…');
+    try{
+      var wf=XLSX.utils.book_new(); abas.forEach(function(s){ XLSX.utils.book_append_sheet(wf,wb.Sheets[s],s.slice(pref.length)); });
+      var out=XLSX.write(wf,{bookType:'xlsx',type:'array'});
+      await preparar(f);
+      var fr=await ferramentaOculta(f), w=fr.contentWindow;
+      w.confirm=function(){ return true; }; w.alert=function(){};
+      if(typeof w.escolherModoImportacao==='function') w.escolherModoImportacao=function(){ return Promise.resolve(modo); };
+      if(typeof w.dialogo==='function') w.dialogo=function(c){ var bt=((c&&c.botoes)||[]).filter(function(x){ return x.valor===modo; })[0]; return Promise.resolve(bt?bt.valor:null); };
+      var inp=w.document.getElementById('inputPlanilha'), st=w.document.getElementById('statusMsg');
+      if(!inp){ fr.remove(); rel.push(f.nome+': sem importação'); continue; }
+      if(st) st.textContent='';
+      var dt=new w.DataTransfer(); dt.items.add(new w.File([out],'planilha.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); inp.files=dt.files;
+      inp.dispatchEvent(new w.Event('change',{bubbles:true}));
+      var fim=await esperarAte(function(){ var t=st?st.textContent:''; return t && !/^Lendo planilha/i.test(t) ? t : null; },40000);
+      await new Promise(function(r){ setTimeout(r,600); });
+      fr.remove();
+      if(!DEMO){ ls('fta_sujo_'+f.id,'1'); await enviar(f,false); }
+      rel.push(f.nome+': '+(fim||'sem resposta da ferramenta'));
+    }catch(e){ rel.push(f.nome+': erro ('+(e&&e.message?e.message:e)+')'); }
+  }
+  if(!algum) throw new Error('A planilha não tem abas das ferramentas. Use uma planilha exportada daqui (abas começam com Lembre, Reunião, Planejamento ou Comunicação).');
+  return rel;
+}
 async function sair(){
   await fecharFerramenta();
   if(!DEMO && sb){ await sb.auth.signOut(); }
