@@ -12,6 +12,22 @@ var CHIP = { bispado:'Bispado', secretario:'Secretário', presidente:'Presidente
 var PAPEIS_ORD = ['bispado','secretario','presidente','lider'];
 var PAPEIS_FIXOS = { bispado:1, lider:1 };
 var ACESSO_EDIT = false;
+var CFGALA = { ala:'', estaca:'' }, CFG_DB = false;
+function lerCfgLocal(){ try{ CFGALA.ala=localStorage.getItem('fta_ala')||''; CFGALA.estaca=localStorage.getItem('fta_estaca')||''; }catch(e){} }
+function gravarCfgLocal(){ try{ localStorage.setItem('fta_ala',CFGALA.ala); localStorage.setItem('fta_estaca',CFGALA.estaca); }catch(e){} }
+async function carregarCfgAla(){
+  lerCfgLocal(); if(DEMO||!sb) return;
+  try{ var r=await sb.from('config_ala').select('chave,valor'); if(r.error||!r.data){ CFG_DB=false; return; }
+    CFG_DB=true; r.data.forEach(function(x){ if(x.chave==='ala') CFGALA.ala=x.valor||''; if(x.chave==='estaca') CFGALA.estaca=x.valor||''; }); gravarCfgLocal();
+  }catch(e){ CFG_DB=false; }
+}
+function nomeAlaTxt(){ return CFGALA.ala||'Ala'; }
+function preencherDadosAla(){
+  var fr=document.getElementById('quadro'); if(!fr) return;
+  try{ var doc=fr.contentDocument; if(!doc) return;
+    [['nomeAla',CFGALA.ala],['nomeEstaca',CFGALA.estaca]].forEach(function(par){ var el=doc.getElementById(par[0]); if(el&&par[1]&&el.value!==par[1]){ el.value=par[1]; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); } });
+  }catch(e){}
+}
 /* Ordem: do acesso mais amplo para o mais restrito */
 var FERR = [
  { id:'planejamento', nome:'Planejamento', curto:'Planejamento', desc:'Planos e Cronogramas', icone:'cal', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/planly.html', prefixo:'planly_' },
@@ -142,7 +158,7 @@ window.addEventListener('online',function(){ if(S.f && sujo(S.f)) enviar(S.f,fal
 function telaEntrada(modo,msg){
   var h;
   if(DEMO){
-    h='<div class="entrar"><div class="caixa"><h1>FERRAMENTAS DA ALA</h1><p>Ala Sapucaia do Sul · acesso restrito à liderança</p>'+
+    h='<div class="entrar"><div class="caixa"><h1>FERRAMENTAS DA ALA</h1><p>Acesso restrito à liderança</p>'+
       '<div class="demo"><b>Modo demonstração.</b> Sem banco de dados: os dados ficam só neste aparelho. Escolha um perfil para ver o que cada um enxerga.</div>';
     Object.keys(PAPEIS).forEach(function(p){ h+='<button class="btn claro" data-demo="'+p+'">Entrar como '+esc(CHIP[p])+'</button>'; });
     h+='</div></div>';
@@ -151,7 +167,7 @@ function telaEntrada(modo,msg){
   } else if(modo==='esqueci'){
     h='<div class="entrar"><form id="fEsq"><h1>RECUPERAR SENHA</h1><p>Enviaremos um link para o seu e-mail.</p><label>E-mail<input id="em" type="email" autocomplete="username" required></label><div class="erro" id="err">'+esc(msg||'')+'</div><button class="btn" type="submit">Enviar link</button><button class="link" type="button" id="voltar">Voltar</button></form></div>';
   } else {
-    h='<div class="entrar"><form id="fEnt"><h1>FERRAMENTAS DA ALA</h1><p>Ala Sapucaia do Sul · acesso restrito à liderança</p>'+
+    h='<div class="entrar"><form id="fEnt"><h1>FERRAMENTAS DA ALA</h1><p>Acesso restrito à liderança</p>'+
       '<label>E-mail<input id="em" type="email" autocomplete="username" required></label><label>Senha<input id="pw" type="password" autocomplete="current-password" required></label>'+
       '<div class="erro" id="err" role="alert">'+esc(msg||'')+'</div><button class="btn" type="submit">Entrar</button><button class="link" type="button" id="esq">Esqueci minha senha</button>'+
       '<p>Seu acesso é liberado pelo bispado. Cada pessoa vê apenas as ferramentas do seu chamado.</p></form></div>';
@@ -231,6 +247,8 @@ function paginaConfig(){
   h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
   Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
   h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
+  var edA=(U.papel==='bispado'||DEMO);
+  h+='<section class="bloco"><h2>Dados da ala</h2><p class="nota">Aparecem no cabeçalho de todos os relatórios. Preencha uma vez.</p><form id="formAla" class="bloco" style="max-width:420px" autocomplete="off"><label>Nome da ala ou ramo<input type="text" id="cfgAla" maxlength="80" value="'+esc(CFGALA.ala)+'"'+(edA?'':' disabled')+'></label><label>Nome da estaca<input type="text" id="cfgEstaca" maxlength="80" value="'+esc(CFGALA.estaca)+'"'+(edA?'':' disabled')+'></label>'+(edA?'<div class="acoes"><button class="btn" type="submit">Salvar</button></div>':'<p class="nota">Só o Bispado altera estes dados.</p>')+'<div class="erro" id="alaMsg" role="status"></div></form></section>';
   h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
   h+='<section class="bloco"><h2>Conta</h2><p class="nota">'+esc(U.nome||U.email||'')+' · '+esc(PAPEIS[U.papel]||'')+'</p>';
   if(DEMO){ h+='<p class="nota">Alterar senha fica disponível quando o site está ligado ao banco de dados.</p>'; }
@@ -242,7 +260,7 @@ function paginaConfig(){
 function abasMovel(){ var v=visiveis(), a=[{id:'inicio',rot:'Início',ic:'home'}]; v.slice(0,3).forEach(function(f){ a.push({id:f.id,rot:f.curto,ic:f.icone}); }); a.push({id:'mais',rot:'Mais',ic:'dots'}); return a; }
 function desenhar(){
   var v=visiveis(), h='', f=FERR.filter(function(x){return x.id===VISAO;})[0];
-  var side='<aside class="lateral"><div><div class="marca">FERRAMENTAS DA ALA</div><div class="sub">Ala Sapucaia do Sul</div></div><nav aria-label="Principal">'+
+  var side='<aside class="lateral"><div><div class="marca">FERRAMENTAS DA ALA</div><div class="sub">'+esc(nomeAlaTxt())+'</div></div><nav aria-label="Principal">'+
     '<button class="item" data-ir="inicio" '+(VISAO==='inicio'?'aria-current="page"':'')+'>'+ico('home',20)+'Início</button>';
   v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
   side+='</nav><div class="rodape"><div class="quem">'+esc(U.nome||U.email)+'<br>'+esc(CHIP[U.papel])+'</div>';
@@ -260,7 +278,7 @@ function desenhar(){
   else { VISAO='inicio'; corpo=paginaInicio(); }
   var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','config'].indexOf(VISAO)>=0 ) || (a.id==='mais' && f && v.slice(0,3).indexOf(f)<0); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
   abas+='</nav>';
-  var topo='<header class="topo"><div class="marca">FERRAMENTAS DA ALA<small>Ala Sapucaia do Sul</small></div></header>';
+  var topo='<header class="topo"><div class="marca">FERRAMENTAS DA ALA<small>'+esc(nomeAlaTxt())+'</small></div></header>';
   raiz.innerHTML='<div class="app'+(f?' ferr-ativa':'')+'">'+side+'<div class="principal">'+topo+corpo+abas+'</div></div>';
   [].forEach.call(raiz.querySelectorAll('[data-ir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-ir')); }; });
   [].forEach.call(raiz.querySelectorAll('[data-abrir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-abrir')); }; });
@@ -270,6 +288,12 @@ function desenhar(){
     [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(b){ b.onclick=function(){ escolherTema(b.getAttribute('data-tema')); [].forEach.call(raiz.querySelectorAll('[data-tema]'),function(x){ x.setAttribute('aria-pressed',String(x===b)); }); }; });
     var bi=document.getElementById('cfgInstalar'); if(bi) bi.onclick=instalarApp;
     var ba=document.getElementById('cfgAtualizar'); if(ba) ba.onclick=atualizarApp;
+    var fa=document.getElementById('formAla');
+    if(fa) fa.onsubmit=async function(ev){ ev.preventDefault(); var m=document.getElementById('alaMsg');
+      CFGALA.ala=document.getElementById('cfgAla').value.trim(); CFGALA.estaca=document.getElementById('cfgEstaca').value.trim(); gravarCfgLocal();
+      if(!DEMO&&sb){ var rr=await sb.from('config_ala').upsert([{chave:'ala',valor:CFGALA.ala},{chave:'estaca',valor:CFGALA.estaca}]);
+        if(rr.error){ m.textContent='Salvo só neste aparelho. Para guardar na nuvem, rode uma vez o arquivo supabase/config.sql no Supabase.'; return; } CFG_DB=true; }
+      m.textContent=''; aviso('Dados da ala salvos.'); desenhar(); };
     var fs=document.getElementById('formSenha');
     if(fs) fs.onsubmit=async function(ev){
       ev.preventDefault();
@@ -312,7 +336,7 @@ async function abrirFerramenta(f){
   try{ sessionStorage.setItem(f.prefixo+'pin_ok','1'); }catch(e){} /* o acesso já é protegido pelo login */
   await preparar(f);
   S.f=f; auditar(f.id,'abriu'); vigiar(f);
-  var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.src=f.arquivo; }
+  var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.addEventListener('load',preencherDadosAla); alvo.src=f.arquivo; }
 }
 async function ir(id){
   if(S.f && S.f.id!==id){ await fecharFerramenta(); } else if(S.f && id==='inicio'){ await fecharFerramenta(); }
@@ -415,13 +439,13 @@ async function sair(){
   U=null; VISAO='inicio'; telaEntrada('entrar');
 }
 async function iniciarSessao(){
-  if(DEMO){ var p=null; try{ p=sessionStorage.getItem('fta_demo'); }catch(e){} if(p){ U={ id:'demo', email:'demonstracao', nome:'Demonstração', papel:p, ativo:true }; desenhar(); } else telaEntrada('entrar'); return; }
+  if(DEMO){ var p=null; try{ p=sessionStorage.getItem('fta_demo'); }catch(e){} if(p){ U={ id:'demo', email:'demonstracao', nome:'Demonstração', papel:p, ativo:true }; lerCfgLocal(); desenhar(); } else telaEntrada('entrar'); return; }
   var s=await sb.auth.getSession();
   if(!s.data.session){ telaEntrada('entrar'); return; }
   var r=await sb.from('perfis').select('*').eq('id',s.data.session.user.id).maybeSingle();
   if(r.error||!r.data){ telaEntrada('entrar','Não foi possível carregar seu perfil.'); return; }
   if(!r.data.ativo){ U=null; telaAguardando(); return; }
-  U=r.data; await carregarPermissoes(); desenhar();
+  U=r.data; await carregarPermissoes(); await carregarCfgAla(); desenhar();
 }
 if(!DEMO && sb){ sb.auth.onAuthStateChange(function(ev){ if(ev==='PASSWORD_RECOVERY'){ telaEntrada('nova'); } else if(ev==='SIGNED_IN' && !U){ iniciarSessao(); } else if(ev==='SIGNED_OUT' && U){ U=null; telaEntrada('entrar'); } }); }
 if('serviceWorker' in navigator && location.protocol!=='file:'){ navigator.serviceWorker.register('sw.js').catch(function(){}); }

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>PLANLY V2026.10.2</title>
+<title>Planejamento</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-title" content="PLANLY">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -469,28 +469,36 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .d-today-lbl{position:absolute;top:-14px;transform:translateX(-50%);font-size:8px;color:#9B4436;background:#fff;padding:0 3px;letter-spacing:.08em;text-transform:uppercase}
 .d-legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:10px;font-size:10.5px;color:#5B5548}
 .d-legend span{display:inline-flex;align-items:center;gap:6px}
+
+body.menu-tipos .page>section.stage{display:none!important}
+body.menu-tipos #barraEditor{display:none}
+body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none}
+#barraEditor{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px}
+#barraEditor strong{font-family:var(--f-display);font-size:20px;color:var(--ink)}
+.radio-opt input[name=modelo]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.radio-opt{position:relative;min-height:64px;align-items:center}
+.radio-opt span{font-weight:600}
+.radio-opt small{font-weight:400}
 </style>
 
 <div class="page">
   <header class="top">
     <div class="brand">
-      <div class="logo-slot" id="logoSlot" title="Toque para adicionar o logotipo">
+      <div class="logo-slot" id="logoSlot" hidden style="display:none" title="Toque para adicionar o logotipo">
         <span class="hint" id="logoHint">Adicionar<br>logotipo</span>
         <input type="file" id="logoInput" accept="image/*" aria-label="Adicionar logotipo">
       </div>
       <div class="titles">
-        <h1>PLANLY</h1>
-        <p class="ver">V2026.10.2</p>
-        <p>Cronogramas de uma página para grupos e pessoas</p>
+        <h1>Planejamento</h1>
       </div>
     </div>
-    <div class="head-fields">
+    <div class="head-fields" hidden style="display:none">
       <div><label for="nomeEstaca">Estaca (opcional)</label><input type="text" id="nomeEstaca" placeholder="Estaca"></div>
       <div><label for="nomeAla">Ala/Ramo</label><input type="text" id="nomeAla" placeholder="Ala ou ramo"></div>
     </div>
     <div class="tipo-header">
       <div class="field" style="margin-bottom:0">
-        <label>Tipo de Cronograma</label>
+        <label>Tipo</label>
         <div class="radio-group" id="modeloGroup">
           <label class="radio-opt"><input type="radio" name="modelo" value="atividades"><span>Cronograma de Atividades<small>Por datas no calendário ou uma semana típica, só com dias da semana e horários</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="aulas"><span>Cronograma de Aulas<small>Datas em tabela, com a classe, o título da aula, o horário e o professor; várias aulas por data</small></span></label>
@@ -502,6 +510,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         </div>
       </div>
     </div>
+    <div id="barraEditor"><button type="button" class="btn btn-outline" id="voltarTipos">← Tipos</button><strong id="tipoAtual"></strong></div>
     <details class="salvos" id="salvosBox">
       <summary>📂 Cronogramas salvos (<span id="salvosCount">0</span>)</summary>
       <div class="salvos-lista" id="salvosLista"></div>
@@ -522,7 +531,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         <div class="field"><label for="papel">Tamanho do papel</label>
           <select id="papel"><option value="a4">A4 (210 × 297 mm)</option><option value="a3">A3 (297 × 420 mm)</option></select></div>
       </div>
-      <label class="chk-line" style="margin-top:4px"><input type="checkbox" id="cabCompleto"><span>Cabeçalho completo no PDF<small>Mostra o logotipo, o nome da Igreja, o tipo de cronograma ou planejamento, o subtítulo, a ala e a estaca e o período no topo de cada página. Desligado, o PDF mostra só o título. O logotipo é o que você adicionou no topo do app.</small></span></label>
+      <label class="chk-line" style="margin-top:4px"><input type="checkbox" id="cabCompleto"><span>Cabeçalho completo no PDF<small>Mostra o logotipo, o nome da Igreja, o tipo de cronograma ou planejamento, o subtítulo, a ala e a estaca e o período no topo de cada página. Desligado, o PDF mostra só o título.</small></span></label>
     </div>
   </section>
 
@@ -946,6 +955,7 @@ function memorizarNomes(){
 function aplicarModelo(){
   const lim=estado.modelo==='limpeza';
   document.querySelectorAll('input[name=modelo]').forEach(r=>{r.checked=r.value===estado.modelo;r.closest('.radio-opt').classList.toggle('checked',r.checked)});
+  {const ch=document.querySelector('input[name=modelo]:checked');if(ch&&$('tipoAtual'))$('tipoAtual').textContent=ch.nextElementSibling.firstChild.textContent}
   const st=$('stageAreasHead').closest('.stage');st.classList.toggle('desab',!lim);$('areasDesab').hidden=lim;$('areasConta').hidden=!lim;
   $('addPessoa').hidden=lim;$('addGrupo').hidden=!lim;
   $('dicaParticipantes').textContent=lim?'Cada linha é um grupo de responsáveis. Os grupos se revezam a cada semana, na ordem da lista, e cada integrante recebe uma área na Etapa III.'
@@ -975,6 +985,12 @@ function trocarModelo(m){
   if(eraSalvo)setStatus('Este agora é um novo cronograma de '+(TIPOS.find(t=>t[0]===m)||['',''])[1]+'. O cronograma salvo anteriormente continua na lista.');
 }
 document.querySelectorAll('input[name=modelo]').forEach(r=>r.addEventListener('change',()=>trocarModelo(r.value)));
+/* tela inicial só com os tipos; ao escolher um, abre a tela dele */
+function mostrarEditor(){document.body.classList.remove('menu-tipos');window.scrollTo(0,0)}
+function mostrarMenu(){document.body.classList.add('menu-tipos');window.scrollTo(0,0)}
+$('modeloGroup').addEventListener('click',e=>{if(e.target.closest('.radio-opt'))setTimeout(mostrarEditor,30)});
+$('voltarTipos').onclick=mostrarMenu;
+document.body.classList.add('menu-tipos');
 function renderForm(){
   aplicarModelo();
   $('titulo').value=estado.titulo||'';$('subtitulo').value=estado.subtitulo||'';$('organizacao').value=estado.organizacao||'';
@@ -2357,7 +2373,7 @@ function renderSalvos(){
 $('salvosLista').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.salvo-linha').dataset.id;
   const h=historico();const c=h.find(x=>x.id===id);if(!c)return;
-  if(b.dataset.a==='abrir'){estado=normalizar(JSON.parse(JSON.stringify(c)));salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.a==='abrir'){mostrarEditor();estado=normalizar(JSON.parse(JSON.stringify(c)));salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
   else if(await confirmar('Excluir cronograma',`Excluir "${c.titulo||'Sem título'}" dos cronogramas salvos neste aparelho?`,'Excluir')){
     saveJSON(LS.historico,h.filter(x=>x.id!==id));if(estado.id===id){estado.id=null;salvarRascunho()}renderSalvos();setStatus('Cronograma excluído.')}
 });
