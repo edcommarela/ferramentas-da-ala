@@ -32,7 +32,7 @@ function preencherDadosAla(){
 var FERR = [
  { id:'planejamento', nome:'Planejamento', curto:'Planejamento', desc:'Planos e Cronogramas', icone:'cal', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/planly.html', prefixo:'planly_' },
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
- { id:'reuniao', nome:'Reunião Sacramental', curto:'Reunião', desc:'Atas e histórico', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
+ { id:'reuniao', nome:'Ata da Reunião', curto:'Reunião', desc:'Atas e histórico', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
 ];
 var EXCL = /(pin_hash|pin_ok|bio_id|recolhido|rascunho|sync_cfg|modo_marcacao|ultimo_backup|cabecalho)/;
@@ -239,7 +239,7 @@ async function instalarApp(){
 function explicarAtalhos(){
   var instalado=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  aviso(ios?'No iPhone o widget de atalhos não está disponível. Use "Instalar no celular" e abra a ferramenta pelo menu do app.':(instalado?'Widget: segure o ícone do app na tela do celular e aparecem atalhos para Planejamento, Lembre de Mim, Reunião Sacramental e Comunicação.':'Primeiro toque em "Instalar no celular". Depois, segure o ícone do app e aparecem atalhos para cada ferramenta.'));
+  aviso(ios?'No iPhone o widget de atalhos não está disponível. Use "Instalar no celular" e abra a ferramenta pelo menu do app.':(instalado?'Widget: segure o ícone do app na tela do celular e aparecem atalhos para Planejamento, Lembre de Mim, Ata da Reunião e Comunicação.':'Primeiro toque em "Instalar no celular". Depois, segure o ícone do app e aparecem atalhos para cada ferramenta.'));
 }
 function abrirPorLink(){
   try{
