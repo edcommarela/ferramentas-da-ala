@@ -251,6 +251,34 @@
   .ausente-linha{ transition:background .25s ease, border-color .25s ease, box-shadow .25s ease; }
   .ausente-linha:has(> input[type=checkbox]:checked){ background:rgba(214,48,48,.20); border-top-color:#C62828; border-right-color:#C62828; border-bottom-color:#C62828; box-shadow:0 0 0 1px rgba(198,40,40,.35) inset; }
   .ausente-linha:has(> input[type=checkbox]:checked):not(.tem-grupo-criado){ border-left-color:#C62828; }
+
+  /* ---- vistas: menu / identificação / relatórios ---- */
+  body:not(.v-ident) .vi{display:none!important}
+  body:not(.v-rel) .vr{display:none!important}
+  body:not(.v-menu) #menuLembre{display:none}
+  body.v-menu #barraVista{display:none}
+  #menuLembre{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:22px 0}
+  .cartao-menu{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px 18px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit}
+  .cartao-menu:hover,.cartao-menu.sel{border-color:var(--gold);background:var(--paper-2)}
+  .cartao-menu b{font-size:15px;font-weight:600;color:var(--ink)}
+  .cartao-menu span{font-size:13px;color:var(--ink-soft);line-height:1.4}
+  #barraVista{display:flex;align-items:center;gap:12px;margin:16px 0 4px}
+  #barraVista strong{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--navy)}
+  #relCartoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+  #relCartoes .cartao-menu{padding:11px 13px}
+  #relCartoes .cartao-menu b{font-size:14px}
+  #relCartoes .cartao-menu span{font-size:12.5px}
+  .rel-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px;font-size:13px;color:var(--ink-soft)}
+  .rel-barra select,.rel-barra input{padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-family:inherit;font-size:13px}
+  .rel-barra .acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .rel-barra .btn{padding:8px 14px;font-size:13px}
+  #relSaida{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+  #relSaida svg{display:block;width:100%;height:auto;min-width:560px}
+  #relSaida .rel-vazio{padding:28px 14px;text-align:center;color:#5B5548;font-size:14px}
+  #relSemana{font-size:12.5px;color:var(--ink-soft);margin-top:8px}
+  #dadosRelatorio{display:none!important}
+  body:not(.v-arq) #previaFixa{display:none!important}
+  #relPainel .recolher-btn{display:none!important}
 </style>
 </head>
 <body>
@@ -261,7 +289,7 @@
         <h1>LEMBRE DE MIM</h1>
       </div>
     </div>
-    <div class="date-slot">
+    <div class="date-slot vi">
       <div style="display:flex; gap:8px; align-items:flex-end; justify-content:flex-end; flex-wrap:wrap;">
         <div>
           <label for="dataRelatorio">Data</label>
@@ -283,7 +311,7 @@
         </div>
       </div>
     </div>
-    <details class="salvos" id="salvosBox">
+    <details class="salvos vi" id="salvosBox">
       <summary>📂 Relatórios salvos (<span id="salvosCount">0</span>)</summary>
       <div class="salvos-ferr">
         <label class="salvos-todos"><input type="checkbox" id="salvosTodos"> Selecionar todos</label>
@@ -295,8 +323,13 @@
     </details>
   </header>
   <div class="aviso-backup" id="avisoBackup"></div>
+  <nav id="menuLembre" aria-label="Menu do Lembre de Mim">
+    <button type="button" class="cartao-menu" data-vista="ident"><b>Identificação</b><span>Marcar os ausentes da semana e cadastrar membros e visitantes</span></button>
+    <button type="button" class="cartao-menu" data-vista="rel"><b>Relatórios</b><span>Gráficos, listas e arquivos em PDF e planilha</span></button>
+  </nav>
+  <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
 
-  <section class="stage">
+  <section class="stage vi">
     <div class="stage-head"><span class="num">I</span><h2>Selecionar Ausentes</h2></div>
     <div class="stage-body">
       <div class="field">
@@ -365,7 +398,7 @@
     </div>
   </section>
 
-  <section class="stage">
+  <section class="stage vi">
     <div class="stage-head"><span class="num">II</span><h2>Cadastrar Membros e Visitantes</h2></div>
     <div class="stage-body">
       <div class="seg cad-seg" role="group" aria-label="Tipo de cadastro" style="margin-bottom:14px;">
@@ -415,8 +448,33 @@
     </div>
   </section>
 
-  <section class="stage">
-    <div class="stage-head"><span class="num">III</span><h2>Gerenciamento Externo</h2></div>
+  <section class="stage vr" id="relPainel">
+    <div class="stage-head"><span class="num">&#9638;</span><h2>Relatórios</h2></div>
+    <div class="stage-body">
+      <div id="relCartoes">
+        <button type="button" class="cartao-menu" data-rel="freq"><b>Frequência semanal</b><span>Presentes, ausentes e visitantes por data</span></button>
+        <button type="button" class="cartao-menu" data-rel="grupos"><b>Ausências por grupo</b><span>Média por semana em cada etiqueta</span></button>
+        <button type="button" class="cartao-menu" data-rel="idade"><b>Faixa etária e sexo</b><span>Quem falta, por idade e sexo</span></button>
+        <button type="button" class="cartao-menu" data-rel="seguidas"><b>Ausências seguidas</b><span>Quem faltou 2 semanas ou mais em sequência</span></button>
+        <button type="button" class="cartao-menu" data-rel="retornos"><b>Retornos e novas ausências</b><span>Quem voltou e quem passou a faltar</span></button>
+        <button type="button" class="cartao-menu" data-rel="arquivos"><b>Listas e arquivos</b><span>PDF do dia, listas rápidas e planilha</span></button>
+      </div>
+      <div id="relGrafico" style="display:none">
+        <div class="rel-barra" id="relPeriodoBarra">
+          <label>Período
+            <select id="relPeriodo"><option value="4">Últimas 4 semanas</option><option value="8">Últimas 8 semanas</option><option value="12" selected>Últimas 12 semanas</option><option value="26">Últimas 26 semanas</option><option value="ano">Ano atual</option><option value="tudo">Todo o histórico</option><option value="datas">Entre datas…</option></select>
+          </label>
+          <span id="relDatas" style="display:none">de <input type="date" id="relDe"> até <input type="date" id="relAte"></span>
+          <span class="acoes"><button type="button" class="btn btn-gold" id="relPdf">Gerar PDF</button><button type="button" class="btn btn-outline" id="relImagem">Salvar imagem</button></span>
+        </div>
+        <div id="relSaida"></div>
+        <div id="relSemana"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage vr" id="stArquivos" style="display:none">
+    <div class="stage-head"><span class="num">&#9638;</span><h2>Listas e arquivos</h2></div>
     <div class="stage-body">
     <div class="actions">
       <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
@@ -452,6 +510,7 @@
     </details>
     </div>
   </section>
+  <div class="vi" id="barraIdentRod" style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0"></div>
   <div class="status-msg" id="statusMsg"></div>
   <div class="desfazer-bar" id="desfazerBar"><span id="desfazerTexto"></span><button type="button" id="desfazerBtn">Desfazer</button></div>
   <div id="pinOverlay">
@@ -2846,6 +2905,227 @@ async function mostrarPreviaFixa(blob, nomeArq){
     corpo.innerHTML = '<div class="pf-msg">Não foi possível exibir a prévia aqui (' + ((e && e.message) || 'erro') + '). Use "Abrir em outra aba" ou "Baixar PDF".</div>';
   }
 }
+
+/* =================== Menu (Identificação / Relatórios) e gráficos =================== */
+(function(){
+  const $ = id => document.getElementById(id);
+  const SEQ = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
+  const W = 860;
+  const esc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const num = v => { const n = parseFloat(String(v==null?'':v).replace(',','.')); return isFinite(n) ? n : null; };
+  const cut = (t,n) => { t = String(t||''); return t.length>n ? t.slice(0,n-1)+'…' : t; };
+  const hojeBR = () => new Date().toLocaleDateString('pt-BR');
+  const dm = iso => iso.slice(8,10)+'/'+iso.slice(5,7);
+  const nomeAlaTxt = () => { const e = $('nomeAla'); return (e && e.value || '').trim(); };
+  const chaveP = a => String(a.nome||'').trim().toLowerCase()+'|'+String(a.sobrenome||'').trim().toLowerCase();
+  const media = (arr) => { const v = arr.filter(x => x!=null); return v.length ? v.reduce((s,x)=>s+x,0)/v.length : null; };
+  const f1 = x => x==null ? '—' : (Math.round(x*10)/10).toLocaleString('pt-BR');
+  function nice(max){ if(!(max>0)) return 5; const e = Math.pow(10, Math.floor(Math.log10(max))); const c = [1,1.2,1.5,2,2.5,3,4,5,6,8,10]; for(let i=0;i<c.length;i++){ const v = c[i]*e; if(v>=max && v>=5 && Number.isInteger(Math.round(v/5*1000)/1000)) return v; } return 10*e; }
+
+  /* ---------- vistas ---------- */
+  function vista(v){
+    document.body.classList.remove('v-menu','v-ident','v-rel','v-arq');
+    document.body.classList.add('v-'+v);
+    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Relatórios' : '';
+    window.scrollTo(0,0);
+    if(v==='rel') escolher(relAtual);
+  }
+  document.querySelectorAll('#menuLembre [data-vista]').forEach(b => b.addEventListener('click', () => vista(b.getAttribute('data-vista'))));
+  $('voltarMenu').addEventListener('click', () => vista('menu'));
+  $('barraIdentRod').appendChild($('btnSalvarFormulario'));
+  $('barraIdentRod').appendChild($('btnLimpar'));
+  document.body.classList.add('v-menu');
+
+  /* ---------- dados ---------- */
+  function registros(){
+    let h = loadJSON(LS.historico, []).filter(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d.data||'')).sort((a,b) => a.data.localeCompare(b.data));
+    const p = $('relPeriodo').value, hoje = new Date().toISOString().slice(0,10);
+    if(p==='ano') h = h.filter(d => d.data.slice(0,4)===hoje.slice(0,4));
+    else if(p==='datas'){ const de = $('relDe').value, ate = $('relAte').value; h = h.filter(d => (!de || d.data>=de) && (!ate || d.data<=ate)); }
+    else if(p!=='tudo') h = h.slice(-parseInt(p,10));
+    return h;
+  }
+  const comLista = h => h.filter(d => Array.isArray(d.ausentes) && d.ausentes.length);
+  function periodoTxt(h){ return h.length ? formatarDataBR(h[0].data)+' a '+formatarDataBR(h[h.length-1].data)+' · '+h.length+(h.length===1?' registro':' registros') : ''; }
+  function rotuloGrupo(ch){ const t = TAGS_AUSENTE.find(x => x.chave===ch) || gruposPersonalizados.find(x => x.chave===ch); return t ? (t.rotulo||ch) : ch; }
+
+  /* ---------- SVG ---------- */
+  function moldura(titulo, sub, H, corpo){
+    const rod = 'Lembre de Mim' + (nomeAlaTxt() ? ' · '+nomeAlaTxt() : '') + ' · emitido em ' + hojeBR();
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="Inter, Arial, Helvetica, sans-serif">'
+      + '<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>'
+      + '<text x="28" y="40" font-size="22" font-weight="700" fill="#2C3A46">'+esc(titulo)+'</text>'
+      + '<text x="28" y="62" font-size="12.5" fill="#666666">'+esc(sub)+'</text>'
+      + corpo
+      + '<text x="'+(W-28)+'" y="'+(H-14)+'" font-size="9.5" fill="#999999" text-anchor="end">'+esc(rod)+'</text></svg>';
+  }
+  function legenda(itens, y){
+    let x = 28, out = '';
+    itens.forEach(it => {
+      out += (it.dash ? '<line x1="'+x+'" y1="'+(y+5)+'" x2="'+(x+22)+'" y2="'+(y+5)+'" stroke="'+it.cor+'" stroke-width="2.5" stroke-dasharray="'+it.dash+'"/>' : '<rect x="'+x+'" y="'+y+'" width="11" height="11" rx="2" fill="'+it.cor+'"/>');
+      const w = it.dash ? 28 : 17;
+      out += '<text x="'+(x+w)+'" y="'+(y+10)+'" font-size="12" fill="#444444">'+esc(it.nome)+'</text>';
+      x += w + 22 + it.nome.length*6.4;
+    });
+    return out;
+  }
+  function eixoY(x0,x1,y0,y1,max){
+    let o = ''; const passos = 5;
+    for(let i=0;i<=passos;i++){ const v = max*i/passos, y = y1 - (y1-y0)*i/passos;
+      o += '<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" stroke="'+(i===0?'#c2c2c2':'#e7e7e7')+'" stroke-width="1"/><text x="'+(x0-8)+'" y="'+(y+4)+'" font-size="11" fill="#666666" text-anchor="end">'+(Math.round(v*10)/10)+'</text>'; }
+    return o;
+  }
+  function graficoPaineis(titulo, sub, labels, series){
+    const ph = 130, gap = 34, x0 = 64, x1 = W-34, top = 84, n = labels.length;
+    const H = top + series.length*(ph+gap) + 20;
+    const px = i => n===1 ? (x0+x1)/2 : (x0+22) + (x1-x0-44)*i/(n-1);
+    let o = '';
+    series.forEach((s,k) => {
+      const y0 = top + k*(ph+gap) + 18, y1 = y0 + ph - 18;
+      const vals = s.valores.filter(v => v!=null), max = nice(Math.max.apply(null, vals.concat([0]))*1.15), py = v => y1 - (y1-y0)*v/max;
+      o += '<rect x="'+x0+'" y="'+(y0-16)+'" width="11" height="11" rx="2" fill="'+s.cor+'"/><text x="'+(x0+17)+'" y="'+(y0-6)+'" font-size="12.5" font-weight="600" fill="#2C3A46">'+esc(s.nome)+'</text>';
+      o += eixoY(x0,x1,y0,y1,max);
+      let d = '', abre = false;
+      s.valores.forEach((v,i) => { if(v==null){ abre = false; return; } d += (abre?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1)+' '; abre = true; });
+      o += '<path d="'+d+'" fill="none" stroke="'+s.cor+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      s.valores.forEach((v,i) => { if(v==null) return; o += '<circle cx="'+px(i).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="4" fill="'+s.cor+'" stroke="#fff" stroke-width="2"/>';
+        if(n<=16) o += '<text x="'+px(i).toFixed(1)+'" y="'+(py(v)-9).toFixed(1)+'" font-size="10.5" fill="#444444" text-anchor="middle">'+(Math.round(v*10)/10)+'</text>'; });
+      if(k===series.length-1){ const gira = n > 12;
+        labels.forEach((l,i) => { o += '<text x="'+px(i)+'" y="'+(y1+18)+'" font-size="11" fill="#666666" text-anchor="'+(gira?'end':'middle')+'"'+(gira?' transform="rotate(-40 '+px(i)+' '+(y1+18)+')"':'')+'>'+esc(l)+'</text>'; }); }
+    });
+    return moldura(titulo, sub, H + (n>12?20:0), o);
+  }
+  function graficoBarrasH(titulo, sub, itens, unidade){
+    const lin = 30, H = 130 + itens.length*lin + 40, x0 = 250, x1 = W-90;
+    const max = nice(Math.max.apply(null, itens.map(i => i.valor).concat([0]))*1.05);
+    let o = '';
+    [0,1,2,3,4,5].forEach(i => { const x = x0 + (x1-x0)*i/5; o += '<line x1="'+x+'" y1="96" x2="'+x+'" y2="'+(96+itens.length*lin)+'" stroke="'+(i===0?'#c2c2c2':'#e7e7e7')+'"/><text x="'+x+'" y="'+(96+itens.length*lin+16)+'" font-size="11" fill="#666666" text-anchor="middle">'+(Math.round(max*i/5*10)/10)+'</text>'; });
+    itens.forEach((it,k) => { const y = 96 + k*lin, w = Math.max(2,(x1-x0)*it.valor/max);
+      o += '<text x="'+(x0-10)+'" y="'+(y+lin/2+4)+'" font-size="12" fill="#2C2C2C" text-anchor="end">'+esc(cut(it.rotulo,32))+'</text>'
+        + '<rect x="'+x0+'" y="'+(y+5)+'" width="'+w.toFixed(1)+'" height="'+(lin-10)+'" rx="3" fill="'+(it.cor||SEQ[0])+'"/>'
+        + '<text x="'+(x0+w+8).toFixed(1)+'" y="'+(y+lin/2+4)+'" font-size="11.5" fill="#444444">'+esc(it.texto||f1(it.valor))+'</text>'; });
+    if(unidade) o += '<text x="'+x1+'" y="'+(96+itens.length*lin+34)+'" font-size="11" fill="#666666" text-anchor="end">'+esc(unidade)+'</text>';
+    return moldura(titulo, sub, H, o);
+  }
+  function graficoBarrasV(titulo, sub, labels, series){
+    const H = 460, x0 = 64, x1 = W-34, y0 = 118, y1 = H-74;
+    const todos = []; series.forEach(s => s.valores.forEach(v => { if(v!=null) todos.push(v); }));
+    const max = nice(Math.max.apply(null, todos.concat([0]))*1.12);
+    const n = labels.length, faixa = (x1-x0)/n, bw = Math.min(26, (faixa*0.78)/series.length), py = v => y1 - (y1-y0)*v/max;
+    let o = legenda(series.map(s => ({nome:s.nome, cor:s.cor})), 84) + eixoY(x0,x1,y0,y1,max);
+    const gira = n > 10;
+    labels.forEach((l,i) => { const cx = x0 + faixa*(i+0.5);
+      o += '<text x="'+cx.toFixed(1)+'" y="'+(y1+18)+'" font-size="11" fill="#666666" text-anchor="'+(gira?'end':'middle')+'"'+(gira?' transform="rotate(-40 '+cx.toFixed(1)+' '+(y1+18)+')"':'')+'>'+esc(l)+'</text>';
+      series.forEach((s,k) => { const v = s.valores[i]; if(v==null) return; const bx = cx - (bw*series.length)/2 + k*bw, h = Math.max(0,(y1-py(v)));
+        o += '<rect x="'+(bx+1).toFixed(1)+'" y="'+py(v).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+s.cor+'"/>';
+        if(n<=14 && v>0) o += '<text x="'+(bx+bw/2).toFixed(1)+'" y="'+(py(v)-5).toFixed(1)+'" font-size="10.5" fill="#444444" text-anchor="middle">'+(Math.round(v*10)/10)+'</text>'; }); });
+    return moldura(titulo, sub, H, o);
+  }
+
+  /* ---------- relatórios ---------- */
+  const MINIMO = { freq:1, grupos:1, idade:1, seguidas:2, retornos:2 };
+  const NOMES = { freq:'Frequência semanal', grupos:'Ausências por grupo', idade:'Faixa etária e sexo', seguidas:'Ausências seguidas', retornos:'Retornos e novas ausências' };
+  function construir(tipo){
+    const h = registros();
+    if(tipo==='freq'){
+      if(h.length < 1) return { vazio:'Ainda não há relatórios salvos neste período. Salve o relatório de cada domingo em Identificação.' };
+      const pres = h.map(d => num(d.quantidadePresentes)), aus = h.map(d => (Array.isArray(d.ausentes)&&d.ausentes.length)||d.ausentesResumo ? totalAusentesNoRegistro(d) : null), vis = h.map(d => num(d.quantidadeVisitantes));
+      const mp = media(pres), ma = media(aus), mv = media(vis);
+      const pct = (mp!=null && ma!=null && (mp+ma)>0) ? ma/(mp+ma)*100 : null;
+      const sub = periodoTxt(h)+' · média: '+f1(mp)+' presentes, '+f1(ma)+' ausentes, '+f1(mv)+' visitantes'+(pct!=null?' ('+f1(pct)+'% de ausentes)':'');
+      return { svg: graficoPaineis('Frequência semanal', sub, h.map(d => dm(d.data)), [
+        { nome:'Presentes', cor:SEQ[0], valores:pres }, { nome:'Ausentes', cor:SEQ[1], valores:aus }, { nome:'Visitantes', cor:SEQ[2], valores:vis } ]), n:h.length };
+    }
+    if(tipo==='grupos'){
+      const hs = h.filter(d => d.ausentesResumo || (Array.isArray(d.ausentes) && d.ausentes.length));
+      if(!hs.length) return { vazio:'Nenhum relatório com ausentes neste período.' };
+      const soma = {}; hs.forEach(d => { const c = contarPorTagNoRegistro(d); Object.keys(c).forEach(k => { if(k==='Total') return; const v = num(c[k]); if(v) soma[k] = (soma[k]||0) + v; }); });
+      const itens = Object.keys(soma).map((k,i) => ({ rotulo:rotuloGrupo(k)+' ('+k+')', valor:soma[k]/hs.length })).sort((a,b) => b.valor-a.valor).map((it,i) => { it.cor = SEQ[0]; it.texto = f1(it.valor)+' por semana'; return it; });
+      if(!itens.length) return { vazio:'Nenhuma ausência com etiqueta neste período.' };
+      return { svg: graficoBarrasH('Ausências por grupo', periodoTxt(hs)+' · quem tem mais de uma etiqueta conta em cada uma', itens, 'média de ausentes por semana'), n:hs.length };
+    }
+    if(tipo==='idade'){
+      const hs = comLista(h); if(!hs.length) return { vazio:'Nenhum relatório com a lista de ausentes neste período.' };
+      const porChave = {}, porNome = {}; ausentesCadastro.forEach(p => { porChave[chaveP(p)] = p; porNome[String(p.nome||'').trim().toLowerCase()] = p; });
+      const faixas = ['0–11','12–17','18–29','30–49','50–64','65+','Sem data'];
+      const fx = i => i==null ? 6 : i<12?0 : i<18?1 : i<30?2 : i<50?3 : i<65?4 : 5;
+      const cont = { M:faixas.map(()=>0), F:faixas.map(()=>0), N:faixas.map(()=>0) };
+      hs.forEach(d => d.ausentes.forEach(a => { if(!contaNosTotaisDeAusentes(a.etiquetas)) return; const p = porChave[chaveP(a)] || porNome[String(a.nome||'').trim().toLowerCase()];
+        const k = p && (p.sexo==='M'||p.sexo==='F') ? p.sexo : 'N'; cont[k][fx(p ? calcularIdade(p.dataNascimento) : null)]++; }));
+      const porSem = arr => arr.map(v => Math.round(v/hs.length*10)/10);
+      return { svg: graficoBarrasV('Faixa etária e sexo', periodoTxt(hs)+' · média de ausentes por semana (idade de hoje)', faixas, [
+        { nome:'Masculino', cor:SEQ[0], valores:porSem(cont.M) }, { nome:'Feminino', cor:SEQ[4], valores:porSem(cont.F) }, { nome:'Não informado', cor:'#878787', valores:porSem(cont.N) } ]), n:hs.length };
+    }
+    if(tipo==='seguidas'){
+      const todos = comLista(loadJSON(LS.historico, []).filter(d => d && d.data)).sort((a,b) => b.data.localeCompare(a.data));
+      if(todos.length < 2) return { vazio:'São necessários ao menos 2 relatórios salvos com a lista de ausentes.' };
+      const ult = todos[0], itens = [];
+      ult.ausentes.forEach(a => { if(!contaNosTotaisDeAusentes(a.etiquetas)) return; const k = chaveP(a); let seg = 1, desde = ult.data;
+        for(let i=1;i<todos.length;i++){ if(todos[i].ausentes.some(x => chaveP(x)===k)){ seg++; desde = todos[i].data; } else break; }
+        if(seg>=2) itens.push({ rotulo:a.nome+(a.sobrenome?' '+a.sobrenome:''), valor:seg, texto:seg+' semanas (desde '+dm(desde)+')', cor:seg>=4?SEQ[1]:SEQ[0] }); });
+      itens.sort((a,b) => b.valor-a.valor || a.rotulo.localeCompare(b.rotulo));
+      if(!itens.length) return { vazio:'Ninguém faltou 2 semanas seguidas até o relatório de '+formatarDataBR(ult.data)+'.' };
+      const extra = itens.length>30 ? itens.length-30 : 0;
+      return { svg: graficoBarrasH('Ausências seguidas', 'Até o relatório de '+formatarDataBR(ult.data)+' · '+itens.length+(itens.length===1?' pessoa':' pessoas')+' com 2 semanas ou mais (laranja: 4 ou mais)', itens.slice(0,30), extra ? 'e mais '+extra+' pessoas não mostradas' : 'semanas seguidas'), n:todos.length, semPeriodo:true };
+    }
+    if(tipo==='retornos'){
+      const hs = comLista(h); if(hs.length<2) return { vazio:'São necessários ao menos 2 relatórios salvos com a lista de ausentes neste período.' };
+      const conj = d => { const s = new Set(); d.ausentes.forEach(a => { if(contaNosTotaisDeAusentes(a.etiquetas)) s.add(chaveP(a)); }); return s; };
+      const rot = [], vol = [], nov = []; let prev = conj(hs[0]);
+      for(let i=1;i<hs.length;i++){ const cur = conj(hs[i]); let v = 0, n = 0; prev.forEach(k => { if(!cur.has(k)) v++; }); cur.forEach(k => { if(!prev.has(k)) n++; });
+        rot.push(dm(hs[i].data)); vol.push(v); nov.push(n); prev = cur; }
+      return { svg: graficoBarrasV('Retornos e novas ausências', periodoTxt(hs)+' · comparação com o relatório anterior', rot, [
+        { nome:'Voltaram (faltaram na semana anterior)', cor:SEQ[2], valores:vol }, { nome:'Passaram a faltar', cor:SEQ[1], valores:nov } ]), n:hs.length };
+    }
+    return { vazio:'' };
+  }
+
+  let relAtual = 'freq', svgAtual = null;
+  function escolher(tipo){
+    relAtual = tipo;
+    document.querySelectorAll('#relCartoes .cartao-menu').forEach(b => b.classList.toggle('sel', b.getAttribute('data-rel')===tipo));
+    const arq = tipo==='arquivos';
+    document.body.classList.toggle('v-arq', arq);
+    $('stArquivos').style.display = arq ? '' : 'none';
+    $('relGrafico').style.display = arq ? 'none' : '';
+    if(arq){ svgAtual = null; return; }
+    const r = construir(tipo);
+    $('relPeriodoBarra').querySelector('label').style.display = r.semPeriodo ? 'none' : '';
+    $('relDatas').style.display = (!r.semPeriodo && $('relPeriodo').value==='datas') ? '' : 'none';
+    if(r.svg){ svgAtual = r.svg; $('relSaida').innerHTML = r.svg; }
+    else { svgAtual = null; $('relSaida').innerHTML = '<div class="rel-vazio">'+esc(r.vazio)+'</div>'; }
+  }
+  document.querySelectorAll('#relCartoes [data-rel]').forEach(b => b.addEventListener('click', () => escolher(b.getAttribute('data-rel'))));
+  ['relPeriodo','relDe','relAte'].forEach(id => $(id).addEventListener('change', () => escolher(relAtual)));
+
+  /* ---------- exportar ---------- */
+  function svgParaPng(svg, escala){
+    return new Promise((res, rej) => {
+      const m = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), w = +m[1], h = +m[2], img = new Image();
+      img.onload = () => { const c = document.createElement('canvas'); c.width = w*escala; c.height = h*escala; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+        c.toBlob(b => res({ blob:b, url:c.toDataURL('image/png'), w, h }), 'image/png'); };
+      img.onerror = () => rej(new Error('Não foi possível gerar a imagem.'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  const nomeArq = ext => 'LEMBRE DE MIM ' + NOMES[relAtual] + ' ' + new Date().toISOString().slice(0,10) + '.' + ext;
+  $('relImagem').addEventListener('click', async () => {
+    if(!svgAtual){ setStatus('Não há gráfico para salvar neste período.'); return; }
+    try{ const r = await svgParaPng(svgAtual, 2); const res = await salvarArquivo(nomeArq('png'), r.blob);
+      setStatus(res.ok ? 'Imagem salva: '+nomeArq('png') : res.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar a imagem.'); }
+    catch(e){ setStatus('Erro ao gerar a imagem: '+(e&&e.message||e)); }
+  });
+  $('relPdf').addEventListener('click', async () => {
+    if(!svgAtual){ setStatus('Não há gráfico para gerar neste período.'); return; }
+    if(!window.jspdf){ setStatus('Não foi possível carregar a biblioteca de PDF. Verifique sua conexão e tente novamente.'); return; }
+    try{ const r = await svgParaPng(svgAtual, 2), { jsPDF } = window.jspdf, doc = new jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
+      const largura = 190, altura = largura * r.h / r.w; doc.addImage(r.url, 'PNG', 10, 12, largura, altura);
+      const res = await salvarArquivo(nomeArq('pdf'), doc.output('blob'));
+      setStatus(res.ok ? 'PDF gerado: '+nomeArq('pdf') : res.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.'); }
+    catch(e){ setStatus('Erro ao gerar o PDF: '+(e&&e.message||e)); }
+  });
+  window.__lembreRel = { vista, escolher, construir };
+})();
 </script>
 </body>
 </html>
