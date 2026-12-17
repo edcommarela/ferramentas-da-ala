@@ -325,7 +325,7 @@ function paginaInicio(){
   if(U.papel==='bispado'){
     h+='<section aria-label="Acesso por perfil" style="display:flex;flex-direction:column;gap:12px"><h2>Quem acessa o quê</h2><div class="tabela"><table><thead><tr><th>Ferramenta</th>'+PAPEIS_ORD.map(function(p){ return '<th>'+esc(PAPEIS[p]||p)+'</th>'; }).join('')+'</tr></thead><tbody>';
     FERR.forEach(function(f){ h+='<tr><th scope="row">'+esc(f.nome)+'</th>'; PAPEIS_ORD.forEach(function(p){ var ok=f.papeis.indexOf(p)>=0; h+='<td class="'+(ok?'sim':'nao')+'">'+(ok?'Sim':'—')+'</td>'; }); h+='</tr>'; });
-    ['Acessos (criar, excluir e alterar)','Atividade'].forEach(function(n){ h+='<tr><th scope="row">'+n+'</th>'; PAPEIS_ORD.forEach(function(p){ var ok=(p==='bispado'); h+='<td class="'+(ok?'sim':'nao')+'">'+(ok?'Sim':'—')+'</td>'; }); h+='</tr>'; });
+    ['Controle de Acessos','Atividade'].forEach(function(n){ h+='<tr><th scope="row">'+n+'</th>'; PAPEIS_ORD.forEach(function(p){ var ok=(p==='bispado'); h+='<td class="'+(ok?'sim':'nao')+'">'+(ok?'Sim':'—')+'</td>'; }); h+='</tr>'; });
     h+='</tbody></table></div></section>';
   }
   return h+'</div></div>';
