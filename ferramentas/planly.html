@@ -504,7 +504,8 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
           <label class="radio-opt"><input type="radio" name="modelo" value="aulas"><span>Cronograma de Aulas<small>Datas em tabela, com a classe, o título da aula, o horário e o professor; várias aulas por data</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="integracao"><span>Cronograma de Noites de Integração<small>Pessoas ou famílias responsáveis se revezam nas datas, em lista</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="limpeza"><span>Cronograma de Limpeza da Capela<small>Grupos de responsáveis se revezam por semana, cada integrante com uma área</small></span></label>
-          <label class="radio-opt"><input type="radio" name="modelo" value="hierarquia"><span>Planejamento de Hierarquia<small>Organograma das organizações: quem lidera cada uma, com cargos e nomes, e a quem cada uma está ligada</small></span></label>
+          <label class="radio-opt"><input type="radio" name="modelo" value="hierarquia"><span>Hierarquia de Liderança<small>Organograma das organizações: quem lidera cada uma, com cargos e nomes, e a quem cada uma está ligada</small></span></label>
+          <div class="radio-opt" aria-disabled="true" style="opacity:.55;cursor:default"><span>Ministração da Ala<small>Em breve: duplas de ministração e as famílias de cada uma</small></span></div>
           <label class="radio-opt"><input type="radio" name="modelo" value="w5h2"><span>Planejamento 5W2H<small>Plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa</small></span></label>
 
         </div>
@@ -795,7 +796,7 @@ const ehHier=()=>estado.modelo==='hierarquia';
 const HCORES=['#2C3A46','#A9812E','#3D6EA8','#4E8B57','#7A5A9E','#B5483B','#2E8C8C','#B0703A','#9C5B7A','#5C6470'];
 const novoHi=(titulo='',parent='')=>({id:uid(),titulo,parent,cor:'',membros:[{cargo:'',nome:''}],aberta:true});
 const CLASSES_SUG=['Primária','Berçário','Escola Dominical — Jovens','Escola Dominical — Adultos','Doutrina do Evangelho','Princípios do Evangelho','Preparação para o Templo','Moças','Edificadoras da Fé','Mensageiras da Esperança','Guardiãs da Luz','Rapazes','Sociedade de Socorro','Quórum de Élderes','Seminário','Instituto'];
-const NOME_TIPO={atividades:'Cronograma de Atividades',aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Planejamento de Hierarquia'};
+const NOME_TIPO={atividades:'Cronograma de Atividades',aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Hierarquia de Liderança'};
 const novaAulaData=(data='')=>({id:uid(),data,aberta:true,itens:[]});
 const novaAula=()=>({id:uid(),classe:'',titulo:'',hIni:'',hFim:'',prof:''});
 const novaAcao=()=>({id:uid(),oque:'',porque:'',onde:'',ini:'',fim:'',quando:'',quem:'',como:'',quanto:'',status:'',aberta:true});
@@ -2358,7 +2359,7 @@ $('btnPdf').onclick=async()=>{
 
 /* ---------- cronogramas salvos ---------- */
 function historico(){return loadJSON(LS.historico,[])}
-const TIPOS=[['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
+const TIPOS=[['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
 function modeloDe(c){return c.modelo||((c.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao')}
 function renderSalvos(){
   const h=historico().slice().sort((a,b)=>(b.salvoEm||0)-(a.salvoEm||0));
