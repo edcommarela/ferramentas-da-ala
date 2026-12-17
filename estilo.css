@@ -128,3 +128,7 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
 .bloqueio .nota{max-width:320px}
 .bq-campo{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px;color:var(--soft);width:min(260px,80vw)}
 .bq-campo input{text-align:center;letter-spacing:.4em;font-size:22px}
+
+.plan-acoes{flex-wrap:nowrap;margin:12px 0 14px}.plan-acoes .btn{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;font-size:15px;white-space:normal;text-align:center}
+.plan-op{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-size:14px;font-weight:500;color:var(--ink);margin:8px 0;text-align:left}
+.plan-op input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0}
