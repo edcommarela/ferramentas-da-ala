@@ -619,6 +619,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
           <div class="field"><label for="areasEstilo">Estilo do PDF</label>
             <select id="areasEstilo"><option value="classico">Clássico · bege e dourado</option><option value="moderno">Moderno · azul-marinho, fundo branco</option><option value="celulas">Células coloridas · a cor ocupa a célula inteira</option><option value="grupos">Cores por grupo · cada grupo com o seu tom</option><option value="pastel">Pastel · cores suaves, número na cor da área</option><option value="pb">Preto e branco · econômico para imprimir</option><option value="cartaz">Cartaz · cabeçalho escuro, faixas douradas</option><option value="meses">Por mês · colunas separadas por mês</option></select></div>
         </div>
+        <div class="row2">
+          <div class="field"><label for="areasFolha">Formato da folha</label>
+            <select id="areasFolha"><option value="grupos2">Dois grupos por página (retrato) · mapa em paisagem</option><option value="unica">Tabela única com todos os grupos (formato anterior)</option></select></div>
+          <div class="field"><label for="areasMapa">Mapa da capela</label>
+            <select id="areasMapa"><option value="1">Incluir o mapa na primeira folha</option><option value="0">Sem mapa</option></select>
+            <p class="hint-small"><button type="button" class="add-btn" id="areasUsarMapa" style="margin-top:6px">Usar as 7 áreas e cores do mapa</button></p></div>
+        </div>
         <div class="field"><label for="areasOrient">Orientações para os grupos (aparecem no PDF)</label>
           <textarea id="areasOrient" rows="3" placeholder="Uma orientação por linha"></textarea>
           <p class="hint-small">Uma orientação por linha. No PDF elas aparecem numeradas, logo abaixo da semana de limpeza.</p></div>
@@ -803,7 +810,7 @@ const notaDe=i=>{const m=i.tipo==='grupo'&&(i.nome||'').trim()&&i.membros.length
 const validos=()=>estado.itens.filter(i=>nomeDe(i)||(estado.modelo==='atividades'&&(i.atividade||'').trim()));
 const isoLocal=d=>d.getFullYear()+'-'+dd(d.getMonth()+1)+'-'+dd(d.getDate());
 const CORES_AREA=['#3D6EA8','#B5483B','#4E8B57','#C99A2E','#7A5A9E','#2E8C8C','#C26A2E','#5C6470','#B04A7A','#6B8E23','#8B5E3C','#3B4F8C'];
-const areasPadrao=()=>({ativo:true,modo:'revezar',paginas:'todas',estilo:'classico',orient:'Correlacione com os integrantes do grupo\nInforme o dia em que fará a limpeza\nRelate o trabalho realizado',diaIni:2,diaFim:6,dias:[2,3,4,5,6],lista:['Capela','Salão cultural','Salas de aula','Banheiros','Corredores e entrada','Cozinha','Área externa'].map((n,i)=>({id:uid(),nome:n,cor:CORES_AREA[i]}))});
+const areasPadrao=()=>({ativo:true,modo:'revezar',folha:'grupos2',mapa:true,paginas:'todas',estilo:'classico',orient:'Correlacione com os integrantes do grupo\nInforme o dia em que fará a limpeza\nRelate o trabalho realizado',diaIni:2,diaFim:6,dias:[2,3,4,5,6],lista:['Capela','Salão cultural','Salas de aula','Banheiros','Corredores e entrada','Cozinha','Área externa'].map((n,i)=>({id:uid(),nome:n,cor:CORES_AREA[i]}))});
 const rodPadrao=()=>{const d=new Date();d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));const f=new Date(d);f.setDate(f.getDate()+7*12);return {tarefa:'',inicio:isoLocal(d),ate:isoLocal(f),rec:'semanal',intervalo:'1',dias:[d.getDay()],mensal:'dia',ords:[1],qtd:'',pular:[]}};
 function exemplo(){
   const rod=rodPadrao();rod.tarefa='Limpeza da capela';
@@ -1121,7 +1128,7 @@ function rotuloIntervalo(rg){
   return fmtShort(rg[0])+(a.getUTCFullYear()!==b.getUTCFullYear()?' '+a.getUTCFullYear():'')+' – '+fmtShort(rg[1])+' '+b.getUTCFullYear();
 }
 function montarFolha(r,pag,tot,rotTri,kTri){
-  const land=estado.orient!=='port';const a3=estado.papel==='a3';const L1=a3?1587:1123,L2=a3?1123:794;const W=land?L1:L2,H=land?L2:L1;
+  const LM=window._limp||null;const land=LM?LM.land:estado.orient!=='port';const a3=estado.papel==='a3';const L1=a3?1587:1123,L2=a3?1123:794;const W=land?L1:L2,H=land?L2:L1;
   const tab=modoTabela();const SEM=ehSem(),W5=eh5w(),AUL=ehAula(),HI=ehHier();const enfUsados=ehAtiv()?ENFOQUES.filter(e=>r.some(x=>enfsDe(x.enfoque).some(q=>q[0]===e[0]))):[];const rg=SEM?null:ehAtiv()&&kTri?[Date.UTC(kTri.y,kTri.q*3,1),Date.UTC(kTri.y,kTri.q*3+3,0)]:tab&&r.length?[semanaDe(r[0].s)[0],semanaDe(r[r.length-1].s)[1]]:intervalo(r);
   const ala=$('nomeAla').value.trim(),est=$('nomeEstaca').value.trim();
   const semBisp=t=>String(t||'').replace(/\bbispado\b/gi,'').replace(/^[\s·,;\-–]+|[\s·,;\-–]+$/g,'').replace(/\s{2,}/g,' ');
@@ -1129,7 +1136,7 @@ function montarFolha(r,pag,tot,rotTri,kTri){
   const el=document.createElement('div');el.className='paper '+(land?'land':'port')+(tab?' compacta est-'+(estado.areas.estilo||'classico'):'')+(a3?' a3':'')+(estado.cabCompleto?' cab':'');el.style.width=W+'px';el.style.height=H+'px';
   const qtd=HI?r.length:AUL?r.reduce((t,g)=>t+g.itens.length,0):r.length;const pessoas=new Set(r.map(x=>x.pid)).size;
   const hoje=new Date();
-  const oriL=tab?(estado.areas.orient||'').split('\n').map(x=>x.trim()).filter(Boolean):[];
+  const oriL=tab&&!(LM&&LM.tipo==='mapa')?(estado.areas.orient||'').split('\n').map(x=>x.trim()).filter(Boolean):[];
   el.innerHTML=`<div class="pf1"></div><div class="pf2"></div>${estado.cabCompleto&&logoMarca?`<img class="pwm" src="${logoMarca}" alt="">`:''}
   <div class="pin">
     <div class="p-top">
@@ -1155,6 +1162,8 @@ function montarFolha(r,pag,tot,rotTri,kTri){
   else if(SEM)montarSemana(body,r,bodyH,innerW,land);
   else if(W5)montarW5(body,r,bodyH,innerW,land);
   else if(!r.length&&!(ehAtiv()&&kTri))body.innerHTML=`<div class="p-empty">${ehAtiv()?(linhas().length?'Nenhum trimestre marcado. Escolha os trimestres acima da pré-visualização.':'Adicione as datas das atividades na Etapa II.'):gerarRodizio().datas.length?'Nenhum trimestre marcado. Escolha os trimestres acima da pré-visualização.':'Informe a data inicial e os participantes na Etapa II.'}</div>`;
+  else if(LM&&LM.tipo==='mapa')montarMapa(body,bodyH,innerW);
+  else if(LM)montarGrupos2(body,r,LM.grupos,bodyH,innerW);
   else if(tab&&estado.areas.paginas!=='trimestre')montarTabelaTodas(body,r,bodyH,innerW,land);
   else if(tab)montarTabela(body,r,bodyH,innerW,land);
   else if(ehAtiv()&&kTri)montarTrimAtiv(body,r,kTri,bodyH,land);
@@ -1183,6 +1192,7 @@ function montarFolhas(){
   }
   if(eh5w())return [montarFolha(estado.acoes.filter(x=>Object.keys(x).some(k=>!['id','aberta','status'].includes(k)&&String(x[k]||'').trim())).map(x=>Object.assign({},x,{s:parse(x.ini)||parse(x.fim)||null,e:parse(x.fim)||null})),1,1)];
   const r=linhasVisiveis();
+  if(usaFolhaGrupos()&&r.length)return montarFolhasLimpeza(r);
   if(ehAtiv()){const sel=triSelAtiv();if(!sel.length)return [montarFolha([],1,1)];return sel.map((c,i)=>{const k=kDeChave(c);return montarFolha(r.filter(x=>chaveTri(x)===c),i+1,sel.length,`${k.q+1}º Trimestre ${k.y}`,k)})}
   if(!modoTabela()||!r.length||estado.areas.paginas!=='trimestre')return [montarFolha(r,1,1)];
   const g=agruparTrimestres(r);
@@ -1541,7 +1551,7 @@ function distribuir(datas){
   return datas;
 }
 function renderAreas(){
-  const a=estado.areas;$('areasOrient').value=a.orient||'';$('areasPaginas').value=a.paginas==='trimestre'?'trimestre':'todas';$('areasEstilo').value=a.estilo||'classico';
+  const a=estado.areas;$('areasOrient').value=a.orient||'';$('areasPaginas').value=a.paginas==='trimestre'?'trimestre':'todas';$('areasEstilo').value=a.estilo||'classico';$('areasFolha').value=a.folha==='unica'?'unica':'grupos2';$('areasMapa').value=a.mapa===false?'0':'1';
   const n=a.lista.length;$('areasConta').textContent=n+(n===1?' área':' áreas');
   $('areasLista').innerHTML=a.lista.map((ar,i)=>`<div class="area" data-aid="${ar.id}">
     <span class="area-n" style="background:${ar.cor}" id="an_${ar.id}">${i+1}</span>
@@ -1564,6 +1574,9 @@ function renderAvisoAreas(){
 $('areasOrient').addEventListener('input',e=>{estado.areas.orient=e.target.value;alterou()});
 $('areasEstilo').addEventListener('change',e=>{estado.areas.estilo=e.target.value;alterou()});
 $('areasPaginas').addEventListener('change',e=>{estado.areas.paginas=e.target.value;alterou()});
+$('areasFolha').addEventListener('change',e=>{estado.areas.folha=e.target.value;alterou()});
+$('areasMapa').addEventListener('change',e=>{estado.areas.mapa=e.target.value!=='0';alterou()});
+$('areasUsarMapa').onclick=async()=>{if(estado.areas.lista.some(x=>x.nome)&&!(await confirmar('Usar as áreas do mapa','Isto troca a lista de áreas pelas 7 áreas do mapa da capela (nomes e cores).','Trocar')))return;estado.areas.lista=MAPA_AREAS.map(([nome,cor])=>({id:uid(),nome,cor}));renderAreas();alterou()};
 $('addArea').onclick=()=>{const L=estado.areas.lista;const ar={id:uid(),nome:'',cor:CORES_AREA[L.length%CORES_AREA.length]};L.push(ar);renderAreas();alterou();document.querySelector(`[data-aid="${ar.id}"] input[type=text]`).focus()};
 $('areasLista').addEventListener('input',e=>{const k=e.target.dataset.ak;if(!k)return;const ar=estado.areas.lista.find(x=>x.id===e.target.closest('.area').dataset.aid);ar[k]=e.target.value;if(k==='cor')$('an_'+ar.id).style.background=ar.cor;alterou()});
 $('areasLista').addEventListener('click',async e=>{
@@ -1656,6 +1669,80 @@ function montarTabelaTodas(body,r,h,w,land){
   });
   body.innerHTML=`<table class="t-tab" style="width:100%"><colgroup><col style="width:${nomeW}px">${faixas[0].map((t,ti)=>`<col style="width:${GAPW}px">`+'<col>'.repeat(t.itens.length)).join('')}</colgroup><tbody>${trs}</tbody></table>
     <div class="t-leg">${L.map((a,i)=>`<span><span class="t-chip" style="width:${estado.papel==='a3'?24:19}px;height:${estado.papel==='a3'?24:19}px;font-size:${estado.papel==='a3'?13:10.5}px;${corChip(a.cor)}">${i+1}</span>${esc(a.nome||'Área '+(i+1))}</span>`).join('')}</div>`;
+}
+
+/* ---------- limpeza da capela: mapa (paisagem) + dois grupos por folha (retrato) ---------- */
+const MAPA_AREAS=[['Salão Sacramental','#FFC810'],['Primária','#EFE3B0'],['Quadra, estacionamento e salas','#BDBDBD'],['Banheiros','#E8212B'],['Salas de aula','#F08A24'],['Corredores e entrada','#9AD8EC'],['Sociedade de Socorro e cozinha','#B5E61D']];
+const usaFolhaGrupos=()=>estado.modelo==='limpeza'&&modoTabela()&&estado.areas.folha!=='unica';
+const corTxt=c=>{const m=/^#?([0-9a-f]{6})/i.exec(c||'');if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#222':'#fff'};
+function montarFolhasLimpeza(r){
+  const gs=validos().filter(p=>r.some(x=>x.pid===p.id));
+  const tris=agruparTrimestres(r);const pares=[];for(let i=0;i<gs.length;i+=2)pares.push(gs.slice(i,i+2));
+  const itens=[];tris.forEach(t=>pares.forEach(p=>itens.push({t,p})));
+  const mapa=estado.areas.mapa!==false;const tot=itens.length+(mapa?1:0);const out=[];let n=0;
+  try{
+    if(mapa){window._limp={tipo:'mapa',land:true};out.push(montarFolha(r,++n,tot))}
+    itens.forEach(it=>{window._limp={tipo:'grupos',land:false,grupos:it.p};out.push(montarFolha(it.t.itens,++n,tot,tris.length>1&&it.t.k?`${it.t.k.q+1}º Trimestre ${it.t.k.y}`:''))});
+  }finally{window._limp=null}
+  return out;
+}
+function montarMapa(body,h,w){
+  const L=estado.areas.lista;const cor=n=>(L[n-1]&&L[n-1].cor)||MAPA_AREAS[n-1][1];const W='#FFFFFF';
+  let s='',i=0;const ids=[];
+  const P=(pts,c)=>{i++;ids.push(i);return `<polygon points="${pts}" fill="${c}" stroke="#111" stroke-width="7"/>`};
+  const R=(x1,y1,x2,y2,c)=>P(`${x1},${y1} ${x2},${y1} ${x2},${y2} ${x1},${y2}`,c);
+  const T=(t,x,y,fs,rot)=>`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle"${rot===false?'':` transform="rotate(-90 ${x} ${y})"`}>${t}</text>`;
+  const N=(t,x,y,fs)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="800" fill="#fff" stroke="#E8661B" stroke-width="3" paint-order="stroke" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
+  s+=P('88,122 556,122 556,162 500,215 440,262 380,284 330,290 280,310 215,355 165,398 88,398',cor(3))+T('Quadra de Esportes',118,250,22)+T('Estacionamento',146,250,22)+N(3,285,215,64);
+  s+=R(578,118,1215,376,cor(1))+T('Sacramental',604,250,26)+N(1,880,215,70);
+  s+=R(88,428,270,822,cor(7))+T('Sociedade de Socorro',116,650,22)+N(7,190,590,70);
+  s+=P('275,432 342,432 342,575 500,575 500,535 580,535 580,578 778,578 808,545 808,378 880,378 880,545 912,545 912,575 1055,575 1055,695 875,695 845,668 655,668 655,700 585,700 585,668 275,668',cor(6))+T('Entrada',845,420,17)+T('Corredor',300,550,19)+T('Corredor',618,622,19)+N(6,830,610,70);
+  [[342,432,415,570,cor(5),'Sala',19],[425,432,495,570,W,'Bispado',19],[503,432,577,525,W,'Secretaria',18.5],[585,432,655,570,W,'CFS/CA',19],[663,432,728,568,cor(3),'Sala',19],[920,432,975,575,cor(2),'Biblioteca',19],[985,432,1050,568,cor(2),'Sala',19]].forEach(a=>{s+=R(a[0],a[1],a[2],a[3],a[4])+T(a[5],(a[0]+a[2])/2,(a[1]+a[3])/2,a[6])});
+  s+=P('737,432 805,432 805,540 780,568 737,568',cor(3))+T('Sala',771,500,19);
+  s+=R(888,432,912,540,cor(5))+T('Armários',900,486,14);
+  s+=R(1058,432,1215,628,cor(2))+T('Primária',1074,530,19)+N(2,1140,517,70);
+  s+=R(1058,636,1215,820,cor(2))+T('Primária',1074,730,19);
+  s+=R(243,668,270,820,cor(7))+T('Cozinha',256,744,16);
+  s+=R(275,670,335,820,W)+T('Sala',320,760,19);
+  s+=R(343,670,417,820,cor(5))+T('Sala',360,700,19)+N(5,388,762,52);
+  s+=R(425,670,493,820,cor(5))+T('Sala',442,730,19);
+  s+=R(500,670,580,820,cor(4))+T('Ban. Masculino',522,745,19);
+  s+=R(586,710,682,820,cor(4))+T('Ban. Feminino',604,765,15.5)+N(4,641,768,42);
+  s+=R(662,668,727,820,W)+T('Pia Batismal',700,750,19);
+  s+=P('735,668 840,668 868,695 868,820 735,820',cor(3))+T('Sala',752,715,19)+N(3,820,760,64);
+  s+=R(877,705,958,820,cor(2))+T('Sala',893,740,19)+R(968,705,1050,820,cor(2))+T('Sala',985,740,19);
+  const legH=70;
+  body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="78 108 1148 726" font-family="Arial, Helvetica, sans-serif" style="display:block;margin:0 auto;height:${Math.max(200,h-legH)}px;width:auto;max-width:100%">${s}</svg>
+  <div class="t-leg" style="margin-top:10px">${L.map((a,k)=>`<span><span class="t-chip" style="width:${estado.papel==='a3'?24:20}px;height:${estado.papel==='a3'?24:20}px;font-size:${estado.papel==='a3'?13:11}px;background:${a.cor};color:${corTxt(a.cor)};border-radius:3px;box-shadow:inset 0 0 0 1px #0003">${k+1}</span>${esc(a.nome||'Área '+(k+1))}</span>`).join('')}</div>`;
+}
+function montarGrupos2(body,r,gs,h,w){
+  const L=estado.areas.lista,A=estado.papel==='a3'?1.45:1,n=Math.max(1,r.length);
+  const ids=validos().map(x=>x.id);const corG=p=>CORES[Math.max(0,ids.indexOf(p.id))%CORES.length];
+  const memDe=g=>g.tipo==='grupo'&&g.membros.length?g.membros:[nomeDe(g)];
+  const legH=(Math.ceil(L.length/3)*24+14)*A,gap=16*A;
+  const blockH=(h-legH-gap*(gs.length-1))/Math.max(1,gs.length);
+  const maxMem=Math.max(1,...gs.map(g=>memDe(g).length));
+  let nomeW=Math.round(Math.min(w*.42,Math.max(190*A,0)));
+  const colW0=(w-nomeW)/n;
+  const dfs=Math.max(8,Math.min(12.5*A,colW0*.4)),dateH=Math.round(dfs*7.6+12);
+  const rowH=Math.max(15,Math.min(34*A,(blockH-dateH-4)/maxMem));
+  const fs=Math.max(11,Math.min(17*A,rowH*.62));
+  const cv=larguraNomes.c||(larguraNomes.c=document.createElement('canvas').getContext('2d'));cv.font=`700 ${fs}px Inter, Arial, sans-serif`;
+  let mw=0;gs.forEach(g=>memDe(g).forEach(m=>mw=Math.max(mw,cv.measureText(m).width)));
+  cv.font=`700 ${fs*1.1}px Inter, Arial, sans-serif`;gs.forEach(g=>mw=Math.max(mw,cv.measureText(nomeDe(g)).width+fs*2));
+  nomeW=Math.round(Math.max(150*A,Math.min(w*.46,mw+34)));
+  const colW=(w-nomeW)/n,chip=Math.max(9,Math.min(28*A,rowH-3,colW-4));
+  const blocos=gs.map(g=>{
+    const k0=gs.indexOf(g),num=validos().indexOf(g)+1,cg=corG(g);
+    const cab=`<tr class="t-bh" style="height:${dateH}px"><td class="t-nome" style="font-size:${fs*1.1}px;vertical-align:middle"><span class="t-gq" style="width:${fs*1.3}px;height:${fs*1.3}px;font-size:${fs*.8}px;background:${cg};margin-right:8px;vertical-align:-3px">${num}</span>${esc(nomeDe(g))}</td>${r.map(x=>{const [a,z]=semanaDe(x.s);return `<td style="${x.pid===g.id?`background:${cg}22;`:''}vertical-align:middle"><span class="t-rot" style="font-size:${dfs}px">${fmtNum(a)} a ${fmtNum(z)}</span></td>`}).join('')}</tr>`;
+    const linhas=memDe(g).map((m,k)=>`<tr style="height:${rowH}px"><td class="t-nome" style="font-size:${fs}px;font-weight:700;padding-left:6px">${esc(m)}</td>${r.map(x=>{
+      if(x.pid!==g.id)return '<td></td>';const ai=x.areaDe[k];
+      const bg=`background:${cg}22`;
+      if(ai<0||!L[ai])return `<td style="${bg}"></td>`;
+      return `<td style="${bg}"><span class="t-chip" style="width:${chip}px;height:${chip}px;font-size:${chip*.62}px;background:${L[ai].cor};color:${corTxt(L[ai].cor)};border-radius:3px;box-shadow:inset 0 0 0 1px #0003">${ai+1}</span></td>`}).join('')}</tr>`).join('');
+    return `<table class="t-tab" style="width:100%"><colgroup><col style="width:${nomeW}px">${'<col>'.repeat(n)}</colgroup><tbody>${cab}${linhas}</tbody></table>`;
+  });
+  body.innerHTML=blocos.join(`<div style="height:${gap}px"></div>`)+`<div class="t-leg" style="margin-top:${10*A}px">${L.map((a,i)=>`<span><span class="t-chip" style="width:${20*A}px;height:${20*A}px;font-size:${11*A}px;background:${a.cor};color:${corTxt(a.cor)};border-radius:3px;box-shadow:inset 0 0 0 1px #0003">${i+1}</span>${esc(a.nome||'Área '+(i+1))}</span>`).join('')}</div>`;
 }
 
 /* ---------- cronograma de atividades: várias organizações ---------- */
@@ -2201,7 +2288,7 @@ document.querySelectorAll('.recolher-btn[data-sec]').forEach(btn=>{
 let folhas=[];
 function ajustar(){const w=$('previewWrap');[...w.children].forEach((pg,i)=>{const f=folhas[i];if(!f)return;const s=pg.clientWidth/f.W;f.el.style.transform=`scale(${s})`;pg.style.height=(f.H*s)+'px'})}
 function atualizarPrevia(){renderTrimestres();folhas=montarFolhas();const v=$('previewWrap');v.innerHTML='';folhas.forEach(f=>{const d=document.createElement('div');d.className='pv-page';d.appendChild(f.el);v.appendChild(d)});ajustar();
-  $('prevMeta').textContent=(estado.papel==='a3'?'A3':'A4')+' · '+(estado.orient==='port'?'retrato':'paisagem')+(folhas.length>1?' · '+folhas.length+' páginas':'')}
+  $('prevMeta').textContent=(estado.papel==='a3'?'A3':'A4')+' · '+(usaFolhaGrupos()?'mapa em paisagem, grupos em retrato':estado.orient==='port'?'retrato':'paisagem')+(folhas.length>1?' · '+folhas.length+' páginas':'')}
 window.addEventListener('resize',ajustar);
 try{new ResizeObserver(ajustar).observe($('previewWrap'))}catch(e){}
 
@@ -2233,15 +2320,15 @@ $('btnPdf').onclick=async()=>{
     if(document.fonts)await document.fonts.ready;
     await _logoProm;
     memorizarNomes();
-    const land=estado.orient!=='port';
     const fmt=estado.papel==='a3'?'a3':'a4',mmL=fmt==='a3'?420:297,mmC=fmt==='a3'?297:210;
-    const pdf=new jspdf.jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:fmt,compress:true});
-    pdf.setProperties({title:estado.titulo||'Cronograma',creator:'PLANLY '+VERSAO});
     const pags=montarFolhas();const host=$('exportHost');
+    const pdf=new jspdf.jsPDF({orientation:pags[0].W>pags[0].H?'landscape':'portrait',unit:'mm',format:fmt,compress:true});
+    pdf.setProperties({title:estado.titulo||'Cronograma',creator:'PLANLY '+VERSAO});
     for(let i=0;i<pags.length;i++){
       const {el,W,H}=pags[i];host.innerHTML='';host.appendChild(el);
       await Promise.all([...el.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
       const cv=await html2canvas(el,{scale:fmt==='a3'?2.6:3,backgroundColor:'#ffffff',logging:false,width:W,height:H,windowWidth:W});
+      const land=W>H;
       if(i>0)pdf.addPage(fmt,land?'landscape':'portrait');
       pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,land?mmL:mmC,land?mmC:mmL,undefined,'FAST');
     }

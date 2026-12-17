@@ -1459,7 +1459,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
     doc.setLineWidth(0.25);
     doc.rect(10.5, 10.5, 189, 276);
     doc.setFont('helvetica','italic'); doc.setFontSize(5.5); doc.setTextColor(150,150,150);
-    doc.text('ATA DA REUNIÃO SACRAMENTAL V2026.10.2 · Desenvolvido por Commarela', 105, 293, { align:'center' });
+    doc.text('ATA DA REUNIÃO SACRAMENTAL V2026.10.2 · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'), 105, 293, { align:'center' });
   }
   function desenharMarcaDagua(){
     if(!logoDataUrl) return;
