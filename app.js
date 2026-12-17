@@ -239,7 +239,7 @@ async function instalarApp(){
 function explicarAtalhos(){
   var instalado=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  aviso(ios?'No iPhone o ícone não tem atalhos. Use "Instalar no celular" e abra a ferramenta pelo menu do app.':(instalado?'Segure o ícone do app na tela do celular: aparecem atalhos para Planejamento, Lembre de Mim, Reunião Sacramental e Comunicação.':'Primeiro toque em "Instalar no celular". Depois, segure o ícone do app: aparecem atalhos para cada ferramenta.'));
+  aviso(ios?'No iPhone o widget de atalhos não está disponível. Use "Instalar no celular" e abra a ferramenta pelo menu do app.':(instalado?'Widget: segure o ícone do app na tela do celular e aparecem atalhos para Planejamento, Lembre de Mim, Reunião Sacramental e Comunicação.':'Primeiro toque em "Instalar no celular". Depois, segure o ícone do app e aparecem atalhos para cada ferramenta.'));
 }
 function abrirPorLink(){
   try{
@@ -258,7 +258,7 @@ async function atualizarApp(){
 }
 function paginaConfig(){
   var at=temaAtual(), h='<div class="conteudo"><div class="pagina cfg"><div class="cab"><div><h1>Configurações</h1><p>Dados da ala, aplicativo, conta e aparência.</p></div></div>';
-  h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtalhos">Atalhos no ícone</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
+  h+='<section class="bloco"><h2>Aplicativo</h2><div class="acoes"><button class="btn claro" id="cfgInstalar">Instalar no celular</button><button class="btn claro" id="cfgAtalhos">Widget</button><button class="btn claro" id="cfgAtualizar">Atualizar</button></div><p class="nota">Atualizar busca a versão mais nova do site. Seus dados na nuvem não são afetados.</p></section>';
   var edA=(U.papel==='bispado'||DEMO);
   h+='<section class="bloco"><h2>Dados da ala</h2><p class="nota">Aparecem no cabeçalho de todos os relatórios. Preencha uma vez.</p><form id="formAla" class="bloco" style="max-width:420px" autocomplete="off"><label>Nome da ala ou ramo<input type="text" id="cfgAla" maxlength="80" value="'+esc(CFGALA.ala)+'"'+(edA?'':' disabled')+'></label><label>Nome da estaca<input type="text" id="cfgEstaca" maxlength="80" value="'+esc(CFGALA.estaca)+'"'+(edA?'':' disabled')+'></label>'+(edA?'<div class="acoes"><button class="btn" type="submit">Salvar</button></div>':'<p class="nota">Só o Bispado altera estes dados.</p>')+'<div class="erro" id="alaMsg" role="status"></div></form></section>';
   h+='<section class="bloco"><h2>Conta</h2><p class="nota">'+esc(U.nome||U.email||'')+' · '+esc(PAPEIS[U.papel]||'')+'</p>';
