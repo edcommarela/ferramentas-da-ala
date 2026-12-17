@@ -123,3 +123,4 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
 .cab-lat img{display:block;margin:0 auto 10px;border-radius:14px}
 .lateral .cab-lat .marca{padding:0;font-size:22px;letter-spacing:.05em}
 .lateral .cab-lat .sub{margin:6px 0 0}
+.cab-lat img{box-shadow:0 0 0 1px rgba(255,255,255,.22)}
