@@ -565,6 +565,7 @@
 <datalist id="listaHinosAntigos"></datalist>
 <datalist id="listaHinosNovos"></datalist>
 
+<script src="convite-modelo.js"></script>
 <script>
 window.addEventListener('error', (ev) => {
   const el = document.getElementById('statusMsg');
@@ -2616,38 +2617,27 @@ function ataListarSalvos(m){
     box.appendChild(l);
   });
 }
-function ataConvite(doc, d, ala, estaca){
-  let y = 30;
-  doc.setDrawColor(216,196,140); doc.setLineWidth(1); doc.rect(12,12,186,273); doc.setLineWidth(.3); doc.rect(14.5,14.5,181,268);
-  doc.setFont('helvetica','bold'); doc.setFontSize(28); doc.setTextColor(44,58,70); doc.text('CONVITE', 105, y, { align:'center' }); y += 9;
-  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(90,85,72);
-  const sub = [ala, estaca].filter(Boolean).join(' · '); if(sub){ doc.text(sub, 105, y, { align:'center' }); y += 6; }
-  doc.setDrawColor(216,196,140); doc.setLineWidth(.6); doc.line(70, y, 140, y); y += 14;
-  doc.setFontSize(12); doc.setTextColor(30,30,30);
-  if(String(d.convidados||'').trim()){ const l = doc.splitTextToSize('Prezado(a) ' + d.convidados.trim() + ',', 150); doc.text(l, 30, y); y += l.length*6 + 4; }
-  doc.text('Você está convidado(a) para a reunião:', 105, y, { align:'center' }); y += 11;
-  doc.setFont('helvetica','bold'); doc.setFontSize(19); doc.setTextColor(44,58,70);
-  const t = doc.splitTextToSize(String(d.nome||'').trim() || 'Reunião', 150); doc.text(t, 105, y, { align:'center' }); y += t.length*8 + 8;
-  let dataExt = ''; if(d.data){ try{ dataExt = new Date(d.data+'T12:00:00').toLocaleDateString('pt-BR',{ weekday:'long', day:'numeric', month:'long', year:'numeric' }); dataExt = dataExt.charAt(0).toUpperCase() + dataExt.slice(1); }catch(e){ dataExt = formatarDataBR(d.data); } }
-  const hora = d.hora ? String(d.hora).replace(':','h') : '';
-  const rows = [['Data', dataExt], ['Horário', hora], ['Local', String(d.local||'').trim()]].filter(r => r[1]);
-  rows.forEach(r => { const v = doc.splitTextToSize(r[1], 120);
-    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(150,115,40); doc.text(r[0]+':', 42, y);
-    doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30); doc.text(v, 68, y); y += v.length*6 + 3; });
-  y += 6;
+const ENDERECO_CAPELA = 'R. Manoel Serafim, 965 · Centro · Sapucaia do Sul – RS · 93220-250';
+async function ataConviteImagem(d, ala){
+  let dataTxt = '[data]';
+  if(d.data){ try{ let wd = new Date(d.data + 'T12:00:00').toLocaleDateString('pt-BR', { weekday:'long' }); wd = wd.charAt(0).toUpperCase() + wd.slice(1); dataTxt = wd + ', ' + d.data.split('-').reverse().join('/'); }catch(e){ dataTxt = formatarDataBR(d.data); } }
+  let horaTxt = '[horário]'; if(d.hora){ const [hh, mm] = d.hora.split(':'); horaTxt = mm === '00' ? `${Number(hh)} ${Number(hh) === 1 ? 'hora' : 'horas'}` : `${Number(hh)}h${mm}`; }
+  const bl = [];
+  bl.push({ t:'titulo', txt:'Convite para Reunião' });
+  if(String(d.convidados||'').trim()) bl.push({ t:'saudacao', rot:'Prezado(a)', nome: d.convidados.trim() });
+  bl.push({ t:'texto', txt:'Com alegria, convidamos você para participar da reunião abaixo.' });
+  bl.push({ t:'divisor' });
+  bl.push({ t:'destaque', rot:'Reunião', txt: String(d.nome||'').trim() || '[nome da reunião]' });
+  bl.push({ t:'divisor' });
+  bl.push({ t:'colunas', itens:[{ rot:'Data', val: dataTxt }, { rot:'Horário', val: horaTxt }] });
+  bl.push({ t:'rotval', rot:'Local', val: String(d.local||'').trim() || '[local]' });
   const tops = (d.topicos||[]).map(o => String(o.t||'').trim()).filter(Boolean);
-  if(tops.length){
-    doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(44,58,70); doc.text('Tópicos da reunião', 30, y); y += 2;
-    doc.setDrawColor(200,190,160); doc.setLineWidth(.3); doc.line(30, y, 180, y); y += 7;
-    doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.setTextColor(30,30,30);
-    tops.forEach(x => { const l = doc.splitTextToSize(x, 142); if(y + l.length*6 > 262){ doc.addPage(); y = 25; } doc.text('•', 32, y); doc.text(l, 38, y); y += l.length*6 + 2; });
-    y += 6;
-  }
-  if(String(d.msg||'').trim()){ const l = doc.splitTextToSize(d.msg.trim(), 150); if(y + l.length*6 > 262){ doc.addPage(); y = 25; } doc.setFont('helvetica','normal'); doc.setFontSize(12); doc.setTextColor(30,30,30); doc.text(l, 30, y); y += l.length*6 + 8; }
-  if(y > 235){ doc.addPage(); y = 30; }
-  doc.setFont('helvetica','italic'); doc.setFontSize(12); doc.setTextColor(90,85,72); doc.text('Contamos com a sua presença.', 105, y, { align:'center' }); y += 22;
-  if(String(d.quem||'').trim()){ doc.setDrawColor(120,120,120); doc.setLineWidth(.3); doc.line(70, y, 140, y); y += 5; doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(30,30,30); doc.text(doc.splitTextToSize(d.quem.trim(), 110), 105, y, { align:'center' }); y += 6; }
-  return y;
+  if(tops.length){ bl.push({ t:'divisor' }); bl.push({ t:'lista', rot:'Tópicos da reunião', itens: tops }); }
+  bl.push({ t:'final', msg: String(d.msg||'').trim() || 'Contamos com a sua presença.', assina: String(d.quem||'').trim() });
+  const r = await window.ConviteModelo.render({ ala: ala || 'Ala', rodape: ENDERECO_CAPELA, blocos: bl });
+  const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
+  doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
+  return { blob: doc.output('blob'), jpg: r.jpg };
 }
 async function ataGerar(m, previa){
   setStatus('Gerando PDF...');
@@ -2658,7 +2648,12 @@ async function ataGerar(m, previa){
     const ML = 18, MR = 192, TOP = 20, BOT = 281; let y = TOP;
     const quebra = (h) => { if(y + h > BOT){ doc.addPage(); y = TOP; } };
     const ala = (_a$('nomeAla')||{}).value || '', estaca = (_a$('nomeEstaca')||{}).value || '';
-    if(m==='con'){ y = ataConvite(doc, d, ala, estaca); } else {
+    if(m==='con'){
+      const nomeC = M.pdf + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.pdf', rc = await ataConviteImagem(d, ala);
+      if(previa){ await mostrarPreviaPdf(rc.blob, nomeC); setStatus('Pré-visualização pronta.'); return; }
+      const sv = await salvarArquivo(nomeC, rc.blob); setStatus(sv.ok ? 'PDF gerado: '+nomeC : sv.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.'); return;
+    }
+    {
     doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(44,58,70); doc.text(M.pdf, 105, y, { align:'center' }); y += 7;
     doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(90,85,72);
     const sub = [ala, estaca].filter(Boolean).join(' · '); if(sub){ doc.text(sub, 105, y, { align:'center' }); y += 5; }

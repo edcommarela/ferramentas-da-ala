@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2C3A46">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Playfair+Display:ital,wght@1,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
   /* Mesmo sistema visual dos apps da ala (Ata, Lembre de Mim, PLANLY): papel, tinta, azul-marinho e dourado. Etapas numeradas em algarismos romanos. */
   :root{
@@ -701,6 +701,7 @@
   <div class="previa-corpo" id="previaCorpo"></div>
 </div>
 
+<script src="convite-modelo.js"></script>
 <script>
 window.addEventListener('error', (ev) => {
   const el = document.getElementById('statusMsg');
@@ -1730,10 +1731,48 @@ async function gerarRubricas(carta){
   });
   return mapa;
 }
+/* =================== Convite para Discursar: modelo com a imagem da mão =================== */
+const ENDERECO_CAPELA = 'R. Manoel Serafim, 965 · Centro · Sapucaia do Sul – RS · 93220-250';
+async function construirConviteDiscurso(d){
+  const ela = d.tratamento === 'irma', g = (m, f) => ela ? f : m;
+  const val = (v, rot) => (v && String(v).trim()) ? String(v).trim() : `[${rot}]`;
+  const ala = (d.nomeAla||'').trim(), estaca = (d.nomeEstaca||'').trim(), estacaNivel = d.nivel === 'estaca';
+  const quem = estacaNivel ? 'a presidência da estaca' : 'o bispado';
+  const assinaCom = estacaNivel ? `Presidência da ${estaca || 'Estaca'}` : `Bispado da ${ala || 'Ala'}`;
+  const reuniao = val(d.reuniaoNome, 'reunião').toLowerCase();
+  const ords = { '1':['Primeiro','Primeira'], '2':['Segundo','Segunda'], '3':['Terceiro','Terceira'], '4':['Quarto','Quarta'], 'u':['Único','Única'] };
+  const ordTxt = (ords[d.ordemDiscursante] || ords['3'])[ela ? 1 : 0] + ' discursante';
+  let dataTxt = '[data da reunião]';
+  if(d.dataReuniao){ try{ let wd = new Date(d.dataReuniao + 'T12:00:00').toLocaleDateString('pt-BR', { weekday:'long' }); wd = wd.charAt(0).toUpperCase() + wd.slice(1); dataTxt = wd + ', ' + d.dataReuniao.split('-').reverse().join('/'); }catch(e){ dataTxt = d.dataReuniao.split('-').reverse().join('/'); } }
+  const minutos = String(d.tempoLimite||'').replace(/\D/g, '');
+  const info = analisarLinkDiscurso((d.discursoLink||'').trim());
+  const tituloRef = (d.discursoRef||'').trim(), autorRef = (d.autorRef||'').trim(), tema = (d.tema||'').trim();
+  const bl = [];
+  bl.push({ t:'titulo', txt:'Convite para Discursar' });
+  bl.push({ t:'saudacao', rot:`Prezad${g('o Irmão','a Irmã')}`, nome: val(d.nomeMembro, 'nome do membro') });
+  bl.push({ t:'texto', txt:`Com alegria, ${quem} deseja convidá-${g('lo','la')} a discursar na ${reuniao}, sob a orientação do Espírito Santo.` });
+  bl.push({ t:'divisor' });
+  if(tema){ bl.push({ t:'destaque', rot:'Tema', txt: tema }); bl.push({ t:'divisor' }); }
+  bl.push({ t:'colunas', itens: minutos ? [{ rot:'Data', val: dataTxt }, { rot:'Duração', val: minutos + ' minutos' }] : [{ rot:'Data', val: dataTxt }] });
+  bl.push({ t:'meta', txt: `${(d.reuniaoNome||'').trim() || 'Reunião'} · ${d.horaReuniao ? horaDiscurso(d.horaReuniao) : '[horário]'} · ${ordTxt}` });
+  if(tituloRef || autorRef){ const it = []; if(tituloRef) it.push({ t:`Referência: “${tituloRef}”`, e:'italic 400' }); if(autorRef) it.push({ t: autorRef, e:'400' }); if(info.origem) it.push({ t: info.origem, e:'400' }); bl.push({ t:'linhas', itens: it }); }
+  bl.push({ t:'aviso', txt:`Pedimos que chegue 15 minutos antes do início da reunião${d.pulpito !== false ? ` e se sente no púlpito junto com ${estacaNivel ? 'os membros da presidência da estaca' : 'os membros do bispado'}` : ''}.` });
+  const extra = [];
+  if((d.contatoNome||'').trim()){ const trat = { irmao:'irmão', irma:'irmã', bispo:'bispo' }[d.contatoTratamento || 'irmao']; const tel = (d.contatoTelefone||'').trim(); extra.push(`Dúvidas: ${trat} ${d.contatoNome.trim()}${tel ? ' · ' + tel : ''}`); }
+  if(d.pedirConfirmacao !== false) extra.push('Por favor, confirme o recebimento e o aceite deste convite.');
+  if(extra.length) bl.push({ t:'extra', itens: extra });
+  bl.push({ t:'final', msg: (d.mensagemFinal||'').trim(), assina: `Com gratidão, ${assinaCom}` });
+  const r = await window.ConviteModelo.render({ ala: ala || 'Ala', rodape: ENDERECO_CAPELA, blocos: bl });
+  const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
+  doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
+  return { blob: doc.output('blob'), jpg: r.jpg, nome: `Convite_Discurso_${d.dataReuniao || d.dataCarta || hojeISO()}.pdf` };
+}
 async function construirPdf(){
   await garantirJsPdf();
   if(!window.jspdf) throw new Error('Não foi possível carregar a biblioteca de PDF. Verifique a conexão com a internet e tente de novo.');
-  const d = coletar(); const carta = montarCarta(d);
+  const d = coletar();
+  if(d.tipoCarta === 'discurso') return await construirConviteDiscurso(d);
+  const carta = montarCarta(d);
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
   desenharCartaPdf(doc, carta, d, logoDataUrl, logoMarcaDagua, await gerarRubricas(carta));
   if(d.tipoCarta === 'discurso') return { blob: doc.output('blob'), nome: `Convite_Discurso_${d.dataReuniao || d.dataCarta || hojeISO()}.pdf` };
@@ -1825,7 +1864,7 @@ async function gerarJpg(pdfPronto){
   setStatus('Gerando imagem JPG...');
   const base = pdfPronto || await construirPdf();
   let jpg;
-  try{ jpg = await pdfParaJpg(base.blob); }
+  try{ jpg = base.jpg || await pdfParaJpg(base.blob); }
   catch(e){ setStatus('Não foi possível gerar a imagem. Verifique a conexão com a internet e tente de novo.'); return; }
   const nome = base.nome.replace(/\.pdf$/i, '.jpg');
   // No celular, abre direto o compartilhamento (WhatsApp) quando o navegador permite
