@@ -1,0 +1,2181 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CARTAS E CONVITES FORMAIS V2026.2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-title" content="CARTAS E CONVITES">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2C3A46">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  /* Mesmo sistema visual dos apps da ala (Ata, Lembre de Mim, PLANLY): papel, tinta, azul-marinho e dourado. Etapas numeradas em algarismos romanos. */
+  :root{
+    --paper:#FAF6EC;
+    --paper-2:#F2ECDC;
+    --ink:#242019;
+    --ink-soft:#5B5548;
+    --navy:#2C3A46;
+    --gold:#A9812E;
+    --gold-soft:#D8C48C;
+    --line:#DCD2B6;
+    --danger:#9B4436;
+    --warn-bg:#FBF1D6;
+    --warn-line:#D8B84E;
+    --warn-ink:#5A4510;
+    --card:#FFFFFF;
+    --sheet:#FFFFFF;
+    --sheet-ink:#2A2620;
+    --shadow: rgba(60,50,20,0.10);
+    --f-display:"Cormorant Garamond", "Times New Roman", serif;
+    --f-letter:"Source Serif 4", Georgia, "Times New Roman", serif;
+    --f-ui:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#1B1712; --paper-2:#221D16; --ink:#EFE9D8; --ink-soft:#B9B096;
+      --navy:#D8C48C; --gold:#D8C48C; --gold-soft:#8A6E33; --line:#3B3426;
+      --danger:#E08A78; --warn-bg:#3A3012; --warn-line:#8A6E33; --warn-ink:#EBD58A;
+      --card:#25201A; --sheet:#FBF8F1; --sheet-ink:#2A2620; --shadow: rgba(0,0,0,0.4);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#1B1712; --paper-2:#221D16; --ink:#EFE9D8; --ink-soft:#B9B096;
+    --navy:#D8C48C; --gold:#D8C48C; --gold-soft:#8A6E33; --line:#3B3426;
+    --danger:#E08A78; --warn-bg:#3A3012; --warn-line:#8A6E33; --warn-ink:#EBD58A;
+    --card:#25201A; --sheet:#FBF8F1; --sheet-ink:#2A2620; --shadow: rgba(0,0,0,0.4);
+    color-scheme: dark;
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:var(--f-ui); }
+  .page{
+    max-width:880px; margin:0 auto;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    padding-block:0 60px;
+  }
+  header.top{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:16px; padding:28px 0 18px 0; border-bottom:2px solid var(--gold-soft); flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:14px; min-width:0; }
+  .logo-slot{
+    width:64px; height:64px; border-radius:6px; border:1.5px dashed var(--line);
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+    flex-shrink:0; background:var(--paper-2); cursor:pointer; position:relative;
+  }
+  .logo-slot img{ width:100%; height:100%; object-fit:contain; }
+  .logo-slot .hint{ font-size:9px; color:var(--ink-soft); text-align:center; padding:2px; line-height:1.2; }
+  .logo-slot input{ position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .titles{ min-width:0; }
+  .titles h1{
+    font-family:var(--f-display); font-weight:700; text-wrap:balance;
+    font-size:clamp(26px,4vw,38px); margin:0; color:var(--navy); letter-spacing:.3px; line-height:1.05;
+  }
+  .titles .versao{ font-size:10px; color:var(--ink-soft); margin:2px 0 0 0; }
+  .titles p{ margin:2px 0 0 0; font-size:12.5px; color:var(--ink-soft); font-family:var(--f-letter); font-style:italic; }
+  .date-slot{ display:flex; gap:8px; align-items:flex-end; justify-content:flex-end; flex-wrap:wrap; }
+  .date-slot label{ display:block; font-size:11px; color:var(--ink-soft); margin-bottom:4px; }
+  .date-slot input{
+    font-family:var(--f-letter); font-size:14px; padding:7px 10px; max-width:190px; width:100%;
+    border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink);
+  }
+
+  .sigilo{
+    margin-top:16px; padding:10px 14px; border:1px solid var(--line); border-left:3px solid var(--gold);
+    border-radius:6px; background:var(--paper-2); font-size:12.5px; color:var(--ink-soft); line-height:1.45;
+  }
+  .sigilo b{ color:var(--ink); }
+
+  .stage{
+    margin-top:26px; border:1px solid var(--line); border-radius:10px;
+    background:var(--card); box-shadow:0 2px 10px var(--shadow); overflow:hidden;
+  }
+  .stage-head{
+    padding:14px 20px; background:var(--paper-2); border-bottom:1px solid var(--line);
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .stage-head .num{ font-family:var(--f-display); font-weight:700; font-size:22px; color:var(--gold); min-width:26px; }
+  .stage-head h2{ margin:0; font-size:16px; font-weight:600; color:var(--navy); letter-spacing:.2px; }
+  .stage-head .ref{ margin-left:auto; font-size:11px; color:var(--ink-soft); font-family:var(--f-letter); font-style:italic; }
+  .stage-body{ padding:20px; display:flex; flex-direction:column; gap:16px; }
+
+  .field label, .field .rotulo{ display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; }
+  .field input[type=text], .field input[type=date], .field input[type=time], .field select, .field textarea{
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:6px;
+    background:var(--paper); color:var(--ink); font-size:14.5px; font-family:inherit;
+  }
+  .field textarea{ min-height:74px; resize:vertical; line-height:1.4; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, .radio-opt:focus-within, .chk:focus-within{
+    outline:2px solid var(--gold); outline-offset:1px;
+  }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  @media (max-width:640px){ .row2,.row3{ grid-template-columns:1fr; } }
+  .hint-small{ font-size:11.5px; color:var(--ink-soft); margin-top:5px; line-height:1.4; }
+
+  .radio-group{ display:flex; flex-direction:column; gap:9px; }
+  .radio-group.linha{ flex-direction:row; flex-wrap:wrap; }
+  .radio-group.linha .radio-opt{ flex:1 1 180px; }
+  .radio-opt{
+    display:flex; align-items:flex-start; gap:9px; padding:10px 12px; border:1px solid var(--line);
+    border-radius:7px; cursor:pointer; background:var(--paper);
+  }
+  .radio-opt.checked{ border-color:var(--gold); background:var(--paper-2); }
+  .radio-opt.desativado{ opacity:.45; cursor:not-allowed; }
+  .radio-opt input{ margin-top:3px; accent-color:var(--gold); flex-shrink:0; }
+  .radio-opt span{ font-size:14px; line-height:1.35; }
+  .radio-opt small{ display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+
+  .chk-group{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (max-width:640px){ .chk-group{ grid-template-columns:1fr; } }
+  .chk{
+    display:flex; align-items:flex-start; gap:9px; padding:9px 11px; border:1px solid var(--line);
+    border-radius:7px; background:var(--paper); cursor:pointer; font-size:13.5px; line-height:1.35;
+  }
+  .chk input{ width:17px; height:17px; margin-top:1px; accent-color:var(--gold); flex-shrink:0; }
+  .chk.solo{ grid-column:1 / -1; }
+
+  .sub{
+    border:1px solid var(--line); border-radius:8px; padding:14px; background:var(--paper);
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .sub-titulo{ font-family:var(--f-display); font-size:16px; font-weight:700; color:var(--gold); letter-spacing:.3px; margin:0; }
+
+  .aviso{ padding:10px 12px; border-radius:8px; font-size:13px; line-height:1.45; background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn-ink); }
+
+  /* Pré-visualização: a folha da carta */
+  .folha-wrap{ overflow-x:auto; }
+  .folha{
+    position:relative; margin:0 auto; max-width:640px; background:var(--sheet); color:var(--sheet-ink);
+    padding:34px 40px 30px; font-family:var(--f-letter); font-size:14px; line-height:1.55;
+    box-shadow:0 2px 14px var(--shadow);
+  }
+  .folha::before, .folha::after{ content:""; position:absolute; pointer-events:none; border:solid #A9812E; }
+  .folha::before{ inset:8px; border-width:2px; }
+  .folha::after{ inset:13px; border-width:.75px; }
+  .folha .marca{ position:absolute; left:50%; top:50%; width:58%; transform:translate(-50%,-50%); opacity:.06; pointer-events:none; }
+  .folha .cab{ position:relative; text-align:center; margin-bottom:16px; }
+  .folha .cab img{ position:absolute; left:0; top:-2px; width:46px; height:46px; object-fit:contain; }
+  .folha .igreja{ font-family:"Times New Roman", serif; font-weight:700; font-size:9.5px; letter-spacing:.6px; color:#96732D; }
+  .folha .tit{ font-family:var(--f-display); font-weight:700; font-size:23px; color:#1E2837; line-height:1.15; margin-top:4px; text-wrap:balance; padding:0 40px; }
+  .folha .div{ display:flex; align-items:center; justify-content:center; gap:8px; margin:6px auto 4px; color:#A9812E; }
+  .folha .div i{ display:block; height:1px; width:min(34%,170px); background:#A9812E; }
+  .folha .div b{ display:block; width:7px; height:7px; background:#A9812E; transform:rotate(45deg); }
+  .folha .loc{ font-family:"Times New Roman", serif; font-style:italic; font-weight:700; color:#5F4820; font-size:15px; }
+  .folha .confid{ text-align:right; font-family:var(--f-ui); font-weight:700; font-size:10px; letter-spacing:1.2px; color:#9B4436; }
+  .folha .data{ text-align:right; font-style:italic; margin-bottom:12px; }
+  .folha p{ margin:0 0 10px; text-align:justify; hyphens:auto; }
+  .folha ul{ margin:-4px 0 10px; padding-left:22px; }
+  .folha p.campo{ text-align:left; }
+  .folha p.campo.junto{ margin-bottom:2px; }
+  .folha p.destaque{ text-align:center; font-family:var(--f-display); font-weight:700; font-size:21px; color:#1E2837; margin:6px 0 14px; line-height:1.2; }
+  .folha .reflink{ font-family:var(--f-ui); font-size:11px; color:#1F5FA8; overflow-wrap:anywhere; }
+  .ref-previa{ border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:8px; background:var(--card); padding:12px 14px; display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .ref-origem{ font-size:11px; letter-spacing:.6px; text-transform:uppercase; color:var(--gold); font-weight:600; }
+  .ref-titulo{ font-family:var(--f-letter); font-size:17px; font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  .ref-autor{ font-size:13.5px; color:var(--ink-soft); }
+  .ref-status{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; }
+  .folha p.final{ text-align:center; font-style:italic; margin:16px auto 10px; max-width:80%; }
+  .folha li{ margin-bottom:2px; }
+  .folha .assinaturas{ display:flex; justify-content:center; gap:20px; margin-top:22px; flex-wrap:wrap; }
+  .folha .assin{ text-align:center; flex:1 1 200px; min-width:0; max-width:300px; }
+  .folha .assinaturas.tres .assin{ flex:1 1 140px; max-width:200px; }
+  .folha .assinaturas.tres .sig{ font-size:24px; }
+  .folha .assinaturas.tres .nome, .folha .assinaturas.tres .cargo{ font-size:12px; line-height:1.35; }
+  .folha .assin .sig{ font-family:"Great Vibes", "Brush Script MT", cursive; font-size:30px; line-height:1.1; color:#1E2D5A; white-space:nowrap; overflow:hidden; min-height:33px; display:flex; align-items:flex-end; justify-content:center; }
+  .folha .assin .traco{ width:230px; max-width:90%; border-top:1px solid #444; margin:0 auto 4px; }
+  .folha .assin .selo{ font-family:var(--f-ui); font-size:9.5px; letter-spacing:.6px; text-transform:uppercase; color:#96732D; margin-top:3px; }
+  .folha .assin .papel{ font-family:var(--f-ui); font-size:10.5px; color:#666; }
+  .folha .assin .nome{ font-weight:600; }
+  .folha .assin .cargo{ font-size:13px; }
+  .folha .entrega{ margin-top:22px; font-family:var(--f-ui); font-size:11.5px; color:#3A352C; }
+  .folha .entrega b{ color:#7A5A1A; font-weight:600; }
+  .folha .canhoto{ margin-top:22px; padding-top:10px; border-top:1px dashed #999; font-family:var(--f-ui); font-size:11px; color:#555; }
+  .folha .ph{ background:rgba(169,129,46,.16); border-radius:3px; padding:0 2px; color:#7A5A1A; }
+  @media (max-width:520px){ .folha{ padding:26px 22px 22px; font-size:13px; } .folha .cab img{ width:34px; height:34px; } .folha .tit{ font-size:19px; padding:0 30px; } }
+
+  .actions{ display:flex; gap:12px; flex-wrap:wrap; }
+  .btn{
+    padding:13px 22px; border-radius:8px; border:none; font-size:14.5px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .btn-primary{ background:var(--navy); color:var(--paper); }
+  .btn-gold{ background:var(--gold); color:#231C0E; }
+  .btn-outline{ background:none; border:1.5px solid var(--line); color:var(--ink); }
+  .btn-perigo{ background:var(--danger); color:#fff; border:1.5px solid var(--danger); }
+  .btn:hover{ filter:brightness(1.07); }
+  .status-msg{ font-size:13.5px; color:var(--ink); margin-top:4px; min-height:18px; font-weight:600; }
+  .pendencias{ display:flex; flex-direction:column; gap:10px; }
+  .pendencias ul{ margin:4px 0 0; padding-left:20px; }
+
+  /* Celular: cabeçalho compacto, campos na largura toda, botões grandes, sem zoom automático do iPhone */
+  @media (max-width:640px){
+    header.top{ padding:18px 0 14px; gap:14px; }
+    .brand{ width:100%; }
+    .logo-slot{ width:54px; height:54px; }
+    .titles h1{ font-size:24px; }
+    .date-slot{ width:100%; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .date-slot > div:last-child{ grid-column:1 / -1; }
+    .date-slot input{ max-width:none; }
+    .stage{ margin-top:18px; }
+    .stage-head{ padding:12px 14px; flex-wrap:wrap; }
+    .stage-head .ref{ flex-basis:100%; margin-left:36px; }
+    .stage-body{ padding:14px; gap:14px; }
+    .sub{ padding:12px; }
+    .radio-group.linha .radio-opt{ flex:1 1 120px; }
+    .field input[type=text], .field input[type=date], .field input[type=time], .field select, .field textarea, .date-slot input{ font-size:16px; }
+    .actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .actions .btn{ width:100%; padding:13px 10px; font-size:14px; }
+    .actions .btn-primary{ grid-column:1 / -1; }
+    .folha-wrap{ margin:0 -6px; }
+  }
+  /* Cartas salvas */
+  .salvas{ margin-top:16px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--card); }
+  .salvas summary{ cursor:pointer; font-weight:600; color:var(--navy); }
+  .busca-salvas{ width:100%; margin-top:10px; padding:9px 11px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font-size:16px; font-family:inherit; }
+  .salvas-lista{ margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .salva-item{ display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid var(--line); border-radius:7px; background:var(--paper); flex-wrap:wrap; }
+  .salva-item.atual{ border-color:var(--gold); background:var(--paper-2); }
+  .salva-info{ flex:1 1 200px; min-width:0; font-size:13.5px; line-height:1.35; }
+  .salva-info b{ display:block; color:var(--ink); overflow-wrap:anywhere; }
+  .salva-info span{ color:var(--ink-soft); font-size:12px; }
+  .salva-item button{ padding:7px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:600; font-size:12.5px; cursor:pointer; font-family:inherit; }
+  .salva-item button.excluir{ color:var(--danger); }
+  .salva-item button.excluir.armado{ background:var(--danger); color:#fff; border-color:var(--danger); }
+  .salvas-vazio{ font-size:13px; color:var(--ink-soft); margin-top:8px; }
+  .carta-aberta{ font-size:12.5px; color:var(--ink-soft); }
+  .carta-aberta b{ color:var(--gold); }
+
+  /* Telas sobrepostas: PIN, configuração do PIN e pré-visualização */
+  .sobre{
+    position:fixed; inset:0; z-index:9999; background:var(--paper); display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:12px; text-align:center;
+    padding:max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .sobre h2{ margin:0; font-family:var(--f-display); font-size:26px; color:var(--navy); line-height:1.15; text-wrap:balance; }
+  .sobre p{ margin:0; font-size:13px; color:var(--ink-soft); max-width:340px; }
+  .sobre input{ font-size:22px; text-align:center; letter-spacing:6px; padding:10px 14px; border:1px solid var(--line); border-radius:8px; width:200px; max-width:100%; background:var(--card); color:var(--ink); }
+  .sobre .erro{ color:var(--danger); min-height:18px; font-size:13px; }
+  .sobre .actions{ justify-content:center; }
+  .sobre.translucido{ background:rgba(20,18,14,.55); }
+  .caixa{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; width:min(380px, 100%); display:flex; flex-direction:column; gap:12px; box-shadow:0 8px 30px rgba(0,0,0,.25); }
+  .caixa .field{ text-align:left; }
+  .caixa input{ font-size:20px; letter-spacing:5px; width:100%; }
+  @keyframes tremer{ 0%,100%{ transform:translateX(0) } 20%,60%{ transform:translateX(-8px) } 40%,80%{ transform:translateX(8px) } }
+  .tremer{ animation:tremer .4s ease; border-color:var(--danger) !important; }
+
+  .previa{ position:fixed; inset:0; z-index:9998; display:flex; flex-direction:column; background:rgba(20,18,14,.88); }
+  .previa-barra{
+    display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--paper-2); border-bottom:1px solid var(--line);
+    padding:max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px));
+  }
+  .previa-titulo{ flex:1; min-width:120px; font-weight:600; color:var(--navy); font-size:14px; }
+  .previa-barra .btn{ padding:9px 14px; font-size:13.5px; }
+  .previa-corpo{ flex:1; overflow:auto; padding:12px 8px max(12px, env(safe-area-inset-bottom, 0px)); text-align:center; -webkit-overflow-scrolling:touch; }
+  .previa-corpo canvas{ display:block; margin:0 auto 12px; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.5); max-width:100%; }
+  .previa-msg{ color:#EFE9D8; font-size:14px; padding:24px 12px; }
+
+  .stage{ animation:entrarSuave .45s ease both; }
+  @keyframes entrarSuave{ from{ opacity:.6; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+
+<div class="page">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo-slot" id="logoSlot" title="Clique para adicionar o logotipo oficial">
+        <span class="hint" id="logoHint">Adicionar<br>logotipo</span>
+        <input type="file" id="logoInput" accept="image/*" aria-label="Adicionar logotipo">
+      </div>
+      <div class="titles">
+        <h1>CARTAS E CONVITES FORMAIS</h1>
+        <p class="versao">V2026.2</p>
+        <p>A Igreja de Jesus Cristo dos Santos dos Últimos Dias</p>
+      </div>
+    </div>
+    <div class="date-slot">
+      <div>
+        <label for="nomeEstaca">Estaca</label>
+        <input type="text" id="nomeEstaca" placeholder="Estaca (nome)">
+      </div>
+      <div>
+        <label for="nomeAla">Ala/Ramo</label>
+        <input type="text" id="nomeAla" placeholder="Ala Sapucaia do Sul">
+      </div>
+      <div>
+        <label for="dataCarta">Data da carta</label>
+        <input type="date" id="dataCarta">
+      </div>
+    </div>
+  </header>
+
+  <div class="sigilo">
+    <b>Documento confidencial (Manual Geral 32.4.4).</b> Os dados do membro só ficam neste aparelho quando você usa “Salvar formulário”. Defina um PIN em Gerenciamento Externo e exclua a carta salva quando o caso for concluído.
+  </div>
+
+  <details class="salvas" id="painelSalvas">
+    <summary id="resumoSalvas">📂 Cartas salvas</summary>
+    <input type="search" id="buscaSalvas" class="busca-salvas" placeholder="Buscar por nome, tipo, tema ou evento" aria-label="Buscar cartas salvas">
+    <div class="salvas-lista" id="listaSalvas"></div>
+  </details>
+
+  <!-- I -->
+  <section class="stage">
+    <div class="stage-head"><span class="num">I</span><h2>Tipo de Carta</h2></div>
+    <div class="stage-body">
+      <div class="radio-group" id="tipoCartaGroup">
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="convite" checked><span>Convite para o conselho de condição de membro<small>Notificação por escrito do conselho (Manual Geral 32.10.1)</small></span></label>
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="decisao"><span>Comunicação de decisão<small>Decisão do conselho e seus efeitos (32.11 e 32.12.1)</small></span></label>
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="convReadm"><span>Convite — remoção de restrições ou readmissão<small>Conselho para restituir privilégios (32.16.1)</small></span></label>
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="decReadm"><span>Decisão — remoção de restrições ou readmissão<small>Resultado do conselho de restituição (32.16.1)</small></span></label>
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="discurso"><span>Convite para discursar<small>Convite formal para discursar na reunião sacramental</small></span></label>
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="geral"><span>Convite geral<small>Reuniões, atividades e outros assuntos</small></span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- II -->
+  <section class="stage">
+    <div class="stage-head"><span class="num">II</span><h2 id="tituloEtapa2">Conselho</h2></div>
+    <div class="stage-body">
+      <div class="field" id="grupoNivel">
+        <span class="rotulo" id="rotuloNivel">Nível do conselho</span>
+        <div class="radio-group linha" id="nivelGroup">
+          <label class="radio-opt"><input type="radio" name="nivel" value="ala" checked><span>Ala (bispado)</span></label>
+          <label class="radio-opt"><input type="radio" name="nivel" value="estaca"><span>Estaca (presidência da estaca)</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cidade">Cidade (local da carta)</label>
+        <input type="text" id="cidade" placeholder="Sapucaia do Sul">
+      </div>
+      <div id="grupoAgenda">
+        <div class="row3">
+          <div class="field"><label for="dataConselho">Data do conselho</label><input type="date" id="dataConselho"></div>
+          <div class="field"><label for="horaConselho">Horário</label><input type="time" id="horaConselho"></div>
+          <div class="field"><label for="localConselho">Local</label><input type="text" id="localConselho" placeholder="sala do bispo, na capela da ala"></div>
+        </div>
+        <div class="hint-small">Marque um horário conveniente para o membro (32.10.1).</div>
+      </div>
+      <div class="field" id="grupoRealizado" hidden>
+        <label for="dataRealizado">Data em que o conselho foi realizado</label>
+        <input type="date" id="dataRealizado">
+      </div>
+    </div>
+  </section>
+
+  <!-- III -->
+  <section class="stage">
+    <div class="stage-head"><span class="num">III</span><h2 id="tituloEtapa3">Membro</h2></div>
+    <div class="stage-body">
+      <div class="field">
+        <span class="rotulo">Tratamento</span>
+        <div class="radio-group linha" id="tratamentoGroup">
+          <label class="radio-opt"><input type="radio" name="tratamento" value="irmao" checked><span>Irmão</span></label>
+          <label class="radio-opt"><input type="radio" name="tratamento" value="irma"><span>Irmã</span></label>
+          <label class="radio-opt so-geral" hidden><input type="radio" name="tratamento" value="familia"><span>Família</span></label>
+          <label class="radio-opt so-geral" hidden><input type="radio" name="tratamento" value="casal"><span>Casal</span></label>
+          <label class="radio-opt so-geral" hidden><input type="radio" name="tratamento" value="todos"><span>Todos (irmãos e irmãs)</span></label>
+        </div>
+      </div>
+      <div class="field" id="grupoNome">
+        <label for="nomeMembro" id="rotuloNome">Nome completo</label>
+        <input type="text" id="nomeMembro" autocomplete="off" placeholder="Nome como consta no registro de membro">
+      </div>
+      <div class="field" id="grupoInvestido">
+        <span class="rotulo">Recebeu a investidura do templo?</span>
+        <div class="radio-group linha" id="investidoGroup">
+          <label class="radio-opt"><input type="radio" name="investido" value="nao" checked><span>Não</span></label>
+          <label class="radio-opt"><input type="radio" name="investido" value="sim"><span>Sim</span></label>
+        </div>
+        <div class="hint-small">Define o texto sobre garments e restauração de bênçãos, e quais decisões cabem ao conselho da ala.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IV -->
+  <section class="stage">
+    <div class="stage-head"><span class="num">IV</span><h2 id="tituloConteudo">Conteúdo da Carta</h2></div>
+    <div class="stage-body">
+
+      <!-- Convite -->
+      <div id="grupoConvite" class="sub">
+        <p class="sub-titulo">Conteúdo do convite</p>
+        <label class="chk solo"><input type="checkbox" id="incluirConduta" checked>Incluir na carta: “Esse conselho avaliará [descrição geral da conduta].”</label>
+        <div class="field" id="grupoConduta">
+          <label for="conduta">O que o conselho avaliará</label>
+          <textarea id="conduta" placeholder="Ex.: conduta contrária à lei da castidade"></textarea>
+          <div class="hint-small">Em termos gerais. Não inclua detalhes, provas nem nomes de outras pessoas (32.10.1).</div>
+        </div>
+        <div class="field">
+          <label for="apoio">Quem pode ser convidado para dar apoio</label>
+          <select id="apoio">
+            <option value="ambos">Presidente da Sociedade de Socorro ou do Quórum de Élderes</option>
+            <option value="ss">Presidente da Sociedade de Socorro</option>
+            <option value="qe">Presidente do Quórum de Élderes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Decisão -->
+      <div id="grupoDecisao" class="sub" hidden>
+        <p class="sub-titulo">Decisão do conselho</p>
+        <div class="radio-group" id="decisaoGroup">
+          <label class="radio-opt"><input type="radio" name="decisao" value="regular" checked><span>Permanece em condição regular de membro<small>32.11.1</small></span></label>
+          <label class="radio-opt"><input type="radio" name="decisao" value="aconselhamento"><span>Aconselhamento pessoal<small>Pode incluir restrições informais; não é anotado no registro (32.11.2)</small></span></label>
+          <label class="radio-opt"><input type="radio" name="decisao" value="formais"><span>Restrições formais à condição de membro<small>Geralmente por pelo menos um ano; anotado no registro (32.11.3)</small></span></label>
+          <label class="radio-opt" id="optRemocao"><input type="radio" name="decisao" value="remocao"><span>Remoção da filiação à Igreja<small id="remocaoNota">32.11.4</small></span></label>
+        </div>
+        <div class="aviso" id="avisoDecisao" hidden></div>
+
+        <div class="field" id="grupoRegular">
+          <label for="cautela">Conselho ou cautela (opcional)</label>
+          <textarea id="cautela" placeholder="Ex.: Incentivamos você a continuar firme nos hábitos que fortaleceram seu testemunho."></textarea>
+        </div>
+
+        <div class="field" id="grupoAconselhamento" hidden>
+          <span class="rotulo">Privilégios restringidos informalmente (32.8.3)</span>
+          <div class="chk-group">
+            <label class="chk"><input type="checkbox" class="restrInf" value="servir em chamados da Igreja" checked>Servir em chamados da Igreja</label>
+            <label class="chk"><input type="checkbox" class="restrInf" value="exercer o sacerdócio">Exercer o sacerdócio</label>
+            <label class="chk"><input type="checkbox" class="restrInf" value="frequentar o templo">Frequentar o templo</label>
+            <label class="chk"><input type="checkbox" class="restrInf" value="dar discursos, aulas ou fazer orações em ambientes da Igreja" checked>Discursos, aulas e orações</label>
+            <label class="chk"><input type="checkbox" class="restrInf" value="participar do sacramento">Participar do sacramento</label>
+          </div>
+          <div class="hint-small">O sacramento não deve ser a primeira restrição para quem está arrependido (32.8.3).</div>
+        </div>
+
+        <div class="field" id="grupoFormais" hidden>
+          <span class="rotulo">Condições adicionais (32.11.3)</span>
+          <div class="chk-group">
+            <label class="chk"><input type="checkbox" class="condFormal" value="orar regularmente" checked>Orar regularmente</label>
+            <label class="chk"><input type="checkbox" class="condFormal" value="estudar as escrituras e outros materiais da Igreja" checked>Estudar as escrituras</label>
+            <label class="chk"><input type="checkbox" class="condFormal" value="frequentar regularmente as reuniões da Igreja" checked>Frequentar as reuniões</label>
+            <label class="chk"><input type="checkbox" class="condFormal" value="afastar-se de qualquer material pornográfico e de outras influências maléficas">Afastar-se de más influências</label>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="condOutras">Outras condições (opcional, uma por linha)</label>
+            <textarea id="condOutras" placeholder="Ex.: reunir-se com o bispo uma vez por mês"></textarea>
+          </div>
+        </div>
+
+        <div class="field" id="grupoRestauracao" hidden>
+          <div class="hint-small">Como o membro tem investidura, a carta inclui o parágrafo sobre a restauração das bênçãos (32.17.2).</div>
+        </div>
+
+        <label class="chk solo" id="chkApelacaoWrap"><input type="checkbox" id="incluirApelacao" checked><span id="textoChkApelacao">Incluir o direito de apelação (30 dias, ao presidente da estaca)</span></label>
+      </div>
+
+      <!-- Remoção de restrições / readmissão -->
+      <div id="grupoReadm" class="sub" hidden>
+        <p class="sub-titulo">Objetivo do conselho</p>
+        <div class="radio-group" id="objetivoGroup">
+          <label class="radio-opt"><input type="radio" name="objetivo" value="restricoes" checked><span>Remover as restrições formais à condição de membro</span></label>
+          <label class="radio-opt"><input type="radio" name="objetivo" value="readmissao"><span>Readmitir na Igreja pelo batismo e pela confirmação</span></label>
+        </div>
+        <div id="grupoResultado" hidden>
+          <span class="rotulo" style="display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px">Decisão (32.16.1, item 6)</span>
+          <div class="radio-group" id="resultadoGroup">
+            <label class="radio-opt"><input type="radio" name="resultado" value="mantida" checked><span>Manter as restrições ou a remoção</span></label>
+            <label class="radio-opt"><input type="radio" name="resultado" value="aprovada"><span id="txtAprovada">Remover as restrições</span></label>
+            <label class="radio-opt"><input type="radio" name="resultado" value="recomendada"><span>Recomendar à Primeira Presidência<small>Quando a norma exige essa aprovação (32.16.1, item 9)</small></span></label>
+          </div>
+          <div class="field" id="grupoBatismo" hidden style="margin-top:12px">
+            <label for="dataBatismo">Data prevista do batismo e da confirmação (opcional)</label>
+            <input type="date" id="dataBatismo">
+          </div>
+        </div>
+      </div>
+
+      <!-- Convite para discursar -->
+      <div id="grupoDiscurso" class="sub" hidden>
+        <p class="sub-titulo">Dados do discurso</p>
+        <div class="row2">
+          <div class="field"><label for="reuniaoNome">Reunião</label><input type="text" id="reuniaoNome" value="Reunião Sacramental"></div>
+          <div class="field"><label for="ordemDiscursante">Ordem do discursante</label>
+            <select id="ordemDiscursante">
+              <option value="1">Primeiro(a) discursante</option>
+              <option value="2">Segundo(a) discursante</option>
+              <option value="3" selected>Terceiro(a) discursante</option>
+              <option value="4">Quarto(a) discursante</option>
+              <option value="u">Único(a) discursante</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="dataReuniao">Data da reunião</label><input type="date" id="dataReuniao"></div>
+          <div class="field"><label for="horaReuniao">Horário</label><input type="time" id="horaReuniao" value="09:00"></div>
+        </div>
+        <div class="field"><label for="tema">Tema (opcional)</label><input type="text" id="tema" placeholder="Ex.: Fazer Parte"></div>
+        <div class="field">
+          <label for="discursoLink">Discurso Referência</label>
+          <textarea id="discursoLink" rows="2" autocomplete="off" placeholder="Cole aqui o que copiou da Biblioteca do Evangelho"></textarea>
+          <div class="hint-small">No app Biblioteca do Evangelho, abra o discurso, toque em <b>Compartilhar</b> e em <b>Copiar</b>, e cole aqui. O título, o discursante e o link são preenchidos sozinhos. Opcional.</div>
+        </div>
+        <div class="ref-previa" id="refPrevia" hidden>
+          <div class="ref-origem" id="refOrigem"></div>
+          <div class="ref-titulo" id="refTitulo"></div>
+          <div class="ref-autor" id="refAutor"></div>
+          <div class="ref-status" id="refStatus"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="discursoRef">Título do discurso</label><input type="text" id="discursoRef" placeholder="Ex.: A Doutrina da Inclusão"></div>
+          <div class="field"><label for="autorRef">Discursante</label><input type="text" id="autorRef" placeholder="Ex.: Élder Dale G. Renlund"></div>
+        </div>
+        <div class="field" style="max-width:220px"><label for="tempoLimite">Tempo limite (minutos)</label><input type="text" id="tempoLimite" inputmode="numeric" value="10"></div>
+        <label class="chk solo"><input type="checkbox" id="pulpito" checked>Pedir que se sente junto ao púlpito nesta reunião</label>
+        <div class="field"><label for="mensagemFinal">Mensagem final</label><textarea id="mensagemFinal">Desejamos com este discurso, que tenhas uma experiência espiritual sagrada.</textarea></div>
+      </div>
+
+      <!-- Convite geral -->
+      <div id="grupoGeral" class="sub" hidden>
+        <p class="sub-titulo">Dados do convite</p>
+        <div class="field">
+          <span class="rotulo">Tipo de convite</span>
+          <div class="radio-group linha" id="categoriaGroup">
+            <label class="radio-opt"><input type="radio" name="categoria" value="reuniao" checked><span>Reunião</span></label>
+            <label class="radio-opt"><input type="radio" name="categoria" value="atividade"><span>Atividade</span></label>
+            <label class="radio-opt"><input type="radio" name="categoria" value="assunto"><span>Assunto geral</span></label>
+          </div>
+        </div>
+        <div class="field"><label for="evento" id="rotuloEvento">Nome da reunião</label><input type="text" id="evento" placeholder="Ex.: Reunião de Conselho de Ala"></div>
+        <div class="field"><label for="tituloConvite">Título no topo da carta (opcional)</label><input type="text" id="tituloConvite" placeholder="Convite para Reunião"></div>
+        <div class="row3">
+          <div class="field"><label for="dataEvento">Data</label><input type="date" id="dataEvento"></div>
+          <div class="field"><label for="horaInicio">Início</label><input type="time" id="horaInicio"></div>
+          <div class="field"><label for="horaFim">Término (opcional)</label><input type="time" id="horaFim"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="localEvento">Local</label><input type="text" id="localEvento" placeholder="Ex.: Salão cultural da capela"></div>
+          <div class="field"><label for="enderecoEvento">Endereço (opcional)</label><input type="text" id="enderecoEvento" placeholder="Ex.: Rua, número, bairro"></div>
+        </div>
+        <div class="field"><label for="descricaoEvento">Mensagem do convite (opcional)</label><textarea id="descricaoEvento" placeholder="Ex.: Teremos um momento de confraternização, com jantar e apresentações das crianças."></textarea></div>
+        <div class="field"><label for="levarEvento" id="rotuloLevar">O que levar ou traje (opcional)</label><input type="text" id="levarEvento" placeholder="Ex.: um prato doce ou salgado"></div>
+        <div class="field"><label for="remetente">Quem convida e assina</label><input type="text" id="remetente" value="O Bispado"><div class="hint-small">Ex.: O Bispado, A Presidência da Sociedade de Socorro, A Presidência das Moças.</div></div>
+        <div class="field"><label for="mensagemFinalGeral">Mensagem final</label><textarea id="mensagemFinalGeral">Sua presença é muito importante para nós.</textarea></div>
+      </div>
+
+      <!-- Contato e confirmação (discurso e convite geral) -->
+      <div id="grupoContato" class="sub" hidden>
+        <p class="sub-titulo">Contato e confirmação</p>
+        <div class="row3">
+          <div class="field"><label for="contatoTratamento">Contato para dúvidas</label>
+            <select id="contatoTratamento"><option value="irmao">Irmão</option><option value="irma">Irmã</option><option value="bispo">Bispo</option></select>
+          </div>
+          <div class="field"><label for="contatoNome">Nome do contato</label><input type="text" id="contatoNome" placeholder="Ex.: Leonardo Prux"></div>
+          <div class="field"><label for="contatoTelefone">Telefone</label><input type="text" id="contatoTelefone" inputmode="tel" placeholder="(51) 98112-5266"></div>
+        </div>
+        <label class="chk solo"><input type="checkbox" id="pedirConfirmacao" checked><span id="textoConfirmacao">Pedir confirmação do recebimento e do aceite do convite</span></label>
+      </div>
+
+      <!-- Comum -->
+      <div class="field" id="grupoProximo" hidden>
+        <label for="proximoEncontro">Próximo encontro com o líder (opcional)</label>
+        <input type="text" id="proximoEncontro" placeholder="Ex.: domingo, 22 de novembro, após a reunião sacramental">
+      </div>
+      <div class="field" id="grupoAmor">
+        <label for="amor">Parágrafo final de amor, esperança e preocupação</label>
+        <select id="amor">
+          <option value="1">Este conselho não tem o propósito de punir…</option>
+          <option value="2">Você é amado(a) por seu Pai Celestial…</option>
+          <option value="3">Há grande alegria no céu por cada alma que se arrepende…</option>
+          <option value="livre">Escrever o meu próprio parágrafo</option>
+          <option value="nenhum">Não incluir</option>
+        </select>
+        <textarea id="amorLivre" hidden style="margin-top:8px" placeholder="Escreva aqui a mensagem final"></textarea>
+      </div>
+      <label class="chk solo"><input type="checkbox" id="canhoto">Incluir comprovante de recebimento no rodapé (“Recebi esta carta em…”)</label>
+    </div>
+  </section>
+
+  <!-- V -->
+  <section class="stage">
+    <div class="stage-head"><span class="num">V</span><h2>Assinatura</h2></div>
+    <div class="stage-body">
+      <div class="aviso" id="notaAssinaturaDiscurso" hidden></div>
+      <div class="row2" id="grupoAssinante">
+        <div class="field"><label for="nomeAssinante">Nome de quem assina</label><input type="text" id="nomeAssinante" placeholder="Nome do bispo ou do presidente da estaca"></div>
+        <div class="field"><label for="cargoAssinante">Cargo</label><input type="text" id="cargoAssinante" placeholder="Bispo"></div>
+      </div>
+      <div class="hint-small" id="dicaAssinante">A carta é assinada pelo bispo ou pelo presidente da estaca (32.10.1). O cargo acompanha o nível do conselho, mas pode ser editado.</div>
+      <div class="sub" id="grupoTres" hidden>
+        <p class="sub-titulo">Assinaturas da decisão</p>
+        <div class="hint-small" style="margin-top:-6px">Três assinaturas: quem preside o conselho e seus conselheiros. Os nomes ficam guardados para as próximas cartas.</div>
+        <div class="row2"><div class="field"><label for="assin1Nome">1ª assinatura — nome</label><input type="text" id="assin1Nome" autocomplete="off" placeholder="Nome completo"></div><div class="field"><label for="assin1Chamado">Chamado</label><input type="text" id="assin1Chamado" autocomplete="off"></div></div>
+        <div class="row2"><div class="field"><label for="assin2Nome">2ª assinatura — nome</label><input type="text" id="assin2Nome" autocomplete="off" placeholder="Nome completo"></div><div class="field"><label for="assin2Chamado">Chamado</label><input type="text" id="assin2Chamado" autocomplete="off"></div></div>
+        <div class="row2"><div class="field"><label for="assin3Nome">3ª assinatura — nome</label><input type="text" id="assin3Nome" autocomplete="off" placeholder="Nome completo"></div><div class="field"><label for="assin3Chamado">Chamado</label><input type="text" id="assin3Chamado" autocomplete="off"></div></div>
+      </div>
+      <div class="field" id="grupoFormaAssin">
+        <span class="rotulo">Forma de assinatura</span>
+        <div class="radio-group linha" id="formaAssinGroup">
+          <label class="radio-opt"><input type="radio" name="formaAssin" value="app" checked><span>Pelo app<small>Nome em letra cursiva sobre a linha</small></span></label>
+          <label class="radio-opt"><input type="radio" name="formaAssin" value="caneta"><span>À caneta<small>Linha em branco para assinar depois de imprimir</small></span></label>
+        </div>
+      </div>
+      <div class="sub" id="grupoEntrega">
+        <p class="sub-titulo">Entrega da carta</p>
+        <div class="row2">
+          <div class="field"><label for="nomeEntregador">Portador do sacerdócio designado para a entrega</label><input type="text" id="nomeEntregador" autocomplete="off" placeholder="Nome completo"></div>
+          <div class="field"><label for="chamadoEntregador">Chamado</label><input type="text" id="chamadoEntregador" autocomplete="off" placeholder="Ex.: Primeiro Conselheiro do Bispado"></div>
+        </div>
+        <div class="hint-small">Aparece como segunda assinatura digital, ao lado de quem assina. Se a entrega em mãos não for possível, a carta pode ir por correio registrado com aviso de recebimento (32.10.1).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VI -->
+  <section class="stage">
+    <div class="stage-head"><span class="num">VI</span><h2>Pré-visualização</h2><span class="ref">trechos em dourado ainda faltam preencher</span></div>
+    <div class="stage-body">
+      <div class="folha-wrap"><div class="folha" id="folha"></div></div>
+    </div>
+  </section>
+
+  <!-- VII -->
+  <section class="stage">
+    <div class="stage-head"><span class="num">VII</span><h2>Gerenciamento Externo</h2></div>
+    <div class="stage-body">
+      <div class="aviso pendencias" id="pendencias" hidden></div>
+      <div class="carta-aberta" id="cartaAberta" hidden></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnPdf" type="button">Gerar PDF da Carta</button>
+        <button class="btn btn-gold" id="btnJpg" type="button">📷 Gerar JPG (WhatsApp)</button>
+        <button class="btn btn-outline" id="btnPrevia" type="button">👁 Pré-visualizar PDF</button>
+        <button class="btn btn-outline" id="btnExcel" type="button">Exportar Planilha</button>
+        <button class="btn btn-outline" id="btnCopiar" type="button">Copiar texto</button>
+        <button class="btn btn-outline" id="btnLimpar" type="button">Limpar formulário</button>
+        <button class="btn btn-outline" id="btnSalvarFormulario" type="button">Salvar formulário</button>
+        <button class="btn btn-outline" id="btnSalvarNova" type="button">➕ Salvar como nova</button>
+        <button class="btn btn-outline" id="btnImportarPlanilha" type="button">Importar Planilha</button>
+        <button class="btn btn-outline" id="btnPin" type="button" style="display:none">🔒 PIN</button>
+        <button class="btn btn-outline" id="btnBio" type="button" style="display:none">👆 Biometria</button>
+        <button class="btn btn-outline" id="btnInstalar" type="button" style="display:none">📲 Instalar no celular</button>
+        <button class="btn btn-outline" id="btnAtualizar" type="button" style="display:none">🔄 Atualizar</button>
+        <input type="file" id="inputPlanilha" accept=".xlsx" hidden>
+      </div>
+      <div class="status-msg" id="statusMsg" role="status"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Tela de desbloqueio -->
+<div class="sobre" id="pinOverlay" hidden>
+  <h2>CARTAS E CONVITES FORMAIS</h2>
+  <p>Digite o PIN para abrir</p>
+  <input type="password" id="pinEntrada" inputmode="numeric" autocomplete="off" aria-label="PIN">
+  <div class="erro" id="pinErro"></div>
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="pinEntrar">Entrar</button>
+    <button type="button" class="btn btn-outline" id="pinBio" hidden>👆 Entrar com biometria</button>
+  </div>
+</div>
+
+<!-- Configuração do PIN -->
+<div class="sobre translucido" id="pinConfig" hidden>
+  <div class="caixa" role="dialog" aria-labelledby="pinConfigTitulo">
+    <h2 id="pinConfigTitulo" style="font-size:22px">PIN de acesso</h2>
+    <p id="pinConfigTexto" style="margin:0 auto">O PIN será pedido ao abrir o app neste aparelho.</p>
+    <div class="field" id="campoPinAtual"><label for="pinAtual">PIN atual</label><input type="password" id="pinAtual" inputmode="numeric" autocomplete="off"></div>
+    <div class="field"><label for="pinNovo" id="rotuloPinNovo">Novo PIN (mínimo 4 números)</label><input type="password" id="pinNovo" inputmode="numeric" autocomplete="off"></div>
+    <div class="erro" id="pinConfigErro"></div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="pinSalvar">Salvar PIN</button>
+      <button type="button" class="btn btn-outline" id="pinRemover" hidden>Remover PIN</button>
+      <button type="button" class="btn btn-outline" id="pinCancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pré-visualização do PDF -->
+<div class="previa" id="previaOverlay" hidden>
+  <div class="previa-barra">
+    <span class="previa-titulo" id="previaTitulo">Pré-visualização do PDF</span>
+    <button type="button" class="btn btn-gold" id="previaBaixar">Baixar PDF</button>
+    <button type="button" class="btn btn-outline" id="previaJpg">Baixar JPG</button>
+    <button type="button" class="btn btn-outline" id="previaFechar">Fechar</button>
+  </div>
+  <div class="previa-corpo" id="previaCorpo"></div>
+</div>
+
+<script>
+window.addEventListener('error', (ev) => {
+  const el = document.getElementById('statusMsg');
+  if(el) el.textContent = 'Erro no app: ' + (ev.message || 'desconhecido');
+});
+
+/* =================== MONTAGEM DO TEXTO (Manual Geral, cap. 32) =================== */
+/*@@MONTAGEM_INICIO*/
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DIAS = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function dataExtenso(iso, comDia){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  const base = `${d} de ${MESES[m-1]} de ${y}`;
+  return comDia ? `${base} (${DIAS[dt.getDay()]})` : base;
+}
+function horaExtenso(h){
+  if(!h) return '';
+  const [hh,mm] = h.split(':');
+  return `${Number(hh)}h${mm}`;
+}
+function chamadosPadrao(nivel){
+  return nivel === 'estaca'
+    ? ['Presidente da Estaca', 'Primeiro Conselheiro da Presidência da Estaca', 'Segundo Conselheiro da Presidência da Estaca']
+    : ['Bispo', 'Primeiro Conselheiro do Bispado', 'Segundo Conselheiro do Bispado'];
+}
+function horaCurta(h){
+  if(!h) return '';
+  const [hh, mm] = h.split(':');
+  return mm === '00' ? `${Number(hh)}h` : `${Number(hh)}h${mm}`;
+}
+function horaDiscurso(h){
+  if(!h) return '';
+  const [hh, mm] = h.split(':'); const n = Number(hh);
+  return mm === '00' ? `${n} ${n === 1 ? 'hora' : 'horas'}` : `${n}h${mm}`;
+}
+const ORADORES = {
+  nelson:'Russell M. Nelson', oaks:'Dallin H. Oaks', eyring:'Henry B. Eyring', holland:'Jeffrey R. Holland', uchtdorf:'Dieter F. Uchtdorf',
+  bednar:'David A. Bednar', cook:'Quentin L. Cook', christofferson:'D. Todd Christofferson', andersen:'Neil L. Andersen', rasband:'Ronald A. Rasband',
+  stevenson:'Gary E. Stevenson', renlund:'Dale G. Renlund', gong:'Gerrit W. Gong', soares:'Ulisses Soares', kearon:'Patrick Kearon',
+  hathaway:'Kevin J. Hathaway', causse:'Gérald Caussé', budge:'L. Todd Budge', waddell:'W. Christopher Waddell', freeman:'Emily Belle Freeman',
+  porter:'Susan H. Porter', dennis:'J. Anette Dennis', browning:'Tracy Y. Browning', lund:'Steven J. Lund', godoy:'Carlos A. Godoy',
+  aidukaitis:'Marcos A. Aidukaitis'
+};
+/* Lê o link da Biblioteca do Evangelho: origem (conferência ou revista) e, quando possível, o discursante */
+function analisarLinkDiscurso(url){
+  const r = { valido:false, origem:'', autor:'' };
+  if(!url) return r;
+  let u; try{ u = new URL(url.trim()); }catch(e){ return r; }
+  if(!/(^|\.)churchofjesuschrist\.org$/i.test(u.hostname) && !/(^|\.)lds\.org$/i.test(u.hostname)) return r;
+  r.valido = true; r.origem = 'Biblioteca do Evangelho';
+  const MES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const gc = u.pathname.match(/\/general-conference\/(\d{4})\/(\d{2})\/(?:\d+)?([a-z-]+)/i);
+  if(gc){
+    r.origem = `Conferência Geral de ${MES[Number(gc[2]) - 1] || ''} de ${gc[1]}`;
+    const sob = gc[3].toLowerCase().replace(/-.*$/, '');
+    r.autor = ORADORES[sob] || (sob.charAt(0).toUpperCase() + sob.slice(1));
+    return r;
+  }
+  const rev = u.pathname.match(/\/(liahona|for-the-strength-of-youth|friend|ensign)\/(\d{4})\/(\d{2})/i);
+  if(rev){
+    const nomes = { liahona:'Revista Liahona', 'for-the-strength-of-youth':'Para o Vigor da Juventude', friend:'Revista O Amigo', ensign:'Revista A Liahona' };
+    r.origem = `${nomes[rev[1].toLowerCase()]}, ${MES[Number(rev[3]) - 1] || ''} de ${rev[2]}`;
+  }
+  return r;
+}
+/* Texto copiado pelo botão Compartilhar da Biblioteca do Evangelho: "Título\n\nhttps://..." */
+function separarCompartilhado(texto){
+  const r = { link:'', titulo:'', autor:'' };
+  const s = String(texto || '');
+  const m = s.match(/https?:\/\/[^\s<>"']+/i);
+  if(!m) return r;
+  r.link = m[0].replace(/[).,;]+$/, '');
+  const linhas = s.replace(m[0], '\n').split(/\n+/).map(l => l.trim()).filter(Boolean)
+    .filter(l => !/^(biblioteca do evangelho|gospel library|compartilhado|enviado)\b/i.test(l));
+  linhas.forEach(l => {
+    const a = l.match(/^(?:por|by)\s+(.+)$/i);
+    if(a && !r.autor) r.autor = a[1].trim();
+    else if(!r.titulo) r.titulo = l.replace(/^["“”'«»]+|["“”'«»]+$/g, '').replace(/\s*[-–—|:]\s*$/, '').trim();
+  });
+  return r;
+}
+function linkCurto(url){ return String(url||'').replace(/^https?:\/\/(www\.)?/i, '').replace(/[?#].*$/, ''); }
+function semPontoFinal(t){ return (t||'').trim().replace(/[.;\s]+$/,''); }
+
+/* Partes vazias viram marcadores [assim], destacados na pré-visualização */
+function montarCarta(d){
+  const ph = (v, rot) => (v && String(v).trim()) ? String(v).trim() : `[${rot}]`;
+  const ela = d.tratamento === 'irma';
+  const g = (m, f) => ela ? f : m;
+  const tratamento = g('irmão','irmã');
+  const nome = ph(d.nomeMembro, 'nome do membro');
+  const ala = (d.nomeAla||'').trim();
+  const estaca = (d.nomeEstaca||'').trim();
+  const corpo = d.nivel === 'estaca'
+    ? (estaca ? `a presidência da ${estaca}` : 'a presidência da estaca')
+    : (ala ? `o bispado da ${ala}` : 'o bispado da ala');
+  const Corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1);
+  const lider = d.nivel === 'estaca' ? 'presidente da estaca' : 'bispo';
+  const investido = d.investido === 'sim';
+  const quando = () => `em ${ph(dataExtenso(d.dataConselho, true), 'data do conselho')}, às ${ph(horaExtenso(d.horaConselho), 'horário')}`;
+  const onde = () => ph(semPontoFinal(d.localConselho), 'local');
+  const dataRealizado = ph(dataExtenso(d.dataRealizado), 'data do conselho');
+
+  const amores = {
+    '1': `Saiba que este conselho não tem o propósito de punir. Ele existe para ${g('ajudá-lo','ajudá-la')} a se achegar ao Salvador, que estende Seu braço de misericórdia a todos.`,
+    '2': `Você é ${g('amado','amada')} por seu Pai Celestial, por sua ala e por nós. Estamos ao seu lado neste processo.`,
+    '3': 'Há grande alegria no céu por cada alma que se arrepende. Temos esperança e confiança no seu futuro.'
+  };
+  let amor = '';
+  if(d.amor === 'livre') amor = (d.amorLivre||'').trim();
+  else if(amores[d.amor]) amor = amores[d.amor];
+
+  const tipo = d.tipoCarta;
+  const titulos = {
+    convite: 'Convite para Conselho de Condição de Membro',
+    decisao: 'Comunicação de Decisão do Conselho',
+    convReadm: 'Convite para Conselho de Condição de Membro',
+    decReadm: 'Comunicação de Decisão do Conselho'
+  };
+  const B = [];
+  const P = (txt) => B.push({ t:'p', txt });
+
+  if(tipo === 'geral'){
+    const trat = d.tratamento;
+    const nomeD = (d.nomeMembro||'').trim();
+    const saud = {
+      irmao: `Prezado irmão ${ph(nomeD, 'nome')},`, irma: `Prezada irmã ${ph(nomeD, 'nome')},`,
+      familia: `Prezada família ${ph(nomeD, 'sobrenome')},`, casal: `Prezados irmãos ${ph(nomeD, 'nomes do casal')},`,
+      todos: 'Queridos irmãos e irmãs,'
+    }[trat] || `Prezado irmão ${ph(nomeD, 'nome')},`;
+    const convidar = { irmao:'convidá-lo', irma:'convidá-la', familia:'convidar sua família', casal:'convidá-los', todos:'convidá-los' }[trat] || 'convidá-lo';
+    const cat = d.categoria || 'reuniao';
+    const frase = { reuniao:'para participar da seguinte reunião:', atividade:'para participar da seguinte atividade:', assunto:'para tratar do seguinte assunto:' }[cat];
+    const rem = (d.remetente||'').trim() || 'O Bispado';
+    const remMin = /^(O|A|Os|As)\s/.test(rem) ? rem.charAt(0).toLowerCase() + rem.slice(1) : rem;
+    const remMai = remMin.charAt(0).toUpperCase() + remMin.slice(1);
+    const plural = /^(os|as)\s/i.test(remMin);
+    B.push({ t:'local', txt: `${ph(d.cidade, 'cidade')}, ${ph(dataExtenso(d.dataCarta), 'data da carta')}.` });
+    B.push({ t:'saud', txt: saud });
+    P(`${remMai} ${plural ? 'têm' : 'tem'} a alegria de ${convidar} ${frase}`);
+    B.push({ t:'destaque', txt: ph(d.evento, cat === 'assunto' ? 'assunto' : (cat === 'atividade' ? 'nome da atividade' : 'nome da reunião')) });
+    let dataE = '';
+    if(d.dataEvento){ const [yy,mm,dd] = d.dataEvento.split('-').map(Number); dataE = `${String(dd).padStart(2,'0')}/${String(mm).padStart(2,'0')}/${yy} (${DIAS[new Date(yy, mm-1, dd).getDay()]})`; }
+    B.push({ t:'campo', rot:'Data:', junto:true, val: ph(dataE, 'data') });
+    const hi = horaCurta(d.horaInicio), hf = horaCurta(d.horaFim);
+    B.push({ t:'campo', rot:'Horário:', junto:true, val: hi && hf ? `das ${hi} às ${hf}` : ph(horaDiscurso(d.horaInicio), 'horário') });
+    B.push({ t:'campo', rot:'Local:', junto:true, val: ph(semPontoFinal(d.localEvento), 'local') });
+    if((d.enderecoEvento||'').trim()) B.push({ t:'campo', rot:'Endereço:', junto:true, val: semPontoFinal(d.enderecoEvento) });
+    B.push({ t:'espaco' });
+    if((d.descricaoEvento||'').trim()) P(d.descricaoEvento.trim());
+    if((d.levarEvento||'').trim()) B.push({ t:'campo', rot: cat === 'atividade' ? 'O que levar:' : 'Observação:', val: semPontoFinal(d.levarEvento) });
+    if((d.contatoNome||'').trim()){
+      const tc = { irmao:'o irmão', irma:'a irmã', bispo:'o bispo' }[d.contatoTratamento || 'irmao'];
+      const tel = (d.contatoTelefone||'').trim();
+      P(`No caso de dúvidas, entre em contato com ${tc} ${d.contatoNome.trim()}${tel ? ': ' + tel : '.'}`);
+    }
+    if(d.pedirConfirmacao !== false) P('Solicitamos gentilmente que nos confirme sua presença.');
+    if((d.mensagemFinalGeral||'').trim()) B.push({ t:'final', txt: d.mensagemFinalGeral.trim() });
+    B.push({ t:'fecho', txt:'Atenciosamente,' });
+    B.push({ t:'assin', pessoas:[{ assinatura: remMai, nome:'', cargo:'', unidade: ala || estaca || 'Ala', papel:'' }] });
+    if(d.canhoto) B.push({ t:'canhoto' });
+    const tituloPadrao = { reuniao:'Convite para Reunião', atividade:'Convite para Atividade', assunto:'Convite' }[cat];
+    return { titulo: (d.tituloConvite||'').trim() || tituloPadrao, blocos:B, decisaoEfetiva:null };
+  }
+
+  if(tipo === 'discurso'){
+    const ords = { '1':['primeiro','primeira'], '2':['segundo','segunda'], '3':['terceiro','terceira'], '4':['quarto','quarta'], 'u':['único','única'] };
+    const ord = (ords[d.ordemDiscursante] || ords['3'])[ela ? 1 : 0];
+    const quem = d.nivel === 'estaca' ? 'a presidência da estaca' : 'o bispado';
+    const reuniao = ph(d.reuniaoNome, 'reunião');
+    const dataR = d.dataReuniao ? d.dataReuniao.split('-').reverse().join('/') : '';
+    B.push({ t:'local', txt: `${ph(d.cidade, 'cidade')}, ${ph(dataExtenso(d.dataCarta), 'data da carta')}.` });
+    P(`${g('Prezado','Prezada')} ${tratamento} ${nome}, ${quem} gostaria de te convidar para ser ${g('o','a')} ${ord} ${'discursante'} na ${reuniao} que ocorrerá no dia ${ph(dataR, 'data da reunião')} às ${ph(horaDiscurso(d.horaReuniao), 'horário')}.`);
+    const temTema = !!(d.tema||'').trim();
+    if(temTema) B.push({ t:'campo', rot:'Seu tema será:', val: d.tema.trim() });
+    const tituloRef = (d.discursoRef||'').trim(), autorRef = (d.autorRef||'').trim(), linkRef = (d.discursoLink||'').trim();
+    if(tituloRef || linkRef){
+      const info = analisarLinkDiscurso(linkRef);
+      B.push({ t:'ref', rot:'Como referência, sugerimos o seguinte discurso:', titulo: tituloRef, autor: autorRef, origem: info.origem || '', link: info.valido ? linkRef : '' });
+    }
+    B.push({ t:'campo', rot:'Observe o tempo limite de:', val: `${ph(String(d.tempoLimite||'').replace(/\D/g,''), 'tempo')} min` });
+    P(`Pedimos que concentre sua mensagem ${temTema ? 'no tema proposto, ' : ''}nas escrituras padrão, nos manuais e nas palavras dos profetas${d.pulpito !== false ? ' e que nesta reunião sente-se conosco junto ao púlpito' : ''}.`);
+    if((d.contatoNome||'').trim()){
+      const trat = { irmao:'o irmão', irma:'a irmã', bispo:'o bispo' }[d.contatoTratamento || 'irmao'];
+      const tel = (d.contatoTelefone||'').trim();
+      P(`No caso de dúvidas, entre em contato com ${trat} ${d.contatoNome.trim()}${tel ? ': ' + tel : '.'}`);
+    }
+    if(d.pedirConfirmacao !== false) P('Solicitamos gentilmente que nos confirme o recebimento e o aceite desse convite.');
+    if((d.mensagemFinal||'').trim()) B.push({ t:'final', txt: d.mensagemFinal.trim() });
+    B.push({ t:'fecho', txt:'Atenciosamente,' });
+    const unidadeD = d.nivel === 'estaca' ? (estaca || 'Estaca') : (ala || 'Ala');
+    B.push({ t:'assin', pessoas:[{ assinatura: d.nivel === 'estaca' ? 'A Presidência da Estaca' : 'O Bispado', nome:'', cargo:'', unidade: unidadeD, papel:'' }] });
+    if(d.canhoto) B.push({ t:'canhoto' });
+    return { titulo:'Convite para Discursar', blocos:B, decisaoEfetiva:null };
+  }
+
+  B.push({ t:'confid' });
+  B.push({ t:'local', txt: `${ph(d.cidade, 'cidade')}, ${ph(dataExtenso(d.dataCarta), 'data da carta')}.` });
+
+  B.push({ t:'saud', txt: `${g('Prezado','Prezada')} ${tratamento} ${nome},` });
+
+  let fecho = 'Atenciosamente,';
+  let decisaoEfetiva = null;
+
+  if(tipo === 'convite'){
+    const conduta = ph(semPontoFinal(d.conduta), 'descrição geral da conduta');
+    const apoioTxt = { ss:'a presidente da Sociedade de Socorro da ala', qe:'o presidente do Quórum de Élderes da ala', ambos:'a presidente da Sociedade de Socorro ou o presidente do Quórum de Élderes da ala' }[d.apoio || 'ambos'];
+    P(`${Corpo} está realizando um conselho de condição de membro de seu interesse. O conselho se reunirá ${quando()}, no seguinte local: ${onde()}.`);
+    if(d.incluirConduta !== false) P(`Esse conselho avaliará ${conduta}.`);
+    P(`Você está ${g('convidado','convidada')} a participar do conselho. Você pode fornecer declarações escritas de pessoas que possam fornecer informações relevantes. Você também pode convidar ${apoioTxt} a estar presente e fornecer apoio. Você pode convidar essas pessoas a falar com o conselho em seu nome, se previamente aprovado pelo ${lider}.`);
+    P('Qualquer pessoa que comparecer deve estar disposta a cumprir a natureza respeitosa do conselho, incluindo seus procedimentos e seu sigilo. Consultores jurídicos e apoiadores, além dos mencionados anteriormente, não devem estar presentes.');
+    if(amor) P(amor);
+  }
+
+  else if(tipo === 'decisao'){
+    let dec = d.decisao || 'regular';
+    if(dec === 'remocao' && d.nivel === 'ala') dec = investido ? 'remocaoBloqueada' : 'remocaoRecomendada';
+    decisaoEfetiva = dec;
+    P(`Em ${dataRealizado}, ${corpo} realizou um conselho de condição de membro em seu interesse. Após buscarmos em oração a vontade do Senhor, comunicamos a decisão a seguir.`);
+
+    if(dec === 'regular'){
+      P(`O conselho decidiu que você permanece em condição regular de membro da Igreja. Nenhum de seus privilégios de membro foi alterado.`);
+      if((d.cautela||'').trim()) P(d.cautela.trim());
+      P(`Continuaremos à disposição para ${g('apoiá-lo','apoiá-la')} no que for necessário.`);
+    }
+    else if(dec === 'aconselhamento'){
+      P(`O conselho decidiu que você receberá aconselhamento pessoal com o ${lider}. Esta decisão não é anotada em seu registro de membro.`);
+      const r = d.restrInf || [];
+      if(r.length){
+        P('Por um período, os seguintes privilégios ficam restringidos informalmente. Enquanto durarem essas restrições, você não poderá:');
+        B.push({ t:'lista', itens: r.map((x,i) => x + (i < r.length-1 ? ';' : '.')) });
+        P('Essas restrições serão removidas quando houver progresso específico em arrependimento genuíno.');
+      } else {
+        P('Por ora, nenhum de seus privilégios de membro foi restringido.');
+      }
+      P('Nos reuniremos regularmente para acompanhar seu progresso e oferecer apoio.');
+    }
+    else if(dec === 'formais'){
+      P('O conselho decidiu restringir formalmente seus privilégios de membro da Igreja, por conduta contrária às leis e à ordem da Igreja. Você continua sendo membro da Igreja. Enquanto durarem as restrições, você não poderá:');
+      B.push({ t:'lista', itens: [
+        investido ? 'frequentar o templo (como recebeu a investidura, poderá continuar usando os garments);' : 'frequentar o templo;',
+        'exercer o sacerdócio;',
+        'participar do sacramento ou do apoio aos líderes da Igreja;',
+        'dar discursos, aulas ou fazer orações em ambientes da Igreja, nem servir em chamados.'
+      ]});
+      P(`Você é ${g('incentivado','incentivada')} a frequentar as reuniões e atividades da Igreja, desde que sua conduta seja adequada, e a continuar pagando o dízimo e as ofertas.`);
+      const conds = (d.condFormal || []).concat((d.condOutras||'').split('\n').map(semPontoFinal).filter(Boolean));
+      if(conds.length){
+        P(`Para ${g('ajudá-lo','ajudá-la')} em seu arrependimento, pedimos também que você se comprometa a:`);
+        B.push({ t:'lista', itens: conds.map((x,i) => x + (i < conds.length-1 ? ';' : '.')) });
+      }
+      P('As restrições formais geralmente duram pelo menos um ano. Quando houver progresso específico em arrependimento genuíno, um novo conselho será realizado para considerar a remoção das restrições. Esta decisão é anotada em seu registro de membro.');
+    }
+    else if(dec === 'remocao'){
+      P('O conselho decidiu pela remoção de sua filiação à Igreja, por conduta contrária às leis e à ordem da Igreja. Com esta decisão, todas as ordenanças são revogadas e você não poderá:');
+      B.push({ t:'lista', itens: [
+        investido ? 'frequentar o templo ou usar os garments;' : 'frequentar o templo;',
+        'exercer o sacerdócio;',
+        'participar do sacramento ou do apoio aos líderes da Igreja;',
+        'dar discursos, aulas, fazer orações, liderar atividades ou servir em chamados;',
+        'pagar dízimos e ofertas.'
+      ]});
+      P(`Você continua sendo ${g('bem-vindo','bem-vinda')} às reuniões e atividades da Igreja, desde que sua conduta seja adequada. Após arrependimento genuíno, geralmente de pelo menos um ano, poderá ser considerada sua readmissão pelo batismo e pela confirmação, mediante um novo conselho de condição de membro.`);
+      if(investido) P('Como você havia recebido a investidura, a restauração das bênçãos do sacerdócio e do templo dependerá da aprovação da Primeira Presidência e poderá ser considerada somente depois de pelo menos um ano após a readmissão.');
+    }
+    else if(dec === 'remocaoRecomendada'){
+      P('O conselho da ala recomendou a remoção de sua filiação à Igreja, por conduta contrária às leis e à ordem da Igreja. Conforme as normas da Igreja, esta recomendação só se torna final após a aprovação do presidente da estaca.');
+      P(`Você será ${g('informado','informada')} por escrito quando houver uma decisão final, com seus efeitos e as orientações para o futuro.`);
+    }
+    else if(dec === 'remocaoBloqueada'){
+      P('[Membro com investidura: a remoção da filiação deve ser decidida em conselho de condição de membro da estaca (Manual Geral 32.9.3). Altere o nível do conselho para “Estaca” ou escolha outra decisão.]');
+    }
+
+    const temApelacao = d.incluirApelacao && dec !== 'remocaoRecomendada' && dec !== 'remocaoBloqueada';
+    if(temApelacao){
+      if(d.nivel === 'estaca') P('Se desejar, você pode apelar desta decisão à Primeira Presidência no prazo de 30 dias, por meio de uma carta que indique os supostos erros ou injustiças nos procedimentos ou na decisão. Entregue a carta ao presidente da estaca, que a encaminhará.');
+      else P('Se desejar, você pode apelar desta decisão ao presidente da estaca no prazo de 30 dias, indicando por escrito os supostos erros ou injustiças nos procedimentos ou na decisão.');
+    }
+    if(dec !== 'regular' && dec !== 'remocaoBloqueada'){
+      P(`Esta decisão não tem o propósito de punir, mas de ${g('ajudá-lo','ajudá-la')} a se achegar a Jesus Cristo e a sentir Seu poder redentor. Continuaremos ministrando a você e à sua família.`);
+    }
+    if((d.proximoEncontro||'').trim()) P(`Nosso próximo encontro será ${semPontoFinal(d.proximoEncontro)}.`);
+    if(amor && !(d.amor === '1' && dec !== 'regular')) P(amor);
+    fecho = 'Com amor fraterno,';
+  }
+
+  else if(tipo === 'convReadm'){
+    const obj = d.objetivo === 'readmissao' ? 'sua readmissão na Igreja pelo batismo e pela confirmação' : 'a remoção das restrições formais à sua condição de membro';
+    P(`Com alegria pelo seu progresso, informamos que ${corpo} realizará um conselho de condição de membro para considerar ${obj}. O conselho se reunirá ${quando()}, no seguinte local: ${onde()}.`);
+    P('Gostaríamos de ouvir de você o que tem feito em seu arrependimento e sobre seu compromisso com Jesus Cristo e Sua Igreja.');
+    P(`Se a data ou o horário não forem possíveis para você, procure o ${lider} para combinarmos outro momento.`);
+    if(amor) P(amor);
+    fecho = 'Com amor fraterno,';
+  }
+
+  else if(tipo === 'decReadm'){
+    const readm = d.objetivo === 'readmissao';
+    const obj = readm ? 'sua readmissão na Igreja' : 'a remoção das restrições formais à sua condição de membro';
+    P(`Em ${dataRealizado}, ${corpo} realizou um conselho de condição de membro para considerar ${obj}. Após buscarmos em oração a vontade do Senhor, comunicamos a decisão a seguir.`);
+    const res = d.resultado || 'mantida';
+    if(res === 'mantida'){
+      P(`O conselho decidiu manter, por enquanto, ${readm ? 'a remoção de sua filiação à Igreja' : 'as restrições formais à sua condição de membro'}. Reconhecemos seus esforços e continuaremos trabalhando juntos em seu progresso.`);
+    } else if(res === 'aprovada'){
+      if(readm){
+        const bat = dataExtenso(d.dataBatismo, true);
+        P(`O conselho decidiu autorizar sua readmissão na Igreja pelo batismo e pela confirmação${bat ? `, que serão realizados em ${bat}` : ''}.`);
+        if(investido) P('Como você havia recebido a investidura, a restauração das bênçãos do sacerdócio e do templo dependerá da aprovação da Primeira Presidência e poderá ser considerada somente depois de pelo menos um ano após a readmissão.');
+      } else {
+        P('O conselho decidiu remover as restrições formais à sua condição de membro. Seus privilégios de membro da Igreja estão restituídos.');
+      }
+      P('Alegramo-nos com você. Que esta seja uma nova etapa de fé e de alegria no evangelho de Jesus Cristo.');
+    } else {
+      P(`O conselho decidiu recomendar à Primeira Presidência ${readm ? 'que sua readmissão seja autorizada' : 'que as restrições formais à sua condição de membro sejam removidas'}. Conforme as normas da Igreja, esta decisão depende da aprovação da Primeira Presidência. Você será ${g('informado','informada')} por escrito assim que houver uma resposta.`);
+    }
+    if((d.proximoEncontro||'').trim()) P(`Nosso próximo encontro será ${semPontoFinal(d.proximoEncontro)}.`);
+    if(amor) P(amor);
+    fecho = 'Com amor fraterno,';
+  }
+
+  B.push({ t:'fecho', txt: fecho });
+  const unidade = d.nivel === 'estaca' ? (estaca || 'Estaca') : (ala || 'Ala');
+  let pessoas;
+  if(tipo === 'decisao' || tipo === 'decReadm'){
+    const padrao = chamadosPadrao(d.nivel);
+    pessoas = [1,2,3].map(i => ({ nome: ph(d['assin'+i+'Nome'], 'nome'), cargo: ph((d['assin'+i+'Chamado']||'').trim() || padrao[i-1], 'chamado'), unidade:'', papel:'' }));
+  } else {
+    pessoas = [{ nome: ph(d.nomeAssinante, 'nome de quem assina'), cargo: ph(d.cargoAssinante, 'cargo'), unidade, papel:'Responsável pela carta' }];
+    if((d.nomeEntregador||'').trim()) pessoas.push({ nome: d.nomeEntregador.trim(), cargo: ph(d.chamadoEntregador, 'chamado'), unidade, papel:'Responsável pela entrega' });
+  }
+  B.push({ t:'assin', pessoas, caneta: d.formaAssin === 'caneta', data: d.dataCarta ? d.dataCarta.split('-').reverse().join('/') : '' });
+  if(d.canhoto) B.push({ t:'canhoto' });
+
+  return { titulo: titulos[tipo] || titulos.convite, blocos: B, decisaoEfetiva };
+}
+
+function cartaComoTexto(c){
+  const linhas = [];
+  c.blocos.forEach(b => {
+    if(b.t === 'confid') linhas.push('CONFIDENCIAL', '');
+    else if(b.t === 'local') linhas.push(b.txt, '');
+    else if(b.t === 'saud') linhas.push(b.txt, '');
+    else if(b.t === 'p') linhas.push(b.txt, '');
+    else if(b.t === 'lista') { b.itens.forEach(i => linhas.push('• ' + i)); linhas.push(''); }
+    else if(b.t === 'campo') { if(b.quebra) linhas.push(b.rot, b.val, ''); else linhas.push(`${b.rot} ${b.val}`, ''); }
+    else if(b.t === 'final') linhas.push(b.txt, '');
+    else if(b.t === 'destaque') linhas.push(b.txt.toUpperCase(), '');
+    else if(b.t === 'espaco') linhas.push('');
+    else if(b.t === 'ref') { linhas.push(b.rot); if(b.titulo) linhas.push(b.titulo + (b.autor ? ' — ' + b.autor : '')); if(b.link) linhas.push(b.link); linhas.push(''); }
+    else if(b.t === 'fecho') linhas.push(b.txt, '', '');
+    else if(b.t === 'assin') b.pessoas.forEach((s, i) => { if(i) linhas.push(''); if(b.caneta) linhas.push('______________________________'); [s.papel ? s.papel + ':' : '', s.assinatura, s.nome, s.cargo, s.unidade].filter(Boolean).forEach(x => linhas.push(x)); });
+    else if(b.t === 'canhoto') linhas.push('', 'Recebi esta carta em ____/____/______.   Assinatura: ______________________________');
+  });
+  return linhas.join('\n');
+}
+/*@@MONTAGEM_FIM*/
+
+/* =================== Armazenamento (somente preferências, nunca dados do membro) =================== */
+const LS = { prefs:'carta_cm_prefs', logo:'carta_cm_logo' };
+function lerLS(k, padrao){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; }catch(e){ return padrao; } }
+function gravarLS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+const $ = (id) => document.getElementById(id);
+function setStatus(t){ $('statusMsg').textContent = t || ''; }
+function radio(nome){ const r = document.querySelector(`input[name="${nome}"]:checked`); return r ? r.value : ''; }
+function setRadio(nome, val){ const r = document.querySelector(`input[name="${nome}"][value="${val}"]`); if(r){ r.checked = true; } }
+function marcados(cls){ return Array.from(document.querySelectorAll('.' + cls + ':checked')).map(i => i.value); }
+
+function hojeISO(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+function coletar(){
+  return {
+    tipoCarta: radio('tipoCarta'), nivel: radio('nivel'), tratamento: radio('tratamento'), investido: radio('investido'),
+    decisao: radio('decisao'), objetivo: radio('objetivo'), resultado: radio('resultado'),
+    nomeEstaca: $('nomeEstaca').value, nomeAla: $('nomeAla').value || 'Ala Sapucaia do Sul', dataCarta: $('dataCarta').value,
+    cidade: $('cidade').value, dataConselho: $('dataConselho').value, horaConselho: $('horaConselho').value, localConselho: $('localConselho').value,
+    dataRealizado: $('dataRealizado').value, nomeMembro: $('nomeMembro').value, conduta: $('conduta').value, incluirConduta: $('incluirConduta').checked, apoio: $('apoio').value,
+    cautela: $('cautela').value, restrInf: marcados('restrInf'), condFormal: marcados('condFormal'), condOutras: $('condOutras').value,
+    incluirApelacao: $('incluirApelacao').checked, dataBatismo: $('dataBatismo').value, proximoEncontro: $('proximoEncontro').value,
+    amor: $('amor').value, amorLivre: $('amorLivre').value, canhoto: $('canhoto').checked,
+    nomeAssinante: $('nomeAssinante').value, cargoAssinante: $('cargoAssinante').value,
+    nomeEntregador: $('nomeEntregador').value, chamadoEntregador: $('chamadoEntregador').value,
+    formaAssin: radio('formaAssin'),
+    assin1Nome: $('assin1Nome').value, assin1Chamado: $('assin1Chamado').value,
+    assin2Nome: $('assin2Nome').value, assin2Chamado: $('assin2Chamado').value,
+    assin3Nome: $('assin3Nome').value, assin3Chamado: $('assin3Chamado').value,
+    reuniaoNome: $('reuniaoNome').value, ordemDiscursante: $('ordemDiscursante').value, dataReuniao: $('dataReuniao').value,
+    horaReuniao: $('horaReuniao').value, tema: $('tema').value, discursoLink: $('discursoLink').value, discursoRef: $('discursoRef').value, autorRef: $('autorRef').value,
+    tempoLimite: $('tempoLimite').value, pulpito: $('pulpito').checked, contatoTratamento: $('contatoTratamento').value,
+    contatoNome: $('contatoNome').value, contatoTelefone: $('contatoTelefone').value, pedirConfirmacao: $('pedirConfirmacao').checked,
+    mensagemFinal: $('mensagemFinal').value,
+    categoria: radio('categoria'), evento: $('evento').value, tituloConvite: $('tituloConvite').value, dataEvento: $('dataEvento').value,
+    horaInicio: $('horaInicio').value, horaFim: $('horaFim').value, localEvento: $('localEvento').value, enderecoEvento: $('enderecoEvento').value,
+    descricaoEvento: $('descricaoEvento').value, levarEvento: $('levarEvento').value, remetente: $('remetente').value,
+    mensagemFinalGeral: $('mensagemFinalGeral').value
+  };
+}
+
+/* =================== Preferências =================== */
+let cargoEditado = false;
+/* Chamados das três assinaturas acompanham o nível do conselho enquanto não forem editados */
+function preencherChamadosPadrao(forcar){
+  const padrao = chamadosPadrao(radio('nivel'));
+  const todos = chamadosPadrao('ala').concat(chamadosPadrao('estaca'));
+  [1,2,3].forEach(i => { const c = $('assin'+i+'Chamado'); if(forcar ? (!c.value.trim() || todos.includes(c.value.trim())) : !c.value.trim()) c.value = padrao[i-1]; });
+}
+function salvarPrefs(){
+  gravarLS(LS.prefs, {
+    nomeEstaca: $('nomeEstaca').value, nomeAla: $('nomeAla').value, cidade: $('cidade').value, nivel: radio('nivel'),
+    nomeAssinante: $('nomeAssinante').value, cargoAssinante: $('cargoAssinante').value, cargoEditado,
+    formaAssin: radio('formaAssin'),
+    assin1Nome: $('assin1Nome').value, assin1Chamado: $('assin1Chamado').value,
+    assin2Nome: $('assin2Nome').value, assin2Chamado: $('assin2Chamado').value,
+    assin3Nome: $('assin3Nome').value, assin3Chamado: $('assin3Chamado').value,
+    contatoTratamento: $('contatoTratamento').value, contatoNome: $('contatoNome').value, contatoTelefone: $('contatoTelefone').value,
+    reuniaoNome: $('reuniaoNome').value, mensagemFinal: $('mensagemFinal').value,
+    remetente: $('remetente').value, mensagemFinalGeral: $('mensagemFinalGeral').value
+  });
+}
+function carregarPrefs(){
+  const p = lerLS(LS.prefs, {});
+  $('nomeEstaca').value = p.nomeEstaca || '';
+  $('nomeAla').value = p.nomeAla || 'Ala Sapucaia do Sul';
+  $('cidade').value = p.cidade || 'Sapucaia do Sul';
+  if(p.nivel) setRadio('nivel', p.nivel);
+  $('nomeAssinante').value = p.nomeAssinante || '';
+  if(p.contatoTratamento) $('contatoTratamento').value = p.contatoTratamento;
+  $('contatoNome').value = p.contatoNome || '';
+  $('contatoTelefone').value = p.contatoTelefone || '';
+  if(p.reuniaoNome) $('reuniaoNome').value = p.reuniaoNome;
+  if(p.mensagemFinal) $('mensagemFinal').value = p.mensagemFinal;
+  if(p.remetente) $('remetente').value = p.remetente;
+  if(p.formaAssin) setRadio('formaAssin', p.formaAssin);
+  [1,2,3].forEach(i => { $('assin'+i+'Nome').value = p['assin'+i+'Nome'] || ''; $('assin'+i+'Chamado').value = p['assin'+i+'Chamado'] || ''; });
+  if(!$('assin1Nome').value && p.nomeAssinante) $('assin1Nome').value = p.nomeAssinante;
+  preencherChamadosPadrao();
+  if(p.mensagemFinalGeral) $('mensagemFinalGeral').value = p.mensagemFinalGeral;
+  cargoEditado = !!p.cargoEditado;
+  $('cargoAssinante').value = p.cargoAssinante || (radio('nivel') === 'estaca' ? 'Presidente da Estaca' : 'Bispo');
+}
+
+/* =================== Logotipo e marca d'água =================== */
+let logoDataUrl = lerLS(LS.logo, null);
+let logoMarcaDagua = null;
+function prepararMarcaDagua(){
+  logoMarcaDagua = null;
+  if(!logoDataUrl) return;
+  const im = new Image();
+  im.onload = () => { try{
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0,0,c.width,c.height); x.globalAlpha = 0.06; x.drawImage(im,0,0);
+    logoMarcaDagua = c.toDataURL('image/png');
+  }catch(e){} };
+  im.src = logoDataUrl;
+}
+function renderLogo(){
+  const slot = $('logoSlot');
+  slot.querySelectorAll('img').forEach(i => i.remove());
+  if(logoDataUrl){
+    const img = document.createElement('img'); img.src = logoDataUrl; img.alt = 'Logotipo';
+    slot.insertBefore(img, slot.firstChild);
+    $('logoHint').hidden = true;
+  } else { $('logoHint').hidden = false; }
+}
+function comprimirImagem(dataUrl, tamanhoMax){
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if(width > tamanhoMax || height > tamanhoMax){
+        if(width > height){ height = Math.round(height * tamanhoMax / width); width = tamanhoMax; }
+        else { width = Math.round(width * tamanhoMax / height); height = tamanhoMax; }
+      }
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+$('logoInput').addEventListener('change', (e) => {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    logoDataUrl = await comprimirImagem(reader.result, 260);
+    if(!gravarLS(LS.logo, logoDataUrl)) setStatus('O logotipo foi aplicado, mas não pôde ser guardado neste aparelho.');
+    prepararMarcaDagua(); renderLogo(); atualizar();
+  };
+  reader.readAsDataURL(file);
+});
+
+/* =================== Interface: visibilidade e regras =================== */
+function ajustarVisibilidade(){
+  const tipo = radio('tipoCarta');
+  const ehGeral = tipo === 'geral';
+  const ehDiscurso = tipo === 'discurso';
+  const ehFormal = ehDiscurso || ehGeral;
+  document.querySelectorAll('.so-geral').forEach(l => { l.hidden = !ehGeral; });
+  if(!ehGeral && ['familia','casal','todos'].includes(radio('tratamento'))) setRadio('tratamento','irmao');
+  const trat = radio('tratamento');
+  $('grupoGeral').hidden = !ehGeral;
+  $('grupoContato').hidden = !ehFormal;
+  $('textoConfirmacao').textContent = ehGeral ? 'Pedir confirmação de presença' : 'Pedir confirmação do recebimento e do aceite do convite';
+  $('grupoNivel').hidden = ehGeral;
+  $('tituloEtapa3').textContent = ehGeral ? 'Destinatário' : 'Membro';
+  $('grupoNome').hidden = ehGeral && trat === 'todos';
+  $('rotuloNome').textContent = ehGeral ? ({ familia:'Sobrenome da família', casal:'Nomes do casal' }[trat] || 'Nome') : 'Nome completo';
+  $('nomeMembro').placeholder = ehGeral ? ({ familia:'Ex.: Silva', casal:'Ex.: João e Maria Souza' }[trat] || 'Nome') : 'Nome como consta no registro de membro';
+  const cat = radio('categoria');
+  $('rotuloEvento').textContent = { reuniao:'Nome da reunião', atividade:'Nome da atividade', assunto:'Assunto' }[cat];
+  $('evento').placeholder = { reuniao:'Ex.: Reunião de Conselho de Ala', atividade:'Ex.: Festa de Natal da Ala', assunto:'Ex.: Preparação para o batismo de seu filho' }[cat];
+  $('tituloConvite').placeholder = { reuniao:'Convite para Reunião', atividade:'Convite para Atividade', assunto:'Convite' }[cat];
+  $('rotuloLevar').textContent = cat === 'atividade' ? 'O que levar ou traje (opcional)' : 'Observação (opcional)';
+  const ehConvite = tipo === 'convite' || tipo === 'convReadm';
+  const ehReadm = tipo === 'convReadm' || tipo === 'decReadm';
+  $('grupoAgenda').hidden = !ehConvite;
+  $('grupoRealizado').hidden = ehConvite || ehFormal;
+  $('grupoDiscurso').hidden = !ehDiscurso;
+  $('grupoInvestido').hidden = ehFormal;
+  $('grupoAmor').hidden = ehFormal;
+  const ehDecisao = tipo === 'decisao' || tipo === 'decReadm';
+  $('grupoEntrega').hidden = ehFormal || ehDecisao;
+  $('grupoAssinante').hidden = ehFormal || ehDecisao;
+  $('dicaAssinante').hidden = ehFormal || ehDecisao;
+  $('grupoTres').hidden = !ehDecisao;
+  $('grupoFormaAssin').hidden = ehFormal;
+  $('notaAssinaturaDiscurso').hidden = !ehFormal;
+  if(ehDiscurso) $('notaAssinaturaDiscurso').textContent = `No convite para discursar, a assinatura é “${radio('nivel') === 'estaca' ? 'A Presidência da Estaca' : 'O Bispado'}”, em letra cursiva, com o nome da unidade.`;
+  if(ehGeral) $('notaAssinaturaDiscurso').textContent = `No convite geral, a assinatura é “${$('remetente').value.trim() || 'O Bispado'}” (campo “Quem convida e assina”), em letra cursiva, com o nome da unidade.`;
+  atualizarPreviaRef();
+  $('tituloEtapa2').textContent = ehGeral ? 'Local da Carta' : (ehDiscurso ? 'Quem Convida' : 'Conselho');
+  $('rotuloNivel').textContent = ehDiscurso ? 'O convite é feito por' : 'Nível do conselho';
+  $('grupoConvite').hidden = tipo !== 'convite';
+  $('grupoDecisao').hidden = tipo !== 'decisao';
+  $('grupoReadm').hidden = !ehReadm;
+  $('grupoResultado').hidden = tipo !== 'decReadm';
+  $('grupoProximo').hidden = ehConvite || ehFormal;
+  $('tituloConteudo').textContent = {
+    convite:'Conteúdo do Convite', decisao:'Decisão e Efeitos', convReadm:'Conteúdo do Convite', decReadm:'Decisão do Conselho de Restituição', discurso:'Convite para Discursar', geral:'Convite Geral'
+  }[tipo];
+
+  const dec = radio('decisao');
+  $('grupoRegular').hidden = dec !== 'regular';
+  $('grupoAconselhamento').hidden = dec !== 'aconselhamento';
+  $('grupoFormais').hidden = dec !== 'formais';
+
+  const nivel = radio('nivel');
+  const investido = radio('investido') === 'sim';
+  $('grupoRestauracao').hidden = !(dec === 'remocao' && investido && nivel === 'estaca');
+
+  // Regras do Manual 32.9.3: ala não remove investido; ala sem investidura apenas recomenda
+  const optRem = $('optRemocao'), aviso = $('avisoDecisao');
+  optRem.classList.toggle('desativado', nivel === 'ala' && investido);
+  optRem.querySelector('input').disabled = nivel === 'ala' && investido;
+  if(nivel === 'ala' && investido && dec === 'remocao'){ setRadio('decisao','formais'); return ajustarVisibilidade(); }
+  if(nivel === 'ala' && investido){
+    $('remocaoNota').textContent = 'Indisponível: membro com investidura exige conselho da estaca (32.9.3)';
+    aviso.hidden = true;
+  } else if(nivel === 'ala'){
+    $('remocaoNota').textContent = 'No conselho da ala é uma recomendação, sujeita ao presidente da estaca (32.9.3)';
+    aviso.hidden = dec !== 'remocao';
+    aviso.textContent = 'A carta informará que a remoção foi recomendada e só será final após a aprovação do presidente da estaca. Por isso, não inclui o parágrafo de apelação.';
+  } else {
+    $('remocaoNota').textContent = '32.11.4';
+    aviso.hidden = true;
+  }
+  $('chkApelacaoWrap').hidden = nivel === 'ala' && dec === 'remocao';
+  $('textoChkApelacao').textContent = nivel === 'estaca'
+    ? 'Incluir o direito de apelação (30 dias, à Primeira Presidência)'
+    : 'Incluir o direito de apelação (30 dias, ao presidente da estaca)';
+
+  const readm = radio('objetivo') === 'readmissao';
+  $('txtAprovada').textContent = readm ? 'Autorizar a readmissão' : 'Remover as restrições';
+  $('grupoBatismo').hidden = !(tipo === 'decReadm' && readm && radio('resultado') === 'aprovada');
+
+  $('amorLivre').hidden = $('amor').value !== 'livre';
+  $('grupoConduta').hidden = !$('incluirConduta').checked;
+
+  document.querySelectorAll('.radio-opt').forEach(l => {
+    const i = l.querySelector('input'); l.classList.toggle('checked', !!(i && i.checked));
+  });
+}
+
+/* =================== Pré-visualização HTML =================== */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function realcar(s){ return esc(s).replace(/\[[^\]]+\]/g, m => `<span class="ph">${m}</span>`); }
+function renderFolha(carta, d){
+  const linhaLocal = [d.nomeEstaca, d.nomeAla].map(x => (x||'').trim()).filter(Boolean).join(' · ');
+  let h = '';
+  if(logoDataUrl) h += `<img class="marca" src="${logoDataUrl}" alt="">`;
+  h += '<div class="cab">';
+  if(logoDataUrl) h += `<img src="${logoDataUrl}" alt="">`;
+  h += `<div class="igreja">A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS</div><div class="tit">${esc(carta.titulo)}</div><div class="div"><i></i><b></b><i></i></div>`;
+  if(linhaLocal) h += `<div class="loc">${esc(linhaLocal)}</div>`;
+  h += '</div>';
+  carta.blocos.forEach(b => {
+    if(b.t === 'confid') h += '<div class="confid">CONFIDENCIAL</div>';
+    else if(b.t === 'local') h += `<div class="data">${realcar(b.txt)}</div>`;
+    else if(b.t === 'saud') h += `<p>${realcar(b.txt)}</p>`;
+    else if(b.t === 'p') h += `<p>${realcar(b.txt)}</p>`;
+    else if(b.t === 'lista') h += '<ul>' + b.itens.map(i => `<li>${realcar(i)}</li>`).join('') + '</ul>';
+    else if(b.t === 'campo') h += `<p class="campo${b.junto ? ' junto' : ''}">${esc(b.rot)}${b.quebra ? '<br>' : ' '}<b>${realcar(b.val)}</b></p>`;
+    else if(b.t === 'final') h += `<p class="final">${realcar(b.txt)}</p>`;
+    else if(b.t === 'destaque') h += `<p class="destaque">${realcar(b.txt)}</p>`;
+    else if(b.t === 'espaco') h += '<div style="height:8px"></div>';
+    else if(b.t === 'ref') h += `<p class="campo">${esc(b.rot)}${b.titulo ? `<br><b>${esc(b.titulo)}</b>${b.autor ? ' — ' + esc(b.autor) : ''}` : ''}${b.origem && b.link ? `<br><span style="font-size:.9em">${esc(b.origem)}</span>` : ''}${b.link ? `<br><span class="reflink">${esc(linkCurto(b.link))}</span>` : ''}</p>`;
+    else if(b.t === 'fecho') h += `<p style="margin-top:14px">${esc(b.txt)}</p>`;
+    else if(b.t === 'assin'){
+      h += `<div class="assinaturas${b.pessoas.length > 2 ? ' tres' : ''}">` + b.pessoas.map(s => {
+        const sig = s.assinatura || s.nome;
+        const vazio = b.caneta || /^\[.*\]$/.test(sig);
+        return `<div class="assin"><div class="sig">${vazio ? '&nbsp;' : esc(sig)}</div><div class="traco"></div>`
+          + (s.nome ? `<div class="nome">${realcar(s.nome)}</div>` : '')
+          + (s.cargo ? `<div class="cargo">${realcar(s.cargo)}</div>` : '')
+          + (s.unidade ? `<div class="cargo">${esc(s.unidade)}</div>` : '')
+          + (s.papel ? `<div class="papel">${esc(s.papel)}</div>` : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    else if(b.t === 'canhoto') h += '<div class="canhoto">Recebi esta carta em ____/____/______. &nbsp; Assinatura: ______________________________</div>';
+  });
+  $('folha').innerHTML = h;
+  // Reduz a letra cursiva até o nome caber na largura da assinatura
+  requestAnimationFrame(() => document.querySelectorAll('#folha .sig').forEach(el => {
+    let tam = parseFloat(getComputedStyle(el).fontSize);
+    while(tam > 12 && el.scrollWidth > el.clientWidth + 1){ tam -= 1; el.style.fontSize = tam + 'px'; }
+  }));
+}
+
+function atualizar(){
+  ajustarVisibilidade();
+  const d = coletar();
+  renderFolha(montarCarta(d), d);
+  $('pendencias').hidden = true;
+}
+
+/* =================== Discurso Referência: prévia do título e do discursante =================== */
+let ultimoLinkLido = '', autorAutomatico = '';
+function atualizarPreviaRef(){
+  const link = $('discursoLink').value.trim();
+  const titulo = $('discursoRef').value.trim(), autor = $('autorRef').value.trim();
+  const box = $('refPrevia');
+  if(!link && !titulo){ box.hidden = true; return; }
+  const info = analisarLinkDiscurso(link);
+  box.hidden = false;
+  $('refOrigem').textContent = link ? (info.valido ? info.origem : 'Link não reconhecido') : 'Discurso de referência';
+  $('refTitulo').textContent = titulo || 'Título do discurso: digite abaixo';
+  $('refTitulo').style.opacity = titulo ? '1' : '.55';
+  $('refAutor').textContent = autor || 'Discursante: digite abaixo';
+  if(link && !info.valido) $('refStatus').textContent = 'Use um link do site ou do app Biblioteca do Evangelho (churchofjesuschrist.org).';
+  else if(!$('refStatus').dataset.fixo) $('refStatus').textContent = '';
+}
+async function lerLinkDiscurso(){
+  const campo = $('discursoLink');
+  const bruto = campo.value.trim();
+  if(!bruto || bruto === ultimoLinkLido) return;
+  const st = $('refStatus'); delete st.dataset.fixo;
+  const comp = separarCompartilhado(bruto);
+  const link = comp.link || bruto;
+  // Deixa no campo só o link; o título e o discursante vão para os campos próprios
+  if(comp.link && campo.value.trim() !== comp.link) campo.value = comp.link;
+  ultimoLinkLido = campo.value.trim();
+  const info = analisarLinkDiscurso(link);
+  if(!info.valido){ atualizar(); return; }
+  const tituloAuto = $('discursoRef').dataset.auto === '1';
+  let tituloLido = false;
+  if(comp.titulo && (!$('discursoRef').value.trim() || tituloAuto)){ $('discursoRef').value = comp.titulo; $('discursoRef').dataset.auto = '1'; tituloLido = true; }
+  const autor = comp.autor || info.autor;
+  if(autor && (!$('autorRef').value.trim() || $('autorRef').value === autorAutomatico)){ $('autorRef').value = autor; autorAutomatico = autor; }
+  // Tentativa extra de ler a página (o site geralmente não permite; não atrasa o resto)
+  if(!$('discursoRef').value.trim()){
+    try{
+      const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 3000);
+      const resp = await fetch(link, { signal: ctrl.signal }); clearTimeout(tm);
+      if(resp.ok){
+        const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+        const tt = (doc.querySelector('meta[property="og:title"]')?.content || doc.querySelector('h1')?.textContent || '').trim();
+        if(tt && !$('discursoRef').value.trim()){ $('discursoRef').value = tt; $('discursoRef').dataset.auto = '1'; tituloLido = true; }
+      }
+    }catch(e){}
+  }
+  const conhecido = info.autor && !/^[A-ZÀ-Ú][a-zà-ú]+$/.test(info.autor);
+  if(tituloLido && (conhecido || comp.autor)) st.textContent = 'Título, discursante e link preenchidos. Confira abaixo.';
+  else if(tituloLido) st.textContent = 'Título e link preenchidos. Confira o nome do discursante abaixo.';
+  else st.textContent = 'Link reconhecido. Para o título aparecer sozinho, use Compartilhar › Copiar no app e cole o texto inteiro aqui; ou digite o título abaixo.';
+  st.dataset.fixo = '1';
+  atualizar();
+}
+$('discursoRef').addEventListener('input', () => { delete $('discursoRef').dataset.auto; });
+$('discursoLink').addEventListener('change', lerLinkDiscurso);
+$('discursoLink').addEventListener('paste', () => setTimeout(lerLinkDiscurso, 30));
+$('discursoLink').addEventListener('input', () => { if(/https?:\/\/\S+/.test($('discursoLink').value)) { clearTimeout(window.__tLink); window.__tLink = setTimeout(lerLinkDiscurso, 600); } });
+$('discursoLink').addEventListener('blur', lerLinkDiscurso);
+
+/* =================== Eventos =================== */
+document.addEventListener('input', (e) => {
+  if(e.target.id === 'cargoAssinante') cargoEditado = !!e.target.value.trim();
+  if(['nomeEstaca','nomeAla','cidade','nomeAssinante','cargoAssinante','contatoTratamento','contatoNome','contatoTelefone','reuniaoNome','mensagemFinal','remetente','mensagemFinalGeral','assin1Nome','assin1Chamado','assin2Nome','assin2Chamado','assin3Nome','assin3Chamado'].includes(e.target.id)) salvarPrefs();
+  atualizar();
+});
+document.addEventListener('change', (e) => {
+  if(e.target.id === 'contatoTratamento' || e.target.name === 'formaAssin') salvarPrefs();
+  if(e.target.name === 'nivel'){
+    if(!cargoEditado) $('cargoAssinante').value = e.target.value === 'estaca' ? 'Presidente da Estaca' : 'Bispo';
+    preencherChamadosPadrao(true);
+    salvarPrefs();
+  }
+  atualizar();
+});
+
+/* =================== Validação =================== */
+function pendenciasDe(d, carta){
+  const p = [];
+  const tipo = d.tipoCarta;
+  if(tipo === 'geral'){
+    if(d.tratamento !== 'todos' && !d.nomeMembro.trim()) p.push('Nome do destinatário');
+    if(!d.cidade.trim()) p.push('Cidade');
+    if(!d.dataCarta) p.push('Data da carta');
+    if(!d.evento.trim()) p.push({ reuniao:'Nome da reunião', atividade:'Nome da atividade', assunto:'Assunto' }[d.categoria] || 'Nome do evento');
+    if(!d.dataEvento) p.push('Data');
+    if(!d.horaInicio) p.push('Horário de início');
+    if(!d.localEvento.trim()) p.push('Local');
+    if(d.contatoNome.trim() && !d.contatoTelefone.trim()) p.push('Telefone do contato');
+    return p;
+  }
+  if(!d.nomeMembro.trim()) p.push('Nome do membro');
+  if(!d.cidade.trim()) p.push('Cidade');
+  if(!d.dataCarta) p.push('Data da carta');
+  if(tipo === 'discurso'){
+    if(!d.dataReuniao) p.push('Data da reunião');
+    if(!d.horaReuniao) p.push('Horário da reunião');
+    if(!String(d.tempoLimite).replace(/\D/g,'')) p.push('Tempo limite');
+    if(d.contatoNome.trim() && !d.contatoTelefone.trim()) p.push('Telefone do contato');
+    if(d.discursoLink.trim() && !analisarLinkDiscurso(d.discursoLink).valido) p.push('Discurso Referência: o link não é da Biblioteca do Evangelho');
+    if(d.discursoLink.trim() && !d.discursoRef.trim()) p.push('Título do discurso de referência');
+    return p;
+  }
+  if(tipo === 'convite' || tipo === 'convReadm'){
+    if(!d.dataConselho) p.push('Data do conselho');
+    if(!d.horaConselho) p.push('Horário do conselho');
+    if(!d.localConselho.trim()) p.push('Local do conselho');
+  } else if(!d.dataRealizado) p.push('Data em que o conselho foi realizado');
+  if(tipo === 'convite' && d.incluirConduta && !d.conduta.trim()) p.push('O que o conselho avaliará (ou desmarque a opção de incluir)');
+  if(tipo === 'decisao' || tipo === 'decReadm'){ [1,2,3].forEach(i => { if(!(d['assin'+i+'Nome']||'').trim()) p.push(`Nome da ${i}ª assinatura`); }); }
+  else if(!d.nomeAssinante.trim()) p.push('Nome de quem assina');
+  if(d.nomeEntregador.trim() && !d.chamadoEntregador.trim()) p.push('Chamado de quem fará a entrega');
+  if(d.amor === 'livre' && !d.amorLivre.trim()) p.push('Parágrafo final (escolhido como “escrever o meu próprio”)');
+  if(carta.decisaoEfetiva === 'remocaoBloqueada') p.push('Decisão incompatível: membro investido exige conselho da estaca para remoção');
+  return p;
+}
+function mostrarPendencias(lista, aoConfirmar){
+  const box = $('pendencias');
+  box.innerHTML = '<div><b>Antes de gerar o PDF, confira o que falta:</b><ul>' + lista.map(x => `<li>${esc(x)}</li>`).join('') + '</ul></div>';
+  const linha = document.createElement('div'); linha.className = 'actions';
+  const b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn btn-outline'; b1.textContent = 'Voltar e preencher';
+  const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn btn-gold'; b2.textContent = 'Gerar mesmo assim';
+  b1.onclick = () => { box.hidden = true; };
+  b2.onclick = () => { box.hidden = true; aoConfirmar(); };
+  linha.append(b1, b2); box.appendChild(linha);
+  box.hidden = false;
+}
+
+/* =================== Bibliotecas (com fonte alternativa) =================== */
+function carregarScript(url){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script'); s.src = url;
+    s.onload = () => resolve(url); s.onerror = () => reject(new Error('Falha ao carregar: ' + url));
+    document.head.appendChild(s);
+  });
+}
+async function carregarComAlternativas(urls){
+  for(const url of urls){ try{ await carregarScript(url); return true; }catch(e){} }
+  return false;
+}
+let _jspdfPromise = null;
+function garantirJsPdf(){
+  if(window.jspdf) return Promise.resolve(true);
+  if(!_jspdfPromise) _jspdfPromise = carregarComAlternativas([
+    'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+  ]);
+  return _jspdfPromise;
+}
+
+/* =================== PDF =================== */
+/*@@PDF_INICIO*/
+function desenharCartaPdf(doc, carta, d, logo, logoMarca, rubricas){
+  const mL = 24, mR = 186, larg = mR - mL, limite = 280;
+
+  function moldura(){
+    doc.setDrawColor(169,129,46); doc.setLineWidth(0.7); doc.rect(8, 8, 194, 281);
+    doc.setLineWidth(0.25); doc.rect(10.5, 10.5, 189, 276);
+    doc.setFont('helvetica','italic'); doc.setFontSize(5.5); doc.setTextColor(150,150,150);
+    doc.text('CARTAS E CONVITES FORMAIS V2026.2 · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'), 105, 293, { align:'center' });
+  }
+  function marcaDagua(){
+    if(!logo) return;
+    try{
+      const tam = 120;
+      if(logoMarca) doc.addImage(logoMarca, 'PNG', (210-tam)/2, (297-tam)/2, tam, tam);
+      else { doc.saveGraphicsState(); doc.setGState(new doc.GState({ opacity:0.06 })); doc.addImage(logo, undefined, (210-tam)/2, (297-tam)/2, tam, tam); doc.restoreGraphicsState(); }
+    }catch(e){}
+  }
+  function justificada(linha, x, y, w){
+    const palavras = linha.split(' ').filter(Boolean);
+    if(palavras.length < 2){ doc.text(linha, x, y); return; }
+    const soma = palavras.reduce((s,p) => s + doc.getTextWidth(p), 0);
+    const vao = (w - soma) / (palavras.length - 1);
+    if(vao > doc.getTextWidth(' ') * 3.2){ doc.text(linha, x, y); return; }
+    let cx = x; palavras.forEach(p => { doc.text(p, cx, y); cx += doc.getTextWidth(p) + vao; });
+  }
+
+  // Desenha (ou só mede) a carta numa escala; devolve o y final
+  function layout(esc, desenhar){
+    let y = 20;
+    const fs = 11.5*esc, lh = 5.35*esc, sp = 3.0*esc;
+    // Cabeçalho no padrão dos apps da ala
+    if(desenhar && logo){ try{ const tl = 18*esc; doc.addImage(logo, undefined, mL - 6, y - 4, tl, tl); }catch(e){} }
+    doc.setFont('times','bold'); doc.setFontSize(8.5*esc); doc.setTextColor(150,115,45);
+    if(desenhar) doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS', 105, y + 1, { align:'center' });
+    y += 3 + 8*esc;
+    let tam = 19*esc; doc.setFont('times','bold'); doc.setFontSize(tam); doc.setTextColor(30,40,55);
+    while(tam > 12 && doc.getTextWidth(carta.titulo) > 124){ tam -= 0.5; doc.setFontSize(tam); }
+    if(desenhar) doc.text(carta.titulo, 105, y, { align:'center' });
+    y += 4.5*esc;
+    if(desenhar){
+      doc.setDrawColor(169,129,46); doc.setLineWidth(0.35);
+      doc.line(105-62, y, 105-5, y); doc.line(105+5, y, 105+62, y);
+      doc.setFillColor(169,129,46);
+      doc.triangle(105-3, y, 105, y-2.2, 105+3, y, 'F'); doc.triangle(105-3, y, 105, y+2.2, 105+3, y, 'F');
+    }
+    y += 6.5*esc;
+    const linhaLocal = [d.nomeEstaca, d.nomeAla].map(x => (x||'').trim()).filter(Boolean).join('          ');
+    if(linhaLocal){
+      let t2 = 13*esc; doc.setFont('times','bolditalic'); doc.setFontSize(t2); doc.setTextColor(95,72,32);
+      while(t2 > 8 && doc.getTextWidth(linhaLocal) > larg - 20){ t2 -= 0.5; doc.setFontSize(t2); }
+      if(desenhar) doc.text(linhaLocal, 105, y, { align:'center' });
+      y += 5*esc;
+    }
+    y += 6*esc;
+
+    carta.blocos.forEach(b => {
+      if(b.t === 'confid'){
+        doc.setFont('helvetica','bold'); doc.setFontSize(8*esc); doc.setTextColor(155,68,54);
+        if(desenhar) doc.text('CONFIDENCIAL', mR, y, { align:'right', charSpace:0.6 });
+        y += 6*esc;
+      } else if(b.t === 'local'){
+        doc.setFont('times','italic'); doc.setFontSize(fs); doc.setTextColor(40,40,40);
+        if(desenhar) doc.text(b.txt, mR, y, { align:'right' });
+        y += lh + sp*1.6;
+      } else if(b.t === 'saud' || b.t === 'p' || b.t === 'fecho'){
+        if(b.t === 'fecho') y += sp*0.6;
+        doc.setFont('times','normal'); doc.setFontSize(fs); doc.setTextColor(40,40,40);
+        const ls = doc.splitTextToSize(b.txt, larg);
+        if(desenhar) ls.forEach((l, i) => { if(i < ls.length - 1 && b.t === 'p') justificada(l, mL, y + i*lh, larg); else doc.text(l, mL, y + i*lh); });
+        y += ls.length*lh + sp;
+      } else if(b.t === 'campo'){
+        doc.setFont('times','normal'); doc.setFontSize(fs); doc.setTextColor(40,40,40);
+        const rot = b.rot + ' ';
+        if(b.quebra){
+          const lr = doc.splitTextToSize(b.rot, larg);
+          if(desenhar) lr.forEach((l, i) => doc.text(l, mL, y + i*lh));
+          y += lr.length*lh;
+          doc.setFont('times','bold');
+          const lv = doc.splitTextToSize(b.val, larg);
+          if(desenhar) lv.forEach((l, i) => doc.text(l, mL, y + i*lh));
+          y += lv.length*lh + sp;
+        } else {
+          const wr = doc.getTextWidth(rot);
+          if(desenhar) doc.text(rot, mL, y);
+          doc.setFont('times','bold');
+          const lv = doc.splitTextToSize(b.val, larg - wr);
+          if(desenhar) lv.forEach((l, i) => doc.text(l, mL + wr, y + i*lh));
+          y += lv.length*lh + (b.junto ? sp*0.25 : sp);
+        }
+      } else if(b.t === 'ref'){
+        doc.setFont('times','normal'); doc.setFontSize(fs); doc.setTextColor(40,40,40);
+        const lr = doc.splitTextToSize(b.rot, larg);
+        if(desenhar) lr.forEach((l, i) => doc.text(l, mL, y + i*lh));
+        y += lr.length*lh;
+        if(b.titulo){
+          doc.setFont('times','bold');
+          const lt = doc.splitTextToSize(b.titulo + (b.autor ? ' — ' + b.autor : ''), larg);
+          if(desenhar) lt.forEach((l, i) => doc.text(l, mL, y + i*lh));
+          y += lt.length*lh;
+        }
+        if(b.link){
+          if(b.origem){
+            doc.setFont('times','italic'); doc.setFontSize(fs - 1.5); doc.setTextColor(70,70,70);
+            if(desenhar) doc.text(b.origem, mL, y);
+            y += lh*0.9;
+          }
+          let tl = 8.6*esc; doc.setFont('helvetica','normal'); doc.setFontSize(tl); doc.setTextColor(31,95,168);
+          const curto = linkCurto(b.link);
+          while(tl > 6 && doc.getTextWidth(curto) > larg){ tl -= 0.3; doc.setFontSize(tl); }
+          if(desenhar){ try{ doc.textWithLink(curto, mL, y, { url: b.link }); }catch(e){ doc.text(curto, mL, y); } }
+          y += lh*0.9;
+        }
+        y += sp;
+      } else if(b.t === 'destaque'){
+        y += sp*0.4;
+        doc.setFont('times','bold'); doc.setFontSize(16*esc); doc.setTextColor(30,40,55);
+        const ld = doc.splitTextToSize(b.txt, larg - 10);
+        if(desenhar) ld.forEach((l, i) => doc.text(l, 105, y + i*6.6*esc, { align:'center' }));
+        y += ld.length*6.6*esc + sp*1.2;
+      } else if(b.t === 'espaco'){
+        y += sp*0.6;
+      } else if(b.t === 'final'){
+        y += sp*0.8;
+        doc.setFont('times','italic'); doc.setFontSize(fs + 0.5); doc.setTextColor(40,40,40);
+        const lf = doc.splitTextToSize(b.txt, larg*0.72);
+        if(desenhar) lf.forEach((l, i) => doc.text(l, 105, y + i*lh, { align:'center' }));
+        y += lf.length*lh + sp;
+      } else if(b.t === 'lista'){
+        doc.setFont('times','normal'); doc.setFontSize(fs); doc.setTextColor(40,40,40);
+        y -= sp*0.4;
+        b.itens.forEach(it => {
+          const ls = doc.splitTextToSize(it, larg - 9);
+          if(desenhar){ doc.text('•', mL + 3, y); ls.forEach((l, i) => doc.text(l, mL + 8, y + i*lh)); }
+          y += ls.length*lh + 0.6*esc;
+        });
+        y += sp*0.8;
+      } else if(b.t === 'assin'){
+        const n = b.pessoas.length;
+        const centros = n > 2 ? [mL + larg/6, 105, mR - larg/6] : n > 1 ? [mL + larg*0.25, mL + larg*0.75] : [105];
+        const meia = n > 2 ? 25 : n > 1 ? 34 : 38;
+        y += 4*esc;
+        const topo = y, altSig = 12*esc;
+        let yFim = y;
+        b.pessoas.forEach((s, k) => {
+          const cx = centros[k]; let yy = topo;
+          const sig = s.assinatura || s.nome;
+          const img = rubricas && rubricas[sig];
+          if(desenhar && !b.caneta){
+            if(img){
+              let h = altSig, w = h * img.ratio;
+              if(w > meia*2 - 4){ w = meia*2 - 4; h = w / img.ratio; }
+              try{ doc.addImage(img.url, 'PNG', cx - w/2, yy + altSig - h, w, h); }catch(e){}
+            } else if(!/^\[.*\]$/.test(sig)){
+              doc.setFont('times','bolditalic'); doc.setFontSize(17*esc); doc.setTextColor(30,45,90);
+              doc.text(sig, cx, yy + altSig - 2*esc, { align:'center', maxWidth: meia*2 });
+            }
+          }
+          yy += altSig + 1.5*esc;
+          if(desenhar){ doc.setDrawColor(60,60,60); doc.setLineWidth(0.3); doc.line(cx - meia, yy, cx + meia, yy); }
+          yy += 4.6*esc;
+          const linha = (txt, estilo, tam, cor) => {
+            if(!txt) return;
+            doc.setFont('times', estilo); doc.setFontSize(tam); doc.setTextColor(...cor);
+            const ls = doc.splitTextToSize(txt, meia*2);
+            if(desenhar) ls.forEach((l, i) => doc.text(l, cx, yy + i*lh*0.92, { align:'center' }));
+            yy += ls.length*lh*0.92;
+          };
+          const red = n > 2 ? 1.5 : 0;
+          linha(s.nome, 'bold', fs - 0.5 - red, [30,30,30]);
+          linha(s.cargo, 'normal', fs - 1.2 - red, [40,40,40]);
+          linha(s.unidade, 'normal', fs - 1.2 - red, [40,40,40]);
+          yy += 0.8*esc;
+          doc.setFont('helvetica','normal'); doc.setFontSize(7.4*esc); doc.setTextColor(100,100,100);
+          if(desenhar && s.papel) doc.text(s.papel, cx, yy + 0.4*esc, { align:'center' });
+          yy += 3*esc;
+          yFim = Math.max(yFim, yy);
+        });
+        y = yFim;
+      } else if(b.t === 'canhoto'){
+        y += 8*esc;
+        if(desenhar){
+          doc.setDrawColor(150,150,150); doc.setLineWidth(0.2); doc.setLineDashPattern([1.2,1.2], 0);
+          doc.line(mL, y, mR, y); doc.setLineDashPattern([], 0);
+          doc.setFont('helvetica','normal'); doc.setFontSize(8.5*esc); doc.setTextColor(80,80,80);
+          doc.text('Recebi esta carta em ____/____/______.        Assinatura: ________________________________', mL, y + 6*esc);
+        }
+        y += 8*esc;
+      }
+    });
+    return y;
+  }
+
+  let esc = 1;
+  while(esc > 0.72 && layout(esc, false) > limite) esc -= 0.03;
+  moldura(); marcaDagua();
+  layout(esc, true);
+  return esc;
+}
+/*@@PDF_FIM*/
+
+/* =================== Salvar arquivo =================== */
+async function salvarArquivo(nome, blob){
+  if(window.claude && typeof window.claude.use === 'function'){
+    let downloads = null;
+    try{ downloads = await window.claude.use('downloads'); }catch(e){ downloads = null; }
+    if(downloads){
+      try{ const r = await downloads.save({ filename:nome, data:blob }); return { ok:true, status:r && r.status }; }
+      catch(e){ return { ok:false, motivo: (e && e.code) === 'declined' ? 'declined' : 'erro' }; }
+    }
+    return { ok:false, motivo:'sem_capacidade' };
+  }
+  try{
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return { ok:true };
+  }catch(e){ return { ok:false, motivo:'erro' }; }
+}
+
+/* Nome escrito em letra cursiva, como imagem, para a assinatura digital do PDF */
+async function gerarRubricas(carta){
+  const mapa = {};
+  const bloco = carta.blocos.find(b => b.t === 'assin'); if(!bloco || bloco.caneta) return mapa;
+  try{ await Promise.race([document.fonts.load('80px "Great Vibes"'), new Promise(r => setTimeout(r, 2500))]); }catch(e){}
+  const temFonte = (() => { try{ return document.fonts.check('80px "Great Vibes"'); }catch(e){ return false; } })();
+  const familia = temFonte ? '"Great Vibes"' : '"Brush Script MT", "Segoe Script", cursive';
+  bloco.pessoas.forEach(s => {
+    const sig = s.assinatura || s.nome;
+    if(/^\[.*\]$/.test(sig) || mapa[sig]) return;
+    try{
+      const c = document.createElement('canvas'), x = c.getContext('2d');
+      x.font = `80px ${familia}`;
+      const w = Math.ceil(x.measureText(sig).width) + 40;
+      c.width = w; c.height = 130;
+      x.font = `80px ${familia}`; x.fillStyle = 'rgb(30,45,90)'; x.textBaseline = 'alphabetic';
+      x.fillText(sig, 20, 92);
+      mapa[sig] = { url: c.toDataURL('image/png'), ratio: w / 130 };
+    }catch(e){}
+  });
+  return mapa;
+}
+async function construirPdf(){
+  await garantirJsPdf();
+  if(!window.jspdf) throw new Error('Não foi possível carregar a biblioteca de PDF. Verifique a conexão com a internet e tente de novo.');
+  const d = coletar(); const carta = montarCarta(d);
+  const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
+  desenharCartaPdf(doc, carta, d, logoDataUrl, logoMarcaDagua, await gerarRubricas(carta));
+  if(d.tipoCarta === 'discurso') return { blob: doc.output('blob'), nome: `Convite_Discurso_${d.dataReuniao || d.dataCarta || hojeISO()}.pdf` };
+  if(d.tipoCarta === 'geral'){
+    const slug = (d.evento || 'Convite').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Convite';
+    return { blob: doc.output('blob'), nome: `Convite_${slug}_${d.dataEvento || d.dataCarta || hojeISO()}.pdf` };
+  }
+  const sufixo = { convite:'Convite', decisao:'Decisao', convReadm:'Convite_Restituicao', decReadm:'Decisao_Restituicao' }[d.tipoCarta];
+  return { blob: doc.output('blob'), nome: `Carta_Conselho_${sufixo}_${d.dataCarta || hojeISO()}.pdf` };
+}
+function relatarSalvamento(r, nome, oque){
+  if(r.ok) setStatus(oque + ' gerado: ' + nome);
+  else if(r.motivo === 'declined') setStatus('Download cancelado.');
+  else if(r.motivo === 'sem_capacidade') setStatus('Esta visualização não permite baixar arquivos. Abra o app pelo link do artifact ou como arquivo HTML.');
+  else setStatus('Não foi possível salvar o arquivo. Tente novamente.');
+}
+async function gerarPdf(){
+  setStatus('Gerando PDF...');
+  const { blob, nome } = await construirPdf();
+  relatarSalvamento(await salvarArquivo(nome, blob), nome, 'PDF');
+}
+function comConferencia(acao){
+  const d = coletar(); const carta = montarCarta(d);
+  const p = pendenciasDe(d, carta);
+  const rodar = () => acao().catch(e => setStatus('Erro: ' + e.message));
+  if(p.length) mostrarPendencias(p, rodar); else rodar();
+}
+$('btnPdf').addEventListener('click', () => comConferencia(gerarPdf));
+
+/* =================== Pré-visualização do PDF (pdf.js) =================== */
+async function garantirPdfJs(){
+  if(window.pdfjsLib && window.__pdfjsPronto) return;
+  const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  if(!window.pdfjsLib) await carregarScript(base + 'pdf.min.js');
+  try{
+    const resp = await fetch(base + 'pdf.worker.min.js'); if(!resp.ok) throw new Error('worker');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await resp.text()], { type:'text/javascript' }));
+  }catch(e){
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+  }
+  window.__pdfjsPronto = true;
+}
+let previaAtual = null;
+function fecharPrevia(){ $('previaOverlay').hidden = true; $('previaCorpo').innerHTML = ''; document.body.style.overflow = ''; previaAtual = null; }
+$('previaFechar').addEventListener('click', fecharPrevia);
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !$('previaOverlay').hidden) fecharPrevia(); });
+$('previaBaixar').addEventListener('click', async () => {
+  if(!previaAtual) return;
+  relatarSalvamento(await salvarArquivo(previaAtual.nome, previaAtual.blob), previaAtual.nome, 'PDF');
+});
+async function mostrarPrevia(){
+  setStatus('Montando a pré-visualização...');
+  const corpo = $('previaCorpo');
+  previaAtual = await construirPdf();
+  $('previaTitulo').textContent = 'Pré-visualização — ' + previaAtual.nome;
+  corpo.innerHTML = '<div class="previa-msg">Montando a pré-visualização…</div>';
+  $('previaOverlay').hidden = false; document.body.style.overflow = 'hidden';
+  try{
+    await garantirPdfJs();
+    const pdf = await window.pdfjsLib.getDocument({ data: await previaAtual.blob.arrayBuffer() }).promise;
+    corpo.innerHTML = '';
+    const larg = Math.min(corpo.clientWidth - 16, 820), dpr = window.devicePixelRatio || 1;
+    for(let i = 1; i <= pdf.numPages; i++){
+      const page = await pdf.getPage(i), v0 = page.getViewport({ scale:1 });
+      const vp = page.getViewport({ scale:(larg / v0.width) * dpr });
+      const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      cv.style.width = larg + 'px'; cv.style.height = Math.floor(vp.height / dpr) + 'px';
+      corpo.appendChild(cv);
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    }
+    setStatus('');
+  }catch(e){
+    corpo.innerHTML = '<div class="previa-msg">Não foi possível desenhar a pré-visualização aqui. Use “Baixar PDF” para ver o arquivo.</div>';
+    setStatus('');
+  }
+}
+/* =================== JPG para WhatsApp =================== */
+async function pdfParaJpg(blob){
+  await garantirPdfJs();
+  const pdf = await window.pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+  const page = await pdf.getPage(1);
+  const vp = page.getViewport({ scale: 2.4 });
+  const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  return await new Promise((ok, erro) => cv.toBlob(b => b ? ok(b) : erro(new Error('falha ao gerar a imagem')), 'image/jpeg', 0.9));
+}
+async function gerarJpg(pdfPronto){
+  setStatus('Gerando imagem JPG...');
+  const base = pdfPronto || await construirPdf();
+  let jpg;
+  try{ jpg = await pdfParaJpg(base.blob); }
+  catch(e){ setStatus('Não foi possível gerar a imagem. Verifique a conexão com a internet e tente de novo.'); return; }
+  const nome = base.nome.replace(/\.pdf$/i, '.jpg');
+  // No celular, abre direto o compartilhamento (WhatsApp) quando o navegador permite
+  try{
+    const arq = new File([jpg], nome, { type:'image/jpeg' });
+    if(navigator.canShare && navigator.canShare({ files:[arq] })){
+      await navigator.share({ files:[arq], title: nome });
+      setStatus('Imagem pronta para enviar: ' + nome); return;
+    }
+  }catch(e){ if(e && e.name === 'AbortError'){ setStatus('Compartilhamento cancelado.'); return; } }
+  relatarSalvamento(await salvarArquivo(nome, jpg), nome, 'JPG');
+  setStatus($('statusMsg').textContent + ' Envie o arquivo pelo WhatsApp como foto ou documento.');
+}
+$('btnJpg').addEventListener('click', () => comConferencia(() => gerarJpg()));
+$('previaJpg').addEventListener('click', () => { if(previaAtual) gerarJpg(previaAtual).catch(e => setStatus('Erro: ' + e.message)); });
+
+$('btnPrevia').addEventListener('click', () => mostrarPrevia().catch(e => setStatus('Erro: ' + e.message)));
+
+$('btnCopiar').addEventListener('click', async () => {
+  const texto = cartaComoTexto(montarCarta(coletar()));
+  try{ await navigator.clipboard.writeText(texto); setStatus('Texto da carta copiado.'); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(_){}
+    ta.remove();
+    setStatus(ok ? 'Texto da carta copiado.' : 'Não foi possível copiar automaticamente. Selecione o texto na pré-visualização.');
+  }
+});
+
+/* Limpar: confirmação no próprio botão (duas etapas) */
+let limparArmado = null;
+$('btnLimpar').addEventListener('click', () => {
+  const b = $('btnLimpar');
+  if(!limparArmado){
+    b.textContent = 'Clique de novo para apagar'; b.className = 'btn btn-perigo';
+    limparArmado = setTimeout(() => { limparArmado = null; b.textContent = 'Limpar formulário'; b.className = 'btn btn-outline'; }, 4000);
+    return;
+  }
+  clearTimeout(limparArmado); limparArmado = null;
+  b.textContent = 'Limpar formulário'; b.className = 'btn btn-outline';
+  ['nomeMembro','conduta','cautela','condOutras','dataConselho','horaConselho','localConselho','dataRealizado','dataBatismo','proximoEncontro','amorLivre','nomeEntregador','chamadoEntregador','dataReuniao','tema','discursoLink','discursoRef','autorRef','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','levarEvento']
+    .forEach(id => { $(id).value = ''; });
+  setRadio('tratamento','irmao'); setRadio('investido','nao'); setRadio('decisao','regular'); $('incluirConduta').checked = true;
+  setRadio('objetivo','restricoes'); setRadio('resultado','mantida');
+  $('apoio').value = 'ambos'; $('amor').value = '1'; $('canhoto').checked = false; $('incluirApelacao').checked = true;
+  $('dataCarta').value = hojeISO();
+  cartaAtualId = null; renderSalvas();
+  ultimoLinkLido = ''; autorAutomatico = ''; delete $('discursoRef').dataset.auto; delete $('refStatus').dataset.fixo; $('refStatus').textContent = '';
+  atualizar();
+  setStatus('Formulário limpo. As cartas salvas continuam na lista “Cartas salvas”.');
+});
+
+/* =================== Instalar e atualizar (como nos outros apps) =================== */
+let promptInstalacao = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptInstalacao = e; });
+window.addEventListener('appinstalled', () => { promptInstalacao = null; setStatus('App instalado.'); });
+(function iconeEManifest(){
+  try{
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const x = c.getContext('2d');
+    x.fillStyle = '#2C3A46'; x.fillRect(0,0,512,512);
+    x.strokeStyle = '#A9812E'; x.lineWidth = 14; x.strokeRect(34,34,444,444);
+    x.lineWidth = 5; x.strokeRect(58,58,396,396);
+    x.fillStyle = '#FAF6EC'; x.fillRect(150,140,212,250);
+    x.fillStyle = '#A9812E'; for(let i = 0; i < 5; i++) x.fillRect(178, 182 + i*34, i === 4 ? 100 : 156, 10);
+    const icone = c.toDataURL('image/png');
+    const man = { name:'CARTAS E CONVITES FORMAIS', short_name:'CARTAS E CONVITES', start_url:'.', display:'standalone',
+      background_color:'#FAF6EC', theme_color:'#2C3A46', icons:[{ src:icone, sizes:'512x512', type:'image/png' }] };
+    const l1 = document.createElement('link'); l1.rel = 'manifest';
+    l1.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(man));
+    const l2 = document.createElement('link'); l2.rel = 'apple-touch-icon'; l2.href = icone;
+    const l3 = document.createElement('link'); l3.rel = 'icon'; l3.type = 'image/png'; l3.href = icone;
+    document.head.append(l1, l2, l3);
+  }catch(e){}
+})();
+$('btnInstalar').addEventListener('click', async () => {
+  if(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone){ setStatus('O app já está instalado neste aparelho.'); return; }
+  if(promptInstalacao){ promptInstalacao.prompt(); try{ await promptInstalacao.userChoice; }catch(e){} promptInstalacao = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  setStatus(ios
+    ? 'No iPhone/iPad (Safari): toque em Compartilhar e escolha “Adicionar à Tela de Início”.'
+    : 'No Chrome (Android): toque nos três pontinhos (⋮) e escolha “Instalar app” ou “Adicionar à tela inicial”.');
+});
+$('btnAtualizar').addEventListener('click', async () => {
+  try{
+    if('caches' in window){ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+  }catch(e){}
+  location.reload();
+});
+
+/* =================== Salvar formulário e cartas salvas =================== */
+const LS_HIST = 'carta_cm_historico';
+let cartaAtualId = null;
+const TIPO_ROTULO = { convite:'Convite', decisao:'Decisão', convReadm:'Convite — restituição', decReadm:'Decisão — restituição', discurso:'Convite para discursar', geral:'Convite geral' };
+const CAMPOS_TEXTO = ['nomeEstaca','nomeAla','dataCarta','cidade','dataConselho','horaConselho','localConselho','dataRealizado','nomeMembro','conduta','apoio','cautela','condOutras','dataBatismo','proximoEncontro','amor','amorLivre','nomeAssinante','cargoAssinante','nomeEntregador','chamadoEntregador','reuniaoNome','ordemDiscursante','dataReuniao','horaReuniao','tema','discursoLink','discursoRef','autorRef','tempoLimite','contatoTratamento','contatoNome','contatoTelefone','mensagemFinal','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','levarEvento','remetente','mensagemFinalGeral','assin1Nome','assin1Chamado','assin2Nome','assin2Chamado','assin3Nome','assin3Chamado'];
+const CAMPOS_RADIO = ['tipoCarta','nivel','tratamento','investido','decisao','objetivo','resultado','categoria','formaAssin'];
+function lerHistorico(){ const h = lerLS(LS_HIST, []); return Array.isArray(h) ? h : []; }
+function novoId(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function aplicarDados(d){
+  CAMPOS_TEXTO.forEach(id => { if(d[id] !== undefined && $(id)) $(id).value = d[id]; });
+  CAMPOS_RADIO.forEach(n => { if(d[n]) setRadio(n, d[n]); });
+  document.querySelectorAll('.restrInf').forEach(i => { i.checked = (d.restrInf || []).includes(i.value); });
+  document.querySelectorAll('.condFormal').forEach(i => { i.checked = (d.condFormal || []).includes(i.value); });
+  $('incluirApelacao').checked = d.incluirApelacao !== false;
+  $('canhoto').checked = !!d.canhoto;
+  $('incluirConduta').checked = d.incluirConduta !== false;
+  $('pulpito').checked = d.pulpito !== false;
+  $('pedirConfirmacao').checked = d.pedirConfirmacao !== false;
+  atualizar();
+}
+/* Identifica a carta: mesmo tipo + mesmo destinatário + mesma data/evento = mesma carta */
+function chaveCarta(r){
+  const n = s => String(s || '').trim().toLowerCase();
+  const extra = r.tipoCarta === 'discurso' ? r.dataReuniao : r.tipoCarta === 'geral' ? n(r.evento) + '|' + (r.dataEvento || '') : '';
+  return [r.tipoCarta, r.tratamento, n(r.nomeMembro), extra].join('|');
+}
+function compactar(r){ const o = {}; Object.keys(r).forEach(k => { const v = r[k]; if(v !== '' && v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) o[k] = v; }); return o; }
+function salvarFormulario(forcarNova){
+  const dados = coletar();
+  if(dados.tipoCarta === 'geral' ? !(dados.nomeMembro.trim() || dados.evento.trim()) : !dados.nomeMembro.trim()){ setStatus(dados.tipoCarta === 'geral' ? 'Preencha o destinatário ou o nome do evento antes de salvar.' : 'Preencha o nome do membro antes de salvar.'); return; }
+  const hist = lerHistorico();
+  const agora = new Date().toISOString();
+  const idx = cartaAtualId ? hist.findIndex(r => r.id === cartaAtualId) : -1;
+  // Atualiza só quando é a mesma carta que foi aberta; outro membro, tipo ou data vira uma carta nova
+  const atualizar = !forcarNova && idx >= 0 && chaveCarta(hist[idx]) === chaveCarta(dados);
+  let acao;
+  if(atualizar){ hist[idx] = compactar({ ...dados, id: cartaAtualId, criadoEm: hist[idx].criadoEm || agora, salvoEm: agora }); acao = 'atualizada'; }
+  else { cartaAtualId = novoId(); hist.push(compactar({ ...dados, id: cartaAtualId, criadoEm: agora, salvoEm: agora })); acao = 'salva como nova'; }
+  if(!gravarLS(LS_HIST, hist)){ setStatus('O espaço deste aparelho para cartas salvas acabou. Use “Exportar Planilha” para guardar uma cópia e exclua cartas antigas da lista.'); return; }
+  renderSalvas();
+  setStatus(`Carta ${acao} (${hist.length} no total). Use “Exportar Planilha” para guardar uma cópia.`);
+}
+$('btnSalvarNova').addEventListener('click', () => salvarFormulario(true));
+$('buscaSalvas').addEventListener('input', (e) => { e.stopPropagation(); renderSalvas(); });
+$('btnSalvarFormulario').addEventListener('click', () => salvarFormulario(false));
+
+function rotuloDestinatario(r){
+  const nome = (r.nomeMembro || '').trim();
+  return { irmao:'Irmão ' + nome, irma:'Irmã ' + nome, familia:'Família ' + nome, casal:'Casal ' + nome, todos:'Todos os irmãos' }[r.tratamento] || ('Irmão ' + nome);
+}
+function dataHoraCurta(iso){
+  try{ const d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; }
+}
+function renderSalvas(){
+  const todas = lerHistorico().slice().sort((a,b) => String(b.salvoEm).localeCompare(String(a.salvoEm)));
+  $('resumoSalvas').textContent = `📂 Cartas e convites salvos (${todas.length})`;
+  const termo = ($('buscaSalvas').value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const hist = termo ? todas.filter(r => norm([r.nomeMembro, TIPO_ROTULO[r.tipoCarta], r.tema, r.evento, r.discursoRef].join(' ')).includes(termo)) : todas;
+  $('buscaSalvas').hidden = todas.length < 4;
+  const lista = $('listaSalvas'); lista.innerHTML = '';
+  if(todas.length && !hist.length){ lista.innerHTML = '<div class="salvas-vazio">Nenhuma carta encontrada para essa busca.</div>'; }
+  if(!todas.length){ lista.innerHTML = '<div class="salvas-vazio">Nenhuma carta salva neste aparelho. Use “Salvar formulário” em Gerenciamento Externo.</div>'; }
+  hist.forEach(r => {
+    const item = document.createElement('div'); item.className = 'salva-item' + (r.id === cartaAtualId ? ' atual' : '');
+    const info = document.createElement('div'); info.className = 'salva-info';
+    const b = document.createElement('b'); b.textContent = rotuloDestinatario(r) + (r.tipoCarta === 'geral' && r.evento ? ' · ' + r.evento : '');
+    const s = document.createElement('span'); s.textContent = `${TIPO_ROTULO[r.tipoCarta] || 'Carta'} · salva em ${dataHoraCurta(r.salvoEm)}`;
+    info.append(b, s);
+    const abrir = document.createElement('button'); abrir.type = 'button'; abrir.textContent = 'Abrir';
+    abrir.onclick = () => { aplicarDados(r); cartaAtualId = r.id; renderSalvas(); setStatus('Carta aberta para edição. Use “Salvar formulário” para guardar as alterações.'); window.scrollTo({ top:0, behavior:'smooth' }); };
+    const excl = document.createElement('button'); excl.type = 'button'; excl.className = 'excluir'; excl.textContent = 'Excluir';
+    let armado = null;
+    excl.onclick = () => {
+      if(!armado){ excl.textContent = 'Confirmar exclusão'; excl.classList.add('armado'); armado = setTimeout(() => { armado = null; excl.textContent = 'Excluir'; excl.classList.remove('armado'); }, 4000); return; }
+      clearTimeout(armado);
+      gravarLS(LS_HIST, lerHistorico().filter(x => x.id !== r.id));
+      if(cartaAtualId === r.id) cartaAtualId = null;
+      renderSalvas(); setStatus('Carta excluída deste aparelho.');
+    };
+    item.append(info, abrir, excl); lista.appendChild(item);
+  });
+  const aberta = cartaAtualId && todas.find(r => r.id === cartaAtualId);
+  $('cartaAberta').hidden = !aberta;
+  if(aberta) $('cartaAberta').innerHTML = `Editando a carta salva de <b>${esc(rotuloDestinatario(aberta))}</b>. “Salvar formulário” atualiza esta carta; se mudar o destinatário, o tipo ou a data, ela é salva como nova. Use “Salvar como nova” para criar uma cópia.`;
+}
+
+/* =================== Planilha (exportar e importar) =================== */
+let _xlsxPromise = null;
+function garantirXlsx(){
+  if(window.XLSX) return Promise.resolve(true);
+  if(!_xlsxPromise) _xlsxPromise = carregarComAlternativas([
+    'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
+  ]);
+  return _xlsxPromise;
+}
+const COL_DADOS = 'Dados completos (não editar)';
+let excelArmado = null;
+$('btnExcel').addEventListener('click', async () => {
+  const hist = lerHistorico();
+  const b = $('btnExcel');
+  if(!hist.length && !excelArmado){
+    setStatus('Nenhuma carta salva neste aparelho. Se você tem uma planilha de cópia, use “Importar Planilha” antes; exportar agora gera uma planilha vazia. Clique de novo para exportar mesmo assim.');
+    excelArmado = setTimeout(() => { excelArmado = null; }, 6000); return;
+  }
+  clearTimeout(excelArmado); excelArmado = null;
+  setStatus('Gerando planilha...');
+  await garantirXlsx();
+  if(!window.XLSX){ setStatus('Não foi possível carregar a biblioteca de planilha. Verifique a conexão com a internet e tente de novo.'); return; }
+  const linhas = hist.slice().sort((a,b) => String(a.criadoEm).localeCompare(String(b.criadoEm))).map(r => ({
+    'Tipo de carta': TIPO_ROTULO[r.tipoCarta] || '',
+    'Membro': rotuloDestinatario(r),
+    'Investidura': r.investido === 'sim' ? 'Sim' : 'Não',
+    'Nível': r.nivel === 'estaca' ? 'Estaca' : 'Ala',
+    'Data da carta': r.dataCarta ? r.dataCarta.split('-').reverse().join('/') : '',
+    'Data do conselho / reunião': r.tipoCarta === 'geral' ? (r.dataEvento ? r.dataEvento.split('-').reverse().join('/') + (r.horaInicio ? ' ' + r.horaInicio : '') : '') : r.tipoCarta === 'discurso' ? (r.dataReuniao ? r.dataReuniao.split('-').reverse().join('/') + (r.horaReuniao ? ' ' + r.horaReuniao : '') : '') : (r.tipoCarta === 'convite' || r.tipoCarta === 'convReadm') ? (r.dataConselho ? r.dataConselho.split('-').reverse().join('/') + (r.horaConselho ? ' ' + r.horaConselho : '') : '') : (r.dataRealizado ? r.dataRealizado.split('-').reverse().join('/') : ''),
+    'Decisão / tema': r.tipoCarta === 'geral' ? (r.evento || '') : r.tipoCarta === 'discurso' ? (r.tema || '') : r.tipoCarta === 'decisao' ? ({ regular:'Condição regular', aconselhamento:'Aconselhamento pessoal', formais:'Restrições formais', remocao:'Remoção' }[r.decisao] || '') : (r.tipoCarta === 'decReadm' ? ({ mantida:'Mantida', aprovada:'Aprovada', recomendada:'Recomendada à Primeira Presidência' }[r.resultado] || '') : ''),
+    'Assinada por': [r.nomeAssinante, r.cargoAssinante].filter(Boolean).join(' — '),
+    'Entrega por': [r.nomeEntregador, r.chamadoEntregador].filter(Boolean).join(' — '),
+    'Salva em': dataHoraCurta(r.salvoEm),
+    [COL_DADOS]: JSON.stringify(r)
+  }));
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(linhas.length ? linhas : [{ 'Tipo de carta':'', [COL_DADOS]:'' }]);
+  ws['!cols'] = [{wch:20},{wch:32},{wch:11},{wch:8},{wch:13},{wch:17},{wch:26},{wch:32},{wch:32},{wch:17},{wch:40}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Cartas');
+  const nome = `Cartas_Condicao_Membro_${hojeISO()}.xlsx`;
+  const blob = new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  relatarSalvamento(await salvarArquivo(nome, blob), nome, 'Planilha');
+});
+$('btnImportarPlanilha').addEventListener('click', () => $('inputPlanilha').click());
+$('inputPlanilha').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  setStatus('Lendo planilha...');
+  await garantirXlsx();
+  if(!window.XLSX){ setStatus('Não foi possível carregar a biblioteca de planilha. Verifique a conexão com a internet.'); return; }
+  try{
+    const wb = XLSX.read(await file.arrayBuffer(), { type:'array' });
+    const ws = wb.Sheets['Cartas'] || wb.Sheets[wb.SheetNames[0]];
+    const linhas = XLSX.utils.sheet_to_json(ws, { defval:'' });
+    const hist = lerHistorico(); let novas = 0, atualizadas = 0;
+    linhas.forEach(l => {
+      let r; try{ r = JSON.parse(l[COL_DADOS]); }catch(_){ return; }
+      if(!r || !r.id) return;
+      const i = hist.findIndex(x => x.id === r.id);
+      if(i < 0){ hist.push(r); novas++; }
+      else if(String(r.salvoEm) > String(hist[i].salvoEm)){ hist[i] = r; atualizadas++; }
+    });
+    if(!novas && !atualizadas){ setStatus('Nenhuma carta nova encontrada. Confira se é uma planilha exportada por este app.'); return; }
+    if(!gravarLS(LS_HIST, hist)){ setStatus('Não foi possível guardar as cartas neste aparelho.'); return; }
+    renderSalvas(); $('painelSalvas').open = true;
+    setStatus(`Planilha importada: ${novas} carta(s) nova(s), ${atualizadas} atualizada(s).`);
+  }catch(err){ setStatus('Não foi possível ler a planilha: ' + err.message); }
+});
+
+/* =================== PIN de acesso (fica só neste aparelho) =================== */
+const LS_PIN = 'carta_cm_pin_hash', LS_BIO = 'carta_cm_bio_id', SS_OK = 'carta_cm_pin_ok';
+async function hashPin(pin){
+  const txt = 'carta-condicao-membro:' + pin;
+  try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+  catch(e){ let h = 7; for(let i = 0; i < txt.length; i++){ h = (h*33 + txt.charCodeAt(i)) | 0; } return 'f' + h; }
+}
+function pinDesbloqueado(){ try{ return sessionStorage.getItem(SS_OK) === '1'; }catch(e){ return false; } }
+function marcarDesbloqueado(){ try{ sessionStorage.setItem(SS_OK, '1'); }catch(e){} $('pinOverlay').hidden = true; }
+function tremer(el){ el.classList.remove('tremer'); void el.offsetWidth; el.classList.add('tremer'); }
+function mostrarTelaPin(){ $('pinOverlay').hidden = false; $('pinEntrada').value = ''; $('pinErro').textContent = ''; setTimeout(() => $('pinEntrada').focus(), 50); }
+async function tentarPin(){
+  if(await hashPin($('pinEntrada').value) === lerLS(LS_PIN, null)) marcarDesbloqueado();
+  else { $('pinErro').textContent = 'PIN incorreto.'; tremer($('pinEntrada')); $('pinEntrada').value = ''; }
+}
+$('pinEntrar').addEventListener('click', tentarPin);
+$('pinEntrada').addEventListener('keydown', (e) => { if(e.key === 'Enter') tentarPin(); });
+
+function abrirConfigPin(){
+  const tem = !!lerLS(LS_PIN, null);
+  $('campoPinAtual').hidden = !tem; $('pinRemover').hidden = !tem;
+  $('pinConfigTexto').textContent = tem ? 'Digite o PIN atual para alterá-lo ou removê-lo.' : 'O PIN será pedido ao abrir o app neste aparelho.';
+  $('rotuloPinNovo').textContent = tem ? 'Novo PIN (mínimo 4 números)' : 'Defina um PIN (mínimo 4 números)';
+  $('pinAtual').value = ''; $('pinNovo').value = ''; $('pinConfigErro').textContent = '';
+  $('pinConfig').hidden = false; setTimeout(() => (tem ? $('pinAtual') : $('pinNovo')).focus(), 50);
+}
+async function conferirPinAtual(){
+  const atual = lerLS(LS_PIN, null); if(!atual) return true;
+  if(await hashPin($('pinAtual').value) === atual) return true;
+  $('pinConfigErro').textContent = 'PIN atual incorreto.'; tremer($('pinAtual')); return false;
+}
+$('btnPin').addEventListener('click', abrirConfigPin);
+$('pinCancelar').addEventListener('click', () => { $('pinConfig').hidden = true; });
+$('pinSalvar').addEventListener('click', async () => {
+  if(!(await conferirPinAtual())) return;
+  const novo = $('pinNovo').value.trim();
+  if(!/^\d{4,}$/.test(novo)){ $('pinConfigErro').textContent = 'O PIN deve ter pelo menos 4 números.'; tremer($('pinNovo')); return; }
+  gravarLS(LS_PIN, await hashPin(novo)); marcarDesbloqueado();
+  $('pinConfig').hidden = true; atualizarBotoesBio();
+  setStatus('PIN definido. Ele será pedido ao abrir o app neste aparelho.');
+});
+$('pinRemover').addEventListener('click', async () => {
+  if(!(await conferirPinAtual())) return;
+  try{ localStorage.removeItem(LS_PIN); localStorage.removeItem(LS_BIO); }catch(e){}
+  $('pinConfig').hidden = true; atualizarBotoesBio(); setStatus('PIN removido.');
+});
+
+/* =================== Biometria (digital ou rosto), junto com o PIN =================== */
+const bioB64 = { enc: u => btoa(String.fromCharCode(...new Uint8Array(u))), dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+async function bioDisponivel(){
+  try{ if(!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext)) return false; return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }catch(e){ return false; }
+}
+async function bioCadastrar(){
+  const cred = await navigator.credentials.create({ publicKey:{
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    rp:{ name:'Cartas e Convites Formais' },
+    user:{ id: crypto.getRandomValues(new Uint8Array(16)), name:'usuario', displayName:'Usuário' },
+    pubKeyCredParams:[{ type:'public-key', alg:-7 }, { type:'public-key', alg:-257 }],
+    authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged' },
+    timeout:60000, attestation:'none'
+  }});
+  gravarLS(LS_BIO, bioB64.enc(cred.rawId));
+}
+async function bioEntrar(){
+  const id = lerLS(LS_BIO, null); if(!id) return false;
+  try{
+    await navigator.credentials.get({ publicKey:{
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{ type:'public-key', id: bioB64.dec(id), transports:['internal'] }],
+      userVerification:'required', timeout:60000
+    }});
+    return true;
+  }catch(e){ return false; }
+}
+async function atualizarBotoesBio(){
+  const ativo = !!lerLS(LS_BIO, null), ok = await bioDisponivel();
+  $('btnBio').textContent = ativo ? '👆 Biometria: ativada' : '👆 Biometria';
+  $('pinBio').hidden = !(ativo && ok && lerLS(LS_PIN, null));
+  return ativo && ok;
+}
+$('pinBio').addEventListener('click', async () => { if(await bioEntrar()) marcarDesbloqueado(); else $('pinErro').textContent = 'Biometria não reconhecida. Use o PIN.'; });
+let bioArmado = null;
+$('btnBio').addEventListener('click', async () => {
+  if(lerLS(LS_BIO, null)){
+    if(!bioArmado){ setStatus('Clique de novo em Biometria para desativá-la neste aparelho. O PIN continua valendo.'); bioArmado = setTimeout(() => { bioArmado = null; }, 5000); return; }
+    clearTimeout(bioArmado); bioArmado = null;
+    try{ localStorage.removeItem(LS_BIO); }catch(e){}
+    await atualizarBotoesBio(); setStatus('Biometria desativada.'); return;
+  }
+  if(!lerLS(LS_PIN, null)){ setStatus('Defina um PIN primeiro (botão PIN). A biometria funciona junto com o PIN.'); return; }
+  if(!(await bioDisponivel())){ setStatus('A biometria não está disponível aqui. Ela exige endereço seguro (https), como o app hospedado ou instalado, e digital ou rosto cadastrado no celular. Abrindo o arquivo .html direto do aparelho, use o PIN.'); return; }
+  try{ await bioCadastrar(); await atualizarBotoesBio(); setStatus('Biometria ativada. Ao abrir o app, use a digital ou o rosto; o PIN continua como reserva.'); }
+  catch(e){ setStatus('Não foi possível ativar a biometria (' + ((e && e.name) || 'erro') + '). Confira se há digital ou rosto cadastrado no celular.'); }
+});
+
+/* =================== Início =================== */
+if(lerLS(LS_PIN, null) && !pinDesbloqueado()) mostrarTelaPin();
+atualizarBotoesBio().then(ok => { if(ok && lerLS(LS_PIN, null) && !pinDesbloqueado()) bioEntrar().then(v => { if(v) marcarDesbloqueado(); }); });
+renderSalvas();
+carregarPrefs();
+$('dataCarta').value = hojeISO();
+prepararMarcaDagua();
+renderLogo();
+atualizar();
+garantirJsPdf();
+</script>

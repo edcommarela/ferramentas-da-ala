@@ -1,6 +1,6 @@
 /* Cache simples para uso offline: tenta a rede e, sem conexão, usa a cópia guardada. */
-const V='fta-v5';
-const BASE=['./','index.html','estilo.css','app.js','config.js','lib/supabase.js','ferramentas/lembre.html','ferramentas/ata.html','ferramentas/planly.html','icones/icone-192.png','icones/icone-512.png','icones/favicon.png','icones/apple-touch-icon.png','manifest.webmanifest'];
+const V='fta-v6';
+const BASE=['./','index.html','estilo.css','app.js','config.js','lib/supabase.js','ferramentas/lembre.html','ferramentas/ata.html','ferramentas/planly.html','ferramentas/cartas.html','icones/icone-192.png','icones/icone-512.png','icones/favicon.png','icones/apple-touch-icon.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(BASE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
