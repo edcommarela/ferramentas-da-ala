@@ -256,6 +256,15 @@
   body:not(.v-ident) .vi{display:none!important}
   body:not(.v-rel) .vr{display:none!important}
   body:not(.v-cad) .vc{display:none!important}
+  body:not(.v-fil) .vf{display:none!important}
+  .fil-bloco{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+  .fil-rot{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold,#8a6d1f);margin:10px 0 5px}
+  .fil-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .fil-chip{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+  .fil-chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .fil-tab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.fil-tab th{text-align:left;background:var(--navy);color:#fff;padding:6px 8px;font-size:12px}.fil-tab td{padding:6px 8px;border-bottom:1px solid var(--line)}
+  .fil-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  #filBusca{width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px}
   body:not(.v-menu) #menuLembre{display:none}
   body.v-menu #barraVista{display:none}
   #menuLembre{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:22px 0}
@@ -327,11 +336,28 @@
   </header>
   <div class="aviso-backup" id="avisoBackup"></div>
   <nav id="menuLembre" aria-label="Menu do Lembre de Mim">
+    <button type="button" class="cartao-menu" data-vista="fil"><b>Filtros</b><span>Encontrar pessoas por organização, idade e faltas</span></button>
     <button type="button" class="cartao-menu" data-vista="ident"><b>Identificação</b><span>Marcar os ausentes da semana e salvar o relatório</span></button>
     <button type="button" class="cartao-menu" data-vista="cad"><b>Cadastrar Membros Novos e Visitantes</b><span>Incluir membros, visitantes e grupos na lista de acompanhamento</span></button>
     <button type="button" class="cartao-menu" data-vista="rel"><b>Relatórios</b><span>Gráficos, listas e arquivos em PDF e planilha</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
+
+  <section class="stage vf" id="vistaFiltros">
+    <div class="stage-head"><span class="num">I</span><h2>Filtros</h2></div>
+    <div class="fil-bloco">
+      <input type="text" id="filBusca" placeholder="🔎 Buscar por nome ou sobrenome/referência" autocomplete="off">
+      <div class="fil-rot">Organização / grupo</div><div class="fil-chips" id="filOrg"></div>
+      <div class="fil-rot">Faixa etária</div><div class="fil-chips" id="filIdade"></div>
+      <div class="fil-rot">Sexo</div><div class="fil-chips" id="filSexo"></div>
+      <div class="fil-rot">Histórico de faltas</div><div class="fil-chips" id="filHist"></div>
+      <p class="hint-small" id="filNota"></p>
+    </div>
+    <div class="fil-chips" id="filSalvas" style="margin:6px 0"></div>
+    <div style="font-size:14px;margin:8px 0"><b id="filQtd">0</b> <span id="filQtdTxt"></span></div>
+    <div id="filTabela"></div>
+    <div class="fil-acoes"><button type="button" class="btn" id="filPdf">Baixar PDF</button><button type="button" class="btn btn-outline" id="filXls">Planilha</button><button type="button" class="btn btn-outline" id="filSalvar">Salvar combinação</button><button type="button" class="btn btn-outline" id="filLimpar">Limpar</button></div>
+  </section>
 
   <section class="stage vi">
     <div class="stage-head"><span class="num">I</span><h2>Selecionar Ausentes</h2></div>
@@ -2975,13 +3001,81 @@ async function mostrarPreviaFixa(blob, nomeArq){
   const f1 = x => x==null ? '—' : (Math.round(x*10)/10).toLocaleString('pt-BR');
   function nice(max){ if(!(max>0)) return 5; const e = Math.pow(10, Math.floor(Math.log10(max))); const c = [1,1.2,1.5,2,2.5,3,4,5,6,8,10]; for(let i=0;i<c.length;i++){ const v = c[i]*e; if(v>=max && v>=5 && Number.isInteger(Math.round(v/5*1000)/1000)) return v; } return 10*e; }
 
+  /* ---------- Filtros ---------- */
+  const FIL_LS = 'lembrados_filtros_salvos';
+  const FIL_IDADES = [['0-11','Crianças'],['12-17','Jovens'],['18-130','Adultos']];
+  const FIL_HIST = [['seg','2+ semanas seguidas'],['volt','Voltaram recentemente'],['nunca','Nunca ausentes']];
+  let FIL = { q:'', org:[], idade:[], sexo:[], hist:[] };
+  const filNorm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  function filNomeCompleto(p){ return String(p.nome||'').trim() + (p.sobrenome ? ' ' + String(p.sobrenome).trim() : ''); }
+  function filFaltas(){
+    const regs = loadJSON(LS.historico, []).filter(d => d && d.data && Array.isArray(d.ausentes)).sort((a,b) => b.data.localeCompare(a.data));
+    const nomes = r => new Set(r.ausentes.map(a => String(a.nome||'').trim().toLowerCase()));
+    const conj = regs.map(nomes);
+    return { regs, conj, seg: n => { let k = 0; for(const c of conj){ if(c.has(n)) k++; else break; } return k; }, volt: n => conj.length >= 2 && !conj[0].has(n) && conj[1].has(n), nunca: n => conj.length > 0 && !conj.some(c => c.has(n)) };
+  }
+  function filLista(){
+    const F = filFaltas(), q = filNorm(FIL.q);
+    return (ausentesCadastro || []).map(p => {
+      const n = String(p.nome||'').trim().toLowerCase(), idade = calcularIdade(p.dataNascimento);
+      return { p, idade, seg: F.seg(n), volt: F.volt(n), nunca: F.nunca(n) };
+    }).filter(x => {
+      const p = x.p;
+      if(q && !filNorm(filNomeCompleto(p)).includes(q)) return false;
+      if(FIL.org.length && !FIL.org.some(ch => etiquetasDaPessoa(p).includes(ch))) return false;
+      if(FIL.sexo.length && !FIL.sexo.includes(p.sexo)) return false;
+      if(FIL.idade.length){ if(x.idade === null) return false; if(!FIL.idade.some(f => { const [a,b] = f.split('-').map(Number); return x.idade >= a && x.idade <= b; })) return false; }
+      if(FIL.hist.length && !FIL.hist.some(h => h === 'seg' ? x.seg >= 2 : h === 'volt' ? x.volt : x.nunca)) return false;
+      return true;
+    }).sort((a,b) => b.seg - a.seg || filNomeCompleto(a.p).localeCompare(filNomeCompleto(b.p), 'pt-BR'));
+  }
+  const filRotOrg = ch => { const t = TAGS_AUSENTE.find(x => x.chave === ch); return t ? t.rotulo : ch; };
+  function filDesenhar(){
+    const chips = (id, itens, chave) => { const el = $(id); el.innerHTML = ''; itens.forEach(([v, r]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fil-chip'; b.textContent = r; b.setAttribute('aria-pressed', String(FIL[chave].includes(v))); b.onclick = () => { const a = FIL[chave], i = a.indexOf(v); if(i >= 0) a.splice(i,1); else a.push(v); filDesenhar(); }; el.appendChild(b); }); };
+    chips('filOrg', TAGS_AUSENTE.filter(t => !(typeof ORGS_LIM !== 'undefined' && ORGS_LIM && !ORGS_LIM.includes(t.chave))).map(t => [t.chave, t.rotulo]), 'org');
+    chips('filIdade', FIL_IDADES, 'idade');
+    chips('filSexo', [['M','Homens'],['F','Mulheres']], 'sexo');
+    chips('filHist', FIL_HIST, 'hist');
+    const salvas = loadJSON(FIL_LS, []), sv = $('filSalvas'); sv.innerHTML = '';
+    salvas.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fil-chip'; b.textContent = '★ ' + c.nome; b.onclick = () => { FIL = Object.assign({ q:'', org:[], idade:[], sexo:[], hist:[] }, JSON.parse(JSON.stringify(c.f))); $('filBusca').value = FIL.q; filDesenhar(); }; b.oncontextmenu = ev => { ev.preventDefault(); if(confirm('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }; let t; b.addEventListener('touchstart', () => { t = setTimeout(() => { if(confirm('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }, 700); }, { passive:true }); b.addEventListener('touchend', () => clearTimeout(t)); sv.appendChild(b); });
+    if(salvas.length){ const d = document.createElement('span'); d.className = 'hint-small'; d.textContent = 'Toque e segure (ou botão direito) numa combinação para excluir.'; sv.appendChild(d); }
+    const lista = filLista(), total = (ausentesCadastro || []).length, F = filFaltas();
+    $('filQtd').textContent = lista.length; $('filQtdTxt').textContent = 'de ' + total + ' pessoas';
+    $('filNota').textContent = F.regs.length ? 'Faltas contadas nos ' + F.regs.length + ' relatórios salvos (último: ' + formatarDataBR(F.regs[0].data) + ').' : 'Ainda não há relatórios salvos: os filtros de faltas ficam vazios.';
+    const tb = $('filTabela');
+    if(!lista.length){ tb.innerHTML = '<p class="hint-small">Ninguém corresponde a esses filtros.</p>'; return; }
+    tb.innerHTML = '<table class="fil-tab"><tr><th>Nome</th><th>Grupo</th><th>Idade</th><th>Faltas</th><th>Telefone</th></tr>' + lista.slice(0, 300).map(x => '<tr><td>' + esc(filNomeCompleto(x.p)) + '</td><td>' + esc(etiquetasDaPessoa(x.p).map(filRotOrg).join(', ')) + '</td><td>' + (x.idade == null ? '—' : x.idade) + '</td><td>' + (x.seg || '—') + '</td><td>' + esc(x.p.telefone || '') + '</td></tr>').join('') + '</table>' + (lista.length > 300 ? '<p class="hint-small">Mostrando 300 de ' + lista.length + '. O PDF e a planilha trazem todos.</p>' : '');
+  }
+  function filLinhas(){ return filLista().map(x => [filNomeCompleto(x.p), etiquetasDaPessoa(x.p).map(filRotOrg).join(', '), x.idade == null ? '' : x.idade, x.seg || 0, x.p.telefone || '']); }
+  function filResumo(){ const r = []; if(FIL.q) r.push('busca "' + FIL.q + '"'); if(FIL.org.length) r.push(FIL.org.map(filRotOrg).join(' ou ')); if(FIL.idade.length) r.push(FIL.idade.map(v => FIL_IDADES.find(x => x[0] === v)[1]).join(' ou ')); if(FIL.sexo.length) r.push(FIL.sexo.map(v => v === 'M' ? 'Homens' : 'Mulheres').join(' ou ')); if(FIL.hist.length) r.push(FIL.hist.map(v => FIL_HIST.find(x => x[0] === v)[1]).join(' ou ')); return r.join(' · ') || 'Todas as pessoas'; }
+  $('filBusca').addEventListener('input', e => { FIL.q = e.target.value; filDesenhar(); });
+  $('filLimpar').onclick = () => { FIL = { q:'', org:[], idade:[], sexo:[], hist:[] }; $('filBusca').value = ''; filDesenhar(); };
+  $('filSalvar').onclick = () => { const nome = (prompt('Nome da combinação (ex.: Jovens ausentes):') || '').trim(); if(!nome) return; const a = loadJSON(FIL_LS, []).filter(c => c.nome !== nome); a.push({ nome, f: JSON.parse(JSON.stringify(FIL)) }); saveJSON(FIL_LS, a); filDesenhar(); };
+  $('filPdf').onclick = async () => {
+    const linhas = filLinhas(); if(!linhas.length){ alert('Nenhuma pessoa nesses filtros.'); return; }
+    try{ await garantirBibliotecas(); const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit:'mm', format:'a4' });
+      let y = 18; doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text('Lista filtrada' + (nomeAlaTxt() ? ' — ' + nomeAlaTxt() : ''), 14, y); y += 7;
+      doc.setFont('helvetica','normal'); doc.setFontSize(9.5); const res = doc.splitTextToSize(filResumo() + ' — ' + linhas.length + ' pessoa(s) — ' + hojeBR(), 182); doc.text(res, 14, y); y += res.length * 4.5 + 3;
+      const cab = () => { doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Nome', 14, y); doc.text('Grupo', 82, y); doc.text('Idade', 140, y); doc.text('Faltas', 156, y); doc.text('Telefone', 170, y); doc.line(14, y + 1.5, 196, y + 1.5); y += 6; doc.setFont('helvetica','normal'); };
+      cab(); linhas.forEach(l => { if(y > 280){ doc.addPage(); y = 18; cab(); } doc.text(cut(l[0], 38), 14, y); doc.text(cut(l[1], 30), 82, y); doc.text(String(l[2]), 140, y); doc.text(String(l[3] || ''), 156, y); doc.text(cut(l[4], 16), 170, y); y += 5.2; });
+      await salvarArquivo('Lista filtrada ' + new Date().toISOString().slice(0,10) + '.pdf', doc.output('blob'));
+    }catch(e){ alert('Não foi possível gerar o PDF: ' + (e && e.message || e)); }
+  };
+  $('filXls').onclick = async () => {
+    const linhas = filLinhas(); if(!linhas.length){ alert('Nenhuma pessoa nesses filtros.'); return; }
+    try{ await garantirBibliotecas(); const ws = XLSX.utils.aoa_to_sheet([['Nome','Grupo','Idade','Faltas seguidas','Telefone']].concat(linhas)); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Lista filtrada');
+      await salvarArquivo('Lista filtrada ' + new Date().toISOString().slice(0,10) + '.xlsx', new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:'application/octet-stream' }));
+    }catch(e){ alert('Não foi possível gerar a planilha: ' + (e && e.message || e)); }
+  };
+
   /* ---------- vistas ---------- */
   function vista(v){
-    document.body.classList.remove('v-menu','v-ident','v-rel','v-arq','v-cad');
+    document.body.classList.remove('v-menu','v-ident','v-rel','v-arq','v-cad','v-fil');
     document.body.classList.add('v-'+v);
-    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Relatórios' : v==='cad' ? 'Cadastrar Membros Novos e Visitantes' : '';
+    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Relatórios' : v==='cad' ? 'Cadastrar Membros Novos e Visitantes' : v==='fil' ? 'Filtros' : '';
     window.scrollTo(0,0);
     if(v==='rel') escolher(relAtual);
+    if(v==='fil') filDesenhar();
   }
   document.querySelectorAll('#menuLembre [data-vista]').forEach(b => b.addEventListener('click', () => vista(b.getAttribute('data-vista'))));
   $('voltarMenu').addEventListener('click', () => vista('menu'));
