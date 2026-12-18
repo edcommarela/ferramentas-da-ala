@@ -127,11 +127,23 @@ function desenharRel(sel){
   el.innerHTML='<div class="bloco"><h2>Relatório mensal (A4 retrato)</h2><div class="filtros"><label>Mês<select id="fm">'+ms.map(function(m){return '<option value="'+m+'"'+(m===mes?' selected':'')+'>'+mesTxt(m)+'</option>'}).join('')+'<option value="todos"'+(mes==='todos'?' selected':'')+'>Todos os meses</option></select></label><label>Organização<select id="fo"><option value="todas">Moças e Rapazes</option><option value="Moças"'+(org==='Moças'?' selected':'')+'>Só Moças</option><option value="Rapazes"'+(org==='Rapazes'?' selected':'')+'>Só Rapazes</option></select></label></div><div class="acoes"><button class="btn" id="rp">Gerar PDF</button></div><div class="erro" id="rm" role="status"></div><div id="prev"></div></div><div class="bloco"><h2>Respostas recebidas</h2><div id="lr"></div></div>';
   var re=function(){desenharRel({mes:$('fm').value,org:$('fo').value})};$('fm').onchange=re;$('fo').onchange=re;
   var lista=filtrar(U,mes,org);
-  $('lr').innerHTML=lista.length?lista.slice().sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:1}).map(function(x){return '<div class="resp"><span><b>'+esc(x.nome)+'</b> <small>'+esc(x.organizacao)+' · '+mesTxt(x.mes)+'</small></span><button class="btn claro" data-del="'+x.organizacao+'|'+esc(norm(x.nome))+'|'+x.mes+'">Excluir</button></div>'}).join(''):'<p class="nota">Nada neste filtro.</p>';
+  $('lr').innerHTML=lista.length?lista.slice().sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:1}).map(function(x){return '<div class="resp"><span><b>'+esc(x.nome)+'</b> <small>'+esc(x.organizacao)+' · '+mesTxt(x.mes)+'</small></span><span style="display:flex;gap:6px"><button class="btn claro" data-ed="'+x.id+'">Editar</button><button class="btn claro" data-del="'+x.organizacao+'|'+esc(norm(x.nome))+'|'+x.mes+'">Excluir</button></span></div><div class="ed" id="ed'+x.id+'" hidden></div>'}).join(''):'<p class="nota">Nada neste filtro.</p>';
   [].forEach.call(el.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){
     if(!confirm('Excluir as metas desta pessoa neste mês? Não dá para desfazer.'))return;
     var k=b.getAttribute('data-del').split('|'),ids=DADOS.filter(function(x){return x.organizacao===k[0]&&norm(x.nome)===k[1]&&x.mes===k[2]}).map(function(x){return x.id});
     var x=await sb.from('metas').delete().in('id',ids);if(x.error){$('rm').textContent='Não foi possível excluir.';return}await carregar();}});
+  [].forEach.call(el.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){
+    var id=+b.getAttribute('data-ed'),x=lista.filter(function(y){return y.id===id})[0],bx=$('ed'+id);if(!x||!bx)return;
+    if(!bx.hidden){bx.hidden=true;return}
+    bx.innerHTML='<label class="nota" style="display:block">Nome<input type="text" id="en'+id+'" maxlength="80" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></label>'+PIL.map(function(p){return '<label class="nota" style="display:block;margin-top:6px"><b style="color:'+p[2]+'">'+p[1]+'</b><textarea id="e'+p[0]+id+'" maxlength="400" rows="2" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea></label>'}).join('')+'<div class="acoes"><button class="btn" id="es'+id+'">Salvar</button><button class="btn claro" id="ec'+id+'">Cancelar</button></div><div class="erro" id="ee'+id+'"></div>';
+    $('en'+id).value=x.nome;PIL.forEach(function(p){$('e'+p[0]+id).value=x[p[0]]||''});bx.hidden=false;
+    $('ec'+id).onclick=function(){bx.hidden=true};
+    $('es'+id).onclick=async function(){var nm=$('en'+id).value.trim();if(nm.length<2){$('ee'+id).textContent='Escreva o nome.';return}
+      var v={nome:nm};PIL.forEach(function(p){v[p[0]]=$('e'+p[0]+id).value.trim()});
+      var r=await sb.from('metas').update(v).eq('id',id);
+      if(r.error){$('ee'+id).textContent='Não foi possível salvar. Rode de novo o arquivo supabase/jovens.sql no Supabase.';return}
+      await carregar();};
+  }});
   var pgs=montar(lista,mes);mostrar(pgs);
   $('rp').onclick=function(){gerarPdf(lista,mes)};
 }

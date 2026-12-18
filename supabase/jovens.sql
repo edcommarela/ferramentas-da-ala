@@ -54,8 +54,10 @@ drop policy if exists metas_ver on public.metas;
 create policy metas_ver on public.metas for select to authenticated using (public.pode_acessar('jovens'));
 drop policy if exists metas_del on public.metas;
 create policy metas_del on public.metas for delete to authenticated using (public.pode_acessar('jovens'));
+drop policy if exists metas_upd on public.metas;
+create policy metas_upd on public.metas for update to authenticated using (public.pode_acessar('jovens')) with check (public.pode_acessar('jovens'));
 revoke all on public.metas from anon;
-grant select, delete on public.metas to authenticated;
+grant select, update, delete on public.metas to authenticated;
 
 -- 4) Funções públicas (o formulário usa estas; o link precisa estar ativo)
 create or replace function public.metas_info(p_token text) returns json
