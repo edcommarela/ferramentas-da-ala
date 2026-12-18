@@ -367,7 +367,6 @@ function paginaInicio(){
   FERR.forEach(function(f){
     if(f.oculto) return;
     if(pode(f)) h+='<button class="cartao'+(f.arquivo?'':' breve')+'" data-abrir="'+f.id+'"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+esc(f.arquivo?f.desc:f.desc+' · em integração')+'</span></span></button>';
-    else h+='<div class="cartao trava"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+ico('lock',16)+' Somente '+(f.papeis.length===1?'bispado':'liderança')+'</span></span></div>';
   });
   h+='</section>';
   return h+'</div></div>';
