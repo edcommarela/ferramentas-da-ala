@@ -828,6 +828,10 @@ let logoDataUrl = loadJSON(LS.logo, null);
 
 /* Marca d'água pré-clareada (opacidade aplicada na própria imagem): não depende de transparência do leitor de PDF, que em alguns celulares sai em cor sólida */
 let logoMarcaDagua = null;
+/* Logo padrão da Igreja: usado quando ninguém enviou um logo próprio (não é gravado no aparelho) */
+if(!logoDataUrl){ const _im = new Image(); _im.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'), k = Math.min(240/_im.width, 240/_im.height);
+  g.drawImage(_im, (240-_im.width*k)/2, (240-_im.height*k)/2, _im.width*k, _im.height*k); logoDataUrl = c.toDataURL('image/png'); if(typeof prepararMarcaDagua === 'function') prepararMarcaDagua(); }catch(e){} }; _im.src = '../icones/logo-classico.png'; }
+
 function prepararMarcaDagua(){
   logoMarcaDagua = null;
   if(!logoDataUrl) return;
@@ -1113,18 +1117,43 @@ function buildEtapa3(tipo){
   }
 }
 
+const _semAcento = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function achaNumeroPorNome(nome){
-  const dict = hinoDict(); const alvo = (nome || '').trim().toLowerCase(); if(!alvo) return '';
-  return Object.keys(dict).find(n => String(dict[n]).trim().toLowerCase() === alvo) || '';
+  const dict = hinoDict(); const alvo = _semAcento(nome); if(!alvo) return '';
+  return Object.keys(dict).find(n => _semAcento(dict[n]) === alvo) || '';
+}
+/* Liga número e nome de hino/música: digitou o número, carrega o nome; digitou/escolheu o nome, carrega o número.
+   Se o valor carregado automaticamente deixa de valer (número ou nome inexistente), ele é limpo. */
+function ligarHinoNumNome(numEl, nomeEl, fonte, sel){
+  /* sel: o seletor "Hinos Novos / Hinos / Músicas p/ Crianças" (se houver). Em "Hinos Novos" não existe número oficial: se o número ou o nome
+     digitado é de um hino numerado do hinário, o seletor passa sozinho para "Hinos". */
+  const paraHinos = () => { if(sel && sel.value !== 'hino'){ sel.value = 'hino'; sel.dispatchEvent(new Event('change')); } };
+  const marca = (el, v) => { el.dataset.auto = v ? '1' : ''; };
+  numEl.addEventListener('input', () => {
+    numEl.dataset.auto = '';
+    const n = numEl.value.trim(), f = fonte();
+    let nome = '';
+    if(f === 'crianca'){ const a = criancasTodas().find(p => p[0] === n); if(a) nome = a[1]; }
+    else if(f === 'hino' || f === 'novo'){ nome = hinoDict()[n] || ''; if(nome) paraHinos(); }
+    else return;
+    if(nome){ nomeEl.value = nome; marca(nomeEl, true); }
+    else if(nomeEl.dataset.auto === '1'){ nomeEl.value = ''; marca(nomeEl, false); }
+  });
+  nomeEl.addEventListener('input', () => {
+    nomeEl.dataset.auto = '';
+    const t = nomeEl.value.trim(), f = fonte();
+    let n = '';
+    if(f === 'crianca'){ const a = criancasTodas().find(p => _semAcento(p[1]) === _semAcento(t)); if(a) n = a[0]; }
+    else if(f === 'hino' || f === 'novo'){ n = achaNumeroPorNome(t); if(n && f === 'novo' && HINOS_NOVA_COLETANEA.some(h => _semAcento(h) === _semAcento(t))) n = ''; if(n) paraHinos(); }
+    else return;
+    if(n){ numEl.value = n; marca(numEl, true); }
+    else if(numEl.dataset.auto === '1'){ numEl.value = ''; marca(numEl, false); }
+  });
 }
 function wireHinoEls(numEl, nomeEl){
   const fonte = () => numEl.closest('.seq-hino').querySelector('.seq-fonte').value;
-  numEl.addEventListener('input', () => {
-    const n = numEl.value.trim();
-    if(fonte() === 'crianca'){ const achada = criancasTodas().find(p => p[0] === n); if(achada) nomeEl.value = achada[1]; }
-    else if(fonte() === 'hino'){ const dict = hinoDict(); if(dict[n]) nomeEl.value = dict[n]; }
-    atualizarDescMusica(numEl.closest('.dyn-row'));
-  });
+  ligarHinoNumNome(numEl, nomeEl, fonte, numEl.closest('.seq-hino').querySelector('.seq-fonte'));
+  numEl.addEventListener('input', () => atualizarDescMusica(numEl.closest('.dyn-row')));
   nomeEl.addEventListener('change', () => {
     const n = numEl.value.trim(), nome = nomeEl.value.trim();
     if(fonte() === 'crianca'){
@@ -1140,12 +1169,7 @@ function wireHinoEls(numEl, nomeEl){
     }
     atualizarDescMusica(nomeEl.closest('.dyn-row'));
   });
-  nomeEl.addEventListener('input', () => {
-    // Ao escolher um hino da lista (hinário numerado), o número é carregado automaticamente
-    if(fonte() === 'hino'){ const n = achaNumeroPorNome(nomeEl.value); if(n) numEl.value = n; }
-    else if(fonte() === 'crianca'){ const a = criancasTodas().find(p => p[1].toLowerCase() === nomeEl.value.trim().toLowerCase()); if(a) numEl.value = a[0]; }
-    atualizarDescMusica(nomeEl.closest('.dyn-row'));
-  });
+  nomeEl.addEventListener('input', () => atualizarDescMusica(nomeEl.closest('.dyn-row')));
 }
 // Em "Música" a descrição é montada a partir da fonte (hinário ou Músicas para Crianças), do número/página e do nome
 function atualizarDescMusica(row){
@@ -2516,12 +2540,12 @@ const MODELOS_ATA = {
   bat: { pref:'ata_sud_batismal_', titulo:'Ata da Reunião Batismal', pdf:'ATA DA REUNIÃO BATISMAL', itens:[
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
-    { k:'c', id:'hinoAb', l:'Hino de abertura' }, { k:'c', id:'oraAb', l:'Oração de abertura' },
+    { k:'c', id:'hinoAb', l:'Hino de abertura', t:'hino' }, { k:'c', id:'oraAb', l:'Oração de abertura' },
     { k:'c', id:'msgQuem', l:'Mensagem ou discurso (quem)' }, { k:'c', id:'msgTema', l:'Tema' },
     { k:'c', id:'musica', l:'Música especial (opcional)' },
     { k:'l', id:'batizados', l:'Quem será batizado', cols:[ { id:'nome', ph:'Nome' }, { id:'idade', ph:'Idade' }, { id:'quem', ph:'Quem batiza' } ] },
     { k:'c', id:'test1', l:'1ª testemunha do batismo' }, { k:'c', id:'test2', l:'2ª testemunha do batismo' },
-    { k:'c', id:'hinoFim', l:'Hino final' }, { k:'c', id:'oraFim', l:'Oração final' },
+    { k:'c', id:'hinoFim', l:'Hino final', t:'hino' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'membros', l:'Membros presentes', t:'number' }, { k:'c', id:'visit', l:'Visitantes presentes', t:'number' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   ati: { pref:'ata_sud_atividade_', titulo:'Ata da Atividade', pdf:'ATA DA ATIVIDADE', itens:[
@@ -2575,7 +2599,8 @@ function ataLerDados(m){
 function ataPreencher(m, d){
   const M = MODELOS_ATA[m]; d = d || {};
   M.itens.forEach(it => {
-    if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); if(e) e.value = d[it.id] || ''; }
+    if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); if(e) e.value = d[it.id] || '';
+      if(it.t==='hino'){ const v = String(d[it.id]||''), mm = v.match(/^Nº\s*(\S+)(?:\s*—\s*(.*))?$/), nE = _a$('a_'+m+'_'+it.id+'_n'), tE = _a$('a_'+m+'_'+it.id+'_t'); if(nE) nE.value = mm ? mm[1] : ''; if(tE) tE.value = mm ? (mm[2]||'') : v; if(nE) nE.dataset.auto = ''; if(tE) tE.dataset.auto = ''; } }
     else { const w = _a$('lista_'+m+'_'+it.id); w.innerHTML = ''; (d[it.id] && d[it.id].length ? d[it.id] : [{}]).forEach(o => ataAddLinha(m, it, o)); }
   });
 }
@@ -2592,7 +2617,8 @@ function ataMontarForm(m){
   M.itens.forEach(it => {
     if(it.k==='c'){
       const id = 'a_'+m+'_'+it.id;
-      if(it.t==='textarea') h += '<div class="field" style="grid-column:1/-1"><label for="'+id+'">'+_aEsc(it.l)+'</label><textarea id="'+id+'" rows="3" style="width:100%"></textarea></div>';
+      if(it.t==='hino') h += '<div class="field"><label for="'+id+'_t">'+_aEsc(it.l)+'</label><div style="display:flex;gap:6px"><input type="text" id="'+id+'_n" inputmode="numeric" placeholder="Nº" style="width:72px;flex:none" autocomplete="off"><input type="text" id="'+id+'_t" list="listaHinos" placeholder="Nome do hino" style="flex:1;min-width:0" autocomplete="off"></div><input type="hidden" id="'+id+'"></div>';
+      else if(it.t==='textarea') h += '<div class="field" style="grid-column:1/-1"><label for="'+id+'">'+_aEsc(it.l)+'</label><textarea id="'+id+'" rows="3" style="width:100%"></textarea></div>';
       else if(it.t==='org') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="text" id="'+id+'" list="dl_'+id+'"><datalist id="dl_'+id+'">'+ORGS_ATA.map(o => '<option value="'+_aEsc(o)+'">').join('')+'</datalist></div>';
       else h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="'+(it.t||'text')+'" id="'+id+'"'+(it.t==='number'?' min="0" inputmode="numeric"':'')+'></div>';
     } else {
@@ -2603,7 +2629,8 @@ function ataMontarForm(m){
     + '<details class="pesquisa-historico" style="margin-top:14px"><summary id="sumSalvos_'+m+'">📂 Atas salvas (0)</summary><div id="salvos_'+m+'" style="margin-top:8px"></div></details></div>';
   sec.innerHTML = h;
   const ref = _a$('previaFixa'); document.body.insertBefore(sec, ref || null);
-  M.itens.forEach(it => { if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); } else { _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
+  M.itens.forEach(it => { if(it.k==='c' && it.t==='hino'){ const id = 'a_'+m+'_'+it.id, nE = _a$(id+'_n'), tE = _a$(id+'_t'), hE = _a$(id); ligarHinoNumNome(nE, tE, () => 'hino'); const compor = () => { const n = nE.value.trim(), t = tE.value.trim(); hE.value = n && t ? 'Nº '+n+' — '+t : n ? 'Nº '+n : t; ataRascunho(m); }; nE.addEventListener('input', compor); tE.addEventListener('input', compor); }
+    else if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); } else { _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
   let rasc = null; try{ rasc = JSON.parse(localStorage.getItem(M.pref+'rascunho') || 'null'); }catch(e){}
   ataPreencher(m, rasc || { data:new Date().toISOString().slice(0,10) });
   _a$('pdf_'+m).onclick = () => ataGerar(m, false);
@@ -2669,6 +2696,9 @@ async function ataGerar(m, previa){
       const sv = await salvarArquivo(nomeC, rc.blob); setStatus(sv.ok ? 'PDF gerado: '+nomeC : sv.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.'); return;
     }
     {
+    if(logoDataUrl){ try{ doc.addImage(logoDataUrl, undefined, ML, y-6, 18, 18); }catch(e){} }
+    if(d.data){ doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(90,70,35); doc.text(formatarDataBR(d.data), MR, y-2, { align:'right' }); }
+    doc.setFont('times','bold'); doc.setFontSize(8.5); doc.setTextColor(150,115,45); doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS', 105, y-2, { align:'center' }); y += 5;
     doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(44,58,70); doc.text(M.pdf, 105, y, { align:'center' }); y += 7;
     doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(90,85,72);
     const sub = [ala, estaca].filter(Boolean).join(' · '); if(sub){ doc.text(sub, 105, y, { align:'center' }); y += 5; }
