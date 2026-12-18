@@ -302,6 +302,8 @@
   @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
 
   /* ---- vistas: menu e modelos ---- */
+  /* a pré-visualização é o painel fixo (botão Atualizar); os botões ficam ocultos, só usados por ele */
+  #btnPrevia, button[id^="prev_"]{display:none!important}
   body:not(.v-sac) .vs{display:none!important}
   body:not(.v-bat) .vb{display:none!important}
   body:not(.v-ati) .va{display:none!important}
