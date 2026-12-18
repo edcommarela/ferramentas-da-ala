@@ -392,7 +392,7 @@
         <div id="listaRT" style="margin-top:6px;"></div>
       </details>
       <details class="painel-seguidas" id="painelSeguidas">
-      <summary>📋 Ausências seguidas (quem faltou 2 semanas ou mais)</summary>
+      <summary>📋 Ausências Seguidas (quem faltou 2 semanas ou mais)</summary>
       <div id="listaSeguidas" style="margin-top:8px;"></div>
     </details>
 
@@ -454,13 +454,13 @@
     <div class="stage-head"><span class="num">&#9638;</span><h2>Relatórios</h2></div>
     <div class="stage-body">
       <div id="relCartoes">
-        <button type="button" class="cartao-menu" data-rel="freq"><b>Frequência semanal</b><span>Presentes, ausentes e visitantes por data</span></button>
-        <button type="button" class="cartao-menu" data-rel="grupos"><b>Ausências por grupo</b><span>Média por semana em cada etiqueta</span></button>
-        <button type="button" class="cartao-menu" data-rel="idade"><b>Faixa etária e sexo</b><span>Quem falta, por idade e sexo</span></button>
-        <button type="button" class="cartao-menu" data-rel="seguidas"><b>Ausências seguidas</b><span>Quem faltou 2 semanas ou mais em sequência</span></button>
-        <button type="button" class="cartao-menu" data-rel="retornos"><b>Retornos e novas ausências</b><span>Quem voltou e quem passou a faltar</span></button>
-        <button type="button" class="cartao-menu" data-rel="naomin"><b>Não ministrados</b><span>Cruza os PDFs de ministração com membros novos, viúvas, mães e pais solo</span></button>
-        <button type="button" class="cartao-menu" data-rel="arquivos"><b>Listas e arquivos</b><span>PDF do dia, listas rápidas e planilha</span></button>
+        <button type="button" class="cartao-menu" data-rel="freq"><b>Frequência Semanal</b><span>Presentes, ausentes e visitantes por data</span></button>
+        <button type="button" class="cartao-menu" data-rel="grupos"><b>Ausências por Grupo</b><span>Média por semana em cada etiqueta</span></button>
+        <button type="button" class="cartao-menu" data-rel="idade"><b>Faixa Etária e Sexo</b><span>Quem falta, por idade e sexo</span></button>
+        <button type="button" class="cartao-menu" data-rel="seguidas"><b>Ausências Seguidas</b><span>Quem faltou 2 semanas ou mais em sequência</span></button>
+        <button type="button" class="cartao-menu" data-rel="retornos"><b>Retornos e Novas Ausências</b><span>Quem voltou e quem passou a faltar</span></button>
+        <button type="button" class="cartao-menu" data-rel="naomin"><b>Não Ministrados</b><span>Cruza os PDFs de ministração com membros novos, viúvas, mães e pais solo</span></button>
+        <button type="button" class="cartao-menu" data-rel="arquivos"><b>Listas e Arquivos</b><span>PDF do dia, listas rápidas e planilha</span></button>
       </div>
       <div id="relNaoMin" style="display:none">
         <p class="hint-small" style="margin:0 0 12px">1) Envie os PDFs "Designações de ministração" (um ou os dois). 2) Escolha o período dos membros novos e os grupos. O relatório lista quem não consta como membro de nenhuma família designada.</p>
@@ -490,7 +490,7 @@
   </section>
 
   <section class="stage vr" id="stArquivos" style="display:none">
-    <div class="stage-head"><span class="num">&#9638;</span><h2>Listas e arquivos</h2></div>
+    <div class="stage-head"><span class="num">&#9638;</span><h2>Listas e Arquivos</h2></div>
     <div class="stage-body">
     <div class="actions">
       <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
@@ -3082,7 +3082,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
 
   /* ---------- relatórios ---------- */
   const MINIMO = { freq:1, grupos:1, idade:1, seguidas:2, retornos:2 };
-  const NOMES = { freq:'Frequência semanal', grupos:'Ausências por grupo', idade:'Faixa etária e sexo', seguidas:'Ausências seguidas', retornos:'Retornos e novas ausências' };
+  const NOMES = { freq:'Frequência Semanal', grupos:'Ausências por Grupo', idade:'Faixa Etária e Sexo', seguidas:'Ausências Seguidas', retornos:'Retornos e Novas Ausências' };
   function construir(tipo){
     const h = registros();
     if(tipo==='freq'){
@@ -3091,7 +3091,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       const mp = media(pres), ma = media(aus), mv = media(vis);
       const pct = (mp!=null && ma!=null && (mp+ma)>0) ? ma/(mp+ma)*100 : null;
       const sub = periodoTxt(h)+' · média: '+f1(mp)+' presentes, '+f1(ma)+' ausentes, '+f1(mv)+' visitantes'+(pct!=null?' ('+f1(pct)+'% de ausentes)':'');
-      return { svg: graficoPaineis('Frequência semanal', sub, h.map(d => dm(d.data)), [
+      return { svg: graficoPaineis('Frequência Semanal', sub, h.map(d => dm(d.data)), [
         { nome:'Presentes', cor:SEQ[0], valores:pres }, { nome:'Ausentes', cor:SEQ[1], valores:aus }, { nome:'Visitantes', cor:SEQ[2], valores:vis } ].filter(x => !(typeof ORGS_LIM !== 'undefined' && ORGS_LIM) || x.nome==='Ausentes')), n:h.length };
     }
     if(tipo==='grupos'){
@@ -3100,7 +3100,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       const soma = {}; hs.forEach(d => { const c = contarPorTagNoRegistro(d); Object.keys(c).forEach(k => { if(k==='Total') return; const v = num(c[k]); if(v) soma[k] = (soma[k]||0) + v; }); });
       const itens = Object.keys(soma).map((k,i) => ({ rotulo:rotuloGrupo(k)+' ('+k+')', valor:soma[k]/hs.length })).sort((a,b) => b.valor-a.valor).map((it,i) => { it.cor = SEQ[0]; it.texto = f1(it.valor)+' por semana'; return it; });
       if(!itens.length) return { vazio:'Nenhuma ausência com etiqueta neste período.' };
-      return { svg: graficoBarrasH('Ausências por grupo', periodoTxt(hs)+' · quem tem mais de uma etiqueta conta em cada uma', itens, 'média de ausentes por semana'), n:hs.length };
+      return { svg: graficoBarrasH('Ausências por Grupo', periodoTxt(hs)+' · quem tem mais de uma etiqueta conta em cada uma', itens, 'média de ausentes por semana'), n:hs.length };
     }
     if(tipo==='idade'){
       const hs = comLista(h); if(!hs.length) return { vazio:'Nenhum relatório com a lista de ausentes neste período.' };
@@ -3111,7 +3111,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       hs.forEach(d => d.ausentes.forEach(a => { if(!contaNosTotaisDeAusentes(a.etiquetas)) return; const p = porChave[chaveP(a)] || porNome[String(a.nome||'').trim().toLowerCase()];
         const k = p && (p.sexo==='M'||p.sexo==='F') ? p.sexo : 'N'; cont[k][fx(p ? calcularIdade(p.dataNascimento) : null)]++; }));
       const porSem = arr => arr.map(v => Math.round(v/hs.length*10)/10);
-      return { svg: graficoBarrasV('Faixa etária e sexo', periodoTxt(hs)+' · média de ausentes por semana (idade de hoje)', faixas, [
+      return { svg: graficoBarrasV('Faixa Etária e Sexo', periodoTxt(hs)+' · média de ausentes por semana (idade de hoje)', faixas, [
         { nome:'Masculino', cor:SEQ[0], valores:porSem(cont.M) }, { nome:'Feminino', cor:SEQ[4], valores:porSem(cont.F) }, { nome:'Não informado', cor:'#878787', valores:porSem(cont.N) } ]), n:hs.length };
     }
     if(tipo==='seguidas'){
@@ -3124,7 +3124,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       itens.sort((a,b) => b.valor-a.valor || a.rotulo.localeCompare(b.rotulo));
       if(!itens.length) return { vazio:'Ninguém faltou 2 semanas seguidas até o relatório de '+formatarDataBR(ult.data)+'.' };
       const extra = itens.length>30 ? itens.length-30 : 0;
-      return { svg: graficoBarrasH('Ausências seguidas', 'Até o relatório de '+formatarDataBR(ult.data)+' · '+itens.length+(itens.length===1?' pessoa':' pessoas')+' com 2 semanas ou mais (laranja: 4 ou mais)', itens.slice(0,30), extra ? 'e mais '+extra+' pessoas não mostradas' : 'semanas seguidas'), n:todos.length, semPeriodo:true };
+      return { svg: graficoBarrasH('Ausências Seguidas', 'Até o relatório de '+formatarDataBR(ult.data)+' · '+itens.length+(itens.length===1?' pessoa':' pessoas')+' com 2 semanas ou mais (laranja: 4 ou mais)', itens.slice(0,30), extra ? 'e mais '+extra+' pessoas não mostradas' : 'semanas seguidas'), n:todos.length, semPeriodo:true };
     }
     if(tipo==='retornos'){
       const hs = comLista(h); if(hs.length<2) return { vazio:'São necessários ao menos 2 relatórios salvos com a lista de ausentes neste período.' };
@@ -3132,7 +3132,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       const rot = [], vol = [], nov = []; let prev = conj(hs[0]);
       for(let i=1;i<hs.length;i++){ const cur = conj(hs[i]); let v = 0, n = 0; prev.forEach(k => { if(!cur.has(k)) v++; }); cur.forEach(k => { if(!prev.has(k)) n++; });
         rot.push(dm(hs[i].data)); vol.push(v); nov.push(n); prev = cur; }
-      return { svg: graficoBarrasV('Retornos e novas ausências', periodoTxt(hs)+' · comparação com o relatório anterior', rot, [
+      return { svg: graficoBarrasV('Retornos e Novas Ausências', periodoTxt(hs)+' · comparação com o relatório anterior', rot, [
         { nome:'Voltaram (faltaram na semana anterior)', cor:SEQ[2], valores:vol }, { nome:'Passaram a faltar', cor:SEQ[1], valores:nov } ]), n:hs.length };
     }
     return { vazio:'' };

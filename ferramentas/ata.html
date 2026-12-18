@@ -374,7 +374,7 @@
     <button type="button" class="cartao-menu" data-vista="ati"><b>Ata da Atividade</b><span>Registro de uma atividade da ala ou de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e tarefas da presidência de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
-    <button type="button" class="cartao-menu" data-vista="con"><b>Convite p/ Reunião</b><span>Convite em PDF com data, horário, local e os tópicos da reunião</span></button>
+    <button type="button" class="cartao-menu" data-vista="con"><b>Convite para Reunião</b><span>Convite em PDF com data, horário, local e os tópicos da reunião</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
   <div class="aviso-backup" id="avisoBackup"></div>
@@ -2580,7 +2580,7 @@ const MODELOS_ATA = {
     { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
-  con: { pref:'ata_sud_convite_', titulo:'Convite p/ Reunião', pdf:'CONVITE PARA REUNIÃO', itens:[
+  con: { pref:'ata_sud_convite_', titulo:'Convite para Reunião', pdf:'CONVITE PARA REUNIÃO', itens:[
     { k:'c', id:'nome', l:'Reunião (título)' }, { k:'c', id:'convidados', l:'Para (nome ou grupo, opcional)' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Horário', t:'time' }, { k:'c', id:'local', l:'Local' },
     { k:'l', id:'topicos', l:'Tópicos da reunião', cols:[ { id:'t', ph:'Tópico' } ] },
@@ -2725,7 +2725,7 @@ async function ataGerar(m, previa){
 }
 function ataVista(v){
   document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov'); document.body.classList.add('v-'+v); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='con' ? 'Convite p/ Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='con' ? 'Convite para Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
   window.scrollTo(0,0);
 }
 ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov');
