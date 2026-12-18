@@ -516,8 +516,8 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
           <label class="radio-opt"><input type="radio" name="modelo" value="limpeza"><span>Cronograma de Limpeza da Capela<small>Grupos de responsáveis se revezam por semana, cada integrante com uma área</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="hierarquia"><span>Hierarquia de Liderança<small>Organograma das organizações: quem lidera cada uma, com cargos e nomes, e a quem cada uma está ligada</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="ministracao"><span>Ministração da Ala<small>Duplas de ministração por distrito e as famílias de cada uma, lido dos PDFs do sistema da Igreja</small></span></label>
-          <label class="radio-opt"><input type="radio" name="modelo" value="jmocas"><span>Atividades das Moças<small>Ficha de planejamento feita pelas próprias jovens, com os três pilares, e visão do trimestre</small></span></label>
-          <label class="radio-opt"><input type="radio" name="modelo" value="jrapazes"><span>Atividades dos Rapazes<small>Ficha de planejamento feita pelos próprios jovens, com os três pilares, e visão do trimestre</small></span></label>
+          <label class="radio-opt"><input type="radio" name="modelo" value="jmocas"><span>Atividades das Moças e dos Rapazes<small>Ficha de planejamento feita por eles mesmos, com os três pilares e visão do trimestre. Você escolhe se é das Moças ou dos Rapazes</small></span></label>
+          <label class="radio-opt" hidden style="display:none"><input type="radio" name="modelo" value="jrapazes"><span>Atividades dos Rapazes<small>Ficha de planejamento feita pelos próprios jovens, com os três pilares, e visão do trimestre</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="w5h2"><span>Planejamento 5W2H<small>Plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa</small></span></label>
 
         </div>
@@ -627,6 +627,7 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
         <datalist id="dl_chamados"><option value="Bispo"></option><option value="1º Conselheiro"></option><option value="2º Conselheiro"></option><option value="Secretário Executivo"></option><option value="Secretário da Ala"></option><option value="Presidente do Quórum de Élderes"></option><option value="Presidente da Sociedade de Socorro"></option><option value="Presidente das Moças"></option><option value="Presidente da Primária"></option><option value="Presidente da Escola Dominical"></option><option value="Consultor do Quórum de Sacerdotes"></option><option value="Consultor do Quórum de Mestres"></option><option value="Consultor do Quórum de Diáconos"></option><option value="Presidente do Quórum de Mestres"></option><option value="Presidente do Quórum de Diáconos"></option><option value="1º Assistente"></option><option value="2º Assistente"></option><option value="1ª Conselheira"></option><option value="2ª Conselheira"></option><option value="Secretário"></option><option value="Secretária"></option><option value="Líder da Música"></option><option value="Líder missionário da ala"></option></datalist>
       </div>
       <div id="jvBox" hidden>
+        <div class="field"><div class="lbl">Organização</div><div class="dsem" id="jvOrg" role="group" aria-label="Organização"><button type="button" data-jvorg="jmocas">Moças</button><button type="button" data-jvorg="jrapazes">Rapazes</button></div></div>
         <p class="hint-small" style="margin:0 0 12px">Cada atividade vira uma ficha de uma página e entra na visão do trimestre. Preencha com respostas curtas, uma pergunta por vez. A presidência acompanha e orienta.</p>
         <div id="jvLista"></div>
         <button type="button" class="add-btn" id="addJov">+ Nova atividade</button>
@@ -1012,6 +1013,7 @@ function renderJov(){
     </div></div>`).join('');
   estado.jov.forEach(x=>{['nome','porque','data','hora','local','convidar','quemFaz','levar','custo'].forEach(k=>{const el=$('jv_'+k+'_'+x.id);if(el)el.value=x[k]||''})});
 }
+$('jvOrg').addEventListener('click',e=>{const b=e.target.closest('[data-jvorg]');if(!b||b.dataset.jvorg===estado.modelo)return;const r=document.querySelector('input[name=modelo][value='+b.dataset.jvorg+']');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}});
 const jovDe=el=>estado.jov.find(x=>x.id===el.closest('[data-jvid]').dataset.jvid);
 $('jvLista').addEventListener('input',e=>{const k=e.target.dataset.jv;if(!k)return;const x=jovDe(e.target);x[k]=e.target.value;if(k==='nome'){const t=$('jvt_'+x.id);if(t)t.innerHTML=jovTit(x);const n=estado.jov.filter(q=>(q.nome||'').trim()).length;$('etapa2Conta').textContent=n+' '+(n===1?'atividade':'atividades')}alterou()});
 $('jvLista').addEventListener('click',async e=>{
@@ -1096,7 +1098,7 @@ function aplicarModelo(){
   $('dicaParticipantes').textContent=lim?'Cada linha é um grupo de responsáveis. Os grupos se revezam a cada semana, na ordem da lista, e cada integrante recebe uma área na Etapa III.'
     :estado.modelo==='atividades'?'Cada linha é uma atividade com o seu responsável, horário e etiqueta. As linhas se revezam nas datas, na ordem da lista.'
     :'Cada linha é um responsável (pessoa ou família). O primeiro da lista começa na data inicial; depois segue a ordem e recomeça do início.';
-  const atv=ehAtiv(),w5=eh5w(),au=ehAula(),hi=ehHier(),jv=ehJov(),mn=ehMin(),nm=ehNm(),fora=atv||w5||au||hi||jv||mn||nm;$('jvBox').hidden=!jv;$('mnBox').hidden=!mn;$('nmBox').hidden=!nm;
+  const atv=ehAtiv(),w5=eh5w(),au=ehAula(),hi=ehHier(),jv=ehJov(),mn=ehMin(),nm=ehNm(),fora=atv||w5||au||hi||jv||mn||nm;$('jvBox').hidden=!jv;document.querySelectorAll('#jvOrg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.jvorg===estado.modelo)));$('mnBox').hidden=!mn;$('nmBox').hidden=!nm;
   $('rodizioCfg').hidden=fora;$('dicaParticipantes').hidden=fora;$('itensWrap').hidden=fora;$('addPart').hidden=fora;$('ativBox').hidden=!atv;$('w5Box').hidden=!w5;$('auBox').hidden=!au;$('hiBox').hidden=!hi;
   $('etapa2Titulo').textContent=nm?'Não ministrados':mn?'Ministração':jv?'Atividades':atv?'Atividades':w5?'Ações (5W2H)':au?'Aulas':hi?'Hierarquia':'Revezamento';
   $('lblOrg').textContent=w5?'Organização ou responsável pelo plano (opcional)':'Organização responsável (opcional)';
@@ -2867,10 +2869,10 @@ garantirBibliotecas();
 
 /* ---------- grupos: Planejamento x Crianças e Jovens ---------- */
 (function(){
-  const ok=v=>GRUPO?(ABA==='fichas'?['jmocas','jrapazes'].includes(v):(ABA==='jmocas'||ABA==='jrapazes')?v===ABA:ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):!['jmocas','jrapazes'].includes(v);
+  const ok=v=>GRUPO?((ABA==='fichas'||ABA==='jmocas'||ABA==='jrapazes')?['jmocas','jrapazes'].includes(v):ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):!['jmocas','jrapazes'].includes(v);
   document.querySelectorAll('input[name=modelo]').forEach(r=>{if(!ok(r.value)){const o=r.closest('.radio-opt');if(o)o.hidden=true;o.style.display='none'}});
   if(GRUPO)document.querySelectorAll('.radio-opt').forEach(o=>{if(!o.querySelector('input[name=modelo]'))o.style.display='none'});
-  if(GRUPO&&(ABA==='crono'||ABA==='jmocas'||ABA==='jrapazes')){{const st=document.createElement('style');st.textContent='#voltarTipos{display:none!important}';document.head.appendChild(st)}const o=document.querySelector('input[name=modelo][value='+(ABA==='crono'?'atividades':ABA)+']');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
+  if(GRUPO&&(ABA==='crono'||ABA==='fichas'||ABA==='jmocas'||ABA==='jrapazes')){{const st=document.createElement('style');st.textContent='#voltarTipos{display:none!important}';document.head.appendChild(st)}const o=document.querySelector('input[name=modelo][value='+(ABA==='crono'?'atividades':(ABA==='jrapazes'?'jrapazes':'jmocas'))+']');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
 })();
 </script>
 
