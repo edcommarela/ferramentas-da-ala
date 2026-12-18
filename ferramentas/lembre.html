@@ -328,7 +328,7 @@
   <div class="aviso-backup" id="avisoBackup"></div>
   <nav id="menuLembre" aria-label="Menu do Lembre de Mim">
     <button type="button" class="cartao-menu" data-vista="ident"><b>Identificação</b><span>Marcar os ausentes da semana e salvar o relatório</span></button>
-    <button type="button" class="cartao-menu" data-vista="cad"><b>Cadastrar Membros e Visitantes</b><span>Incluir membros, visitantes e grupos na lista de acompanhamento</span></button>
+    <button type="button" class="cartao-menu" data-vista="cad"><b>Cadastrar Membros Novos e Visitantes</b><span>Incluir membros, visitantes e grupos na lista de acompanhamento</span></button>
     <button type="button" class="cartao-menu" data-vista="rel"><b>Relatórios</b><span>Gráficos, listas e arquivos em PDF e planilha</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
@@ -403,7 +403,7 @@
   </section>
 
   <section class="stage vc">
-    <div class="stage-head"><span class="num">I</span><h2>Cadastrar Membros e Visitantes</h2></div>
+    <div class="stage-head"><span class="num">I</span><h2>Cadastrar Membros Novos e Visitantes</h2></div>
     <div class="stage-body">
       <div class="seg cad-seg" role="group" aria-label="Tipo de cadastro" style="margin-bottom:14px;">
         <button type="button" id="cadTipoMembro" aria-pressed="true">Membro</button>
@@ -2979,7 +2979,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
   function vista(v){
     document.body.classList.remove('v-menu','v-ident','v-rel','v-arq','v-cad');
     document.body.classList.add('v-'+v);
-    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Relatórios' : v==='cad' ? 'Cadastrar Membros e Visitantes' : '';
+    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Relatórios' : v==='cad' ? 'Cadastrar Membros Novos e Visitantes' : '';
     window.scrollTo(0,0);
     if(v==='rel') escolher(relAtual);
   }
