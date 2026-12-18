@@ -89,6 +89,17 @@
   }
   .sigilo b{ color:var(--ink); }
 
+  /* Menu de tipos (cartões), como no Planejamento */
+  .st-tipo{display:none!important}
+  body:not(.v-menu) #menuCartas{display:none}
+  body.v-menu #barraVista, body.v-menu .stage, body.v-menu .actions, body.v-menu #pinErro{display:none!important}
+  #menuCartas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:22px 0}
+  .cartao-menu{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px 18px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font-family:inherit}
+  .cartao-menu:hover{border-color:var(--gold);background:var(--paper-2)}
+  .cartao-menu b{font-size:15px;font-weight:600}
+  .cartao-menu span{font-size:13px;color:var(--ink-soft);line-height:1.4}
+  #barraVista{display:flex;align-items:center;gap:12px;margin:16px 0 4px}
+  #barraVista strong{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--navy)}
   .stage{
     margin-top:26px; border:1px solid var(--line); border-radius:10px;
     background:var(--card); box-shadow:0 2px 10px var(--shadow); overflow:hidden;
@@ -323,8 +334,11 @@
     <div class="salvas-lista" id="listaSalvas"></div>
   </details>
 
+  <nav id="menuCartas" aria-label="Tipos de carta"></nav>
+  <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
+
   <!-- I -->
-  <section class="stage">
+  <section class="stage st-tipo">
     <div class="stage-head"><span class="num">I</span><h2>Tipo de Carta</h2></div>
     <div class="stage-body">
       <div class="radio-group" id="tipoCartaGroup">
@@ -2220,6 +2234,24 @@ atualizarBotoesBio().then(ok => { if(ok && lerLS(LS_PIN, null) && !pinDesbloquea
 renderSalvas();
 carregarPrefs();
 $('dataCarta').value = hojeISO();
+/* ---- Menu de tipos de carta ---- */
+function cartasVista(v){
+  document.body.classList.toggle('v-menu', v==='menu');
+  if(v!=='menu'){ const r = document.querySelector('input[name=tipoCarta][value='+v+']'); if(r){ if(!r.checked) r.click(); document.getElementById('tituloVista').textContent = (r.closest('label').querySelector('span').firstChild.textContent||'').trim(); }
+    let n = 0; document.querySelectorAll('.stage:not(.st-tipo)').forEach(st => { if(getComputedStyle(st).display!=='none'){ const e = st.querySelector('.stage-head .num'); if(e){ n++; e.textContent = ['','I','II','III','IV','V','VI','VII','VIII'][n]||n; } } }); }
+  window.scrollTo(0,0);
+}
+(function(){
+  const nav = document.getElementById('menuCartas');
+  document.querySelectorAll('input[name=tipoCarta]').forEach(r => {
+    const sp = r.closest('label').querySelector('span'), t = sp.firstChild.textContent.trim(), d = (sp.querySelector('small')||{}).textContent||'';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cartao-menu'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = t; b.lastChild.textContent = d;
+    b.addEventListener('click', () => cartasVista(r.value)); nav.appendChild(b);
+  });
+  document.getElementById('voltarMenu').addEventListener('click', () => cartasVista('menu'));
+  const _ap = aplicarDados; aplicarDados = function(d){ _ap(d); if(d && d.tipoCarta) setTimeout(() => cartasVista(d.tipoCarta), 0); };
+  cartasVista('menu');
+})();
 prepararMarcaDagua();
 renderLogo();
 atualizar();

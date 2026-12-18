@@ -32,7 +32,7 @@ function preencherDadosAla(){
 var FERR = [
  { id:'planejamento', nome:'Planejamento', curto:'Planejamento', desc:'Planos e Cronogramas', icone:'cal', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/planly.html', prefixo:'planly_' },
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
- { id:'reuniao', nome:'Ata da Reunião', curto:'Reunião', desc:'Atas e histórico', icone:'doc', papeis:['bispado'], oculto:true, arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
+ { id:'reuniao', nome:'Atas de Reunião', curto:'Atas', desc:'Batismal, atividade, presidência e convite', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
  { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
 ];
@@ -308,7 +308,7 @@ function desenhar(){ tirarAbertura();
   raiz.innerHTML='<div class="app'+(f?' ferr-ativa':'')+'">'+side+'<div class="principal">'+topo+corpo+abas+'</div></div>';
   [].forEach.call(raiz.querySelectorAll('[data-ir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-ir')); }; });
   [].forEach.call(raiz.querySelectorAll('[data-abrir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-abrir')); }; });
-  [].forEach.call(raiz.querySelectorAll('[data-hub]'),function(b){ b.onclick=function(){ if(b.getAttribute('data-hub')==='reuniao') S.hubPend=true; ir(b.getAttribute('data-hub'),b.getAttribute('data-q')||''); }; });
+  [].forEach.call(raiz.querySelectorAll('[data-hub]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-hub'),b.getAttribute('data-q')||''); }; });
   [].forEach.call(raiz.querySelectorAll('[data-aba]'),function(b){ b.onclick=function(){ var id=b.getAttribute('data-aba'); if(id==='mais') folhaMais(); else ir(id); }; });
   var s=document.getElementById('sair'); if(s) s.onclick=sair;
   if(VISAO==='config'){
@@ -352,7 +352,7 @@ function desenhar(){ tirarAbertura();
   if(VISAO==='atividade') carregarAtividade();
 }
 function paginaBispado(){
-  var c=[['reuniao','','doc','Ata da Reunião Sacramental','Atas, histórico e planilha'],['planejamento','vista=bispado&aba=ministracao','users','Ministração da Ala','Designações de ministração em PDF'],['planejamento','vista=bispado&aba=hierarquia','star','Hierarquia de Liderança','Organograma a partir do PDF de chamados']];
+  var c=[['reuniao','vista=bispado&aba=sac','doc','Ata da Reunião Sacramental','Jejum, discursos e Primária'],['reuniao','vista=bispado&aba=cns','doc','Ata da Reunião de Conselho','Assuntos, decisões e tarefas'],['planejamento','vista=bispado&aba=ministracao','users','Ministração da Ala','Designações de ministração em PDF'],['planejamento','vista=bispado&aba=hierarquia','star','Hierarquia de Liderança','Organograma a partir do PDF de chamados']];
   return '<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Bispado</h1><p>Ferramentas do bispado.</p></div></div><section aria-label="Ferramentas do Bispado" class="grade">'+c.map(function(x){ return '<button class="cartao" data-hub="'+x[0]+'" data-q="'+x[1]+'"><span class="ic">'+ico(x[2],26)+'</span><span><span class="t">'+esc(x[3])+'</span><span class="d">'+esc(x[4])+'</span></span></button>'; }).join('')+'</section></div></div>';
 }
 function paginaInicio(){
@@ -377,9 +377,8 @@ async function abrirFerramenta(f){
   var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.addEventListener('load',preencherDadosAla); alvo.src=f.arquivo+(S.q?'?'+S.q:''); }
 }
 async function ir(id,q){
-  q=q||''; var hub=!!q||id==='reuniao'&&S.hubPend;
-  if(S.f && (S.f.id!==id || (S.q||'')!==q)){ await fecharFerramenta(); } else if(S.f && (id==='inicio'||id==='bispado')){ await fecharFerramenta(); }
-  S.q=q; S.hub=!!q||(id==='reuniao'&&S.hubPend); S.hubPend=false;
+  q=q||'';   if(S.f && (S.f.id!==id || (S.q||'')!==q)){ await fecharFerramenta(); } else if(S.f && (id==='inicio'||id==='bispado')){ await fecharFerramenta(); }
+  S.q=q; S.hub=!!q;
   VISAO=id; desenhar();
 }
 function folhaMais(){

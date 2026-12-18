@@ -306,6 +306,7 @@
   body:not(.v-bat) .vb{display:none!important}
   body:not(.v-ati) .va{display:none!important}
   body:not(.v-pre) .vp{display:none!important}
+  body:not(.v-cns) .vn{display:none!important}
   body:not(.v-con) .vc{display:none!important}
   body:not(.v-jov) .vj{display:none!important}
   body:not(.v-menu) #menuAta{display:none}
@@ -372,6 +373,7 @@
     <button type="button" class="cartao-menu" data-vista="sac"><b>Ata da Reunião Sacramental</b><span>Jejum e testemunhos, discursos e apresentação da Primária</span></button>
     <button type="button" class="cartao-menu" data-vista="bat"><b>Ata da Reunião Batismal</b><span>Programa do serviço batismal, quem batiza e testemunhas</span></button>
     <button type="button" class="cartao-menu" data-vista="ati"><b>Ata da Atividade</b><span>Registro de uma atividade da ala ou de uma organização</span></button>
+    <button type="button" class="cartao-menu" data-vista="cns"><b>Ata da Reunião de Conselho</b><span>Conselho da ala: assuntos tratados, decisões e tarefas</span></button>
     <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e tarefas da presidência de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
     <button type="button" class="cartao-menu" data-vista="con"><b>Convite para Reunião</b><span>Convite em PDF com data, horário, local e os tópicos da reunião</span></button>
@@ -2506,7 +2508,7 @@ async function garantirPdfJs(){
   const box = document.createElement('section'); box.id = 'previaFixa'; box.setAttribute('aria-label','Pré-visualização do PDF');
   box.innerHTML = '<div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="btn btn-gold" id="pfAtualizar">Atualizar</button><button type="button" class="btn btn-outline" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em <b>Atualizar</b> para ver aqui como o relatório vai ficar em PDF.</div></div>';
   document.body.appendChild(box);
-  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','pre','con','jov'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else document.getElementById('btnPrevia').click(); });
+  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','pre','con','jov','cns'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else document.getElementById('btnPrevia').click(); });
 })();
 async function mostrarPreviaPdf(blob, nomeArq){
   const corpo = document.getElementById('pfCorpo');
@@ -2569,6 +2571,15 @@ const MODELOS_ATA = {
     { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
+  cns: { pref:'ata_sud_conselho_', titulo:'Ata da Reunião de Conselho', pdf:'ATA DA REUNIÃO DE CONSELHO', itens:[
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
+    { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
+    { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
+    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual (quem e tema)' },
+    { k:'l', id:'assuntos', l:'Assuntos tratados e decisões', cols:[ { id:'assunto', ph:'Assunto' }, { id:'decisao', ph:'Discussão ou decisão' } ] },
+    { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
+    { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
+    { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   jov: { pref:'jov_ata_', titulo:'Ata da Reunião dos Jovens', pdf:'ATA DA REUNIÃO DOS JOVENS', itens:[
     { k:'c', id:'org', l:'Organização', t:'org' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
@@ -2613,7 +2624,7 @@ function ataAddLinha(m, it, o){
 }
 function ataRascunho(m){ try{ localStorage.setItem(MODELOS_ATA[m].pref+'rascunho', JSON.stringify(ataLerDados(m))); }catch(e){} }
 function ataMontarForm(m){
-  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',pre:'vp',con:'vc',jov:'vj'}[m]); sec.id = 'form_'+m;
+  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',pre:'vp',con:'vc',jov:'vj',cns:'vn'}[m]); sec.id = 'form_'+m;
   let h = '<div class="stage-head"><span class="num">&#9638;</span><h2>'+_aEsc(M.titulo)+'</h2></div><div class="stage-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">';
   M.itens.forEach(it => {
     if(it.k==='c'){
@@ -2724,11 +2735,11 @@ async function ataGerar(m, previa){
   }catch(e){ setStatus('Erro ao gerar PDF: ' + (e && e.message ? e.message : e)); }
 }
 function ataVista(v){
-  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov'); document.body.classList.add('v-'+v); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='con' ? 'Convite para Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov','v-cns'); document.body.classList.add('v-'+v); VISTA_ATA = v;
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='con' ? 'Convite para Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
   window.scrollTo(0,0);
 }
-ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov');
+ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns');
 document.querySelectorAll('#menuAta [data-vista]').forEach(b => b.addEventListener('click', () => ataVista(b.getAttribute('data-vista'))));
 _a$('voltarMenu').addEventListener('click', () => ataVista('menu'));
 ataVista('menu');
@@ -2737,7 +2748,14 @@ if(new URLSearchParams(location.search).get('grupo')==='jovens'){
   document.querySelectorAll('#menuAta [data-vista]').forEach(b => { if(b.getAttribute('data-vista')!=='jov') b.style.display='none'; });
   const vm = _a$('voltarMenu'); if(vm) vm.style.display='none';
   ataVista('jov');
-} else { const cj = document.querySelector('#menuAta [data-vista=jov]'); if(cj) cj.style.display='none'; }
+} else if(new URLSearchParams(location.search).get('vista')==='bispado'){
+  /* Menu Bispado: só a Ata Sacramental e a Ata de Conselho */
+  document.querySelectorAll('#menuAta [data-vista]').forEach(b => { if(['sac','cns'].indexOf(b.getAttribute('data-vista'))<0) b.style.display='none'; });
+  const ab = new URLSearchParams(location.search).get('aba'); if(ab==='sac'||ab==='cns'){ const vm = _a$('voltarMenu'); if(vm) vm.style.display='none'; ataVista(ab); }
+} else {
+  /* Menu Atas de Reunião: sem as atas do Bispado nem a dos Jovens (que fica em Crianças e Jovens) */
+  ['jov','sac','cns'].forEach(v => { const c = document.querySelector('#menuAta [data-vista='+v+']'); if(c) c.style.display='none'; });
+}
 </script>
 </body>
 </html>
