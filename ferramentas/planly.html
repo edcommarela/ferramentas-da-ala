@@ -777,7 +777,7 @@ function garantirBibliotecas(){
 }
 
 /* ---------- armazenamento local ---------- */
-const QS=new URLSearchParams(location.search),GRUPO=QS.get('grupo')==='jovens'?'jovens':'',ABA=QS.get('aba')||'',PF=GRUPO?'jov_planly_':'planly_';
+const QS=new URLSearchParams(location.search),GRUPO=QS.get('grupo')==='jovens'?'jovens':'',ABA=QS.get('aba')||'',BISP=QS.get('vista')==='bispado',PF=GRUPO?'jov_planly_':'planly_';
 const LS={rascunho:PF+'rascunho',historico:PF+'historico',logo:PF+'logo',ala:PF+'nome_ala',estaca:PF+'nome_estaca',nomes:PF+'memoria_nomes',pin:'planly_pin_hash',bio:'planly_bio_id'};
 function loadJSON(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
 function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){setStatus('O armazenamento do navegador está cheio. Exporte a planilha e exclua cronogramas antigos.');return false}}
@@ -2813,8 +2813,9 @@ garantirBibliotecas();
 
 /* ---------- grupos: Planejamento x Crianças e Jovens ---------- */
 (function(){
-  const ok=v=>GRUPO?((ABA==='fichas'||ABA==='jmocas'||ABA==='jrapazes')?['jmocas','jrapazes'].includes(v):ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):!['jmocas','jrapazes'].includes(v);
+  const ok=v=>GRUPO?((ABA==='fichas'||ABA==='jmocas'||ABA==='jrapazes')?['jmocas','jrapazes'].includes(v):ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):(BISP?['ministracao','hierarquia'].includes(v):!['jmocas','jrapazes','ministracao','hierarquia'].includes(v));
   document.querySelectorAll('input[name=modelo]').forEach(r=>{if(!ok(r.value)){const o=r.closest('.radio-opt');if(o)o.hidden=true;o.style.display='none'}});
+  if(BISP&&(ABA==='ministracao'||ABA==='hierarquia')){const o=document.querySelector('input[name=modelo][value='+ABA+']');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
   if(GRUPO)document.querySelectorAll('.radio-opt').forEach(o=>{if(!o.querySelector('input[name=modelo]'))o.style.display='none'});
   if(GRUPO&&(ABA==='crono'||ABA==='fichas'||ABA==='jmocas'||ABA==='jrapazes')){{const st=document.createElement('style');st.textContent='#voltarTipos{display:none!important}';document.head.appendChild(st)}const o=document.querySelector('input[name=modelo][value='+(ABA==='crono'?'atividades':(ABA==='jrapazes'?'jrapazes':'jmocas'))+']');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
 })();

@@ -32,7 +32,7 @@ function preencherDadosAla(){
 var FERR = [
  { id:'planejamento', nome:'Planejamento', curto:'Planejamento', desc:'Planos e Cronogramas', icone:'cal', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/planly.html', prefixo:'planly_' },
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
- { id:'reuniao', nome:'Ata da Reunião', curto:'Reunião', desc:'Atas e histórico', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
+ { id:'reuniao', nome:'Ata da Reunião', curto:'Reunião', desc:'Atas e histórico', icone:'doc', papeis:['bispado'], oculto:true, arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
  { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
 ];
@@ -40,6 +40,7 @@ var EXCL = /(pin_hash|pin_ok|bio_id|recolhido|rascunho|sync_cfg|modo_marcacao|ul
 var ICONES = {
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 010 6"/><path d="M18 14.8c1.9.7 3 2.4 3 5.2"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
  doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>',
  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -188,7 +189,7 @@ function telaAguardando(){ tirarAbertura();
   raiz.innerHTML='<div class="entrar"><div class="caixa"><h1>AGUARDANDO LIBERAÇÃO</h1><p>Seu acesso ainda não foi liberado pelo bispado. Avise o bispado e entre de novo depois.</p><button class="btn claro" id="sair">Sair</button></div></div>';
   document.getElementById('sair').onclick=sair;
 }
-function visiveis(){ return FERR.filter(pode); }
+function visiveis(){ return FERR.filter(function(f){ return pode(f) && !f.oculto; }); }
 
 /* ---------- Aparência (cores) ---------- */
 var TEMAS = {
@@ -285,7 +286,8 @@ function desenhar(){ tirarAbertura();
   var v=visiveis(), h='', f=FERR.filter(function(x){return x.id===VISAO;})[0];
   var side='<aside class="lateral"><div class="cab-lat"><img src="icones/logo-'+temaAtual()+'.png" width="64" height="64" alt=""><div class="marca">FERRAMENTAS<br>DA ALA</div><div class="sub">'+esc(nomeAlaTxt())+'</div></div><nav aria-label="Principal">'+
     '<button class="item" data-ir="inicio" '+(VISAO==='inicio'?'aria-current="page"':'')+'>'+ico('home',20)+'Início</button>';
-  v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
+  v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id&&!S.hub?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
+  if(U.papel==='bispado'){ side+='<button class="item" data-ir="bispado" '+((VISAO==='bispado'||S.hub)?'aria-current="page"':'')+'>'+ico('shield',20)+'Bispado</button>'; }
   side+='</nav><div class="rodape"><div class="quem">'+esc(U.nome||U.email)+'<br>'+esc(CHIP[U.papel])+'</div>';
   if(U.papel==='bispado' && !DEMO){ side+='<button class="item" data-ir="acessos" '+(VISAO==='acessos'?'aria-current="page"':'')+'>'+ico('key',20)+'Acessos</button><button class="item" data-ir="atividade" '+(VISAO==='atividade'?'aria-current="page"':'')+'>'+ico('clock',20)+'Atividade</button>'; }
   side+='<button class="item" data-ir="config" '+(VISAO==='config'?'aria-current="page"':'')+'>'+ico('gear',20)+'Configurações</button>';
@@ -295,6 +297,7 @@ function desenhar(){ tirarAbertura();
     corpo='<div class="ferr"><div class="barra"><b>'+esc(f.nome)+'</b><span class="estado" id="estado"><i></i>'+(DEMO?'Salvo neste aparelho':'Sincronizando…')+'</span></div>'+
       '<div class="faixa" id="faixa" hidden><span>Alguém atualizou esta ferramenta.</span><button class="btn claro" id="atual">Atualizar agora</button></div>'+
       (f.arquivo?'<iframe id="quadro" title="'+esc(f.nome)+'"></iframe>':'<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>'+esc(f.nome)+'</h1><p>Esta ferramenta será integrada na próxima etapa.</p></div></div></div></div>')+'</div>';
+  } else if(VISAO==='bispado' && U.papel==='bispado'){ corpo=paginaBispado();
   } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><section class="bloco" id="novoAcesso"></section><div id="listaAc" class="lista"><div class="vazio">Carregando…</div></div><section class="bloco" id="quadroAc"></section></div></div>'; }
   else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso.</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='config'){ corpo=paginaConfig(); }
@@ -305,6 +308,7 @@ function desenhar(){ tirarAbertura();
   raiz.innerHTML='<div class="app'+(f?' ferr-ativa':'')+'">'+side+'<div class="principal">'+topo+corpo+abas+'</div></div>';
   [].forEach.call(raiz.querySelectorAll('[data-ir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-ir')); }; });
   [].forEach.call(raiz.querySelectorAll('[data-abrir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-abrir')); }; });
+  [].forEach.call(raiz.querySelectorAll('[data-hub]'),function(b){ b.onclick=function(){ if(b.getAttribute('data-hub')==='reuniao') S.hubPend=true; ir(b.getAttribute('data-hub'),b.getAttribute('data-q')||''); }; });
   [].forEach.call(raiz.querySelectorAll('[data-aba]'),function(b){ b.onclick=function(){ var id=b.getAttribute('data-aba'); if(id==='mais') folhaMais(); else ir(id); }; });
   var s=document.getElementById('sair'); if(s) s.onclick=sair;
   if(VISAO==='config'){
@@ -347,19 +351,19 @@ function desenhar(){ tirarAbertura();
   if(VISAO==='acessos') carregarAcessos();
   if(VISAO==='atividade') carregarAtividade();
 }
+function paginaBispado(){
+  var c=[['reuniao','','doc','Ata da Reunião Sacramental','Atas, histórico e planilha'],['planejamento','vista=bispado&aba=ministracao','users','Ministração da Ala','Designações de ministração em PDF'],['planejamento','vista=bispado&aba=hierarquia','star','Hierarquia de Liderança','Organograma a partir do PDF de chamados']];
+  return '<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Bispado</h1><p>Ferramentas do bispado.</p></div></div><section aria-label="Ferramentas do Bispado" class="grade">'+c.map(function(x){ return '<button class="cartao" data-hub="'+x[0]+'" data-q="'+x[1]+'"><span class="ic">'+ico(x[2],26)+'</span><span><span class="t">'+esc(x[3])+'</span><span class="d">'+esc(x[4])+'</span></span></button>'; }).join('')+'</section></div></div>';
+}
 function paginaInicio(){
   var h='<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Olá, '+esc((U.nome||'').split(' ')[0]||'bem-vindo')+'</h1><p>Escolha uma ferramenta para começar.</p></div><span class="chip">'+esc(CHIP[U.papel])+'</span></div>'+((U.papel==='bispado'&&!DEMO&&(bkDiasDesde()===null||bkDiasDesde()>=7))?'<p class="nota" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">Faz '+(bkDiasDesde()===null?'tempo':bkDiasDesde()+' dias')+' que você não baixa um backup. Vá em Configurações → Backup e histórico e guarde o arquivo no Google Drive.</p>':'')+'<section aria-label="Ferramentas" class="grade">';
   FERR.forEach(function(f){
+    if(f.oculto) return;
     if(pode(f)) h+='<button class="cartao'+(f.arquivo?'':' breve')+'" data-abrir="'+f.id+'"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+esc(f.arquivo?f.desc:f.desc+' · em integração')+'</span></span></button>';
     else h+='<div class="cartao trava"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+ico('lock',16)+' Somente '+(f.papeis.length===1?'bispado':'liderança')+'</span></span></div>';
   });
+  if(U.papel==='bispado') h+='<button class="cartao" data-abrir="bispado"><span class="ic">'+ico('shield',26)+'</span><span><span class="t">Bispado</span><span class="d">Ata sacramental, ministração e hierarquia</span></span></button>';
   h+='</section>';
-  if(U.papel==='bispado'){
-    h+='<section aria-label="Acesso por perfil" style="display:flex;flex-direction:column;gap:12px"><h2>Quem acessa o quê</h2><div class="tabela"><table><thead><tr><th>Ferramenta</th>'+PAPEIS_ORD.map(function(p){ return '<th>'+esc(PAPEIS[p]||p)+'</th>'; }).join('')+'</tr></thead><tbody>';
-    FERR.forEach(function(f){ h+='<tr><th scope="row">'+esc(f.nome)+'</th>'; PAPEIS_ORD.forEach(function(p){ var ok=f.papeis.indexOf(p)>=0; h+='<td class="'+(ok?'sim':'nao')+'">'+(ok?'Sim':'—')+'</td>'; }); h+='</tr>'; });
-    ['Controle de Acessos'].forEach(function(n){ h+='<tr><th scope="row">'+n+'</th>'; PAPEIS_ORD.forEach(function(p){ var ok=(p==='bispado'); h+='<td class="'+(ok?'sim':'nao')+'">'+(ok?'Sim':'—')+'</td>'; }); h+='</tr>'; });
-    h+='</tbody></table></div></section>';
-  }
   return h+'</div></div>';
 }
 async function abrirFerramenta(f){
@@ -370,14 +374,17 @@ async function abrirFerramenta(f){
   await preparar(f);
   S.f=f; auditar(f.id,'abriu'); vigiar(f);
   try{ if(f.id==='lembre' && !DEMO && U && U.papel!=='bispado') sessionStorage.setItem('fta_orgs',JSON.stringify(U.organizacoes||[])); else sessionStorage.removeItem('fta_orgs'); }catch(e){}
-  var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.addEventListener('load',preencherDadosAla); alvo.src=f.arquivo; }
+  var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.addEventListener('load',preencherDadosAla); alvo.src=f.arquivo+(S.q?'?'+S.q:''); }
 }
-async function ir(id){
-  if(S.f && S.f.id!==id){ await fecharFerramenta(); } else if(S.f && id==='inicio'){ await fecharFerramenta(); }
+async function ir(id,q){
+  q=q||''; var hub=!!q||id==='reuniao'&&S.hubPend;
+  if(S.f && (S.f.id!==id || (S.q||'')!==q)){ await fecharFerramenta(); } else if(S.f && (id==='inicio'||id==='bispado')){ await fecharFerramenta(); }
+  S.q=q; S.hub=!!q||(id==='reuniao'&&S.hubPend); S.hubPend=false;
   VISAO=id; desenhar();
 }
 function folhaMais(){
   var h='<div class="folha" id="folha"><div class="miolo" role="dialog" aria-label="Mais">';
+  if(U.papel==='bispado') h+='<button class="item" data-ir2="bispado">'+ico('shield',22)+'Bispado</button>';
   if(U.papel==='bispado' && !DEMO) h+='<button class="item" data-ir2="acessos">'+ico('key',22)+'Acessos</button><button class="item" data-ir2="atividade">'+ico('clock',22)+'Atividade</button>';
   h+='<button class="item" data-ir2="config">'+ico('gear',22)+'Configurações</button>';
   h+='<button class="item" id="sair2">'+ico('out',22)+'Sair</button><button class="item" id="fechar2" style="justify-content:center">Fechar</button></div></div>';
