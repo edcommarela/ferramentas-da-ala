@@ -1793,11 +1793,49 @@ async function construirConviteDiscurso(d){
   doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
   return { blob: doc.output('blob'), jpg: r.jpg, nome: `Convite_Discurso_${d.dataReuniao || d.dataCarta || hojeISO()}.pdf` };
 }
+async function construirConviteGeral(d){
+  const val = (v, rot) => (v && String(v).trim()) ? String(v).trim() : `[${rot}]`;
+  const ala = (d.nomeAla||'').trim(), cat = d.categoria || 'reuniao', trat = d.tratamento;
+  const nomeD = (d.nomeMembro||'').trim();
+  const sd = { irmao:['Prezado Irmão', val(nomeD,'nome')], irma:['Prezada Irmã', val(nomeD,'nome')], familia:['Prezada Família', val(nomeD,'sobrenome')], casal:['Prezados Irmãos', val(nomeD,'nomes do casal')], todos:['Queridos', 'Irmãos e Irmãs'] }[trat] || ['Prezado Irmão', val(nomeD,'nome')];
+  const convidar = { irmao:'convidá-lo', irma:'convidá-la', familia:'convidar sua família', casal:'convidá-los', todos:'convidá-los' }[trat] || 'convidá-lo';
+  const frase = { reuniao:'para participar da seguinte reunião', atividade:'para participar da seguinte atividade', assunto:'para tratar do seguinte assunto' }[cat];
+  const rem = (d.remetente||'').trim() || 'O Bispado';
+  const remMin = /^(O|A|Os|As)\s/.test(rem) ? rem.charAt(0).toLowerCase() + rem.slice(1) : rem;
+  const remMai = remMin.charAt(0).toUpperCase() + remMin.slice(1), plural = /^(os|as)\s/i.test(remMin);
+  let dataTxt = '[data]';
+  if(d.dataEvento){ try{ let wd = new Date(d.dataEvento + 'T12:00:00').toLocaleDateString('pt-BR', { weekday:'long' }); wd = wd.charAt(0).toUpperCase() + wd.slice(1); dataTxt = wd + ', ' + d.dataEvento.split('-').reverse().join('/'); }catch(e){} }
+  const hi = horaCurta(d.horaInicio), hf = horaCurta(d.horaFim);
+  const horaTxt = hi && hf ? `${hi} às ${hf}` : (d.horaInicio ? horaDiscurso(d.horaInicio) : '[horário]');
+  const tituloPadrao = { reuniao:'Convite para Reunião', atividade:'Convite para Atividade', assunto:'Convite' }[cat];
+  const bl = [];
+  bl.push({ t:'titulo', txt:(d.tituloConvite||'').trim() || tituloPadrao });
+  bl.push({ t:'saudacao', rot: sd[0], nome: sd[1] });
+  bl.push({ t:'texto', txt:`${remMai} ${plural ? 'têm' : 'tem'} a alegria de ${convidar} ${frase}.` });
+  bl.push({ t:'divisor' });
+  bl.push({ t:'destaque', rot: { reuniao:'Reunião', atividade:'Atividade', assunto:'Assunto' }[cat], txt: val(d.evento, cat === 'assunto' ? 'assunto' : (cat === 'atividade' ? 'nome da atividade' : 'nome da reunião')) });
+  bl.push({ t:'divisor' });
+  bl.push({ t:'colunas', itens:[{ rot:'Data', val: dataTxt }, { rot:'Horário', val: horaTxt }] });
+  bl.push({ t:'meta', txt: [val(semPontoFinal(d.localEvento||''), 'local'), (d.enderecoEvento||'').trim() ? semPontoFinal(d.enderecoEvento) : ''].filter(Boolean).join(' · ') });
+  if((d.descricaoEvento||'').trim()) bl.push({ t:'texto', txt: d.descricaoEvento.trim() });
+  if((d.levarEvento||'').trim()) bl.push({ t:'aviso', txt: `${cat === 'atividade' ? 'O que levar' : 'Observação'}: ${semPontoFinal(d.levarEvento)}.` });
+  const extra = [];
+  if((d.contatoNome||'').trim()){ const trc = { irmao:'irmão', irma:'irmã', bispo:'bispo' }[d.contatoTratamento || 'irmao']; const tel = (d.contatoTelefone||'').trim(); extra.push(`Dúvidas: ${trc} ${d.contatoNome.trim()}${tel ? ' · ' + tel : ''}`); }
+  if(d.pedirConfirmacao !== false) extra.push('Por favor, confirme o recebimento e a sua presença.');
+  if(extra.length) bl.push({ t:'extra', itens: extra });
+  bl.push({ t:'final', msg: (d.mensagemFinalGeral||'').trim(), assina: `Com gratidão, ${remMai}${ala ? ' da ' + ala : ''}` });
+  const r = await window.ConviteModelo.render({ ala: ala || 'Ala', rodape: ENDERECO_CAPELA, blocos: bl });
+  const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
+  doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
+  const slug = (d.evento || 'Convite').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Convite';
+  return { blob: doc.output('blob'), jpg: r.jpg, nome: `Convite_${slug}_${d.dataEvento || d.dataCarta || hojeISO()}.pdf` };
+}
 async function construirPdf(){
   await garantirJsPdf();
   if(!window.jspdf) throw new Error('Não foi possível carregar a biblioteca de PDF. Verifique a conexão com a internet e tente de novo.');
   const d = coletar();
   if(d.tipoCarta === 'discurso') return await construirConviteDiscurso(d);
+  if(d.tipoCarta === 'geral') return await construirConviteGeral(d);
   const carta = montarCarta(d);
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
   desenharCartaPdf(doc, carta, d, logoDataUrl, logoMarcaDagua, await gerarRubricas(carta));
