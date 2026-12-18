@@ -272,6 +272,7 @@ function paginaConfig(){
   h+='</section>';
   if(!DEMO&&cryptoOk()){ h+='<section class="bloco"><h2>Bloqueio do app</h2><p class="nota">Neste aparelho, o app pede o PIN'+(bioDisponivel()?' ou a biometria':'')+' ao abrir e ao voltar a ele depois de 1 minuto fora.</p><div class="acoes"><button class="btn claro" id="cfgPin">Trocar PIN</button>'+(bioDisponivel()?'<button class="btn claro" id="cfgBio">'+(lsGet(bk('bio'))?'Desativar biometria':'Ativar biometria')+'</button>':'')+'</div><div class="erro" id="blqMsg" role="status"></div></section>'; }
   if(U.papel==='bispado'||DEMO){ h+='<section class="bloco"><h2>Planilha de dados</h2><p class="nota">Uma única planilha com os dados de todas as ferramentas (uma aba por ferramenta). Use para guardar uma cópia ou levar os dados de outro lugar. Só o Bispado vê esta opção.</p><div class="acoes plan-acoes"><button class="btn claro" id="planExp">Exportar planilha</button><button class="btn claro" id="planImp">Importar planilha</button></div><fieldset style="border:0;padding:0;margin:0"><legend class="nota" style="padding:0">Ao importar:</legend><label class="plan-op"><input type="radio" name="planModo" value="add" checked><span> Adicionar aos dados atuais (mantém o que já existe)</span></label><label class="plan-op"><input type="radio" name="planModo" value="subst"><span>Substituir tudo pelo que está na planilha</span></label></fieldset><input type="file" id="planArq" accept=".xlsx" style="display:none"><div class="nota" id="planMsg" role="status" aria-live="polite"></div></section>'; }
+  if(U.papel==='bispado'&&!DEMO){ h+='<section class="bloco"><h2>Backup e histórico</h2><p class="nota" id="bkInfo"></p><div class="acoes"><button class="btn claro" id="bkBaixar">Baixar backup completo</button><button class="btn claro" id="bkRestaurar">Restaurar de um backup</button></div><input type="file" id="bkArq" accept=".json,application/json" hidden><div class="erro" id="bkMsg" role="status"></div><h3 style="font-size:17px;margin:18px 0 6px">Desfazer uma edição</h3><p class="nota">O app guarda as últimas versões de cada ferramenta (no máximo uma a cada 5 minutos). Escolha a ferramenta e a data para voltar.</p><div class="acoes"><select id="hiFerr" aria-label="Ferramenta">'+FERR.filter(function(f){ return f.arquivo&&f.prefixo; }).map(function(f){ return '<option value="'+esc(f.id)+'">'+esc(f.nome)+'</option>'; }).join('')+'</select><button class="btn claro" id="hiListar">Ver versões</button></div><div id="hiLista"></div></section>'; }
   h+='<section class="bloco"><h2>Aparência</h2><div class="temas">';
   Object.keys(TEMAS).forEach(function(k){ var d=TEMAS[k]; h+='<button class="tema" data-tema="'+k+'" aria-pressed="'+(k===at)+'"><span class="am">'+d.am.map(function(c){ return '<i style="background:'+c+'"></i>'; }).join('')+'</span>'+esc(d.nome)+'</button>'; });
   h+='</div><p class="nota">A cor vale só neste aparelho e também muda as ferramentas.</p></section>';
@@ -316,6 +317,7 @@ function desenhar(){ tirarAbertura();
     if(pe) pe.onclick=async function(){ planBloq(true); try{ var r=await exportarCentral(planMsg); planMsg('Planilha gerada: '+r.nome+' ('+r.abas+' abas).'+(r.vazias.length?' Sem dados em: '+r.vazias.join(', ')+'.':'')+(r.erros.length?' Não foi possível ler: '+r.erros.join(', ')+'.':'')); }catch(e){ planMsg('Não foi possível exportar: '+(e&&e.message?e.message:e)); } planBloq(false); };
     if(pi) pi.onclick=function(){ pa.click(); };
     if(pa) pa.onchange=async function(){ var f=pa.files[0]; pa.value=''; if(!f) return; var modo=(document.querySelector('input[name=planModo]:checked')||{}).value||'add'; if(modo==='subst' && !window.confirm('Substituir tudo apaga os dados atuais das ferramentas que estão na planilha e coloca os da planilha no lugar. Continuar?')) return; planBloq(true); try{ var rel=await importarCentral(f,modo,planMsg); planMsg('Importação concluída. '+rel.join(' · ')); }catch(e){ planMsg('Não foi possível importar: '+(e&&e.message?e.message:e)); } planBloq(false); };
+    ligarBackup();
     var bp=document.getElementById('cfgPin'); if(bp) bp.onclick=async function(){ if(await criarPinTela('trocar')){ var m=document.getElementById('blqMsg'); if(m) m.textContent='PIN alterado.'; desenhar(); } };
     var bbio=document.getElementById('cfgBio'); if(bbio) bbio.onclick=async function(){ var m=document.getElementById('blqMsg'); if(lsGet(bk('bio'))){ lsDel(bk('bio')); lsSet(bk('bionao'),'1'); desenhar(); } else if(await bioCadastrar()){ desenhar(); } else if(m) m.textContent='Não foi possível ativar a biometria neste aparelho.'; };
     var fa=document.getElementById('formAla');
@@ -346,7 +348,7 @@ function desenhar(){ tirarAbertura();
   if(VISAO==='atividade') carregarAtividade();
 }
 function paginaInicio(){
-  var h='<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Olá, '+esc((U.nome||'').split(' ')[0]||'bem-vindo')+'</h1><p>Escolha uma ferramenta para começar.</p></div><span class="chip">'+esc(CHIP[U.papel])+'</span></div><section aria-label="Ferramentas" class="grade">';
+  var h='<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Olá, '+esc((U.nome||'').split(' ')[0]||'bem-vindo')+'</h1><p>Escolha uma ferramenta para começar.</p></div><span class="chip">'+esc(CHIP[U.papel])+'</span></div>'+((U.papel==='bispado'&&!DEMO&&(bkDiasDesde()===null||bkDiasDesde()>=7))?'<p class="nota" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">Faz '+(bkDiasDesde()===null?'tempo':bkDiasDesde()+' dias')+' que você não baixa um backup. Vá em Configurações → Backup e histórico e guarde o arquivo no Google Drive.</p>':'')+'<section aria-label="Ferramentas" class="grade">';
   FERR.forEach(function(f){
     if(pode(f)) h+='<button class="cartao'+(f.arquivo?'':' breve')+'" data-abrir="'+f.id+'"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+esc(f.arquivo?f.desc:f.desc+' · em integração')+'</span></span></button>';
     else h+='<div class="cartao trava"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+ico('lock',16)+' Somente '+(f.papeis.length===1?'bispado':'liderança')+'</span></span></div>';
@@ -626,6 +628,51 @@ function ferramentaOculta(f){
     fr.onload=function(){ setTimeout(function(){ res(fr); },1800); };
     fr.src=f.arquivo; document.body.appendChild(fr);
   });
+}
+function bkDiasDesde(){ var t=parseInt(ls('fta_bk_json')||'0',10); return t? Math.floor((Date.now()-t)/86400000) : null; }
+function ligarBackup(){
+  var info=document.getElementById('bkInfo'); if(!info) return;
+  var msg=document.getElementById('bkMsg'); function m(t){ msg.textContent=t; }
+  var d=bkDiasDesde(); info.textContent='Um arquivo único com os dados de todas as ferramentas, para guardar fora do Supabase (por exemplo, no Google Drive). '+(d===null?'Nenhum backup baixado neste aparelho ainda.':'Último backup baixado neste aparelho: há '+d+' dia(s).');
+  document.getElementById('bkBaixar').onclick=async function(){
+    m('Baixando…');
+    try{
+      var r=await sb.from('dados_app').select('app,dados,versao'); if(r.error) throw r.error;
+      var dt=new Date(), dia=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);
+      var blob=new Blob([JSON.stringify({ tipo:'ferramentas-da-ala', gerado:dt.toISOString(), apps:r.data },null,1)],{type:'application/json'}), a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download='Ferramentas da Ala - Backup '+dia+'.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+      ls('fta_bk_json',String(Date.now())); m('Backup baixado ('+r.data.length+' ferramentas). Guarde o arquivo no Google Drive.'); info.textContent=info.textContent.replace(/Último backup.*$|Nenhum backup.*$/,'Último backup baixado neste aparelho: agora.');
+    }catch(e){ m('Não foi possível baixar: '+(e&&e.message?e.message:e)); }
+  };
+  var arq=document.getElementById('bkArq');
+  document.getElementById('bkRestaurar').onclick=function(){ arq.click(); };
+  arq.onchange=async function(){
+    var fl=arq.files[0]; arq.value=''; if(!fl) return;
+    try{
+      var j=JSON.parse(await fl.text()); if(j.tipo!=='ferramentas-da-ala'||!Array.isArray(j.apps)) throw new Error('arquivo não é um backup desta ferramenta');
+      if(!window.confirm('Restaurar o backup de '+(j.gerado||'').slice(0,10)+'? Os dados atuais de '+j.apps.length+' ferramenta(s) serão substituídos (a versão atual fica no histórico).')) return;
+      for(var i=0;i<j.apps.length;i++){ var x=j.apps[i], cur=await sb.from('dados_app').select('versao').eq('app',x.app).maybeSingle();
+        var w=cur.data? await sb.from('dados_app').update({ dados:x.dados, versao:cur.data.versao+1 }).eq('app',x.app) : await sb.from('dados_app').insert({ app:x.app, dados:x.dados, versao:1 });
+        if(w.error) throw w.error; }
+      m('Backup restaurado. Atualizando…'); setTimeout(function(){ location.reload(); },1200);
+    }catch(e){ m('Não foi possível restaurar: '+(e&&e.message?e.message:e)); }
+  };
+  document.getElementById('hiListar').onclick=async function(){
+    var id=document.getElementById('hiFerr').value, box=document.getElementById('hiLista'); box.textContent='Carregando…';
+    var r=await sb.from('dados_historico').select('id,criado_em,versao').eq('app',id).order('criado_em',{ascending:false}).limit(40);
+    if(r.error){ box.innerHTML='<p class="nota">Histórico indisponível. Rode no Supabase o arquivo <b>supabase/historico.sql</b> (uma vez).</p>'; return; }
+    if(!r.data.length){ box.innerHTML='<p class="nota">Ainda não há versões guardadas desta ferramenta.</p>'; return; }
+    box.innerHTML=r.data.map(function(v){ var d=new Date(v.criado_em); return '<div class="acoes" style="align-items:center;margin:4px 0"><span style="flex:1">'+esc(d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</span><button class="btn claro" data-rest="'+v.id+'">Restaurar</button></div>'; }).join('');
+    [].forEach.call(box.querySelectorAll('[data-rest]'),function(b){ b.onclick=async function(){
+      if(!window.confirm('Voltar esta ferramenta para a versão escolhida? O estado atual também fica guardado no histórico.')) return;
+      try{
+        var h=await sb.from('dados_historico').select('dados').eq('id',b.getAttribute('data-rest')).single(); if(h.error) throw h.error;
+        var cur=await sb.from('dados_app').select('versao').eq('app',id).maybeSingle();
+        var w=await sb.from('dados_app').update({ dados:h.data.dados, versao:(cur.data?cur.data.versao:0)+1 }).eq('app',id); if(w.error) throw w.error;
+        m('Versão restaurada. Atualizando…'); setTimeout(function(){ location.reload(); },1200);
+      }catch(e){ m('Não foi possível restaurar: '+(e&&e.message?e.message:e)); }
+    }; });
+  };
 }
 function ferrCentral(){ return FERR.filter(function(f){ return f.arquivo && ABA_PREF[f.id]; }); }
 async function exportarCentral(msg){
