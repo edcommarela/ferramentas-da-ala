@@ -470,7 +470,7 @@
         <div class="rel-barra" style="margin:0 0 6px"><span><b>Membros novos: batizados nos últimos</b></span>
           <button type="button" class="btn btn-outline nm-mes" data-m="12">12 meses</button><button type="button" class="btn btn-outline nm-mes" data-m="24">24 meses</button><button type="button" class="btn btn-outline nm-mes" data-m="36">36 meses</button>
           <input type="number" id="nmOutro" min="1" max="600" inputmode="numeric" placeholder="Outro" style="width:90px" autocomplete="off"><span>meses</span></div>
-        <p class="hint-small" style="margin:0 0 12px">Vale só para o grupo Membros Novos (MN), pelo mês de batismo cadastrado. Quem está sem batismo cadastrado continua aparecendo.</p>
+        <p class="hint-small" style="margin:0 0 12px">Vale só para o grupo Membros Novos, pelo mês de batismo cadastrado (não depende do prazo do Lembre de Mim). Quem está sem batismo cadastrado entra se tiver a etiqueta MN.</p>
         <div style="font-weight:600;font-size:13px;margin-bottom:6px">Grupos no relatório</div>
         <div id="nmGrupos" style="margin-bottom:12px"></div>
         <div class="rel-barra"><span class="acoes" style="margin-left:0"><button type="button" class="btn btn-gold" id="nmGerar">Gerar PDF</button></span></div>
@@ -3279,7 +3279,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       };
       let primeira = true, y = 0;
       gs.forEach(g => {
-        const todos = ausentesCadastro.filter(p => etiquetasDaPessoa(p).includes(g.chave) && (g.chave !== 'MN' || dentroDoPrazo(p)));
+        const todos = ausentesCadastro.filter(p => g.chave === 'MN' ? (/^\d{4}-\d{2}/.test(p.batismo || '') ? dentroDoPrazo(p) : etiquetasDaPessoa(p).includes('MN')) : etiquetasDaPessoa(p).includes(g.chave));
         if(!todos.length) return;
         const sem = todos.filter(p => !ministrado(p)).sort((a,b) => nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'));
         if(!primeira) doc.addPage(); primeira = false; pagina(); y = cabecalho();
