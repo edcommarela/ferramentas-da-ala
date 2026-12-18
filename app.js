@@ -305,7 +305,7 @@ function desenhar(){ tirarAbertura();
       (f.arquivo?'<iframe id="quadro" title="'+esc(f.nome)+'"></iframe>':'<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>'+esc(f.nome)+'</h1><p>Esta ferramenta será integrada na próxima etapa.</p></div></div></div></div>')+'</div>';
   } else if(VISAO==='bispado' && U.papel==='bispado'){ corpo=paginaBispado();
   } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><section class="bloco" id="quadroAc"><div class="vazio">Carregando…</div></section><details class="bloco" id="detPessoas"><summary><b>Dados de cada pessoa</b> (perfil, organizações, bloquear, excluir)</summary><div id="listaAc" class="lista"></div></details><section class="bloco" id="novoAcesso"></section></div></div>'; }
-  else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso (de todos ou de uma pessoa).</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
+  else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 300 registros de uso (de todos ou de uma pessoa).</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='config'){ corpo=paginaConfig(); }
   else { VISAO='inicio'; corpo=paginaInicio(); }
   var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','config'].indexOf(VISAO)>=0 ); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
@@ -502,7 +502,7 @@ function quadroAcessos(pessoas){
 async function carregarAtividade(){
   var el=document.getElementById('listaAt'); if(!el) return;
   var usr=window.__ativUsr||'';
-  var q=sb.from('auditoria').select('quando,usuario,app,acao').order('quando',{ascending:false}).limit(60);
+  var q=sb.from('auditoria').select('quando,usuario,app,acao').order('quando',{ascending:false}).limit(300);
   if(usr) q=q.eq('usuario',usr);
   var r=await q;
   var p=await sb.from('perfis').select('id,nome,email');
@@ -516,6 +516,8 @@ async function carregarAtividade(){
     var sel=document.getElementById('atUsr'); sel.value=usr; sel.onchange=function(){ window.__ativUsr=sel.value; carregarAtividade(); };
   }
   var rot={}; FERR.forEach(function(f){ rot[f.id]=f.nome; });
+  var cnt=document.getElementById('atCnt'); if(!cnt){ cnt=document.createElement('div'); cnt.id='atCnt'; cnt.style.cssText='font-size:14px;margin:0 0 10px'; el.parentNode.insertBefore(cnt,el); }
+  cnt.innerHTML='<b>'+r.data.length+'</b> '+(r.data.length===1?'registro':'registros')+(r.data.length>=300?' (limite dos últimos 300)':'')+(usr?' desta pessoa':'');
   if(!r.data.length){ el.innerHTML='<div class="vazio">'+(usr?'Esta pessoa não tem registros.':'Sem registros ainda.')+'</div>'; return; }
   el.innerHTML=r.data.map(function(a){ return '<div class="linha"><div class="nome"><b>'+esc(nomes[a.usuario]||'—')+'</b><span>'+esc(a.acao==='abriu'?'abriu':'salvou')+' · '+esc(rot[a.app]||a.app||'')+'</span></div><span style="font-size:13px;color:var(--soft)">'+esc(new Date(a.quando).toLocaleString('pt-BR'))+'</span></div>'; }).join('');
 }
