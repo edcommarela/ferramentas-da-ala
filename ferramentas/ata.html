@@ -308,6 +308,8 @@
   body:not(.v-pre) .vp{display:none!important}
   body:not(.v-cns) .vn{display:none!important}
   body:not(.v-con) .vc{display:none!important}
+  body:not(.v-geral) #vistaGeral{display:none!important}
+  body.v-geral .page > *:not(#barraVista):not(#vistaGeral):not(#pinOverlay){display:none!important}
   body:not(.v-jov) .vj{display:none!important}
   body:not(.v-menu) #menuAta{display:none}
   body.v-menu #barraVista, body.v-menu #previaFixa{display:none!important}
@@ -376,9 +378,11 @@
     <button type="button" class="cartao-menu" data-vista="cns"><b>Ata da Reunião de Conselho</b><span>Conselho da ala: assuntos tratados, decisões e tarefas</span></button>
     <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e tarefas da presidência de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
-    <button type="button" class="cartao-menu" data-vista="con"><b>Convite para Reunião</b><span>Convite em PDF com data, horário, local e os tópicos da reunião</span></button>
+    <button type="button" class="cartao-menu" data-vista="cnv"><b>Convite para Reunião</b><span>Carta de convite com data, horário, local e confirmação</span></button>
+    <button type="button" class="cartao-menu" data-vista="geral"><b>Convite Geral</b><span>Convite formal para reuniões, atividades e outros assuntos</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
+  <div id="vistaGeral"><iframe id="frGeral" title="Convite Geral" style="width:100%;height:calc(100vh - 90px);border:0"></iframe></div>
   <div class="aviso-backup" id="avisoBackup"></div>
 
   <!-- ETAPA 1 -->
@@ -2735,8 +2739,9 @@ async function ataGerar(m, previa){
   }catch(e){ setStatus('Erro ao gerar PDF: ' + (e && e.message ? e.message : e)); }
 }
 function ataVista(v){
-  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov','v-cns'); document.body.classList.add('v-'+v); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='con' ? 'Convite para Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov','v-cns','v-geral','v-cnv'); document.body.classList.add('v-'+v); if(v==='cnv') document.body.classList.add('v-geral'); VISTA_ATA = v;
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='con' ? 'Convite para Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  if(v==='geral'||v==='cnv'){ const fr = _a$('frGeral'), alvo = 'cartas.html?so=' + (v==='cnv' ? 'reuniao' : 'geral'); if(fr.getAttribute('src')!==alvo) fr.setAttribute('src',alvo); }
   window.scrollTo(0,0);
 }
 ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns');

@@ -98,6 +98,7 @@
   .cartao-menu:hover{border-color:var(--gold);background:var(--paper-2)}
   .cartao-menu b{font-size:15px;font-weight:600}
   .cartao-menu span{font-size:13px;color:var(--ink-soft);line-height:1.4}
+  body.so-geral-pg #barraVista, body.so-geral-pg header, body.so-geral-pg .topo{display:none!important}
   #barraVista{display:flex;align-items:center;gap:12px;margin:16px 0 4px}
   #barraVista strong{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--navy)}
   .stage{
@@ -1077,7 +1078,11 @@ function cartaComoTexto(c){
 /*@@MONTAGEM_FIM*/
 
 /* =================== Armazenamento (somente preferências, nunca dados do membro) =================== */
-const LS = { prefs:'carta_cm_prefs', logo:'carta_cm_logo' };
+/* Dentro de Atas de Reunião (?so=geral) só existe o Convite Geral, guardado junto com os dados das Atas */
+const SO = new URLSearchParams(location.search).get('so') || '';
+const SO_GERAL = SO === 'geral' || SO === 'reuniao';
+const PFX = SO_GERAL ? 'ata_sud_cgeral_' : 'carta_cm_';
+const LS = { prefs:PFX+'prefs', logo:PFX+'logo' };
 function lerLS(k, padrao){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; }catch(e){ return padrao; } }
 function gravarLS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 
@@ -1978,7 +1983,7 @@ $('btnAtualizar').addEventListener('click', async () => {
 });
 
 /* =================== Salvar formulário e cartas salvas =================== */
-const LS_HIST = 'carta_cm_historico';
+const LS_HIST = PFX+'historico';
 let cartaAtualId = null;
 const TIPO_ROTULO = { convite:'Convite', decisao:'Decisão', convReadm:'Convite — restituição', decReadm:'Decisão — restituição', discurso:'Convite para discursar', geral:'Convite geral' };
 const CAMPOS_TEXTO = ['nomeEstaca','nomeAla','dataCarta','cidade','dataConselho','horaConselho','localConselho','dataRealizado','nomeMembro','conduta','apoio','cautela','condOutras','dataBatismo','proximoEncontro','amor','amorLivre','nomeAssinante','cargoAssinante','nomeEntregador','chamadoEntregador','reuniaoNome','ordemDiscursante','dataReuniao','horaReuniao','tema','discursoLink','discursoRef','autorRef','tempoLimite','contatoTratamento','contatoNome','contatoTelefone','mensagemFinal','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','levarEvento','remetente','mensagemFinalGeral','assin1Nome','assin1Chamado','assin2Nome','assin2Chamado','assin3Nome','assin3Chamado'];
@@ -2134,7 +2139,7 @@ $('inputPlanilha').addEventListener('change', async (e) => {
 });
 
 /* =================== PIN de acesso (fica só neste aparelho) =================== */
-const LS_PIN = 'carta_cm_pin_hash', LS_BIO = 'carta_cm_bio_id', SS_OK = 'carta_cm_pin_ok';
+const LS_PIN = SO_GERAL ? 'ata_sud_pin_hash' : 'carta_cm_pin_hash', LS_BIO = SO_GERAL ? 'ata_sud_bio_id' : 'carta_cm_bio_id', SS_OK = SO_GERAL ? 'ata_sud_pin_ok' : 'carta_cm_pin_ok';
 async function hashPin(pin){
   const txt = 'carta-condicao-membro:' + pin;
   try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
@@ -2244,13 +2249,19 @@ function cartasVista(v){
 (function(){
   const nav = document.getElementById('menuCartas');
   document.querySelectorAll('input[name=tipoCarta]').forEach(r => {
+    if((r.value === 'geral') !== SO_GERAL) return; /* Convite Geral só em Atas; os outros só em Comunicação */
     const sp = r.closest('label').querySelector('span'), t = sp.firstChild.textContent.trim(), d = (sp.querySelector('small')||{}).textContent||'';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'cartao-menu'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = t; b.lastChild.textContent = d;
     b.addEventListener('click', () => cartasVista(r.value)); nav.appendChild(b);
   });
   document.getElementById('voltarMenu').addEventListener('click', () => cartasVista('menu'));
   const _ap = aplicarDados; aplicarDados = function(d){ _ap(d); if(d && d.tipoCarta) setTimeout(() => cartasVista(d.tipoCarta), 0); };
-  cartasVista('menu');
+  if(SO_GERAL){ document.body.classList.add('so-geral-pg'); document.getElementById('voltarMenu').style.display = 'none'; cartasVista('geral');
+    /* Convite para Reunião: tipo fixo; Convite Geral: atividade ou assunto geral */
+    const rc = document.querySelector('input[name=categoria][value=' + (SO === 'reuniao' ? 'reuniao' : 'atividade') + ']'); if(rc) rc.click();
+    if(SO === 'reuniao'){ const g = document.getElementById('categoriaGroup'); if(g && g.closest('.field')) g.closest('.field').hidden = true; }
+    else { const r0 = document.querySelector('input[name=categoria][value=reuniao]'); if(r0 && r0.closest('label')) r0.closest('label').hidden = true; }
+  } else cartasVista('menu');
 })();
 prepararMarcaDagua();
 renderLogo();
