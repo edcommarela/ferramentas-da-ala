@@ -305,6 +305,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @keyframes entrarSuave{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #exportHost{position:fixed;left:-30000px;top:0;pointer-events:none}
+.nm-g{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--paper);font-size:14px}.nm-g input{width:18px;height:18px;accent-color:var(--gold)}.nm-g small{color:var(--ink-soft);margin-left:auto}
+.nm-row{display:grid;grid-template-columns:1fr 150px 100px;gap:8px;padding:5px 8px;border-bottom:1px solid #E7DFC8;font-size:12px}.nm-row.h{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5B5548;border-bottom:2px solid #A9812E}.p-body>.nm-row,.p-body>.mn-band{flex:none}
+.mn-slot{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--paper)}.mn-slot-t{font-weight:700;margin-bottom:6px}.mn-ok{font-size:14px;color:#2F6B4F;font-weight:600;margin-bottom:8px}.mn-acoes{display:flex;gap:8px;flex-wrap:wrap}.mn-erro{color:#9B4436;font-weight:600;font-size:13px;margin-top:6px}
+.p-body>.mn-d,.p-body>.mn-band{flex:none}
+.mn-band{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;border-radius:6px;padding:8px 12px;margin-bottom:8px}.mn-band b{font-family:var(--f-display);font-size:16px;letter-spacing:.04em;text-transform:uppercase}.mn-band small{font-size:11px;opacity:.92;text-align:right}
+.mn-d{display:grid;grid-template-columns:205px 1fr;border:1px solid #DCD2B6;border-radius:6px;margin-bottom:6px;overflow:hidden;background:#fff}.mn-m{background:#F2ECDC;padding:7px 9px;border-right:1px solid #DCD2B6}.mn-m .t{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--cor);margin-bottom:3px}.mn-m div.p{font-size:11.5px;font-weight:700;line-height:1.25;margin-top:3px}.mn-m div.p small{display:block;font-weight:400;font-size:10px;color:#5B5548}
+.mn-f{display:flex;flex-wrap:wrap;padding:4px 6px}.mn-fam{flex:0 0 50%;box-sizing:border-box;padding:3px 5px;font-size:11px;line-height:1.25}.mn-fam b{display:block}.mn-fam span{display:block;font-size:9.5px;color:#5B5548}.mn-vazio{padding:8px;font-size:10.5px;color:#9A927E;font-style:italic}
+
 
 /* ---------- A FOLHA DO PDF (sempre clara: é papel) ---------- */
 .paper{background:#FFFFFF;color:#242019;font-family:var(--f-body);position:relative;overflow:hidden}
@@ -506,7 +514,8 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
           <label class="radio-opt"><input type="radio" name="modelo" value="integracao"><span>Cronograma de Noites de Integração<small>Pessoas ou famílias responsáveis se revezam nas datas, em lista</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="limpeza"><span>Cronograma de Limpeza da Capela<small>Grupos de responsáveis se revezam por semana, cada integrante com uma área</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="hierarquia"><span>Hierarquia de Liderança<small>Organograma das organizações: quem lidera cada uma, com cargos e nomes, e a quem cada uma está ligada</small></span></label>
-          <div class="radio-opt" aria-disabled="true" style="opacity:.55;cursor:default"><span>Ministração da Ala<small>Em breve: duplas de ministração e as famílias de cada uma</small></span></div>
+          <label class="radio-opt"><input type="radio" name="modelo" value="naoministrados"><span>Não ministrados<small>Cruza os PDFs de ministração com o Lembre de Mim: novos membros, viúvas, mães e pais solo que ainda não têm dupla (cada grupo é opcional)</small></span></label>
+          <label class="radio-opt"><input type="radio" name="modelo" value="ministracao"><span>Ministração da Ala<small>Duplas de ministração por distrito e as famílias de cada uma, lido dos PDFs do sistema da Igreja</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="jmocas"><span>Atividades das Moças<small>Ficha de planejamento feita pelas próprias jovens, com os três pilares, e visão do trimestre</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="jrapazes"><span>Atividades dos Rapazes<small>Ficha de planejamento feita pelos próprios jovens, com os três pilares, e visão do trimestre</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="w5h2"><span>Planejamento 5W2H<small>Plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa</small></span></label>
@@ -615,6 +624,18 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
         <p class="hint-small" style="margin:0 0 12px">Cada atividade vira uma ficha de uma página e entra na visão do trimestre. Preencha com respostas curtas, uma pergunta por vez. A presidência acompanha e orienta.</p>
         <div id="jvLista"></div>
         <button type="button" class="add-btn" id="addJov">+ Nova atividade</button>
+      </div>
+      <div id="mnBox" hidden>
+        <p class="hint-small" style="margin:0 0 12px">Envie os PDFs "Designações de ministração" do sistema da Igreja, um dos homens e um das mulheres. O relatório monta sozinho, com uma página (ou mais) por distrito. Pode enviar só um deles.</p>
+        <div id="mnLista"></div>
+        <input type="file" id="mnArq" accept="application/pdf,.pdf" hidden>
+        <p class="hint-small" style="margin:10px 0 0">Privacidade: os PDFs são lidos aqui, no seu aparelho. A lista de membros não é guardada na nuvem nem no navegador. Ao fechar ou atualizar esta página, envie os PDFs de novo.</p>
+      </div>
+      <div id="nmBox" hidden>
+        <p class="hint-small" style="margin:0 0 12px">1) Envie os PDFs de ministração (um ou os dois). 2) Escolha os grupos do Lembre de Mim que entram no relatório. Aparece quem não consta como membro de nenhuma família designada.</p>
+        <div id="nmLista"></div>
+        <div class="field"><div class="lbl">Grupos no relatório</div><div id="nmGrupos"></div></div>
+        <p class="hint-small" style="margin:10px 0 0">Privacidade: nomes e telefones ficam só neste aparelho e não são guardados na nuvem.</p>
       </div>
       <div id="w5Box" hidden>
         <p class="hint-small" style="margin:0 0 12px">Cada ação do plano responde às 7 perguntas do 5W2H: <b>O quê</b> será feito, <b>Por quê</b>, <b>Onde</b>, <b>Quando</b>, <b>Quem</b> faz, <b>Como</b> e <b>Quanto</b> custa. Use o subtítulo da Etapa I para o objetivo do plano.</p>
@@ -736,6 +757,7 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
 <datalist id="dl_orgs"></datalist>
 <datalist id="dl_classes"></datalist>
 
+<script src="ministracao-leitor.js"></script>
 <script>
 const VERSAO = 'V2026.10.2';
 window.addEventListener('error', ev => { if(/ResizeObserver loop/i.test(ev.message||'')){ ev.stopImmediatePropagation(); return; } setStatus('Erro no app: ' + (ev.message || 'desconhecido')); });
@@ -801,12 +823,15 @@ const ehAtiv=()=>estado.modelo==='atividades';
 const ehSem=()=>ehAtiv()&&estado.ativFormato==='semanal';
 const eh5w=()=>estado.modelo==='w5h2';
 const ehJov=()=>estado.modelo==='jmocas'||estado.modelo==='jrapazes';
+const ehMin=()=>estado.modelo==='ministracao';
+const ehNm=()=>estado.modelo==='naoministrados';
+const MIN={elderes:null,socorro:null};/* dados dos PDFs: só em memória, nunca salvos */
 const ehAula=()=>estado.modelo==='aulas';
 const ehHier=()=>estado.modelo==='hierarquia';
 const HCORES=['#2C3A46','#A9812E','#3D6EA8','#4E8B57','#7A5A9E','#B5483B','#2E8C8C','#B0703A','#9C5B7A','#5C6470'];
 const novoHi=(titulo='',parent='')=>({id:uid(),titulo,parent,cor:'',membros:[{cargo:'',nome:''}],aberta:true});
 const CLASSES_SUG=['Primária','Berçário','Escola Dominical — Jovens','Escola Dominical — Adultos','Doutrina do Evangelho','Princípios do Evangelho','Preparação para o Templo','Moças','Edificadoras da Fé','Mensageiras da Esperança','Guardiãs da Luz','Rapazes','Sociedade de Socorro','Quórum de Élderes','Seminário','Instituto'];
-const NOME_TIPO={jmocas:'Planejamento · Moças',jrapazes:'Planejamento · Rapazes',atividades:'Cronograma de Atividades',aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Hierarquia de Liderança'};
+const NOME_TIPO={naoministrados:'Não ministrados',ministracao:'Ministração da Ala',jmocas:'Planejamento · Moças',jrapazes:'Planejamento · Rapazes',atividades:'Cronograma de Atividades',aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Hierarquia de Liderança'};
 const novaAulaData=(data='')=>({id:uid(),data,aberta:true,itens:[]});
 const novaAula=()=>({id:uid(),classe:'',titulo:'',hIni:'',hFim:'',prof:''});
 const novaJov=()=>({id:uid(),nome:'',porque:'',data:'',hora:'',local:'',convidar:'',pilar:'',quemFaz:'',levar:'',custo:'',aberta:true});
@@ -874,7 +899,7 @@ function hpAutoMoldura(P){const by=new Map(P.map(p=>[p.id,p]));const raiz=P.find
   const rap=c=>/^consultor(?!a)/i.test(c)&&!/mo[çc]as|jovens mulheres/i.test(c);
   P.forEach(p=>{if(!rap(String(p.cargo||'').trim()))return;const s=by.get(p.sup);if(!s)return; /* sempre: consultores dos rapazes do Bispo e dos conselheiros ficam juntos na moldura, na fileira dos conselheiros */
     if(s===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=''}else if(by.get(s.sup)===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=raiz.id}})}
-function normalizar(e){if(!Array.isArray(e.jov))e.jov=[];if(!Array.isArray(e.hier))e.hier=[];e.hier.forEach(n=>{if(!Array.isArray(n.membros))n.membros=[]});if(!Array.isArray(e.pess))e.pess=hierParaPessoas(e.hier);hpAutoMoldura(e.pess);if(!Array.isArray(e.aulas))e.aulas=[];e.aulas.forEach(g=>{if(!Array.isArray(g.itens))g.itens=[]});if(!Array.isArray(e.semana))e.semana=[];if(!Array.isArray(e.acoes))e.acoes=[];if(e.ativFormato!=='semanal')e.ativFormato='datas';if(!Array.isArray(e.orgs)){e.orgs=[];if(Array.isArray(e.atividades)&&e.atividades.length||e.modelo==='atividades'){const o=novaOrg(e.organizacao||'');o.atividades=e.atividades||[];e.orgs.push(o)}}delete e.atividades;e.rod=migrarRod(e.rod,(e.itens||[]).length);if(e.areas&&!Array.isArray(e.areas.dias)){const a=e.areas.diaIni??2,b=e.areas.diaFim??6;e.areas.dias=[];for(let d=a;d<=(b<a?b+7:b);d++)e.areas.dias.push(d%7)}if(!e.modelo)e.modelo=(e.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao';if(e.rod&&e.rod.fim==='voltas'){e.rod.fim='qtd';e.rod.qtd=String((parseInt(e.rod.voltas)||1)*Math.max(1,(e.itens||[]).filter(i=>(i.nome||'').trim()||(i.membros||[]).length).length))}if(e.exemplo&&e.titulo==='Revezamento da Limpeza da Capela'||e.titulo==='Rodízio da Limpeza da Capela'&&e.exemplo)e.titulo='Revezamento da Limpeza da Capela';e.tipo='rotation';(e.itens||[]).forEach(i=>{if(i.tipo!=='grupo')i.tipo='pessoa';if(!Array.isArray(i.membros))i.membros=[];if(i.obs==null)i.obs=''});e.rod=Object.assign(rodPadrao(),e.rod||{});e.areas=Object.assign(areasPadrao(),e.areas||{});if(e.areas.orient==null)e.areas.orient=areasPadrao().orient;if(['cartoes','quem','calendario'].includes(e.areas.estilo))e.areas.estilo='classico';if(!Array.isArray(e.areas.lista))e.areas.lista=areasPadrao().lista;e.areas.ativo=true;(e.itens||[]).forEach(i=>{if(e.modelo==='limpeza')i.tipo='grupo';else if(i.tipo==='grupo'){i.tipo='pessoa';if(!i.nome&&(i.membros||[]).length){i.nome=i.membros.join(', ');i.nomeAuto=true}}});if(e.areas.paginas!=='trimestre')e.areas.paginas='todas';if(!Array.isArray(e.rod.pular))e.rod.pular=[];return e}
+function normalizar(e){if(!('nmSel' in e))e.nmSel=null;if(!Array.isArray(e.jov))e.jov=[];if(!Array.isArray(e.hier))e.hier=[];e.hier.forEach(n=>{if(!Array.isArray(n.membros))n.membros=[]});if(!Array.isArray(e.pess))e.pess=hierParaPessoas(e.hier);hpAutoMoldura(e.pess);if(!Array.isArray(e.aulas))e.aulas=[];e.aulas.forEach(g=>{if(!Array.isArray(g.itens))g.itens=[]});if(!Array.isArray(e.semana))e.semana=[];if(!Array.isArray(e.acoes))e.acoes=[];if(e.ativFormato!=='semanal')e.ativFormato='datas';if(!Array.isArray(e.orgs)){e.orgs=[];if(Array.isArray(e.atividades)&&e.atividades.length||e.modelo==='atividades'){const o=novaOrg(e.organizacao||'');o.atividades=e.atividades||[];e.orgs.push(o)}}delete e.atividades;e.rod=migrarRod(e.rod,(e.itens||[]).length);if(e.areas&&!Array.isArray(e.areas.dias)){const a=e.areas.diaIni??2,b=e.areas.diaFim??6;e.areas.dias=[];for(let d=a;d<=(b<a?b+7:b);d++)e.areas.dias.push(d%7)}if(!e.modelo)e.modelo=(e.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao';if(e.rod&&e.rod.fim==='voltas'){e.rod.fim='qtd';e.rod.qtd=String((parseInt(e.rod.voltas)||1)*Math.max(1,(e.itens||[]).filter(i=>(i.nome||'').trim()||(i.membros||[]).length).length))}if(e.exemplo&&e.titulo==='Revezamento da Limpeza da Capela'||e.titulo==='Rodízio da Limpeza da Capela'&&e.exemplo)e.titulo='Revezamento da Limpeza da Capela';e.tipo='rotation';(e.itens||[]).forEach(i=>{if(i.tipo!=='grupo')i.tipo='pessoa';if(!Array.isArray(i.membros))i.membros=[];if(i.obs==null)i.obs=''});e.rod=Object.assign(rodPadrao(),e.rod||{});e.areas=Object.assign(areasPadrao(),e.areas||{});if(e.areas.orient==null)e.areas.orient=areasPadrao().orient;if(['cartoes','quem','calendario'].includes(e.areas.estilo))e.areas.estilo='classico';if(!Array.isArray(e.areas.lista))e.areas.lista=areasPadrao().lista;e.areas.ativo=true;(e.itens||[]).forEach(i=>{if(e.modelo==='limpeza')i.tipo='grupo';else if(i.tipo==='grupo'){i.tipo='pessoa';if(!i.nome&&(i.membros||[]).length){i.nome=i.membros.join(', ');i.nomeAuto=true}}});if(e.areas.paginas!=='trimestre')e.areas.paginas='todas';if(!Array.isArray(e.rod.pular))e.rod.pular=[];return e}
 normalizar(estado);
 
 /* ---------- revezamento: gera as datas e distribui os participantes em ordem ---------- */
@@ -1059,9 +1084,9 @@ function aplicarModelo(){
   $('dicaParticipantes').textContent=lim?'Cada linha é um grupo de responsáveis. Os grupos se revezam a cada semana, na ordem da lista, e cada integrante recebe uma área na Etapa III.'
     :estado.modelo==='atividades'?'Cada linha é uma atividade com o seu responsável, horário e etiqueta. As linhas se revezam nas datas, na ordem da lista.'
     :'Cada linha é um responsável (pessoa ou família). O primeiro da lista começa na data inicial; depois segue a ordem e recomeça do início.';
-  const atv=ehAtiv(),w5=eh5w(),au=ehAula(),hi=ehHier(),jv=ehJov(),fora=atv||w5||au||hi||jv;$('jvBox').hidden=!jv;
+  const atv=ehAtiv(),w5=eh5w(),au=ehAula(),hi=ehHier(),jv=ehJov(),mn=ehMin(),nm=ehNm(),fora=atv||w5||au||hi||jv||mn||nm;$('jvBox').hidden=!jv;$('mnBox').hidden=!mn;$('nmBox').hidden=!nm;
   $('rodizioCfg').hidden=fora;$('dicaParticipantes').hidden=fora;$('itensWrap').hidden=fora;$('addPart').hidden=fora;$('ativBox').hidden=!atv;$('w5Box').hidden=!w5;$('auBox').hidden=!au;$('hiBox').hidden=!hi;
-  $('etapa2Titulo').textContent=jv?'Atividades':atv?'Atividades':w5?'Ações (5W2H)':au?'Aulas':hi?'Hierarquia':'Revezamento';
+  $('etapa2Titulo').textContent=nm?'Não ministrados':mn?'Ministração':jv?'Atividades':atv?'Atividades':w5?'Ações (5W2H)':au?'Aulas':hi?'Hierarquia':'Revezamento';
   $('lblOrg').textContent=w5?'Organização ou responsável pelo plano (opcional)':'Organização responsável (opcional)';
   $('subtitulo').placeholder=w5?'Objetivo do plano. Ex.: Reativar as famílias da ala até dezembro':'';
   if(atv){const sem=ehSem();$('ativFmt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmt===(sem?'semanal':'datas'))));
@@ -1075,10 +1100,11 @@ function trocarModelo(m){
     if(m!=='limpeza'&&i.tipo==='grupo'){i.tipo='pessoa';i.nomeAuto=!i.nome&&i.membros.length>0;if(i.nomeAuto)i.nome=i.membros.join(', ')}
     else if(m==='limpeza'&&i.tipo==='pessoa'){i.tipo='grupo';if(i.nomeAuto&&i.nome===i.membros.join(', '))i.nome='';delete i.nomeAuto}
   });
-  const titulos={jmocas:'Atividades das Moças',jrapazes:'Atividades dos Rapazes',integracao:'Noites de Integração',limpeza:'Revezamento da Limpeza da Capela',atividades:'Cronograma de Atividades',w5h2:'Planejamento 5W2H',aulas:'Cronograma de Aulas',hierarquia:'Hierarquia das Organizações'},tarefas={integracao:'Noite de integração',limpeza:'Limpeza da capela',atividades:'',w5h2:'',aulas:'',hierarquia:''};
+  const titulos={naoministrados:'Não ministrados',ministracao:'Ministração da Ala',jmocas:'Atividades das Moças',jrapazes:'Atividades dos Rapazes',integracao:'Noites de Integração',limpeza:'Revezamento da Limpeza da Capela',atividades:'Cronograma de Atividades',w5h2:'Planejamento 5W2H',aulas:'Cronograma de Aulas',hierarquia:'Hierarquia das Organizações'},tarefas={integracao:'Noite de integração',limpeza:'Limpeza da capela',atividades:'',w5h2:'',aulas:'',hierarquia:''};
   if(estado.exemplo||!estado.titulo||Object.values(titulos).includes(estado.titulo))estado.titulo=titulos[m];if(estado.exemplo)estado.subtitulo=m==='limpeza'?'Leve luvas e materiais; a limpeza pode ser feita de terça a sábado':'';
   if(!estado.rod.tarefa||Object.values(tarefas).includes(estado.rod.tarefa))estado.rod.tarefa=tarefas[m];
   const eraSalvo=!!estado.id;if(eraSalvo)estado.id=null;
+  if(m==='ministracao'||m==='naoministrados')estado.orient='port';
   estado.modelo=m;renderForm();alterou();renderSalvos();
   if(m==='integracao'&&!estado.itens.some(i=>(i.nome||'').trim()))autoIntegracao();
   if(eraSalvo)setStatus('Este agora é um novo cronograma de '+(TIPOS.find(t=>t[0]===m)||['',''])[1]+'. O cronograma salvo anteriormente continua na lista.');
@@ -1096,7 +1122,7 @@ function renderForm(){
   $('orient').value=estado.orient||'land';$('papel').value=estado.papel==='a3'?'a3':'a4';estado.cabCompleto=true;$('cabCompleto').checked=true;
   const r=estado.rod;
   $('rodTarefa').value=r.tarefa||'';$('rodInicio').value=r.inicio||'';$('rodAte').value=r.ate||'';$('rodQtd').value=r.qtd||'';
-  ajustarCamposRod();renderPular();renderItens();renderAreas();renderAtiv();renderW5();renderJov();renderAulas();renderHier();
+  ajustarCamposRod();renderPular();renderItens();renderAreas();renderAtiv();renderW5();renderJov();renderMin();renderNm();renderAulas();renderHier();
 }
 function ajustarCamposRod(){
   const r=estado.rod,lim=estado.modelo==='limpeza';
@@ -1244,7 +1270,7 @@ function rotuloIntervalo(rg){
 }
 function montarFolha(r,pag,tot,rotTri,kTri){
   const LM=window._limp||null;const land=LM?LM.land:estado.orient!=='port';const a3=estado.papel==='a3';const L1=a3?1587:1123,L2=a3?1123:794;const W=land?L1:L2,H=land?L2:L1;
-  const tab=modoTabela();const SEM=ehSem(),W5=eh5w(),AUL=ehAula(),HI=ehHier(),JV=ehJov();const enfUsados=ehAtiv()?ENFOQUES.filter(e=>r.some(x=>enfsDe(x.enfoque).some(q=>q[0]===e[0]))):[];const rg=SEM?null:ehAtiv()&&kTri?[Date.UTC(kTri.y,kTri.q*3,1),Date.UTC(kTri.y,kTri.q*3+3,0)]:tab&&r.length?[semanaDe(r[0].s)[0],semanaDe(r[r.length-1].s)[1]]:intervalo(r);
+  const tab=modoTabela();const SEM=ehSem(),W5=eh5w(),AUL=ehAula(),HI=ehHier(),JV=ehJov(),MN=ehMin()||ehNm();const enfUsados=ehAtiv()?ENFOQUES.filter(e=>r.some(x=>enfsDe(x.enfoque).some(q=>q[0]===e[0]))):[];const rg=SEM?null:ehAtiv()&&kTri?[Date.UTC(kTri.y,kTri.q*3,1),Date.UTC(kTri.y,kTri.q*3+3,0)]:tab&&r.length?[semanaDe(r[0].s)[0],semanaDe(r[r.length-1].s)[1]]:intervalo(r);
   const ala=$('nomeAla').value.trim(),est=$('nomeEstaca').value.trim();
   const semBisp=t=>String(t||'').replace(/\bbispado\b/gi,'').replace(/^[\s·,;\-–]+|[\s·,;\-–]+$/g,'').replace(/\s{2,}/g,' ');
   const org=[(ehAtiv()&&!SEM)||estado.modelo==='limpeza'?'':semBisp(estado.organizacao),semBisp(ala),semBisp(est)].map(s=>(s||'').trim()).filter(Boolean).join(' · ');
@@ -1262,16 +1288,17 @@ function montarFolha(r,pag,tot,rotTri,kTri){
         ${estado.cabCompleto&&org?`<p class="p-org">${esc(org)}</p>`:''}</div></div>
       ${!estado.cabCompleto?'':SEM?`<div class="p-range"><div class="k">Programação</div><div class="v">Semanal</div></div>`:rg?`<div class="p-range"><div class="k">${rotTri?esc(rotTri):'Período'}</div><div class="v">${rotuloIntervalo(rg)}</div></div>`:''}
     </div>
-    ${(W5||AUL||HI||JV)?'':ehAtiv()?(enfUsados.length?`<div class="p-meta"><span class="k" style="margin-right:0">Enfoque</span><span class="p-leg">${enfUsados.map(([k,r,c])=>`<span><span class="d-dot" style="background:${c};width:9px;height:9px"></span>${r}</span>`).join('')}</span></div>`:''):(estado.rod.tarefa||rg)?`<div class="p-meta">${estado.rod.tarefa?`<span><span class="k">Tarefa</span><b>${esc(estado.rod.tarefa)}</b></span>`:''}${rg&&!tab?`<span><span class="k">Repetição</span><b>${esc(descreverRep(estado.rod))}</b></span>`:''}${tab?`<span><span class="k">Limpeza</span><b>${listaDias(diasLimpeza(),true)}</b></span>`:''}</div>`:''}
+    ${(W5||AUL||HI||JV||MN)?'':ehAtiv()?(enfUsados.length?`<div class="p-meta"><span class="k" style="margin-right:0">Enfoque</span><span class="p-leg">${enfUsados.map(([k,r,c])=>`<span><span class="d-dot" style="background:${c};width:9px;height:9px"></span>${r}</span>`).join('')}</span></div>`:''):(estado.rod.tarefa||rg)?`<div class="p-meta">${estado.rod.tarefa?`<span><span class="k">Tarefa</span><b>${esc(estado.rod.tarefa)}</b></span>`:''}${rg&&!tab?`<span><span class="k">Repetição</span><b>${esc(descreverRep(estado.rod))}</b></span>`:''}${tab?`<span><span class="k">Limpeza</span><b>${listaDias(diasLimpeza(),true)}</b></span>`:''}</div>`:''}
     ${tab&&oriL.length?`<div class="p-ori"><span class="k">Orientações</span>${oriL.map((o,i)=>`<span><b>${i+1}</b>${esc(o)}</span>`).join('')}</div>`:''}
     <div class="p-body"></div>
     <div class="p-foot"><span>PLANLY ${VERSAO} · Desenvolvido por Commarela</span><span>${tot>1?`Página ${pag} de ${tot} · `:''}${JV?`${(window._jv&&window._jv.tot)||qtd} ${((window._jv&&window._jv.tot)||qtd)===1?'atividade':'atividades'}`:HI?`${qtd} ${qtd===1?'pessoa':'pessoas'}`:W5?`${qtd} ${qtd===1?'ação':'ações'}`:AUL?`${qtd} ${qtd===1?'aula':'aulas'} · ${r.length} ${r.length===1?'data':'datas'}`:ehAtiv()?`${qtd} ${qtd===1?'atividade':'atividades'}${SEM?' por semana':''}`:`${qtd} ${qtd===1?(tab?'semana':'data'):(tab?'semanas':'datas')} · ${pessoas} ${pessoas===1?(tab?'grupo':'participante'):(tab?'grupos':'participantes')}`} · emitido em ${dd(hoje.getDate())}/${dd(hoje.getMonth()+1)}/${hoje.getFullYear()}</span></div>
   </div>`;
   const body=el.querySelector('.p-body');
   const innerW=tab?W-42-36:W-80-64;
-  const topoH=86+(estado.cabCompleto?(a3?44:38)+(estado.subtitulo?22:0)+(org?16:0):0)+(((W5||AUL||HI||JV)?false:ehAtiv()?enfUsados.length>0:(estado.rod.tarefa||rg))?26:0)+(oriL.length?26:0);
+  const topoH=86+(estado.cabCompleto?(a3?44:38)+(estado.subtitulo?22:0)+(org?16:0):0)+(((W5||AUL||HI||JV||MN)?false:ehAtiv()?enfUsados.length>0:(estado.rod.tarefa||rg))?26:0)+(oriL.length?26:0);
   const bodyH=tab?H-42-24-topoH-10-20:H-80-40-topoH-16-24;
   if(!r.length&&(SEM||W5||AUL||HI||JV))body.innerHTML=`<div class="p-empty">${HI?'Adicione os quadros da hierarquia na Etapa II.':SEM?'Adicione as atividades da semana na Etapa II.':AUL?'Adicione as datas e as aulas na Etapa II.':'Adicione as ações do plano na Etapa II.'}</div>`;
+  else if(MN){body.innerHTML=''}
   else if(JV)montarJov(body,r,bodyH,innerW,land);
   else if(AUL)montarAulas(body,r,bodyH,innerW,land);
   else if(HI)montarHier(body,r,bodyH,innerW,land);
@@ -1296,7 +1323,127 @@ function caber(el,body){
   if(tot>alt+1){const k=alt/tot;const w=document.createElement('div');w.style.cssText=`transform:scale(${k});transform-origin:0 0;width:${100/k}%`;while(body.firstChild)w.appendChild(body.firstChild);body.appendChild(w)}
   host.removeChild(el);if(pai)pai.appendChild(el);
 }
+
+/* ---------- Ministração da Ala: lê os PDFs do sistema da Igreja e monta o relatório ---------- */
+const MN_ORG={elderes:{nome:'Quórum de Élderes',cor:'#2C3A46',sx:'Homens'},socorro:{nome:'Sociedade de Socorro',cor:'#8E3A5B',sx:'Mulheres'}};
+let _mnAlvo='';
+async function garantirPdfJs(){
+  if(window.pdfjsLib)return;
+  const ok=await carregarComAlternativas(['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js']);
+  if(!ok||!window.pdfjsLib)throw new Error('não foi possível carregar o leitor de PDF (verifique a internet)');
+  const ws=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'];
+  for(const u of ws){try{const t=await (await fetch(u)).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));return}catch(e){}}
+  pdfjsLib.GlobalWorkerOptions.workerSrc=ws[0];
+}
+const MESES_EN={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+function dataEmitido(t){const m=String(t||'').match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);return m&&MESES_EN[m[2]]?`${('0'+m[1]).slice(-2)}/${MESES_EN[m[2]]}/${m[3]}`:(t||'')}
+function renderMin(){
+  const html=Object.keys(MN_ORG).map(k=>{const o=MN_ORG[k],m=MIN[k];
+    return `<div class="mn-slot"><div class="mn-slot-t">${o.nome}</div>`+(m
+      ?`<div class="mn-ok">✔ ${esc(m.arquivo)}: ${m.distritos.length} ${m.distritos.length===1?'distrito':'distritos'} · ${m.duplas} duplas · ${m.familias} famílias${m.emitido?` · dados de ${dataEmitido(m.emitido)}`:''}</div><div class="mn-acoes"><button type="button" class="btn btn-outline" data-mn="envia" data-k="${k}">Trocar PDF</button><button type="button" class="btn btn-outline" data-mn="rem" data-k="${k}">Remover</button></div>`
+      :`<div class="hint-small" style="margin-bottom:8px">PDF "Designações de ministração" dos <b>${o.sx}</b>, do sistema da Igreja.</div><button type="button" class="btn btn-primary" data-mn="envia" data-k="${k}">Escolher PDF</button>`)
+      +`<div class="mn-erro" id="mnE_${k}" role="status"></div></div>`}).join('');
+  ['mnLista','nmLista'].forEach(i=>{const b=$(i);if(b)b.innerHTML=html});renderNm();
+}
+['mnLista','nmLista'].forEach(i=>$(i).addEventListener('click',e=>{const b=e.target.closest('[data-mn]');if(!b)return;const k=b.dataset.k;
+  if(b.dataset.mn==='rem'){MIN[k]=null;renderMin();alterou();return}
+  _mnAlvo=k;$('mnArq').value='';$('mnArq').click()}));
+$('mnArq').addEventListener('change',async e=>{
+  const f=e.target.files[0],k=_mnAlvo;if(!f||!k)return;const er=()=>document.querySelector('#'+(ehNm()?'nmLista':'mnLista')+' #mnE_'+k)||{style:{},textContent:''};
+  er().style.color='';er().textContent='Lendo o PDF…';
+  try{
+    await garantirPdfJs();
+    const r=await MinLeitor.ler(pdfjsLib,await f.arrayBuffer());
+    if(!r.distritos.length){er().textContent='Não reconheci este PDF. Use o relatório "Designações de ministração" do sistema da Igreja.';return}
+    r.arquivo=f.name;MIN[k]=r;renderMin();alterou();
+  }catch(x){er().textContent='Não foi possível ler: '+(x&&x.message?x.message:x)}
+});
+function montarFolhasMin(){
+  const host=$('exportHost'),pags=[];
+  const orgs=Object.keys(MN_ORG).filter(k=>MIN[k]);
+  if(!orgs.length){const p=montarFolha([],1,1);p.el.querySelector('.p-body').innerHTML='<div class="p-empty">Envie os PDFs de ministração na Etapa II.</div>';return [p]}
+  const nova=(k,d,cont)=>{
+    const p=montarFolha([],1,1),o=MN_ORG[k],body=p.el.querySelector('.p-body');
+    const tipo=p.el.querySelector('.p-tipo');if(tipo)tipo.textContent='Ministração · '+o.nome;
+    const em=dataEmitido(MIN[k].emitido);
+    if(em){const top=p.el.querySelector('.p-top');if(top&&!top.querySelector('.p-range')){const r=document.createElement('div');r.className='p-range';r.innerHTML=`<div class="k">Dados do sistema da Igreja</div><div class="v">${esc(em)}</div>`;top.appendChild(r)}}
+    const pres=d.pres?`Membro da presidência: <b>${esc(d.pres)}</b>${d.tel?' · '+esc(d.tel):''}`:'';
+    const nF=d.duplas.reduce((t,x)=>t+x.fam.length,0);
+    const band=document.createElement('div');band.className='mn-band';band.style.background=o.cor;
+    band.innerHTML=`<b>${esc(o.nome)} · Distrito ${d.n}${cont?' (continuação)':''}</b><small>${pres}<br>${d.duplas.length} ${d.duplas.length===1?'dupla':'duplas'} · ${nF} ${nF===1?'família':'famílias'}</small>`;
+    body.appendChild(band);host.appendChild(p.el);pags.push({p,k});return p;
+  };
+  const card=(x,i,cor)=>{
+    const c=document.createElement('div');c.className='mn-d';c.style.setProperty('--cor',cor);
+    c.innerHTML=`<div class="mn-m"><div class="t">Dupla ${i}</div>${x.min.map(u=>`<div class="p">${esc(u.nome)}${u.tel?`<small>${esc(u.tel)}</small>`:''}</div>`).join('')||'<div class="mn-vazio">Sem ministrantes</div>'}</div><div class="mn-f">${x.fam.length?x.fam.map(f=>{const mem=f.mem.map(m=>m.nome).filter(n=>n&&n!==f.nome);return `<div class="mn-fam"><b>${esc(f.pessoa?f.nome:(f.nome?'Família '+f.nome:'Família'))}</b>${mem.length?`<span>${esc(mem.join(', '))}</span>`:''}</div>`}).join(''):'<div class="mn-vazio">Nenhuma família designada</div>'}</div>`;
+    return c;
+  };
+  try{
+    orgs.forEach(k=>MIN[k].distritos.forEach(d=>{
+      let p=nova(k,d,false);const cor=MN_ORG[k].cor;
+      d.duplas.forEach((x,i)=>{
+        const c=card(x,i+1,cor),b=()=>p.el.querySelector('.p-body');
+        b().appendChild(c);
+        if(b().scrollHeight>b().clientHeight+1&&b().children.length>2){c.remove();p=nova(k,d,true);p.el.querySelector('.p-body').appendChild(c)}
+      });
+    }));
+  }finally{pags.forEach(x=>{if(x.p.el.parentNode===host)host.removeChild(x.p.el)})}
+  pags.forEach((x,i)=>{const sp=x.p.el.querySelector('.p-foot span:last-child');if(sp)sp.textContent=`Página ${i+1} de ${pags.length}`});
+  return pags.map(x=>x.p);
+}
+
+/* ---------- Não ministrados: cruza os PDFs de ministração com o Lembre de Mim ---------- */
+const lerLS=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const lembrePessoas=()=>{const a=lerLS('lembrados_ausentes_cadastro',[]);return Array.isArray(a)?a:[]};
+const etqPessoa=p=>Array.isArray(p.etiquetas)?p.etiquetas:(p.organizacao?[p.organizacao]:[]);
+function lembreGrupos(){
+  const ps=lembrePessoas(),g=[{chave:'MN',rotulo:'Membros novos (MN)'}];
+  (lerLS('lembrados_grupos_personalizados',[])||[]).forEach(x=>{if(x&&x.chave&&x.rotulo&&!g.some(y=>y.chave===x.chave))g.push({chave:x.chave,rotulo:x.rotulo})});
+  g.forEach(x=>{x.n=ps.filter(p=>etqPessoa(p).includes(x.chave)).length});return g;
+}
+const nomeLembre=p=>((p.nome||'')+' '+(p.sobrenome||'')).replace(/\s+/g,' ').trim();
+const tokNome=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w&&!['de','da','do','dos','das','e'].includes(w));
+function nmGruposSel(){const g=lembreGrupos();if(Array.isArray(estado.nmSel))return g.filter(x=>estado.nmSel.includes(x.chave));return g.filter(x=>x.chave==='MN'||/vi[uú]v|solo|solteir/i.test(x.rotulo))}
+function renderNm(){
+  const el=$('nmGrupos');if(!el)return;const g=lembreGrupos(),sel=nmGruposSel().map(x=>x.chave),tem=lembrePessoas().length;
+  if(!tem){el.innerHTML='<p class="hint-small">Não encontrei a lista do Lembre de Mim neste aparelho. Abra o Lembre de Mim uma vez, volte aqui e os grupos aparecem.</p>';return}
+  el.innerHTML=g.map(x=>`<label class="nm-g"><input type="checkbox" data-nm="${esc(x.chave)}"${sel.includes(x.chave)?' checked':''}><span>${esc(x.rotulo)}</span><small>${x.n} ${x.n===1?'pessoa':'pessoas'}</small></label>`).join('')+(g.length<2?'<p class="hint-small">Para incluir viúvas, mães solo e pais solo, crie esses grupos no Lembre de Mim (Gerenciar grupos) e marque as pessoas. Eles aparecem aqui.</p>':'');
+}
+$('nmGrupos').addEventListener('change',e=>{const c=e.target.closest('[data-nm]');if(!c)return;const sel=new Set(nmGruposSel().map(x=>x.chave));c.checked?sel.add(c.dataset.nm):sel.delete(c.dataset.nm);estado.nmSel=[...sel];alterou()});
+function montarFolhasNm(){
+  const host=$('exportHost'),pags=[];
+  const nova=(titulo,cont,info)=>{
+    const p=montarFolha([],1,1),body=p.el.querySelector('.p-body'),tipo=p.el.querySelector('.p-tipo');if(tipo)tipo.textContent='Ministração · Não ministrados';
+    const ems=[...new Set(Object.keys(MN_ORG).filter(k=>MIN[k]&&MIN[k].emitido).map(k=>dataEmitido(MIN[k].emitido)))];
+    if(ems.length){const top=p.el.querySelector('.p-top');if(top&&!top.querySelector('.p-range')){const r=document.createElement('div');r.className='p-range';r.innerHTML=`<div class="k">Dados do sistema da Igreja</div><div class="v">${esc(ems.join(' · '))}</div>`;top.appendChild(r)}}
+    if(titulo){const b=document.createElement('div');b.className='mn-band';b.style.background='#7A5C1E';b.innerHTML=`<b>${esc(titulo)}${cont?' (continuação)':''}</b><small>${esc(info||'')}</small>`;body.appendChild(b);
+      const h=document.createElement('div');h.className='nm-row h';h.innerHTML='<div>Nome</div><div>Telefone</div><div>Batismo</div>';body.appendChild(h)}
+    host.appendChild(p.el);const x={el:p.el,W:p.W,H:p.H};pags.push(x);return x;
+  };
+  if(!MIN.elderes&&!MIN.socorro){const p=montarFolha([],1,1);p.el.querySelector('.p-body').innerHTML='<div class="p-empty">Envie os PDFs de ministração na Etapa II.</div>';return [p]}
+  /* quem aparece como membro de alguma família designada */
+  const fam=[];Object.keys(MN_ORG).forEach(k=>MIN[k]&&MIN[k].distritos.forEach(d=>d.duplas.forEach(x=>x.fam.forEach(f=>{(f.mem.length?f.mem.map(m=>m.nome):[f.nome]).forEach(n=>{const t=tokNome(n);if(t.length)fam.push(t)})}))));
+  const ministrado=p=>{const t=tokNome(nomeLembre(p));if(!t.length)return false;return fam.some(m=>{const [a,b]=t.length<=m.length?[t,m]:[m,t];return a.length>=2&&a.every(w=>b.includes(w))})};
+  const ps=lembrePessoas(),grupos=nmGruposSel();
+  try{
+    let pg=null;const body=()=>pg.el.querySelector('.p-body');
+    const colocar=(nos,titulo,info)=>{const b=body();nos.forEach(n=>b.appendChild(n));if(b.scrollHeight>b.clientHeight+1&&b.children.length>nos.length+2){nos.forEach(n=>n.remove());pg=nova(titulo,true,info);nos.forEach(n=>body().appendChild(n))}};
+    grupos.forEach(g=>{
+      const todos=ps.filter(p=>etqPessoa(p).includes(g.chave)),sem=todos.filter(p=>!ministrado(p)).sort((a,b)=>nomeLembre(a).localeCompare(nomeLembre(b),'pt-BR'));
+      if(!todos.length)return;
+      const info=`${sem.length} de ${todos.length} sem dupla`;
+      pg=nova(g.rotulo,false,info);
+      if(!sem.length){const e=document.createElement('div');e.className='mn-vazio';e.textContent='Todos deste grupo constam como designados.';body().appendChild(e);return}
+      sem.forEach(p=>{const r=document.createElement('div');r.className='nm-row';const bt=p.batismo?String(p.batismo).split('-').reverse().join('/'):'';r.innerHTML=`<div><b>${esc(nomeLembre(p))}</b></div><div>${esc(p.telefone||'')}</div><div>${esc(bt)}</div>`;colocar([r],g.rotulo,info)});
+    });
+    if(!pags.length)pg=nova('',false,'');
+  }finally{pags.forEach(x=>{if(x.el.parentNode===host)host.removeChild(x.el)})}
+  pags.forEach((x,i)=>{const sp=x.el.querySelector('.p-foot span:last-child');if(sp)sp.textContent=`Página ${i+1} de ${pags.length}`});
+  return pags;
+}
 function montarFolhas(){
+  if(ehMin())return montarFolhasMin();
+  if(ehNm())return montarFolhasNm();
   if(ehSem())return [montarFolha(estado.semana.slice().sort(ordSem),1,1)];
   if(ehHier()){const r=estado.pess.filter(p=>p.nome||p.cargo);return [montarFolha(r,1,1)]}
   if(ehAula()){
@@ -2336,7 +2483,7 @@ function linhasVisiveis(){
   if(ehAtiv()){const sel=new Set(triSelAtiv());return linhas().filter(x=>sel.has(chaveTri(x)))}
   const ocult=new Set(estado.triOcultos||[]);return linhas().filter(x=>!ocult.has(chaveTri(x)))}
 function renderTrimestres(){
-  if(ehSem()||eh5w()||ehAula()||ehHier()||ehJov()){$('triBox').hidden=true;return}
+  if(ehSem()||eh5w()||ehAula()||ehHier()||ehJov()||ehMin()||ehNm()){$('triBox').hidden=true;return}
   if(ehAtiv()){
     const ops=triOpcoesAtiv(),sel=new Set(triSelAtiv()),L=linhas();
     $('triBox').hidden=false;$('triDica').textContent='Escolha os trimestres que vão sair no PDF. Cada trimestre ocupa uma página, com os seus três meses; um trimestre sem atividades sai com os meses vazios.';
@@ -2441,6 +2588,8 @@ $('btnPdf').onclick=async()=>{
     if(ehSem()){if(!estado.semana.length){setStatus('Adicione as atividades da semana na Etapa II antes de gerar o PDF.');return}}
     else if(ehHier()){if(!estado.pess.some(p=>p.nome||p.cargo)){setStatus('Adicione ao menos uma pessoa na Etapa II antes de gerar o PDF.');return}}
     else if(ehAula()){if(!estado.aulas.some(g=>parse(g.data)&&g.itens.some(a=>a.titulo||a.classe||a.prof))){setStatus('Informe ao menos uma data com uma aula na Etapa II antes de gerar o PDF.');return}}
+    else if(ehNm()){if(!MIN.elderes&&!MIN.socorro){setStatus('Envie ao menos um PDF de ministração na Etapa II antes de gerar o PDF.');return}if(!nmGruposSel().length){setStatus('Marque ao menos um grupo na Etapa II antes de gerar o PDF.');return}}
+    else if(ehMin()){if(!MIN.elderes&&!MIN.socorro){setStatus('Envie ao menos um PDF de ministração na Etapa II antes de gerar o PDF.');return}}
     else if(ehJov()){if(!estado.jov.some(x=>(x.nome||'').trim())){setStatus('Preencha ao menos o nome de uma atividade na Etapa II antes de gerar o PDF.');return}}
     else if(eh5w()){if(!estado.acoes.some(x=>x.oque.trim())){setStatus('Preencha ao menos uma ação (O quê?) na Etapa II antes de gerar o PDF.');return}}
     else if(ehAtiv()&&!triSelAtiv().length){setStatus('Marque ao menos um trimestre em "Trimestres exibidos no PDF".');return}
@@ -2470,7 +2619,7 @@ $('btnPdf').onclick=async()=>{
 
 /* ---------- cronogramas salvos ---------- */
 function historico(){return loadJSON(LS.historico,[])}
-const TIPOS=[['jmocas','Atividades das Moças'],['jrapazes','Atividades dos Rapazes'],['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
+const TIPOS=[['naoministrados','Não ministrados'],['ministracao','Ministração da Ala'],['jmocas','Atividades das Moças'],['jrapazes','Atividades dos Rapazes'],['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
 function modeloDe(c){return c.modelo||((c.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao')}
 function renderSalvos(){
   const h=historico().slice().sort((a,b)=>(b.salvoEm||0)-(a.salvoEm||0));
@@ -2490,6 +2639,7 @@ $('salvosLista').addEventListener('click',async e=>{
     saveJSON(LS.historico,h.filter(x=>x.id!==id));if(estado.id===id){estado.id=null;salvarRascunho()}renderSalvos();setStatus('Cronograma excluído.')}
 });
 $('btnSalvar').onclick=()=>{
+  if(ehMin()||ehNm()){setStatus('Por segurança, a lista de membros não é guardada. Gere o PDF e, quando precisar atualizar, envie os PDFs de novo.');return}
   if(!(estado.titulo||'').trim()){setStatus('Dê um título ao cronograma (Etapa I) antes de salvar.');$('titulo').focus();return}
   if(!estado.id)estado.id=uid();
   estado.salvoEm=Date.now();estado.exemplo=false;
