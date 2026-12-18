@@ -307,6 +307,7 @@
   body:not(.v-ati) .va{display:none!important}
   body:not(.v-pre) .vp{display:none!important}
   body:not(.v-con) .vc{display:none!important}
+  body:not(.v-jov) .vj{display:none!important}
   body:not(.v-menu) #menuAta{display:none}
   body.v-menu #barraVista, body.v-menu #previaFixa{display:none!important}
   body.v-menu{padding-right:0!important}
@@ -372,6 +373,7 @@
     <button type="button" class="cartao-menu" data-vista="bat"><b>Ata da Reunião Batismal</b><span>Programa do serviço batismal, quem batiza e testemunhas</span></button>
     <button type="button" class="cartao-menu" data-vista="ati"><b>Ata da Atividade</b><span>Registro de uma atividade da ala ou de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e tarefas da presidência de uma organização</span></button>
+    <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
     <button type="button" class="cartao-menu" data-vista="con"><b>Convite p/ Reunião</b><span>Convite em PDF com data, horário, local e os tópicos da reunião</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
@@ -2344,7 +2346,7 @@ async function hashPin(pin){
   try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
   catch(e){ let h = 7; for(let i=0;i<txt.length;i++){ h = (h*33 + txt.charCodeAt(i)) | 0; } return 'f' + h; }
 }
-function pinDesbloqueado(){ try{ return sessionStorage.getItem('ata_sud_pin_ok') === '1'; }catch(e){ return false; } }
+function pinDesbloqueado(){ if(new URLSearchParams(location.search).get('grupo')==='jovens') return true; try{ return sessionStorage.getItem('ata_sud_pin_ok') === '1'; }catch(e){ return false; } }
 function mostrarTelaPin(){ const o = document.getElementById('pinOverlay'); o.style.display = 'flex'; document.getElementById('pinEntrada').value = ''; document.getElementById('pinErro').textContent = ''; setTimeout(() => document.getElementById('pinEntrada').focus(), 50); }
 async function tentarPin(){
   const h = await hashPin(document.getElementById('pinEntrada').value);
@@ -2479,7 +2481,7 @@ async function garantirPdfJs(){
   const box = document.createElement('section'); box.id = 'previaFixa'; box.setAttribute('aria-label','Pré-visualização do PDF');
   box.innerHTML = '<div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="btn btn-gold" id="pfAtualizar">Atualizar</button><button type="button" class="btn btn-outline" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em <b>Atualizar</b> para ver aqui como o relatório vai ficar em PDF.</div></div>';
   document.body.appendChild(box);
-  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','pre','con'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else document.getElementById('btnPrevia').click(); });
+  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','pre','con','jov'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else document.getElementById('btnPrevia').click(); });
 })();
 async function mostrarPreviaPdf(blob, nomeArq){
   const corpo = document.getElementById('pfCorpo');
@@ -2542,6 +2544,17 @@ const MODELOS_ATA = {
     { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
+  jov: { pref:'jov_ata_', titulo:'Ata da Reunião dos Jovens', pdf:'ATA DA REUNIÃO DOS JOVENS', itens:[
+    { k:'c', id:'org', l:'Organização', t:'org' },
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
+    { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
+    { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
+    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual (quem e tema)' },
+    { k:'l', id:'assuntos', l:'Assuntos tratados e decisões', cols:[ { id:'assunto', ph:'Assunto' }, { id:'decisao', ph:'Discussão ou decisão' } ] },
+    { k:'l', id:'ativ', l:'Atividades planejadas (opcional)', cols:[ { id:'data', ph:'Data' }, { id:'atividade', ph:'Atividade' }, { id:'resp', ph:'Responsável' } ] },
+    { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
+    { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
+    { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   con: { pref:'ata_sud_convite_', titulo:'Convite p/ Reunião', pdf:'CONVITE PARA REUNIÃO', itens:[
     { k:'c', id:'nome', l:'Reunião (título)' }, { k:'c', id:'convidados', l:'Para (nome ou grupo, opcional)' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Horário', t:'time' }, { k:'c', id:'local', l:'Local' },
@@ -2574,7 +2587,7 @@ function ataAddLinha(m, it, o){
 }
 function ataRascunho(m){ try{ localStorage.setItem(MODELOS_ATA[m].pref+'rascunho', JSON.stringify(ataLerDados(m))); }catch(e){} }
 function ataMontarForm(m){
-  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',pre:'vp',con:'vc'}[m]); sec.id = 'form_'+m;
+  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',pre:'vp',con:'vc',jov:'vj'}[m]); sec.id = 'form_'+m;
   let h = '<div class="stage-head"><span class="num">&#9638;</span><h2>'+_aEsc(M.titulo)+'</h2></div><div class="stage-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">';
   M.itens.forEach(it => {
     if(it.k==='c'){
@@ -2674,20 +2687,26 @@ async function ataGerar(m, previa){
     }
     const tot = doc.getNumberOfPages(); const hoje = new Date().toLocaleDateString('pt-BR');
     for(let i=1;i<=tot;i++){ doc.setPage(i); doc.setFont('helvetica','italic'); doc.setFontSize(7); doc.setTextColor(150,150,150); doc.text(M.pdf+' · Desenvolvido por Commarela · emitido em '+hoje, 105, 290, { align:'center' }); doc.text('Página '+i+' de '+tot, 192, 290, { align:'right' }); }
-    const nomeArq = M.pdf + ((m==='ati'||m==='con') && d.nome ? ' ' + d.nome : (m==='pre' && d.org ? ' ' + d.org : '')) + ' ' + (d.data || 'sem data') + '.pdf', blob = doc.output('blob');
+    const nomeArq = M.pdf + ((m==='ati'||m==='con') && d.nome ? ' ' + d.nome : ((m==='pre'||m==='jov') && d.org ? ' ' + d.org : '')) + ' ' + (d.data || 'sem data') + '.pdf', blob = doc.output('blob');
     if(previa){ await mostrarPreviaPdf(blob, nomeArq); setStatus('Pré-visualização pronta.'); return; }
     const r = await salvarArquivo(nomeArq, blob); setStatus(r.ok ? 'PDF gerado: '+nomeArq : r.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.');
   }catch(e){ setStatus('Erro ao gerar PDF: ' + (e && e.message ? e.message : e)); }
 }
 function ataVista(v){
-  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con'); document.body.classList.add('v-'+v); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='con' ? 'Convite p/ Reunião' : '';
+  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov'); document.body.classList.add('v-'+v); VISTA_ATA = v;
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='con' ? 'Convite p/ Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
   window.scrollTo(0,0);
 }
-ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con');
+ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov');
 document.querySelectorAll('#menuAta [data-vista]').forEach(b => b.addEventListener('click', () => ataVista(b.getAttribute('data-vista'))));
 _a$('voltarMenu').addEventListener('click', () => ataVista('menu'));
 ataVista('menu');
+/* Dentro de Crianças e Jovens só existe a Ata dos Jovens; no menu normal ela não aparece */
+if(new URLSearchParams(location.search).get('grupo')==='jovens'){
+  document.querySelectorAll('#menuAta [data-vista]').forEach(b => { if(b.getAttribute('data-vista')!=='jov') b.style.display='none'; });
+  const vm = _a$('voltarMenu'); if(vm) vm.style.display='none';
+  ataVista('jov');
+} else { const cj = document.querySelector('#menuAta [data-vista=jov]'); if(cj) cj.style.display='none'; }
 </script>
 </body>
 </html>

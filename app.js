@@ -33,6 +33,7 @@ var FERR = [
  { id:'planejamento', nome:'Planejamento', curto:'Planejamento', desc:'Planos e Cronogramas', icone:'cal', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/planly.html', prefixo:'planly_' },
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
  { id:'reuniao', nome:'Ata da Reunião', curto:'Reunião', desc:'Atas e histórico', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
+ { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
  { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
 ];
 var EXCL = /(pin_hash|pin_ok|bio_id|recolhido|rascunho|sync_cfg|modo_marcacao|ultimo_backup|cabecalho)/;
@@ -40,6 +41,7 @@ var ICONES = {
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 010 6"/><path d="M18 14.8c1.9.7 3 2.4 3 5.2"/>',
  doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>',
@@ -242,7 +244,7 @@ async function instalarApp(){
 function explicarAtalhos(){
   var instalado=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  aviso(ios?'No iPhone o widget de atalhos não está disponível. Use "Instalar no celular" e abra a ferramenta pelo menu do app.':(instalado?'Widget: segure o ícone do app na tela do celular e aparecem atalhos para Planejamento, Lembre de Mim, Ata da Reunião e Comunicação.':'Primeiro toque em "Instalar no celular". Depois, segure o ícone do app e aparecem atalhos para cada ferramenta.'));
+  aviso(ios?'No iPhone o widget de atalhos não está disponível. Use "Instalar no celular" e abra a ferramenta pelo menu do app.':(instalado?'Widget: segure o ícone do app na tela do celular e aparecem atalhos para as ferramentas.':'Primeiro toque em "Instalar no celular". Depois, segure o ícone do app e aparecem atalhos para cada ferramenta.'));
 }
 function abrirPorLink(){
   try{
@@ -296,7 +298,7 @@ function desenhar(){ tirarAbertura();
   else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso.</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='config'){ corpo=paginaConfig(); }
   else { VISAO='inicio'; corpo=paginaInicio(); }
-  var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','config'].indexOf(VISAO)>=0 ) || (a.id==='mais' && f && v.slice(0,3).indexOf(f)<0); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
+  var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','config'].indexOf(VISAO)>=0 ); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
   abas+='</nav>';
   var topo='<header class="topo"><div class="marca">FERRAMENTAS DA ALA<small>'+esc(nomeAlaTxt())+'</small></div></header>';
   raiz.innerHTML='<div class="app'+(f?' ferr-ativa':'')+'">'+side+'<div class="principal">'+topo+corpo+abas+'</div></div>';
@@ -373,8 +375,7 @@ async function ir(id){
   VISAO=id; desenhar();
 }
 function folhaMais(){
-  var v=visiveis().slice(3), h='<div class="folha" id="folha"><div class="miolo" role="dialog" aria-label="Mais">';
-  v.forEach(function(f){ h+='<button class="item" data-ir2="'+f.id+'">'+ico(f.icone,22)+esc(f.nome)+'</button>'; });
+  var h='<div class="folha" id="folha"><div class="miolo" role="dialog" aria-label="Mais">';
   if(U.papel==='bispado' && !DEMO) h+='<button class="item" data-ir2="acessos">'+ico('key',22)+'Acessos</button><button class="item" data-ir2="atividade">'+ico('clock',22)+'Atividade</button>';
   h+='<button class="item" data-ir2="config">'+ico('gear',22)+'Configurações</button>';
   h+='<button class="item" id="sair2">'+ico('out',22)+'Sair</button><button class="item" id="fechar2" style="justify-content:center">Fechar</button></div></div>';

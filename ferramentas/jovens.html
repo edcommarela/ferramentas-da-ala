@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crianças e Jovens</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FAF6EC;--paper2:#F2ECDC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--gold-s:#D8C48C;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+.abas{display:flex;gap:6px;padding:10px 12px 0;background:var(--paper2);border-bottom:2px solid var(--gold-s);overflow-x:auto;flex-shrink:0}
+.abas button{font:inherit;font-weight:600;font-size:14px;padding:10px 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--paper);color:var(--soft);cursor:pointer;white-space:nowrap}
+.abas button[aria-selected=true]{background:#fff;color:var(--navy);border-color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+.painel{flex:1;min-height:0;display:none}.painel.on{display:block}
+iframe{width:100%;height:100%;border:0;background:var(--paper)}
+#p-metas{overflow:auto;padding:18px 16px 40px}
+.col{max-width:760px;margin:0 auto}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:0 0 4px;color:var(--navy)}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin:0 0 6px;color:var(--navy)}
+.bloco{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{font:inherit;font-weight:600;font-size:14px;padding:10px 16px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer}
+.btn.claro{background:#fff;color:var(--navy);border:1px solid var(--gold)}.btn:disabled{opacity:.5}
+.link{display:block;width:100%;font:inherit;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);word-break:break-all}
+.filtros{display:flex;gap:10px;flex-wrap:wrap}.filtros label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px;flex:1 1 160px}
+select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.resp{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+.resp small{color:var(--soft)}
+#prev{margin-top:14px;overflow:hidden}.pv{margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.2);transform-origin:top left}
+#host{position:fixed;left:-10000px;top:0}
+/* ---- página A4 retrato do relatório ---- */
+.pg{width:794px;height:1123px;background:#fff;color:#242019;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;padding:34px 40px 0}
+.pg .topo{display:flex;align-items:center;gap:16px;border-bottom:3px solid #A9812E;padding-bottom:12px;height:104px}
+.pg .topo img{width:70px;height:70px;object-fit:contain}
+.pg .ig{margin:0 0 3px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#A9812E}
+.pg h1{margin:0;font-size:25px;color:#2C3A46;line-height:1.1}
+.pg .or{margin:3px 0 0;font-size:11.5px;color:#5B5548}
+.pg .per{margin-left:auto;text-align:right}.pg .per .k{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#5B5548;font-weight:700}.pg .per .v{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;font-weight:700;color:#2C3A46;}
+.pg .corpo{height:900px;overflow:hidden;padding-top:12px}
+.pg .rod{position:absolute;left:40px;right:40px;bottom:16px;display:flex;justify-content:space-between;font-size:9px;color:#5B5548;border-top:1px solid #DCD2B6;padding-top:6px}
+.faixa{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px;padding:7px 12px;border-radius:6px}
+.cabcol,.lin{display:grid;grid-template-columns:128px 1fr 1fr 1fr;gap:0}
+.cabcol{margin-top:8px}.cabcol div{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-bottom:2px solid var(--c)}
+.letra{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:700;color:var(--c);border-bottom:1px solid var(--c);margin:10px 0 2px;padding-left:2px}
+.lin{border-bottom:1px solid #E7DFC8;font-size:11px;line-height:1.35}.lin>div{padding:6px 8px}.lin>div:first-child{font-weight:700;color:#242019}
+.lin:nth-child(even) {background:#FBF8EF}.vaz{color:#9a937f}
+</style>
+</head>
+<body>
+<div class="abas" role="tablist" aria-label="Crianças e Jovens">
+  <button role="tab" id="t-fichas" aria-selected="true" data-p="fichas">Atividades das Moças e dos Rapazes</button>
+  <button role="tab" id="t-crono" aria-selected="false" data-p="crono">Cronograma de atividades</button>
+  <button role="tab" id="t-ata" aria-selected="false" data-p="ata">Ata da reunião dos Jovens</button>
+  <button role="tab" id="t-metas" aria-selected="false" data-p="metas">Metas de Crianças e Jovens</button>
+</div>
+<div class="painel on" id="p-fichas"><iframe title="Atividades das Moças e dos Rapazes" data-src="planly.html?grupo=jovens&aba=fichas"></iframe></div>
+<div class="painel" id="p-crono"><iframe title="Cronograma de atividades" data-src="planly.html?grupo=jovens&aba=crono"></iframe></div>
+<div class="painel" id="p-ata"><iframe title="Ata da reunião dos Jovens" data-src="ata.html?grupo=jovens"></iframe></div>
+<div class="painel" id="p-metas"><div class="col" id="metas"></div></div>
+<div id="host"></div>
+<script src="../config.js"></script>
+<script src="../lib/supabase.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* ---------- abas ---------- */
+function aba(p){
+  ['fichas','crono','ata','metas'].forEach(function(k){
+    var on=k===p;$('t-'+k).setAttribute('aria-selected',String(on));$('p-'+k).classList.toggle('on',on);
+    if(on){var f=$('p-'+k).querySelector('iframe');if(f&&!f.src)f.src=f.getAttribute('data-src')}
+  });
+  if(p==='metas')iniMetas();
+  try{sessionStorage.setItem('jov_aba',p)}catch(e){}
+}
+[].forEach.call(document.querySelectorAll('.abas button'),function(b){b.onclick=function(){aba(b.getAttribute('data-p'))}});
+var A0='fichas';try{A0=sessionStorage.getItem('jov_aba')||'fichas'}catch(e){}
+aba(A0);
+
+/* ---------- Metas ---------- */
+var CFG=window.FTA_CONFIG||{},DEMO=!CFG.url||!CFG.chave,sb=null,DADOS=[],ok=false;
+var PIL=[['acreditar','Acreditar','#B08A2E'],['pertencer','Pertencer','#8E3A5B'],['tornar_se','Tornar-se','#2F8B8B']];
+var ORGC={'Moças':'#9A3F66','Rapazes':'#2F5F8F'};
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function mesTxt(m){var p=m.split('-');return MESES[+p[1]-1]+' de '+p[0]}
+function norm(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
+function linkForm(t){return new URL('../metas.html',location.href).href.split('?')[0]+'?c='+t}
+function gerarToken(){var c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(24),s='';crypto.getRandomValues(a);for(var i=0;i<24;i++)s+=c[a[i]%c.length];return s}
+
+async function iniMetas(){
+  if(ok)return;var M=$('metas');
+  M.innerHTML='<h1>Metas de Crianças e Jovens</h1><p class="nota">Gere um link, envie para as crianças e os jovens e eles informam suas metas do mês nas três áreas. Depois você gera o relatório em PDF.</p><div id="lk"></div><div id="rl"></div>';
+  if(DEMO||!window.supabase){$('lk').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  var s=await sb.auth.getSession();
+  if(!s.data||!s.data.session){$('lk').innerHTML='<div class="bloco"><p class="erro">Entre de novo no site para usar esta parte.</p></div>';return}
+  ok=true;await desenharLink();await carregar();
+}
+async function desenharLink(){
+  var r=await sb.from('metas_link').select('token,ativo,criado_em').eq('id',1).maybeSingle(),el=$('lk');
+  if(r.error){el.innerHTML='<div class="bloco"><p class="erro">Falta rodar o arquivo supabase/jovens.sql no Supabase (uma vez).</p></div>';return}
+  var d=r.data,h='<div class="bloco"><h2>Link do formulário</h2>';
+  if(d&&d.ativo){h+='<input class="link" readonly id="lkv" value="'+esc(linkForm(d.token))+'" onfocus="this.select()"><div class="acoes"><button class="btn" id="lkc">Copiar link</button><button class="btn claro" id="lks">Compartilhar</button><button class="btn claro" id="lkn">Gerar link novo</button><button class="btn claro" id="lkd">Desativar</button></div><p class="nota">Quem tem o link pode enviar metas. Se o link chegar a quem não deve, clique em "Gerar link novo": o antigo para de funcionar.</p>'}
+  else{h+='<p class="nota">'+(d?'O link está desativado.':'Ainda não existe link.')+'</p><div class="acoes"><button class="btn" id="lkn">Gerar link</button></div>'}
+  el.innerHTML=h+'<div class="erro" id="lke"></div></div>';
+  var g=function(i,f){var b=$(i);if(b)b.onclick=f};
+  g('lkc',function(){var v=$('lkv').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){$('lke').style.color='var(--ok)';$('lke').textContent='Link copiado.'},function(){$('lkv').select();$('lke').textContent='Selecione e copie o link acima.'})});
+  g('lks',function(){var v=$('lkv').value;if(navigator.share)navigator.share({title:'Minhas metas do mês',text:'Escreva suas metas do mês neste link:',url:v}).catch(function(){});else $('lkc').click()});
+  g('lkn',async function(){if(d&&d.ativo&&!confirm('O link antigo vai parar de funcionar. Gerar um novo?'))return;var x=await sb.from('metas_link').upsert({id:1,token:gerarToken(),ativo:true,criado_em:new Date().toISOString()});if(x.error){$('lke').textContent='Não foi possível gerar o link.';return}desenharLink()});
+  g('lkd',async function(){if(!confirm('Desativar o link? Ninguém conseguirá enviar metas até você gerar outro.'))return;await sb.from('metas_link').update({ativo:false}).eq('id',1);desenharLink()});
+}
+async function carregar(){
+  var r=await sb.from('metas').select('id,enviado_em,organizacao,nome,mes,acreditar,pertencer,tornar_se').order('mes',{ascending:false}).order('enviado_em',{ascending:false}).limit(3000);
+  var el=$('rl');
+  if(r.error){el.innerHTML='';return}
+  DADOS=r.data||[];desenharRel();
+}
+/* a mesma pessoa no mesmo mês: vale o último envio */
+function unicos(l){var m={};l.slice().sort(function(a,b){return a.enviado_em<b.enviado_em?-1:1}).forEach(function(x){m[x.organizacao+'|'+norm(x.nome)+'|'+x.mes]=x});return Object.keys(m).map(function(k){return m[k]})}
+function desenharRel(sel){
+  var el=$('rl'),U=unicos(DADOS),ms=[];U.forEach(function(x){if(ms.indexOf(x.mes)<0)ms.push(x.mes)});ms.sort().reverse();
+  if(!ms.length){el.innerHTML='<div class="bloco"><h2>Relatório</h2><p class="nota">Ainda não chegou nenhuma meta. Quando chegarem, o relatório aparece aqui.</p></div>';return}
+  sel=sel||{};var mes=sel.mes||ms[0],org=sel.org||'todas';
+  el.innerHTML='<div class="bloco"><h2>Relatório mensal (A4 retrato)</h2><div class="filtros"><label>Mês<select id="fm">'+ms.map(function(m){return '<option value="'+m+'"'+(m===mes?' selected':'')+'>'+mesTxt(m)+'</option>'}).join('')+'<option value="todos"'+(mes==='todos'?' selected':'')+'>Todos os meses</option></select></label><label>Organização<select id="fo"><option value="todas">Moças e Rapazes</option><option value="Moças"'+(org==='Moças'?' selected':'')+'>Só Moças</option><option value="Rapazes"'+(org==='Rapazes'?' selected':'')+'>Só Rapazes</option></select></label></div><div class="acoes"><button class="btn" id="rp">Gerar PDF</button></div><div class="erro" id="rm" role="status"></div><div id="prev"></div></div><div class="bloco"><h2>Respostas recebidas</h2><div id="lr"></div></div>';
+  var re=function(){desenharRel({mes:$('fm').value,org:$('fo').value})};$('fm').onchange=re;$('fo').onchange=re;
+  var lista=filtrar(U,mes,org);
+  $('lr').innerHTML=lista.length?lista.slice().sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:1}).map(function(x){return '<div class="resp"><span><b>'+esc(x.nome)+'</b> <small>'+esc(x.organizacao)+' · '+mesTxt(x.mes)+'</small></span><button class="btn claro" data-del="'+x.organizacao+'|'+esc(norm(x.nome))+'|'+x.mes+'">Excluir</button></div>'}).join(''):'<p class="nota">Nada neste filtro.</p>';
+  [].forEach.call(el.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){
+    if(!confirm('Excluir as metas desta pessoa neste mês? Não dá para desfazer.'))return;
+    var k=b.getAttribute('data-del').split('|'),ids=DADOS.filter(function(x){return x.organizacao===k[0]&&norm(x.nome)===k[1]&&x.mes===k[2]}).map(function(x){return x.id});
+    var x=await sb.from('metas').delete().in('id',ids);if(x.error){$('rm').textContent='Não foi possível excluir.';return}await carregar();}});
+  var pgs=montar(lista,mes);mostrar(pgs);
+  $('rp').onclick=function(){gerarPdf(lista,mes)};
+}
+function filtrar(U,mes,org){return U.filter(function(x){return(mes==='todos'||x.mes===mes)&&(org==='todas'||x.organizacao===org)})}
+
+/* ---------- relatório ---------- */
+var LOGO='../icones/logo-classico.png';
+function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function paginaBase(mes,orgs){
+  var ala=ls('fta_ala'),est=ls('fta_estaca'),el=document.createElement('div');el.className='pg';
+  el.innerHTML='<div class="topo"><img src="'+LOGO+'" alt=""><div><p class="ig">A Igreja de Jesus Cristo dos Santos dos Últimos Dias</p><h1>Metas de Crianças e Jovens</h1><p class="or">'+esc([ala,est].filter(Boolean).join(' · '))+'</p></div><div class="per"><div class="k">Mês</div><div class="v">'+(mes==='todos'?'—':esc(mesTxt(mes).charAt(0).toUpperCase()+mesTxt(mes).slice(1)))+'</div></div></div><div class="corpo"></div><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span class="n"></span></div>';
+  return el;
+}
+function montar(lista,mes){
+  var host=$('host');host.innerHTML='';var pgs=[];
+  var meses=mes==='todos'?Array.from(new Set(lista.map(function(x){return x.mes}))).sort():[mes];
+  meses.forEach(function(m){
+    ['Moças','Rapazes'].forEach(function(org){
+      var itens=lista.filter(function(x){return x.mes===m&&x.organizacao===org}).sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:norm(a.nome)>norm(b.nome)?1:0});
+      if(!itens.length)return;
+      var cor=ORGC[org],pg=null,corpo=null,primeira=true;
+      function nova(){pg=paginaBase(m,org);corpo=pg.querySelector('.corpo');host.appendChild(pg);pgs.push(pg);
+        var f=document.createElement('div');f.className='faixa';f.style.background=cor;f.innerHTML='<span>'+(org==='Moças'?'Moças':'Rapazes')+(primeira?'':' · continuação')+'</span><span>'+itens.length+' '+(itens.length===1?'jovem':'jovens')+' · '+esc(mesTxt(m))+'</span>';corpo.appendChild(f);
+        var c=document.createElement('div');c.className='cabcol';c.style.setProperty('--c',cor);c.innerHTML='<div>Nome</div>'+PIL.map(function(p){return '<div style="color:'+p[2]+';border-color:'+p[2]+'">'+p[1]+'</div>'}).join('');corpo.appendChild(c);primeira=false}
+      function cabe(){return corpo.scrollHeight<=corpo.clientHeight+1}
+      function por(nos){nos.forEach(function(n){corpo.appendChild(n)});if(!cabe()){nos.forEach(function(n){n.remove()});nova();nos.forEach(function(n){corpo.appendChild(n)})}}
+      nova();var letra='';
+      itens.forEach(function(x){
+        var L=(norm(x.nome).charAt(0)||'#').toUpperCase(),nos=[];
+        if(L!==letra){letra=L;var h=document.createElement('div');h.className='letra';h.style.setProperty('--c',cor);h.textContent=L;nos.push(h)}
+        var r=document.createElement('div');r.className='lin';
+        r.innerHTML='<div>'+esc(x.nome)+'</div>'+PIL.map(function(p){var t=(x[p[0]]||'').trim();return '<div>'+(t?esc(t):'<span class="vaz">—</span>')+'</div>'}).join('');nos.push(r);
+        por(nos);
+      });
+    });
+  });
+  pgs.forEach(function(p,i){p.querySelector('.n').textContent='Página '+(i+1)+' de '+pgs.length});
+  return pgs;
+}
+function mostrar(pgs){
+  var pv=$('prev');if(!pv)return;pv.innerHTML='';
+  if(!pgs.length){pv.innerHTML='<p class="nota">Nada para mostrar neste filtro.</p>';return}
+  var w=pv.clientWidth||340,s=Math.min(1,w/794);
+  pgs.forEach(function(p){var wr=document.createElement('div');wr.style.cssText='width:'+Math.round(794*s)+'px;height:'+Math.round(1123*s)+'px;margin-bottom:12px';var c=p.cloneNode(true);c.classList.add('pv');c.style.transform='scale('+s+')';wr.appendChild(c);pv.appendChild(wr)});
+}
+function carregarLib(urls){return new Promise(function(res,rej){var i=0;(function t(){if(i>=urls.length)return rej(new Error('biblioteca de PDF indisponível'));var s=document.createElement('script');s.src=urls[i++];s.onload=function(){res()};s.onerror=t;document.head.appendChild(s)})()})}
+async function gerarPdf(lista,mes){
+  var m=$('rm'),b=$('rp');if(!lista.length){m.textContent='Não há metas neste filtro.';return}
+  b.disabled=true;m.style.color='';m.textContent='Gerando PDF…';
+  try{
+    if(!window.html2canvas)await carregarLib(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js']);
+    if(!window.jspdf)await carregarLib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+    if(document.fonts)await document.fonts.ready;
+    var pgs=montar(lista,mes),pdf=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+    for(var i=0;i<pgs.length;i++){
+      await Promise.all([].map.call(pgs[i].querySelectorAll('img'),function(im){return im.complete?0:new Promise(function(r){im.onload=im.onerror=r})}));
+      var cv=await html2canvas(pgs[i],{scale:2.5,backgroundColor:'#ffffff',logging:false,width:794,height:1123,windowWidth:794});
+      if(i>0)pdf.addPage('a4','portrait');pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297,undefined,'FAST');
+    }
+    var nome='Metas de Crianças e Jovens - '+(mes==='todos'?'todos os meses':mes)+'.pdf',url=URL.createObjectURL(pdf.output('blob')),a=document.createElement('a');
+    a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    m.style.color='var(--ok)';m.textContent='PDF gerado: '+nome;
+  }catch(e){m.style.color='';m.textContent='Erro ao gerar o PDF: '+(e&&e.message?e.message:e)}
+  b.disabled=false;mostrar(montar(lista,mes));
+}
+window.__jov={montar:montar,unicos:unicos};
+})();
+</script>
+</body>
+</html>

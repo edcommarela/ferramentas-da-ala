@@ -754,7 +754,8 @@ function garantirBibliotecas(){
 }
 
 /* ---------- armazenamento local ---------- */
-const LS={rascunho:'planly_rascunho',historico:'planly_historico',logo:'planly_logo',ala:'planly_nome_ala',estaca:'planly_nome_estaca',nomes:'planly_memoria_nomes',pin:'planly_pin_hash',bio:'planly_bio_id'};
+const QS=new URLSearchParams(location.search),GRUPO=QS.get('grupo')==='jovens'?'jovens':'',ABA=QS.get('aba')||'',PF=GRUPO?'jov_planly_':'planly_';
+const LS={rascunho:PF+'rascunho',historico:PF+'historico',logo:PF+'logo',ala:PF+'nome_ala',estaca:PF+'nome_estaca',nomes:PF+'memoria_nomes',pin:'planly_pin_hash',bio:'planly_bio_id'};
 function loadJSON(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
 function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){setStatus('O armazenamento do navegador está cheio. Exporte a planilha e exclua cronogramas antigos.');return false}}
 function removeLS(k){try{localStorage.removeItem(k)}catch(e){}}
@@ -2404,7 +2405,7 @@ $('inverterOrdem').onclick=()=>{estado.itens.reverse();renderItens();alterou();s
 
 /* ---------- recolher / expandir etapas ---------- */
 document.querySelectorAll('.recolher-btn[data-sec]').forEach(btn=>{
-  const sec=btn.closest('.stage'),corpo=sec.querySelector('.stage-body'),chave='planly_recolhido_'+btn.dataset.sec;
+  const sec=btn.closest('.stage'),corpo=sec.querySelector('.stage-body'),chave=PF+'recolhido_'+btn.dataset.sec;
   const aplicar=rec=>{corpo.hidden=rec;sec.classList.toggle('recolhida',rec);btn.textContent=rec?'▸ Expandir':'▾ Recolher';btn.setAttribute('aria-expanded',String(!rec));if(!rec)setTimeout(ajustar,0)};
   let ini=false;try{ini=localStorage.getItem(chave)==='1'}catch(e){}
   aplicar(ini);
@@ -2564,7 +2565,7 @@ $('inputPlanilha').addEventListener('change',async e=>{
 
 /* ---------- PIN ---------- */
 async function hashPin(pin){const t='planly:'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(let i=0;i<t.length;i++)h=(h*33+t.charCodeAt(i))|0;return 'f'+h}}
-function pinOk(){try{return sessionStorage.getItem('planly_pin_ok')==='1'}catch(e){return false}}
+function pinOk(){if(GRUPO)return true;try{return sessionStorage.getItem('planly_pin_ok')==='1'}catch(e){return false}}
 function liberar(){try{sessionStorage.setItem('planly_pin_ok','1')}catch(e){}$('pinOverlay').hidden=true}
 function mostrarPin(){$('pinOverlay').hidden=false;$('pinEntrada').value='';$('pinErro').textContent='';setTimeout(()=>$('pinEntrada').focus(),50)}
 async function tentarPin(){
@@ -2627,6 +2628,14 @@ if(document.fonts)document.fonts.ready.then(atualizarPrevia);
 if(loadJSON(LS.pin,null)&&!pinOk())mostrarPin();
 atualizarBio().then(ok=>{if(ok&&loadJSON(LS.pin,null)&&!pinOk())bioEntrar().then(v=>{if(v)liberar()})});
 garantirBibliotecas();
+
+/* ---------- grupos: Planejamento x Crianças e Jovens ---------- */
+(function(){
+  const ok=v=>GRUPO?(ABA==='fichas'?['jmocas','jrapazes'].includes(v):ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):!['jmocas','jrapazes'].includes(v);
+  document.querySelectorAll('input[name=modelo]').forEach(r=>{if(!ok(r.value)){const o=r.closest('.radio-opt');if(o)o.hidden=true;o.style.display='none'}});
+  if(GRUPO)document.querySelectorAll('.radio-opt').forEach(o=>{if(!o.querySelector('input[name=modelo]'))o.style.display='none'});
+  if(GRUPO&&ABA==='crono'){const o=document.querySelector('input[name=modelo][value=atividades]');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
+})();
 </script>
 
 </body></html>

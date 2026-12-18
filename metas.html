@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2C3A46">
+<title>Minhas metas do mês</title>
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 18px}.topo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;line-height:1.05}.topo p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+label,.rot{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
+input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+.orgs{display:flex;gap:10px}.org{flex:1;position:relative}.org input{position:absolute;opacity:0}.org span{display:block;text-align:center;padding:14px 8px;border:2px solid var(--line);border-radius:12px;font-weight:600;background:#fff}
+.org input:checked+span{border-color:var(--gold);background:#F2ECDC}.org input:focus-visible+span{outline:2px solid var(--gold)}
+.pilar{border-left:6px solid var(--c);background:#fff;border-radius:10px;padding:2px 14px 14px;margin-top:16px;border:1px solid var(--line);border-left:6px solid var(--c)}
+.pilar b{color:var(--c)}
+button{font:inherit;font-weight:700;font-size:17px;width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}
+button:disabled{opacity:.55}.nota{font-size:13px;color:var(--soft);margin:12px 0 0}.erro{color:var(--danger);font-weight:600;margin-top:12px}
+.ok{text-align:center;padding:30px 8px}.ok h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;margin:0 0 8px;color:var(--ok)}
+.sec{background:transparent;border:2px solid var(--navy);color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="topo"><h1>Minhas metas do mês</h1><p id="ala">Crianças e Jovens</p></div>
+<main id="m"><p>Carregando…</p></main>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+(function(){
+var M=document.getElementById('m'),cfg=window.FTA_CONFIG||{},tok=new URLSearchParams(location.search).get('c')||'',sb=null;
+var PIL=[['a','Acreditar','#B08A2E','Uma meta para fortalecer sua fé em Jesus Cristo'],['b','Pertencer','#8E3A5B','Uma meta para ajudar alguém a se sentir parte do grupo'],['c','Tornar-se','#2F8B8B','Uma meta para se tornar mais parecido com o Salvador']];
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nomeBonito(n){return n===n.toLowerCase()?n.split(' ').map(function(w){return /^(de|da|do|dos|das|e)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)}).join(' '):n}
+function invalido(){M.innerHTML='<div class="ok"><h2 style="color:var(--danger)">Link inválido</h2><p>Este link não está mais ativo. Peça um link novo à presidência.</p></div>'}
+function meses(){var d=new Date(),o=[];for(var i=0;i<3;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);o.push([x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2),MESES[x.getMonth()]+' de '+x.getFullYear()])}return o}
+function form(){
+  var h='<form id="f" autocomplete="off"><span class="rot">Eu sou das…</span><div class="orgs"><label class="org"><input type="radio" name="o" value="Moças"><span>Moças</span></label><label class="org"><input type="radio" name="o" value="Rapazes"><span>Rapazes</span></label></div>'
+   +'<label for="n">Meu nome</label><input type="text" id="n" maxlength="80" placeholder="Nome e sobrenome">'
+   +'<label for="mes">Metas de</label><select id="mes">'+meses().map(function(x,i){return '<option value="'+x[0]+'"'+(i===0?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>';
+  PIL.forEach(function(p){h+='<div class="pilar" style="--c:'+p[2]+'"><label for="t'+p[0]+'"><b>'+p[1]+'</b></label><div class="nota" style="margin:-2px 0 8px">'+p[3]+'</div><textarea id="t'+p[0]+'" maxlength="400" placeholder="Escreva sua meta aqui"></textarea></div>'});
+  h+='<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar minhas metas</button><p class="nota">Suas metas serão vistas pela presidência e pelo bispado da ala. Não escreva telefone, endereço nem senhas.</p></form>';
+  M.innerHTML=h;
+  document.getElementById('f').onsubmit=async function(ev){ev.preventDefault();
+    var e=document.getElementById('e'),b=document.getElementById('b'),o=(document.querySelector('input[name=o]:checked')||{}).value,n=nomeBonito(document.getElementById('n').value.trim()),
+        a=document.getElementById('ta').value.trim(),p=document.getElementById('tb').value.trim(),c=document.getElementById('tc').value.trim();
+    e.textContent='';
+    if(!o){e.textContent='Escolha Moças ou Rapazes.';return}
+    if(n.length<2){e.textContent='Escreva seu nome.';return}
+    if(!a&&!p&&!c){e.textContent='Escreva pelo menos uma meta.';return}
+    b.disabled=true;b.textContent='Enviando…';
+    var r=await sb.rpc('metas_enviar',{p_token:tok,p_org:o,p_nome:n,p_mes:document.getElementById('mes').value,p_a:a,p_b:p,p_c:c});
+    if(r.error){b.disabled=false;b.textContent='Enviar minhas metas';e.textContent=/inválido/.test(r.error.message||'')?'Este link não está mais ativo.':'Não foi possível enviar agora. Tente de novo em instantes.';return}
+    M.innerHTML='<div class="ok"><h2>Metas enviadas!</h2><p>Obrigado, '+esc(n.split(' ')[0])+'. Bom mês!</p><button class="sec" id="o">Enviar outras metas</button></div>';
+    document.getElementById('o').onclick=form;
+  };
+}
+async function ini(){
+  if(!cfg.url||!cfg.chave||!window.supabase||!tok){invalido();return}
+  sb=window.supabase.createClient(cfg.url,cfg.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  var r=await sb.rpc('metas_info',{p_token:tok});
+  if(r.error||!r.data||!r.data.ok){invalido();return}
+  if(r.data.ala)document.getElementById('ala').textContent='Ala '+r.data.ala.replace(/^ala\s+/i,'')+' · Crianças e Jovens';
+  form();
+}
+ini();
+})();
+</script>
+</body>
+</html>
