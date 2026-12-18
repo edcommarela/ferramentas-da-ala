@@ -717,6 +717,7 @@
   <div class="previa-corpo" id="previaCorpo"></div>
 </div>
 
+<script src="saida.js"></script>
 <script src="convite-modelo.js"></script>
 <script>
 window.addEventListener('error', (ev) => {
@@ -2049,7 +2050,7 @@ function chaveCarta(r){
 function compactar(r){ const o = {}; Object.keys(r).forEach(k => { const v = r[k]; if(v !== '' && v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) o[k] = v; }); return o; }
 function salvarFormulario(forcarNova){
   const dados = coletar();
-  if(dados.tipoCarta === 'geral' ? !(dados.nomeMembro.trim() || dados.evento.trim()) : !dados.nomeMembro.trim()){ setStatus(dados.tipoCarta === 'geral' ? 'Preencha o destinatário ou o nome do evento antes de salvar.' : 'Preencha o nome do membro antes de salvar.'); return; }
+  if(dados.tipoCarta === 'geral' ? !(dados.nomeMembro.trim() || dados.evento.trim()) : !dados.nomeMembro.trim()){ setStatus(dados.tipoCarta === 'geral' ? 'Preencha o destinatário ou o nome do evento antes de salvar.' : 'Preencha o nome do membro antes de salvar.'); return false; }
   const hist = lerHistorico();
   const agora = new Date().toISOString();
   const idx = cartaAtualId ? hist.findIndex(r => r.id === cartaAtualId) : -1;
@@ -2058,13 +2059,16 @@ function salvarFormulario(forcarNova){
   let acao;
   if(atualizar){ hist[idx] = compactar({ ...dados, id: cartaAtualId, criadoEm: hist[idx].criadoEm || agora, salvoEm: agora }); acao = 'atualizada'; }
   else { cartaAtualId = novoId(); hist.push(compactar({ ...dados, id: cartaAtualId, criadoEm: agora, salvoEm: agora })); acao = 'salva como nova'; }
-  if(!gravarLS(LS_HIST, hist)){ setStatus('O espaço deste aparelho para cartas salvas acabou. O backup fica em Configurações → Planilha de dados e exclua cartas antigas da lista.'); return; }
+  if(!gravarLS(LS_HIST, hist)){ setStatus('O espaço deste aparelho para cartas salvas acabou. O backup fica em Configurações → Planilha de dados e exclua cartas antigas da lista.'); return false; }
   renderSalvas();
   setStatus(`Carta ${acao} (${hist.length} no total). O backup fica em Configurações → Planilha de dados.`);
+  if(window.ftaSaida) ftaSaida.limpar();
+  return true;
 }
 $('btnSalvarNova').addEventListener('click', () => salvarFormulario(true));
 $('buscaSalvas').addEventListener('input', (e) => { e.stopPropagation(); renderSalvas(); });
 $('btnSalvarFormulario').addEventListener('click', () => salvarFormulario(false));
+ftaSaida.registrar({ somente:'.stage', ignorar:'#buscaSalvas,#pinOverlay', salvar: () => salvarFormulario(false) });
 
 function rotuloDestinatario(r){
   const nome = (r.nomeMembro || '').trim();

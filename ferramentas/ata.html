@@ -574,6 +574,7 @@
 <datalist id="listaHinosAntigos"></datalist>
 <datalist id="listaHinosNovos"></datalist>
 
+<script src="saida.js"></script>
 <script src="convite-modelo.js"></script>
 <script>
 window.addEventListener('error', (ev) => {
@@ -1743,15 +1744,20 @@ function salvarRegistroNoHistorico(dados){
   return { ok:true, historico };
 }
 
-document.getElementById('btnSalvarFormulario').addEventListener('click', () => {
+function salvarFormularioSac(semExcel){
   const dados = coletarDados();
   memorizarNomesEChamados(dados);
   const resultado = salvarRegistroNoHistorico(dados);
   if(resultado.ok){
+    if(window.ftaSaida) ftaSaida.limpar();
+    if(semExcel){ setStatus(`Formulário salvo (${resultado.historico.length} ata(s) no histórico).`); return true; }
     setStatus(`Formulário salvo (${resultado.historico.length} ata(s) no histórico). Atualizando a planilha...`);
     document.getElementById('btnExcel').click(); // pergunta se deseja sobrescrever a planilha
+    return true;
   }
-});
+  return false;
+}
+document.getElementById('btnSalvarFormulario').addEventListener('click', () => salvarFormularioSac(false));
 
 document.getElementById('btnExcel').addEventListener('click', async () => {
  try{
@@ -2617,12 +2623,13 @@ function ataMontarForm(m){
 }
 function ataSalvos(m){ try{ const a = JSON.parse(localStorage.getItem(MODELOS_ATA[m].pref+'historico') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function ataSalvar(m){
-  const d = ataLerDados(m); if(!d.data){ setStatus('Informe a data antes de salvar.'); return; }
+  const d = ataLerDados(m); if(!d.data){ setStatus('Informe a data antes de salvar.'); return false; }
   const lista = ataSalvos(m), id = d.data + '|' + String(d.nome||d.org||'').trim().toLowerCase(), i = lista.findIndex(x => x.id===id);
   const reg = { id:id, data:d.data, titulo:d.nome || d.org || '', dados:d, salvoEm:new Date().toISOString() };
   if(i>=0) lista[i] = reg; else lista.push(reg);
-  try{ localStorage.setItem(MODELOS_ATA[m].pref+'historico', JSON.stringify(lista)); setStatus('Ata salva.'); }catch(e){ setStatus('Não foi possível salvar: o armazenamento do navegador está cheio.'); }
+  try{ localStorage.setItem(MODELOS_ATA[m].pref+'historico', JSON.stringify(lista)); setStatus('Ata salva.'); if(window.ftaSaida) ftaSaida.limpar(); }catch(e){ setStatus('Não foi possível salvar: o armazenamento do navegador está cheio.'); return false; }
   ataListarSalvos(m);
+  return true;
 }
 function ataListarSalvos(m){
   const lista = ataSalvos(m).sort((a,b) => b.data.localeCompare(a.data)), box = _a$('salvos_'+m);
@@ -2707,6 +2714,12 @@ function ataVista(v){
 ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns');
 document.querySelectorAll('#menuAta [data-vista]').forEach(b => b.addEventListener('click', () => ataVista(b.getAttribute('data-vista'))));
 _a$('voltarMenu').addEventListener('click', () => ataVista('menu'));
+/* Pergunta "Deseja salvar antes de sair?" */
+ftaSaida.registrar({
+  ignorar:'.pesquisa-historico,#vistaGeral',
+  filho: () => { const fr = _a$('frGeral'); return (document.body.classList.contains('v-geral') && fr && fr.contentWindow && fr.contentWindow.ftaSaida) || null; },
+  salvar: () => VISTA_ATA === 'sac' ? salvarFormularioSac(true) : ataSalvar(VISTA_ATA)
+});
 ataVista('menu');
 /* Dentro de Crianças e Jovens só existe a Ata dos Jovens; no menu normal ela não aparece */
 if(new URLSearchParams(location.search).get('grupo')==='jovens'){

@@ -384,7 +384,8 @@ async function abrirFerramenta(f){
   var alvo=document.getElementById('quadro'); if(alvo){ alvo.addEventListener('load',aplicarTemaQuadro); alvo.addEventListener('load',preencherDadosAla); alvo.src=f.arquivo+(S.q?'?'+S.q:''); }
 }
 async function ir(id,q){
-  q=q||'';   if(S.f && (S.f.id!==id || (S.q||'')!==q)){ await fecharFerramenta(); } else if(S.f && (id==='inicio'||id==='bispado')){ await fecharFerramenta(); }
+  q=q||'';
+  if(S.f){ try{ var qd=document.getElementById('quadro'), w=qd&&qd.contentWindow; if(w&&w.ftaGuardar&&!(await w.ftaGuardar())) return; }catch(e){} }   if(S.f && (S.f.id!==id || (S.q||'')!==q)){ await fecharFerramenta(); } else if(S.f && (id==='inicio'||id==='bispado')){ await fecharFerramenta(); }
   S.q=q; S.hub=!!q;
   VISAO=id; desenhar();
 }

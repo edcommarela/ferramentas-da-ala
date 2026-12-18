@@ -567,6 +567,7 @@
   </div>
 </div>
 
+<script src="saida.js"></script>
 <script>
 window.addEventListener('error', (ev) => {
   if(/ResizeObserver loop/i.test(ev.message||'')){ ev.stopImmediatePropagation(); return; }
@@ -2182,7 +2183,7 @@ document.getElementById('dataRelatorio').addEventListener('change', (e) => {
 });
 aplicarMarcacoesDaDataAberta();
 
-document.getElementById('btnSalvarFormulario').addEventListener('click', () => {
+function salvarFormularioIdent(semExcel){
   const dataRelatorio = document.getElementById('dataRelatorio').value;
   const ausentesMarcados = coletarAusentesMarcados();
   const quantidadePresentes = document.getElementById('quantidadePresentes').value.trim();
@@ -2192,10 +2193,14 @@ document.getElementById('btnSalvarFormulario').addEventListener('click', () => {
     try{ let mRT = false; ausentesCadastro.filter(p => p.maPresente && ehMAPuro(p)).forEach(p => { if(adicionarAoRT(p, dataRelatorio)) mRT = true; }); if(mRT){ salvarAusentesCadastro(); renderizarAusentes(); } }catch(e){}
     try{ const h = loadJSON(LS.historico, []); const r = h.find(d => d.data === dataRelatorio); if(r){ r.maPresentes = ausentesCadastro.filter(p => p.maPresente && etiquetasDaPessoa(p).includes('MA')).map(p => p.nome); saveJSON(LS.historico, h); } }catch(e){}
     try{ renderizarRelatoriosSalvos(); }catch(e){}
-    setStatus(`Formulário salvo (${resultado.historico.length} relatório(s) no histórico). Atualizando a planilha...`);
-    document.getElementById('btnExcel').click(); // pergunta se deseja sobrescrever a planilha
+    setStatus(`Formulário salvo (${resultado.historico.length} relatório(s) no histórico).` + (semExcel ? '' : ' Atualizando a planilha...'));
+    if(!semExcel) document.getElementById('btnExcel').click(); // pergunta se deseja sobrescrever a planilha
+    if(window.ftaSaida) ftaSaida.limpar();
+    return true;
   }
-});
+  return false;
+}
+document.getElementById('btnSalvarFormulario').addEventListener('click', () => salvarFormularioIdent(false));
 
 document.getElementById('btnLimpar').addEventListener('click', () => {
   const dataAtual = document.getElementById('dataRelatorio').value;
@@ -3082,6 +3087,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
   $('barraIdentRod').appendChild($('btnSalvarFormulario'));
   $('barraIdentRod').appendChild($('btnLimpar'));
   document.body.classList.add('v-menu');
+  ftaSaida.registrar({ somente:'.vi', ignorar:'.ausente-ferramentas,#salvosBox', salvar: () => salvarFormularioIdent(true) });
   if(typeof ORGS_LIM !== 'undefined' && ORGS_LIM){
     ['quantidadePresentes','quantidadeAusentes','quantidadeVisitantes'].forEach(id => { const e = $(id); if(e && e.parentElement) e.parentElement.style.display = 'none'; });
     ['btnExcel','btnImportarPlanilha','cadTipoVisitante'].forEach(id => { const e = $(id); if(e) e.style.display = 'none'; });

@@ -759,6 +759,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
 <datalist id="dl_orgs"></datalist>
 <datalist id="dl_classes"></datalist>
 
+<script src="saida.js"></script>
 <script src="ministracao-leitor.js"></script>
 <script src="chamados-leitor.js"></script>
 <script>
@@ -1189,7 +1190,7 @@ function renderItens(){
   </div>`).join('');
   renderComecarPor();renderResumo();
 }
-function alterou(){estado.exemplo=false;salvarRascunho();renderResumo();renderAvisoAreas();atualizarPrevia()}
+function alterou(){if(window.ftaSaida)ftaSaida.marcar();estado.exemplo=false;salvarRascunho();renderResumo();renderAvisoAreas();atualizarPrevia()}
 $('rodTarefa').addEventListener('input',e=>{estado.rod.tarefa=e.target.value;alterou()});
 $('rodInicio').addEventListener('input',e=>{estado.rod.inicio=e.target.value;alterou()});
 $('rodQtd').addEventListener('input',e=>{estado.rod.qtd=e.target.value.replace(/\D/g,'');alterou()});
@@ -2680,8 +2681,9 @@ $('btnSalvar').onclick=()=>{
   if(!estado.id)estado.id=uid();
   estado.salvoEm=Date.now();estado.exemplo=false;
   const h=historico().filter(x=>x.id!==estado.id);h.push(JSON.parse(JSON.stringify(estado)));
-  if(saveJSON(LS.historico,h)){salvarRascunho();memorizarNomes();renderSalvos();setStatus(`Cronograma salvo (${h.length} no aparelho). Para backup, use "Exportar Planilha".`)}
+  if(saveJSON(LS.historico,h)){if(window.ftaSaida)ftaSaida.limpar();salvarRascunho();memorizarNomes();renderSalvos();setStatus(`Cronograma salvo (${h.length} no aparelho). Para backup, use "Exportar Planilha".`)}
 };
+ftaSaida.registrar({somente:'#__nunca',salvar:()=>{$('btnSalvar').onclick();return !ftaSaida.sujo()}});
 $('btnNovo').onclick=async()=>{
   if(!(await confirmar('Novo cronograma','Começar um cronograma em branco? O que não foi salvo no atual será descartado.','Começar')))return;
   estado={id:null,tipo:'rotation',modelo:estado.modelo,ativFormato:estado.ativFormato,semana:[],acoes:[],jov:[],aulas:[],hier:[],pess:[],orgs:[],titulo:'',subtitulo:'',organizacao:estado.organizacao||'',orient:estado.orient,rod:rodPadrao(),areas:Object.assign(JSON.parse(JSON.stringify(estado.areas)),{}),itens:[novoItem()]};

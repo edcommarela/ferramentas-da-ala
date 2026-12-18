@@ -73,6 +73,7 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 <div class="painel" id="p-ata"><iframe title="Ata da Reunião dos Jovens" data-src="ata.html?grupo=jovens"></iframe></div>
 <div class="painel" id="p-metas"><div class="col" id="metas"></div></div>
 <div id="host"></div>
+<script src="saida.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script>
@@ -93,6 +94,7 @@ function aba(p){
   try{sessionStorage.setItem('jov_aba',p||'')}catch(e){}
 }
 [].forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){aba(b.getAttribute('data-p'))}});
+ftaSaida.registrar({somente:'#__nunca',filho:function(){var p=document.querySelector('.painel.on iframe');return p&&p.contentWindow&&p.contentWindow.ftaSaida||null}});
 $('voltarMenu').onclick=function(){aba('')};
 aba('');
 
