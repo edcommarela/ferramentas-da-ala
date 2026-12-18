@@ -305,7 +305,7 @@ function desenhar(){ tirarAbertura();
       (f.arquivo?'<iframe id="quadro" title="'+esc(f.nome)+'"></iframe>':'<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>'+esc(f.nome)+'</h1><p>Esta ferramenta será integrada na próxima etapa.</p></div></div></div></div>')+'</div>';
   } else if(VISAO==='bispado' && U.papel==='bispado'){ corpo=paginaBispado();
   } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><section class="bloco" id="quadroAc"><div class="vazio">Carregando…</div></section><details class="bloco" id="detPessoas"><summary><b>Dados de cada pessoa</b> (perfil, organizações, bloquear, excluir)</summary><div id="listaAc" class="lista"></div></details><section class="bloco" id="novoAcesso"></section></div></div>'; }
-  else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso.</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
+  else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso (de todos ou de uma pessoa).</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='config'){ corpo=paginaConfig(); }
   else { VISAO='inicio'; corpo=paginaInicio(); }
   var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','config'].indexOf(VISAO)>=0 ); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
@@ -501,12 +501,22 @@ function quadroAcessos(pessoas){
 }
 async function carregarAtividade(){
   var el=document.getElementById('listaAt'); if(!el) return;
-  var r=await sb.from('auditoria').select('quando,usuario,app,acao').order('quando',{ascending:false}).limit(60);
+  var usr=window.__ativUsr||'';
+  var q=sb.from('auditoria').select('quando,usuario,app,acao').order('quando',{ascending:false}).limit(60);
+  if(usr) q=q.eq('usuario',usr);
+  var r=await q;
   var p=await sb.from('perfis').select('id,nome,email');
   if(r.error){ el.innerHTML='<div class="vazio">Não foi possível carregar.</div>'; return; }
   var nomes={}; (p.data||[]).forEach(function(x){ nomes[x.id]=x.nome||x.email; });
+  var fl=document.getElementById('filtroAt');
+  if(!fl){ fl=document.createElement('div'); fl.id='filtroAt'; fl.style.cssText='margin:0 0 12px'; el.parentNode.insertBefore(fl,el); }
+  if(!fl.getAttribute('data-ok')||fl.getAttribute('data-n')!==String((p.data||[]).length)){
+    fl.setAttribute('data-ok','1'); fl.setAttribute('data-n',String((p.data||[]).length));
+    fl.innerHTML='<label style="display:block;font-size:13px;color:var(--soft);margin-bottom:4px">Filtrar por pessoa</label><select id="atUsr" style="max-width:360px;width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid var(--linha,#cdbf8d);font:inherit;background:var(--card,#fff);color:inherit"><option value="">Todas as pessoas</option>'+(p.data||[]).slice().sort(function(x,y){ return String(x.nome||x.email).localeCompare(String(y.nome||y.email),'pt-BR'); }).map(function(x){ return '<option value="'+esc(x.id)+'">'+esc(x.nome||x.email)+'</option>'; }).join('')+'</select>';
+    var sel=document.getElementById('atUsr'); sel.value=usr; sel.onchange=function(){ window.__ativUsr=sel.value; carregarAtividade(); };
+  }
   var rot={}; FERR.forEach(function(f){ rot[f.id]=f.nome; });
-  if(!r.data.length){ el.innerHTML='<div class="vazio">Sem registros ainda.</div>'; return; }
+  if(!r.data.length){ el.innerHTML='<div class="vazio">'+(usr?'Esta pessoa não tem registros.':'Sem registros ainda.')+'</div>'; return; }
   el.innerHTML=r.data.map(function(a){ return '<div class="linha"><div class="nome"><b>'+esc(nomes[a.usuario]||'—')+'</b><span>'+esc(a.acao==='abriu'?'abriu':'salvou')+' · '+esc(rot[a.app]||a.app||'')+'</span></div><span style="font-size:13px;color:var(--soft)">'+esc(new Date(a.quando).toLocaleString('pt-BR'))+'</span></div>'; }).join('');
 }
 /* ---------- Bloqueio por PIN / biometria (neste aparelho) ---------- */
