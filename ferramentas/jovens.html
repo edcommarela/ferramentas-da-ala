@@ -9,9 +9,17 @@
 :root{--paper:#FAF6EC;--paper2:#F2ECDC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--gold-s:#D8C48C;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif}
 body{display:flex;flex-direction:column}
-.abas{display:flex;gap:6px;padding:10px 12px 0;background:var(--paper2);border-bottom:2px solid var(--gold-s);overflow-x:auto;flex-shrink:0}
-.abas button{font:inherit;font-weight:600;font-size:14px;padding:10px 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--paper);color:var(--soft);cursor:pointer;white-space:nowrap}
-.abas button[aria-selected=true]{background:#fff;color:var(--navy);border-color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+.topo-menu{padding:26px 18px 6px;max-width:980px;margin:0 auto;width:100%}
+.topo-menu h1{font-size:34px;margin:0 0 4px}
+.menu{display:flex;gap:9px;flex-wrap:wrap;padding:12px 18px 30px;max-width:980px;margin:0 auto;width:100%}
+.opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:7px;cursor:pointer;background:var(--paper);flex:1 1 260px;font:inherit;color:var(--ink)}
+.opt:hover,.opt:focus-visible{border-color:var(--gold);background:var(--paper2);outline:none}
+.opt b{font-size:14.5px;font-weight:600}.opt small{color:var(--soft);font-size:12px;margin-top:2px}
+.barra{display:none;align-items:center;gap:12px;padding:10px 14px;background:var(--paper2);border-bottom:2px solid var(--gold-s);flex-shrink:0}
+.barra strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;color:var(--navy)}
+.barra button{font:inherit;font-weight:600;font-size:13px;padding:8px 14px;border:1px solid var(--gold);border-radius:9px;background:#fff;color:var(--navy);cursor:pointer}
+body.ver .barra{display:flex}body.ver #menuBox{display:none}body:not(.ver) .painel{display:none!important}
+#menuBox{overflow:auto;flex:1}
 .painel{flex:1;min-height:0;display:none}.painel.on{display:block}
 iframe{width:100%;height:100%;border:0;background:var(--paper)}
 #p-metas{overflow:auto;padding:18px 16px 40px}
@@ -49,13 +57,17 @@ select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;b
 </style>
 </head>
 <body>
-<div class="abas" role="tablist" aria-label="Crianças e Jovens">
-  <button role="tab" id="t-fichas" aria-selected="true" data-p="fichas">Atividades das Moças e dos Rapazes</button>
-  <button role="tab" id="t-crono" aria-selected="false" data-p="crono">Cronograma de atividades</button>
-  <button role="tab" id="t-ata" aria-selected="false" data-p="ata">Ata da reunião dos Jovens</button>
-  <button role="tab" id="t-metas" aria-selected="false" data-p="metas">Metas de Crianças e Jovens</button>
+<div id="menuBox">
+  <div class="topo-menu"><h1>Crianças e Jovens</h1></div>
+  <div class="menu" role="list">
+    <button type="button" class="opt" data-p="fichas"><b>Atividades das Moças e dos Rapazes</b><small>Ficha de planejamento feita pelas próprias jovens e pelos próprios jovens, com os três pilares, e visão do trimestre</small></button>
+    <button type="button" class="opt" data-p="crono"><b>Cronograma de atividades</b><small>Calendário das atividades das crianças e dos jovens, por datas ou numa semana típica</small></button>
+    <button type="button" class="opt" data-p="ata"><b>Ata da reunião dos Jovens</b><small>Registro da reunião de presidência e conselho dos jovens, com PDF</small></button>
+    <button type="button" class="opt" data-p="metas"><b>Metas de Crianças e Jovens</b><small>Link com formulário para eles informarem as metas do mês e relatório A4 por organização</small></button>
+  </div>
 </div>
-<div class="painel on" id="p-fichas"><iframe title="Atividades das Moças e dos Rapazes" data-src="planly.html?grupo=jovens&aba=fichas"></iframe></div>
+<div class="barra" id="barra"><button type="button" id="voltarMenu">← Voltar</button><strong id="tituloFerr"></strong></div>
+<div class="painel" id="p-fichas"><iframe title="Atividades das Moças e dos Rapazes" data-src="planly.html?grupo=jovens&aba=fichas"></iframe></div>
 <div class="painel" id="p-crono"><iframe title="Cronograma de atividades" data-src="planly.html?grupo=jovens&aba=crono"></iframe></div>
 <div class="painel" id="p-ata"><iframe title="Ata da reunião dos Jovens" data-src="ata.html?grupo=jovens"></iframe></div>
 <div class="painel" id="p-metas"><div class="col" id="metas"></div></div>
@@ -68,17 +80,20 @@ select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;b
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 /* ---------- abas ---------- */
+var TIT={fichas:'Atividades das Moças e dos Rapazes',crono:'Cronograma de atividades',ata:'Ata da reunião dos Jovens',metas:'Metas de Crianças e Jovens'};
 function aba(p){
+  var ver=!!p&&!!TIT[p];document.body.classList.toggle('ver',ver);
   ['fichas','crono','ata','metas'].forEach(function(k){
-    var on=k===p;$('t-'+k).setAttribute('aria-selected',String(on));$('p-'+k).classList.toggle('on',on);
+    var on=k===p;$('p-'+k).classList.toggle('on',on);
     if(on){var f=$('p-'+k).querySelector('iframe');if(f&&!f.src)f.src=f.getAttribute('data-src')}
   });
+  $('tituloFerr').textContent=ver?TIT[p]:'';
   if(p==='metas')iniMetas();
-  try{sessionStorage.setItem('jov_aba',p)}catch(e){}
+  try{sessionStorage.setItem('jov_aba',p||'')}catch(e){}
 }
-[].forEach.call(document.querySelectorAll('.abas button'),function(b){b.onclick=function(){aba(b.getAttribute('data-p'))}});
-var A0='fichas';try{A0=sessionStorage.getItem('jov_aba')||'fichas'}catch(e){}
-aba(A0);
+[].forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){aba(b.getAttribute('data-p'))}});
+$('voltarMenu').onclick=function(){aba('')};
+aba('');
 
 /* ---------- Metas ---------- */
 var CFG=window.FTA_CONFIG||{},DEMO=!CFG.url||!CFG.chave,sb=null,DADOS=[],ok=false;
