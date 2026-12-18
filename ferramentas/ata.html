@@ -920,6 +920,7 @@ document.querySelectorAll('.recolher-btn').forEach(btn => {
 document.querySelectorAll('section.stage').forEach((sec, i) => {
   const head = sec.querySelector('.stage-head'), corpo = sec.querySelector('.stage-body');
   if(!head || !corpo) return;
+  if(/Gerenciamento Externo/.test(head.textContent)) return; // sempre aberto: tem Salvar Formulário, Gerar PDF e Exportar
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'recolher-btn';
   head.appendChild(btn);
