@@ -64,9 +64,14 @@ async function carregarPermissoes(){
     a.data.forEach(function(p){ PAPEIS[p.id]=p.nome; CHIP[p.id]=p.nome; PAPEIS_ORD.push(p.id); if(p.fixo) PAPEIS_FIXOS[p.id]=1; });
     FERR.forEach(function(f){ f.papeis=['bispado']; b.data.forEach(function(x){ if(x.app===f.id && f.papeis.indexOf(x.papel)<0) f.papeis.push(x.papel); }); });
     ACESSO_EDIT=true;
+    /* Acessos por pessoa (supabase/acessos pessoais.sql): se a tabela existir, ela manda */
+    var c=await sb.from('acessos_pessoa').select('usuario,app');
+    if(c.error){ PESSOA_MODO=false; }
+    else { PESSOA_MODO=true; ACES_PES={}; c.data.forEach(function(x){ (ACES_PES[x.usuario]=ACES_PES[x.usuario]||[]).push(x.app); }); if(U) U.apps=ACES_PES[U.id]||[]; }
   }catch(e){ ACESSO_EDIT=false; }
 }
-function pode(f){ return !!U && f.papeis.indexOf(U.papel) >= 0; }
+var PESSOA_MODO=false, ACES_PES={};
+function pode(f){ if(!U) return false; if(U.papel==='bispado') return true; if(PESSOA_MODO) return (U.apps||[]).indexOf(f.id)>=0; return f.papeis.indexOf(U.papel) >= 0; }
 
 /* ---------- Estado ---------- */
 var U = null;          // usuário: {id,email,nome,papel,ativo}
@@ -281,13 +286,14 @@ function paginaConfig(){
   return h+'</div></div>';
 }
 
-function abasMovel(){ var v=visiveis(), a=[{id:'inicio',rot:'Início',ic:'home'}]; v.slice(0,3).forEach(function(f){ a.push({id:f.id,rot:f.curto,ic:f.icone}); }); a.push({id:'mais',rot:'Mais',ic:'dots'}); return a; }
+function abasMovel(){ if(U&&U.papel==='bispado'&&!DEMO) return [{id:'inicio',rot:'Início',ic:'home'},{id:'acessos',rot:'Acessos',ic:'key'},{id:'atividade',rot:'Atividade',ic:'clock'},{id:'config',rot:'Configurações',ic:'gear'}];
+  var v=visiveis(), a=[{id:'inicio',rot:'Início',ic:'home'}]; v.slice(0,3).forEach(function(f){ a.push({id:f.id,rot:f.curto,ic:f.icone}); }); a.push({id:'mais',rot:'Mais',ic:'dots'}); return a; }
 function desenhar(){ tirarAbertura();
   var v=visiveis(), h='', f=FERR.filter(function(x){return x.id===VISAO;})[0];
   var side='<aside class="lateral"><div class="cab-lat"><img src="icones/logo-'+temaAtual()+'.png" width="64" height="64" alt=""><div class="marca">FERRAMENTAS<br>DA ALA</div><div class="sub">'+esc(nomeAlaTxt())+'</div></div><nav aria-label="Principal">'+
     '<button class="item" data-ir="inicio" '+(VISAO==='inicio'?'aria-current="page"':'')+'>'+ico('home',20)+'Início</button>';
-  v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id&&!S.hub?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
   if(U.papel==='bispado'){ side+='<button class="item" data-ir="bispado" '+((VISAO==='bispado'||S.hub)?'aria-current="page"':'')+'>'+ico('shield',20)+'Bispado</button>'; }
+  v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id&&!S.hub?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
   side+='</nav><div class="rodape"><div class="quem">'+esc(U.nome||U.email)+'<br>'+esc(CHIP[U.papel])+'</div>';
   if(U.papel==='bispado' && !DEMO){ side+='<button class="item" data-ir="acessos" '+(VISAO==='acessos'?'aria-current="page"':'')+'>'+ico('key',20)+'Acessos</button><button class="item" data-ir="atividade" '+(VISAO==='atividade'?'aria-current="page"':'')+'>'+ico('clock',20)+'Atividade</button>'; }
   side+='<button class="item" data-ir="config" '+(VISAO==='config'?'aria-current="page"':'')+'>'+ico('gear',20)+'Configurações</button>';
@@ -298,7 +304,7 @@ function desenhar(){ tirarAbertura();
       '<div class="faixa" id="faixa" hidden><span>Alguém atualizou esta ferramenta.</span><button class="btn claro" id="atual">Atualizar agora</button></div>'+
       (f.arquivo?'<iframe id="quadro" title="'+esc(f.nome)+'"></iframe>':'<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>'+esc(f.nome)+'</h1><p>Esta ferramenta será integrada na próxima etapa.</p></div></div></div></div>')+'</div>';
   } else if(VISAO==='bispado' && U.papel==='bispado'){ corpo=paginaBispado();
-  } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><section class="bloco" id="novoAcesso"></section><div id="listaAc" class="lista"><div class="vazio">Carregando…</div></div><section class="bloco" id="quadroAc"></section></div></div>'; }
+  } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><section class="bloco" id="quadroAc"><div class="vazio">Carregando…</div></section><details class="bloco" id="detPessoas"><summary><b>Dados de cada pessoa</b> (perfil, organizações, bloquear, excluir)</summary><div id="listaAc" class="lista"></div></details><section class="bloco" id="novoAcesso"></section></div></div>'; }
   else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 60 registros de uso.</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='config'){ corpo=paginaConfig(); }
   else { VISAO='inicio'; corpo=paginaInicio(); }
@@ -357,12 +363,12 @@ function paginaBispado(){
 }
 function paginaInicio(){
   var h='<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Olá, '+esc((U.nome||'').split(' ')[0]||'bem-vindo')+'</h1><p>Escolha uma ferramenta para começar.</p></div><span class="chip">'+esc(CHIP[U.papel])+'</span></div>'+((U.papel==='bispado'&&!DEMO&&(bkDiasDesde()===null||bkDiasDesde()>=7))?'<p class="nota" style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px">Faz '+(bkDiasDesde()===null?'tempo':bkDiasDesde()+' dias')+' que você não baixa um backup. Vá em Configurações → Backup e histórico e guarde o arquivo no Google Drive.</p>':'')+'<section aria-label="Ferramentas" class="grade">';
+  if(U.papel==='bispado') h+='<button class="cartao" data-abrir="bispado"><span class="ic">'+ico('shield',26)+'</span><span><span class="t">Bispado</span><span class="d">Ata sacramental, ministração e hierarquia</span></span></button>';
   FERR.forEach(function(f){
     if(f.oculto) return;
     if(pode(f)) h+='<button class="cartao'+(f.arquivo?'':' breve')+'" data-abrir="'+f.id+'"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+esc(f.arquivo?f.desc:f.desc+' · em integração')+'</span></span></button>';
     else h+='<div class="cartao trava"><span class="ic">'+ico(f.icone,26)+'</span><span><span class="t">'+esc(f.nome)+'</span><span class="d">'+ico('lock',16)+' Somente '+(f.papeis.length===1?'bispado':'liderança')+'</span></span></div>';
   });
-  if(U.papel==='bispado') h+='<button class="cartao" data-abrir="bispado"><span class="ic">'+ico('shield',26)+'</span><span><span class="t">Bispado</span><span class="d">Ata sacramental, ministração e hierarquia</span></span></button>';
   h+='</section>';
   return h+'</div></div>';
 }
@@ -404,7 +410,8 @@ function novoAcesso(){
   var el=document.getElementById('novoAcesso'); if(!el||el.getAttribute('data-ok')) return; el.setAttribute('data-ok','1');
   el.innerHTML='<h2>Novo acesso</h2><p class="nota">Cria a conta da pessoa já ativa, com o perfil escolhido. A senha provisória aparece só uma vez, para você enviar em mensagem privada.</p>'+
     '<form id="fNovoAc" class="bloco" style="max-width:460px" autocomplete="off"><label>Nome<input type="text" id="naNome" maxlength="80" required></label><label>E-mail<input type="email" id="naEmail" required></label>'+
-    '<label>Perfil<select id="naPapel">'+PAPEIS_ORD.map(function(k){ return '<option value="'+k+'"'+(k==='lider'?' selected':'')+'>'+esc(PAPEIS[k])+'</option>'; }).join('')+'</select></label>'+
+    '<span class="nota" style="display:block;margin:6px 0 2px">Ferramentas que esta pessoa abre:</span><span style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px">'+FERR.filter(function(f){ return f.arquivo; }).map(function(f){ return '<label class="ck"><input type="checkbox" class="naFerr" value="'+esc(f.id)+'"> '+esc(f.nome)+'</label>'; }).join('')+'</span>'+
+    '<label>Perfil (rótulo)<select id="naPapel">'+PAPEIS_ORD.map(function(k){ return '<option value="'+k+'"'+(k==='lider'?' selected':'')+'>'+esc(PAPEIS[k])+'</option>'; }).join('')+'</select></label>'+
     '<div id="naOrgs" style="display:none"><span class="nota" style="display:block;margin:6px 0 2px">Organizações que esta pessoa acessa no Lembre de Mim:</span><span style="display:flex;flex-wrap:wrap;gap:4px 16px">'+caixasOrgs([],'naOrg')+'</span></div>'+
     '<label>Senha provisória<span style="display:flex;gap:8px"><input type="text" id="naSenha" minlength="8" maxlength="72" required style="flex:1"><button type="button" class="btn claro" id="naGerar">Gerar</button></span></label>'+
     '<div class="acoes"><button class="btn" type="submit" id="naCriar">Criar acesso</button><button class="btn claro" type="button" id="naSoLink">Compartilhar só o link</button><button class="btn claro" type="button" id="naCopiarLink">Copiar link</button></div><div class="erro" id="naMsg" role="status"></div><div id="naRes"></div></form>';
@@ -421,6 +428,7 @@ function novoAcesso(){
     var r=await sb.functions.invoke('criar-acesso',{ body:body }); btn.disabled=false;
     if(r.error){ var msg='Não foi possível criar o acesso.'; try{ if(r.error.context&&r.error.context.status===404) msg='A função de criar acessos ainda não foi ativada no Supabase. Siga o guia supabase/functions/GUIA.md.'; else if(r.error.context){ var j=await r.error.context.json(); if(j&&j.erro) msg=j.erro; } }catch(e){} m.textContent=msg; return; }
     if(orgsNovo.length && r.data && r.data.id){ var uo=await sb.from('perfis').update({ organizacoes:orgsNovo }).eq('id',r.data.id); if(uo.error) aviso('Acesso criado, mas as organizações não foram salvas. Rode o arquivo supabase/organizacoes.sql e marque de novo em Acessos.'); }
+    if(PESSOA_MODO && r.data && r.data.id){ var fx=[].map.call(document.querySelectorAll('.naFerr:checked'),function(i){ return { usuario:r.data.id, app:i.value }; }); if(fx.length){ var ia=await sb.from('acessos_pessoa').insert(fx); if(ia.error) aviso('Acesso criado, mas as ferramentas não foram salvas. Marque de novo no quadro.'); } }
     var t=textoConvite(body.email,body.senha);
     document.getElementById('naRes').innerHTML='<p class="nota"><b>Acesso criado.</b> Envie o convite abaixo em mensagem privada. A senha não será mostrada de novo.</p><pre style="white-space:pre-wrap;background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px">'+esc(t)+'</pre><div class="acoes"><button type="button" class="btn" id="naShare">Compartilhar convite</button><button type="button" class="btn claro" id="naCopy">Copiar convite</button><button type="button" class="btn claro" id="naCopyLink">Copiar link</button></div>';
     document.getElementById('naShare').onclick=function(){ compartilharTexto(t); };
@@ -436,9 +444,10 @@ function caixasOrgs(sel,cls){ return ORGS_LEMBRE.map(function(o){ return '<label
 function orgsMarcadas(raiz,cls){ return [].map.call(raiz.querySelectorAll('input.'+cls+':checked'),function(i){ return i.value; }); }
 async function carregarAcessos(){
   var el=document.getElementById('listaAc'); if(!el) return;
-  novoAcesso(); quadroAcessos();
+  novoAcesso();
   var r=await sb.from('perfis').select('*').order('criado_em');
   if(r.error){ el.innerHTML='<div class="vazio">Não foi possível carregar.</div>'; return; }
+  quadroAcessos(r.data);
   if(!r.data.length){ el.innerHTML='<div class="vazio">Nenhum usuário ainda.</div>'; return; }
   el.innerHTML=r.data.map(function(p){
     var self=p.id===U.id;
@@ -463,56 +472,29 @@ async function carregarAcessos(){
     }; });
 }
 function slugPerfil(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40); }
-function quadroAcessos(){
+function quadroAcessos(pessoas){
   var el=document.getElementById('quadroAc'); if(!el) return;
-  var h='<h2>Quem acessa o quê</h2><div class="tabela"><table><thead><tr><th>Ferramenta</th>';
-  PAPEIS_ORD.forEach(function(p){ h+='<th>'+esc(PAPEIS[p]||p)+((ACESSO_EDIT&&!PAPEIS_FIXOS[p])?' <button class="link" data-apagar="'+esc(p)+'" title="Apagar este perfil" aria-label="Apagar perfil '+esc(PAPEIS[p]||p)+'" style="min-height:0;padding:0 4px">✕</button>':'')+'</th>'; });
-  h+='</tr></thead><tbody>';
-  FERR.forEach(function(f){
-    h+='<tr><th scope="row">'+esc(f.nome)+'</th>';
-    PAPEIS_ORD.forEach(function(p){ var on=f.papeis.indexOf(p)>=0, trava=(p==='bispado')||!ACESSO_EDIT; h+='<td><input type="checkbox" data-p="'+esc(p)+'" data-f="'+esc(f.id)+'"'+(on?' checked':'')+(trava?' disabled':'')+' aria-label="'+esc((PAPEIS[p]||p)+' acessa '+f.nome)+'" style="width:22px;height:22px;accent-color:var(--gold)"></td>'; });
-    h+='</tr>';
+  var tools=FERR.filter(function(f){ return f.arquivo; });
+  if(!PESSOA_MODO){ el.innerHTML='<h2>Quem acessa o quê</h2><p class="nota">Para liberar ferramenta por pessoa, rode uma vez no Supabase (SQL Editor) o arquivo <b>supabase/acessos pessoais.sql</b> e recarregue o site.</p>'; return; }
+  var h='<h2>Quem acessa o quê</h2><p class="nota">Marque o que cada pessoa pode abrir. O Bispado sempre acessa tudo. A mudança vale na hora, no banco de dados; o menu da pessoa muda na próxima vez que ela entrar.</p><div class="tabela"><table class="mat"><thead><tr><th>Nome</th><th>Liberado</th>'+tools.map(function(f){ return '<th title="'+esc(f.nome)+'">'+esc(f.curto)+'</th>'; }).join('')+'</tr></thead><tbody>';
+  (pessoas||[]).forEach(function(p){
+    var bisp=p.papel==='bispado', self=p.id===U.id, ap=ACES_PES[p.id]||[];
+    h+='<tr><th scope="row"><b>'+esc(p.nome||p.email)+(self?' (você)':'')+'</b><span class="nota" style="display:block;margin:0">'+esc(p.email||'')+'</span></th>'+
+      '<td><input type="checkbox" data-lib="'+esc(p.id)+'"'+(p.ativo?' checked':'')+(self?' disabled':'')+' aria-label="Liberado: '+esc(p.nome||p.email)+'"></td>'+
+      tools.map(function(f){ return '<td><input type="checkbox" data-u="'+esc(p.id)+'" data-f="'+esc(f.id)+'"'+((bisp||ap.indexOf(f.id)>=0)?' checked':'')+(bisp?' disabled':'')+' aria-label="'+esc((p.nome||p.email)+' — '+f.nome)+'"></td>'; }).join('')+'</tr>';
   });
   h+='</tbody></table></div>';
-  if(ACESSO_EDIT){
-    h+='<div class="acoes"><button class="btn" id="quadroSalvar">Salvar alterações</button></div>'+
-       '<form id="formPerfil" class="acoes" style="align-items:flex-end"><label style="flex:1 1 220px">Novo perfil<input type="text" id="perfilNome" placeholder="Ex.: Presidente da Primária" maxlength="60" required></label><button class="btn claro" type="submit">Criar perfil</button></form>'+
-       '<p class="nota">O Bispado sempre acessa tudo. A regra vale no banco de dados na hora; o menu de cada pessoa muda na próxima vez que ela entrar no site. Depois de criar um perfil, marque o que ele acessa e dê o perfil à pessoa na lista acima.</p>'+
-       '<p class="nota"><b>Lembre de Mim:</b> guarda nomes, telefones e nascimento (inclusive de menores). Quem tiver esta caixa marcada lê esses dados no banco. Só o Bispado decide quem marca; deixe desmarcado para Secretário e Presidente se não quiser que vejam.</p>';
-  } else {
-    h+='<p class="nota">Para editar este quadro, rode uma vez no Supabase (SQL Editor) o arquivo <b>supabase/acessos.sql</b> do projeto e recarregue o site.</p>';
-  }
   el.innerHTML=h;
-  if(!ACESSO_EDIT) return;
-  var bs=document.getElementById('quadroSalvar');
-  bs.onclick=async function(){
-    bs.disabled=true;
-    try{
-      var quer={}; [].forEach.call(el.querySelectorAll('input[data-p]:not(:disabled)'),function(c){ if(c.checked) quer[c.getAttribute('data-p')+'|'+c.getAttribute('data-f')]=1; });
-      var atual={}; FERR.forEach(function(f){ f.papeis.forEach(function(p){ if(p!=='bispado') atual[p+'|'+f.id]=1; }); });
-      var ins=[], del=[];
-      Object.keys(quer).forEach(function(k){ if(!atual[k]){ var q=k.split('|'); ins.push({ papel:q[0], app:q[1] }); } });
-      Object.keys(atual).forEach(function(k){ if(!quer[k]){ var q=k.split('|'); del.push(q); } });
-      for(var i=0;i<del.length;i++){ var d=await sb.from('permissoes').delete().eq('papel',del[i][0]).eq('app',del[i][1]); if(d.error) throw d.error; }
-      if(ins.length){ var n=await sb.from('permissoes').insert(ins); if(n.error) throw n.error; }
-      await carregarPermissoes(); quadroAcessos(); aviso('Acessos salvos.');
-    }catch(e){ aviso('Não foi possível salvar os acessos.'); bs.disabled=false; }
-  };
-  [].forEach.call(el.querySelectorAll('[data-apagar]'),function(b){ b.onclick=async function(){
-    var p=b.getAttribute('data-apagar'); if(!confirm('Apagar o perfil "'+(PAPEIS[p]||p)+'"? Só funciona se nenhuma pessoa estiver com ele.')) return;
-    var d=await sb.from('papeis').delete().eq('id',p);
-    if(d.error){ aviso('Há pessoas com este perfil. Mude o perfil delas antes.'); return; }
-    await carregarPermissoes(); (function(n){ if(n) n.removeAttribute('data-ok'); })(document.getElementById('novoAcesso')); quadroAcessos(); carregarAcessos(); aviso('Perfil apagado.');
-  }; });
-  document.getElementById('formPerfil').onsubmit=async function(ev){
-    ev.preventDefault();
-    var nome=document.getElementById('perfilNome').value.trim(), id=slugPerfil(nome);
-    if(id.length<2){ aviso('Escolha um nome com letras.'); return; }
-    var base=id, n=2; while(PAPEIS[id]){ id=base.slice(0,36)+'_'+n; n++; }
-    var ordem=PAPEIS_ORD.length+1;
-    var x=await sb.from('papeis').insert({ id:id, nome:nome, ordem:ordem, fixo:false });
-    if(x.error){ aviso('Não foi possível criar o perfil.'); return; }
-    await carregarPermissoes(); (function(n){ if(n) n.removeAttribute('data-ok'); })(document.getElementById('novoAcesso')); quadroAcessos(); carregarAcessos(); aviso('Perfil criado. Marque o que ele acessa.');
+  el.querySelector('table').onchange=async function(ev){
+    var c=ev.target; if(c.tagName!=='INPUT') return;
+    var antes=!c.checked, r;
+    if(c.hasAttribute('data-lib')){ r=await sb.from('perfis').update({ ativo:c.checked }).eq('id',c.getAttribute('data-lib')); }
+    else {
+      var u=c.getAttribute('data-u'), f=c.getAttribute('data-f');
+      r=c.checked ? await sb.from('acessos_pessoa').insert({ usuario:u, app:f }) : await sb.from('acessos_pessoa').delete().eq('usuario',u).eq('app',f);
+      if(!r.error){ var l=ACES_PES[u]=ACES_PES[u]||[]; var i=l.indexOf(f); if(c.checked&&i<0) l.push(f); if(!c.checked&&i>=0) l.splice(i,1); }
+    }
+    if(r.error){ c.checked=antes; aviso('Não foi possível salvar.'); } else aviso('Salvo.');
   };
 }
 async function carregarAtividade(){
