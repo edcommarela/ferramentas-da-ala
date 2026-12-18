@@ -61,14 +61,16 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 <div id="menuBox">
   <div class="topo-menu"><h1>Crianças e Jovens</h1></div>
   <div class="menu" role="list">
-    <button type="button" class="opt" data-p="fichas"><b>Atividades das Moças e dos Rapazes</b><small>Ficha de planejamento feita pelas próprias jovens e pelos próprios jovens, com os três pilares, e visão do trimestre</small></button>
+    <button type="button" class="opt" data-p="jmocas"><b>Atividades das Moças</b><small>Ficha de planejamento feita pelas próprias jovens, com os três pilares, e visão do trimestre</small></button>
+    <button type="button" class="opt" data-p="jrapazes"><b>Atividades dos Rapazes</b><small>Ficha de planejamento feita pelos próprios jovens, com os três pilares, e visão do trimestre</small></button>
     <button type="button" class="opt" data-p="crono"><b>Cronograma de atividades</b><small>Calendário das atividades das crianças e dos jovens, por datas ou numa semana típica</small></button>
     <button type="button" class="opt" data-p="ata"><b>Ata da reunião dos Jovens</b><small>Registro da reunião de presidência e conselho dos jovens, com PDF</small></button>
     <button type="button" class="opt" data-p="metas"><b>Metas de Crianças e Jovens</b><small>Link com formulário para eles informarem as metas do mês e relatório A4 por organização</small></button>
   </div>
 </div>
 <div class="barra" id="barra"><button type="button" id="voltarMenu">← Voltar</button><strong id="tituloFerr"></strong></div>
-<div class="painel" id="p-fichas"><iframe title="Atividades das Moças e dos Rapazes" data-src="planly.html?grupo=jovens&aba=fichas"></iframe></div>
+<div class="painel" id="p-jmocas"><iframe title="Atividades das Moças" data-src="planly.html?grupo=jovens&aba=jmocas"></iframe></div>
+<div class="painel" id="p-jrapazes"><iframe title="Atividades dos Rapazes" data-src="planly.html?grupo=jovens&aba=jrapazes"></iframe></div>
 <div class="painel" id="p-crono"><iframe title="Cronograma de atividades" data-src="planly.html?grupo=jovens&aba=crono"></iframe></div>
 <div class="painel" id="p-ata"><iframe title="Ata da reunião dos Jovens" data-src="ata.html?grupo=jovens"></iframe></div>
 <div class="painel" id="p-metas"><div class="col" id="metas"></div></div>
@@ -81,10 +83,10 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 /* ---------- abas ---------- */
-var TIT={fichas:'Atividades das Moças e dos Rapazes',crono:'Cronograma de atividades',ata:'Ata da reunião dos Jovens',metas:'Metas de Crianças e Jovens'};
+var TIT={jmocas:'Atividades das Moças',jrapazes:'Atividades dos Rapazes',crono:'Cronograma de atividades',ata:'Ata da reunião dos Jovens',metas:'Metas de Crianças e Jovens'};
 function aba(p){
   var ver=!!p&&!!TIT[p];document.body.classList.toggle('ver',ver);
-  ['fichas','crono','ata','metas'].forEach(function(k){
+  ['jmocas','jrapazes','crono','ata','metas'].forEach(function(k){
     var on=k===p;$('p-'+k).classList.toggle('on',on);
     if(on){var f=$('p-'+k).querySelector('iframe');if(f&&!f.src)f.src=f.getAttribute('data-src')}
   });

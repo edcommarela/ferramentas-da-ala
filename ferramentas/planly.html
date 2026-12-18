@@ -2867,10 +2867,10 @@ garantirBibliotecas();
 
 /* ---------- grupos: Planejamento x Crianças e Jovens ---------- */
 (function(){
-  const ok=v=>GRUPO?(ABA==='fichas'?['jmocas','jrapazes'].includes(v):ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):!['jmocas','jrapazes'].includes(v);
+  const ok=v=>GRUPO?(ABA==='fichas'?['jmocas','jrapazes'].includes(v):(ABA==='jmocas'||ABA==='jrapazes')?v===ABA:ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):!['jmocas','jrapazes'].includes(v);
   document.querySelectorAll('input[name=modelo]').forEach(r=>{if(!ok(r.value)){const o=r.closest('.radio-opt');if(o)o.hidden=true;o.style.display='none'}});
   if(GRUPO)document.querySelectorAll('.radio-opt').forEach(o=>{if(!o.querySelector('input[name=modelo]'))o.style.display='none'});
-  if(GRUPO&&ABA==='crono'){const o=document.querySelector('input[name=modelo][value=atividades]');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
+  if(GRUPO&&(ABA==='crono'||ABA==='jmocas'||ABA==='jrapazes')){{const st=document.createElement('style');st.textContent='#voltarTipos{display:none!important}';document.head.appendChild(st)}const o=document.querySelector('input[name=modelo][value='+(ABA==='crono'?'atividades':ABA)+']');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
 })();
 </script>
 
