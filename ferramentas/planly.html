@@ -481,6 +481,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 body.menu-tipos .page>section.stage{display:none!important}
 body.menu-tipos #barraEditor{display:none}
 body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none}
+body.direto #voltarTipos{display:none!important}
+body.direto:not(.menu-tipos) #salvosBox{display:block}
 #barraEditor{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px}
 #barraEditor strong{font-family:var(--f-display);font-size:20px;color:var(--ink)}
 .radio-opt input[name=modelo]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
@@ -778,6 +780,8 @@ function garantirBibliotecas(){
 
 /* ---------- armazenamento local ---------- */
 const QS=new URLSearchParams(location.search),GRUPO=QS.get('grupo')==='jovens'?'jovens':'',ABA=QS.get('aba')||'',BISP=QS.get('vista')==='bispado',PF=GRUPO?'jov_planly_':'planly_';
+/* aberto direto num tipo (cartão de Crianças e Jovens ou do Bispado): pula a tela de tipos e mostra só os salvos desse tipo */
+const DIRETO=GRUPO?({fichas:['jmocas','jrapazes'],jmocas:['jmocas','jrapazes'],jrapazes:['jrapazes','jmocas'],crono:['atividades']}[ABA]||null):(BISP&&['ministracao','hierarquia'].includes(ABA)?[ABA]:null);
 const LS={rascunho:PF+'rascunho',historico:PF+'historico',logo:PF+'logo',ala:PF+'nome_ala',estaca:PF+'nome_estaca',nomes:PF+'memoria_nomes',pin:'planly_pin_hash',bio:'planly_bio_id'};
 function loadJSON(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
 function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){setStatus('O armazenamento do navegador está cheio. Exporte a planilha e exclua cronogramas antigos.');return false}}
@@ -2654,19 +2658,19 @@ function historico(){return loadJSON(LS.historico,[])}
 const TIPOS=[['ministracao','Ministração da Ala'],['jmocas','Atividades das Moças'],['jrapazes','Atividades dos Rapazes'],['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
 function modeloDe(c){return c.modelo||((c.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao')}
 function renderSalvos(){
-  const h=historico().slice().sort((a,b)=>(b.salvoEm||0)-(a.salvoEm||0));
+  const h=historico().filter(c=>!DIRETO||DIRETO.includes(modeloDe(c))).sort((a,b)=>(b.salvoEm||0)-(a.salvoEm||0));
   $('salvosCount').textContent=h.length;
   if(!h.length){$('salvosLista').innerHTML='<p class="vazio">Nenhum cronograma salvo ainda. Use "Salvar Cronograma" na Etapa IV.</p>';return}
   const linha=c=>{const q=new Date(c.salvoEm||0),m=modeloDe(c),n=m==='atividades'?(c.ativFormato==='semanal'?(c.semana||[]).length:(c.orgs||[]).reduce((t,o)=>t+o.atividades.length,0)):m==='w5h2'?(c.acoes||[]).length:m==='hierarquia'?(c.pess||c.hier||[]).length:m==='aulas'?(c.aulas||[]).reduce((t,g)=>t+(g.itens||[]).length,0):(c.itens||[]).length;
     const un=m==='limpeza'?(n===1?'grupo':'grupos'):m==='atividades'?(n===1?'atividade':'atividades'):(n===1?'responsável':'responsáveis');
     return `<div class="salvo-linha" data-id="${c.id}"><span class="nome">${esc(c.titulo||'Sem título')}${c.id===estado.id?' <small style="color:var(--gold)">(aberto)</small>':''}</span><span class="quando">${n} ${un} · salvo ${dd(q.getDate())}/${dd(q.getMonth()+1)}/${q.getFullYear()}</span><button type="button" data-a="abrir">Abrir</button><button type="button" class="del" data-a="excluir">Excluir</button></div>`};
-  $('salvosLista').innerHTML=TIPOS.map(([k,rot])=>{const l=h.filter(c=>modeloDe(c)===k);
+  $('salvosLista').innerHTML=TIPOS.filter(t=>!DIRETO||DIRETO.includes(t[0])).map(([k,rot])=>{const l=h.filter(c=>modeloDe(c)===k);
     return `<div class="salvos-tipo"><div class="salvos-tit">${rot} <small>${l.length}</small></div>${l.length?l.map(linha).join(''):'<p class="vazio" style="margin:2px 0 6px">Nenhum salvo deste tipo.</p>'}</div>`}).join('');
 }
 $('salvosLista').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.salvo-linha').dataset.id;
   const h=historico();const c=h.find(x=>x.id===id);if(!c)return;
-  if(b.dataset.a==='abrir'){mostrarEditor();estado=normalizar(JSON.parse(JSON.stringify(c)));salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.a==='abrir'){mostrarEditor();if(DIRETO)$('salvosBox').open=false;estado=normalizar(JSON.parse(JSON.stringify(c)));salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
   else if(await confirmar('Excluir cronograma',`Excluir "${c.titulo||'Sem título'}" dos cronogramas salvos neste aparelho?`,'Excluir')){
     saveJSON(LS.historico,h.filter(x=>x.id!==id));if(estado.id===id){estado.id=null;salvarRascunho()}renderSalvos();setStatus('Cronograma excluído.')}
 });
@@ -2815,9 +2819,8 @@ garantirBibliotecas();
 (function(){
   const ok=v=>GRUPO?((ABA==='fichas'||ABA==='jmocas'||ABA==='jrapazes')?['jmocas','jrapazes'].includes(v):ABA==='crono'?v==='atividades':['jmocas','jrapazes','atividades'].includes(v)):(BISP?['ministracao','hierarquia'].includes(v):!['jmocas','jrapazes','ministracao','hierarquia'].includes(v));
   document.querySelectorAll('input[name=modelo]').forEach(r=>{if(!ok(r.value)){const o=r.closest('.radio-opt');if(o)o.hidden=true;o.style.display='none'}});
-  if(BISP&&(ABA==='ministracao'||ABA==='hierarquia')){const o=document.querySelector('input[name=modelo][value='+ABA+']');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
   if(GRUPO)document.querySelectorAll('.radio-opt').forEach(o=>{if(!o.querySelector('input[name=modelo]'))o.style.display='none'});
-  if(GRUPO&&(ABA==='crono'||ABA==='fichas'||ABA==='jmocas'||ABA==='jrapazes')){{const st=document.createElement('style');st.textContent='#voltarTipos{display:none!important}';document.head.appendChild(st)}const o=document.querySelector('input[name=modelo][value='+(ABA==='crono'?'atividades':(ABA==='jrapazes'?'jrapazes':'jmocas'))+']');if(o&&!o.checked){const l=o.closest('.radio-opt');if(l)l.click()}}
+  if(DIRETO){document.body.classList.add('direto');if(!DIRETO.includes(estado.modelo)){const o=document.querySelector('input[name=modelo][value='+DIRETO[0]+']');if(o)o.closest('.radio-opt').click()}mostrarEditor()}
 })();
 </script>
 
