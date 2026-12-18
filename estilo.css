@@ -151,3 +151,7 @@ table.mat input[type=checkbox]{width:22px;height:22px}
   table.mat thead th:not(:first-child){width:auto;height:118px;padding:8px 0;vertical-align:bottom;text-transform:none;letter-spacing:0;font-size:12px}
   table.mat thead th:not(:first-child) span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
 }
+
+.voltar-bar{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--gold-s);flex:none}
+.voltar-bar button{background:none;border:1px solid var(--gold-s);border-radius:999px;padding:6px 14px;font:600 14px Inter,sans-serif;color:inherit;cursor:pointer}
+.voltar-bar span{font-size:12px;color:var(--soft)}
