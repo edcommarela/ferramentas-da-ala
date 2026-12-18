@@ -508,7 +508,7 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
       <div class="field" style="margin-bottom:0">
         <label>Tipo</label>
         <div class="radio-group" id="modeloGroup">
-          <label class="radio-opt"><input type="radio" name="modelo" value="atividades"><span>Cronograma de Atividades<small>Por datas no calendário ou uma semana típica, só com dias da semana e horários</small></span></label>
+          <label class="radio-opt"><input type="radio" name="modelo" value="atividades"><span>Cronograma de Atividades da Ala<small>Por datas no calendário ou uma semana típica, só com dias da semana e horários</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="aulas"><span>Cronograma de Aulas<small>Datas em tabela, com a classe, o título da aula, o horário e o professor; várias aulas por data</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="integracao"><span>Cronograma de Noites de Integração<small>Pessoas ou famílias responsáveis se revezam nas datas, em lista</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="limpeza"><span>Cronograma de Limpeza da Capela<small>Grupos de responsáveis se revezam por semana, cada integrante com uma área</small></span></label>
@@ -831,7 +831,7 @@ const ehHier=()=>estado.modelo==='hierarquia';
 const HCORES=['#2C3A46','#A9812E','#3D6EA8','#4E8B57','#7A5A9E','#B5483B','#2E8C8C','#B0703A','#9C5B7A','#5C6470'];
 const novoHi=(titulo='',parent='')=>({id:uid(),titulo,parent,cor:'',membros:[{cargo:'',nome:''}],aberta:true});
 const CLASSES_SUG=['Primária','Berçário','Escola Dominical — Jovens','Escola Dominical — Adultos','Doutrina do Evangelho','Princípios do Evangelho','Preparação para o Templo','Moças','Edificadoras da Fé','Mensageiras da Esperança','Guardiãs da Luz','Rapazes','Sociedade de Socorro','Quórum de Élderes','Seminário','Instituto'];
-const NOME_TIPO={ministracao:'Ministração da Ala',jmocas:'Planejamento · Moças',jrapazes:'Planejamento · Rapazes',atividades:'Cronograma de Atividades',aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Hierarquia de Liderança'};
+const NOME_TIPO={ministracao:'Ministração da Ala',jmocas:'Planejamento · Moças',jrapazes:'Planejamento · Rapazes',atividades:(GRUPO==='jovens'?'Cronograma de Atividades de Crianças e Jovens':'Cronograma de Atividades da Ala'),aulas:'Cronograma de Aulas',integracao:'Cronograma de Noites de Integração',limpeza:'Cronograma de Limpeza da Capela',w5h2:'Planejamento 5W2H',hierarquia:'Hierarquia de Liderança'};
 const novaAulaData=(data='')=>({id:uid(),data,aberta:true,itens:[]});
 const novaAula=()=>({id:uid(),classe:'',titulo:'',hIni:'',hFim:'',prof:''});
 const novaJov=()=>({id:uid(),nome:'',porque:'',data:'',hora:'',local:'',convidar:'',pilar:'',quemFaz:'',levar:'',custo:'',aberta:true});
@@ -1101,7 +1101,7 @@ function trocarModelo(m){
     if(m!=='limpeza'&&i.tipo==='grupo'){i.tipo='pessoa';i.nomeAuto=!i.nome&&i.membros.length>0;if(i.nomeAuto)i.nome=i.membros.join(', ')}
     else if(m==='limpeza'&&i.tipo==='pessoa'){i.tipo='grupo';if(i.nomeAuto&&i.nome===i.membros.join(', '))i.nome='';delete i.nomeAuto}
   });
-  const titulos={ministracao:'Ministração da Ala',jmocas:'Atividades das Moças',jrapazes:'Atividades dos Rapazes',integracao:'Noites de Integração',limpeza:'Revezamento da Limpeza da Capela',atividades:'Cronograma de Atividades',w5h2:'Planejamento 5W2H',aulas:'Cronograma de Aulas',hierarquia:'Hierarquia das Organizações'},tarefas={integracao:'Noite de integração',limpeza:'Limpeza da capela',atividades:'',w5h2:'',aulas:'',hierarquia:''};
+  const titulos={ministracao:'Ministração da Ala',jmocas:'Atividades das Moças',jrapazes:'Atividades dos Rapazes',integracao:'Noites de Integração',limpeza:'Revezamento da Limpeza da Capela',atividades:(GRUPO==='jovens'?'Cronograma de Atividades de Crianças e Jovens':'Cronograma de Atividades da Ala'),w5h2:'Planejamento 5W2H',aulas:'Cronograma de Aulas',hierarquia:'Hierarquia das Organizações'},tarefas={integracao:'Noite de integração',limpeza:'Limpeza da capela',atividades:'',w5h2:'',aulas:'',hierarquia:''};
   if(estado.exemplo||!estado.titulo||Object.values(titulos).includes(estado.titulo))estado.titulo=titulos[m];if(estado.exemplo)estado.subtitulo=m==='limpeza'?'Leve luvas e materiais; a limpeza pode ser feita de terça a sábado':'';
   if(!estado.rod.tarefa||Object.values(tarefas).includes(estado.rod.tarefa))estado.rod.tarefa=tarefas[m];
   const eraSalvo=!!estado.id;if(eraSalvo)estado.id=null;
@@ -2172,7 +2172,7 @@ const chaveAt=(org,x,quando)=>[normNome(org),quando,normNome(x.titulo),x.hIni||'
 $('btnJuntar').onclick=async()=>{
   const outros=historico().filter(c=>modeloDe(c)==='atividades'&&c.id!==estado.id).map(c=>normalizar(JSON.parse(JSON.stringify(c))))
     .map(c=>({c,n:c.orgs.reduce((t,o)=>t+o.atividades.length,0)+c.semana.length})).filter(x=>x.n);
-  if(!outros.length){setStatus('Não há outro Cronograma de Atividades salvo com atividades. Importe as planilhas das organizações com "Adicionar aos salvos" ou salve os cronogramas antes.');return}
+  if(!outros.length){setStatus('Não há outro Cronograma de Atividades da Ala salvo com atividades. Importe as planilhas das organizações com "Adicionar aos salvos" ou salve os cronogramas antes.');return}
   const esc1=await dialogo({titulo:'Juntar atividades',texto:'Escolha o cronograma salvo cujas atividades vão entrar neste. O cronograma escolhido continua salvo, sem alterações.',
     botoes:[{rotulo:'Cancelar',valor:false},...outros.map((x,i)=>{const orgs=[...new Set([...x.c.orgs.map(o=>o.nome),...x.c.semana.map(a=>a.org)].filter(Boolean))].join(', ');return {rotulo:`${x.c.titulo||'Sem título'} · ${x.n} ativ.${orgs?' · '+orgs:''}`,valor:String(i+1)}})]});
   if(!esc1)return;
