@@ -306,7 +306,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #exportHost{position:fixed;left:-30000px;top:0;pointer-events:none}
 .nm-g{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--paper);font-size:14px}.nm-g input{width:18px;height:18px;accent-color:var(--gold)}.nm-g small{color:var(--ink-soft);margin-left:auto}
-.nm-row{display:grid;grid-template-columns:1fr 150px 100px;gap:8px;padding:5px 8px;border-bottom:1px solid #E7DFC8;font-size:12px}.nm-row.h{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5B5548;border-bottom:2px solid #A9812E}.p-body>.nm-row,.p-body>.mn-band{flex:none}
+.nm-row{display:grid;grid-template-columns:1fr 190px;gap:8px;padding:5px 8px;border-bottom:1px solid #E7DFC8;font-size:12px}.nm-row.h{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5B5548;border-bottom:2px solid #A9812E}.p-body>.nm-row,.p-body>.mn-band{flex:none}
 .mn-slot{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--paper)}.mn-slot-t{font-weight:700;margin-bottom:6px}.mn-ok{font-size:14px;color:#2F6B4F;font-weight:600;margin-bottom:8px}.mn-acoes{display:flex;gap:8px;flex-wrap:wrap}.mn-erro{color:#9B4436;font-weight:600;font-size:13px;margin-top:6px}
 .p-body>.mn-d,.p-body>.mn-band{flex:none}
 .mn-band{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;border-radius:6px;padding:8px 12px;margin-bottom:8px}.mn-band b{font-family:var(--f-display);font-size:16px;letter-spacing:.04em;text-transform:uppercase}.mn-band small{font-size:11px;opacity:.92;text-align:right}
@@ -634,6 +634,11 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
       <div id="nmBox" hidden>
         <p class="hint-small" style="margin:0 0 12px">1) Envie os PDFs de ministração (um ou os dois). 2) Escolha os grupos do Lembre de Mim que entram no relatório. Aparece quem não consta como membro de nenhuma família designada.</p>
         <div id="nmLista"></div>
+        <div class="field"><div class="lbl">Membros novos: considerar os batizados nos últimos</div>
+          <div id="nmMesesBox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <button type="button" class="btn nm-mes" data-m="12">12 meses</button><button type="button" class="btn nm-mes" data-m="24">24 meses</button><button type="button" class="btn nm-mes" data-m="36">36 meses</button>
+            <input type="number" id="nmMesesOutro" min="1" max="600" inputmode="numeric" placeholder="Outro" style="width:90px"><span class="hint-small">meses</span></div>
+          <p class="hint-small" style="margin:6px 0 0">Vale só para o grupo Membros novos (MN), pela data de batismo cadastrada no Lembre de Mim. Quem está sem data de batismo continua aparecendo.</p></div>
         <div class="field"><div class="lbl">Grupos no relatório</div><div id="nmGrupos"></div></div>
         <p class="hint-small" style="margin:10px 0 0">Privacidade: nomes e telefones ficam só neste aparelho e não são guardados na nuvem.</p>
       </div>
@@ -899,7 +904,7 @@ function hpAutoMoldura(P){const by=new Map(P.map(p=>[p.id,p]));const raiz=P.find
   const rap=c=>/^consultor(?!a)/i.test(c)&&!/mo[çc]as|jovens mulheres/i.test(c);
   P.forEach(p=>{if(!rap(String(p.cargo||'').trim()))return;const s=by.get(p.sup);if(!s)return; /* sempre: consultores dos rapazes do Bispo e dos conselheiros ficam juntos na moldura, na fileira dos conselheiros */
     if(s===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=''}else if(by.get(s.sup)===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=raiz.id}})}
-function normalizar(e){if(!('nmSel' in e))e.nmSel=null;if(!Array.isArray(e.jov))e.jov=[];if(!Array.isArray(e.hier))e.hier=[];e.hier.forEach(n=>{if(!Array.isArray(n.membros))n.membros=[]});if(!Array.isArray(e.pess))e.pess=hierParaPessoas(e.hier);hpAutoMoldura(e.pess);if(!Array.isArray(e.aulas))e.aulas=[];e.aulas.forEach(g=>{if(!Array.isArray(g.itens))g.itens=[]});if(!Array.isArray(e.semana))e.semana=[];if(!Array.isArray(e.acoes))e.acoes=[];if(e.ativFormato!=='semanal')e.ativFormato='datas';if(!Array.isArray(e.orgs)){e.orgs=[];if(Array.isArray(e.atividades)&&e.atividades.length||e.modelo==='atividades'){const o=novaOrg(e.organizacao||'');o.atividades=e.atividades||[];e.orgs.push(o)}}delete e.atividades;e.rod=migrarRod(e.rod,(e.itens||[]).length);if(e.areas&&!Array.isArray(e.areas.dias)){const a=e.areas.diaIni??2,b=e.areas.diaFim??6;e.areas.dias=[];for(let d=a;d<=(b<a?b+7:b);d++)e.areas.dias.push(d%7)}if(!e.modelo)e.modelo=(e.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao';if(e.rod&&e.rod.fim==='voltas'){e.rod.fim='qtd';e.rod.qtd=String((parseInt(e.rod.voltas)||1)*Math.max(1,(e.itens||[]).filter(i=>(i.nome||'').trim()||(i.membros||[]).length).length))}if(e.exemplo&&e.titulo==='Revezamento da Limpeza da Capela'||e.titulo==='Rodízio da Limpeza da Capela'&&e.exemplo)e.titulo='Revezamento da Limpeza da Capela';e.tipo='rotation';(e.itens||[]).forEach(i=>{if(i.tipo!=='grupo')i.tipo='pessoa';if(!Array.isArray(i.membros))i.membros=[];if(i.obs==null)i.obs=''});e.rod=Object.assign(rodPadrao(),e.rod||{});e.areas=Object.assign(areasPadrao(),e.areas||{});if(e.areas.orient==null)e.areas.orient=areasPadrao().orient;if(['cartoes','quem','calendario'].includes(e.areas.estilo))e.areas.estilo='classico';if(!Array.isArray(e.areas.lista))e.areas.lista=areasPadrao().lista;e.areas.ativo=true;(e.itens||[]).forEach(i=>{if(e.modelo==='limpeza')i.tipo='grupo';else if(i.tipo==='grupo'){i.tipo='pessoa';if(!i.nome&&(i.membros||[]).length){i.nome=i.membros.join(', ');i.nomeAuto=true}}});if(e.areas.paginas!=='trimestre')e.areas.paginas='todas';if(!Array.isArray(e.rod.pular))e.rod.pular=[];return e}
+function normalizar(e){if(!('nmSel' in e))e.nmSel=null;if(!(e.nmMeses>0))e.nmMeses=12;if(!Array.isArray(e.jov))e.jov=[];if(!Array.isArray(e.hier))e.hier=[];e.hier.forEach(n=>{if(!Array.isArray(n.membros))n.membros=[]});if(!Array.isArray(e.pess))e.pess=hierParaPessoas(e.hier);hpAutoMoldura(e.pess);if(!Array.isArray(e.aulas))e.aulas=[];e.aulas.forEach(g=>{if(!Array.isArray(g.itens))g.itens=[]});if(!Array.isArray(e.semana))e.semana=[];if(!Array.isArray(e.acoes))e.acoes=[];if(e.ativFormato!=='semanal')e.ativFormato='datas';if(!Array.isArray(e.orgs)){e.orgs=[];if(Array.isArray(e.atividades)&&e.atividades.length||e.modelo==='atividades'){const o=novaOrg(e.organizacao||'');o.atividades=e.atividades||[];e.orgs.push(o)}}delete e.atividades;e.rod=migrarRod(e.rod,(e.itens||[]).length);if(e.areas&&!Array.isArray(e.areas.dias)){const a=e.areas.diaIni??2,b=e.areas.diaFim??6;e.areas.dias=[];for(let d=a;d<=(b<a?b+7:b);d++)e.areas.dias.push(d%7)}if(!e.modelo)e.modelo=(e.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao';if(e.rod&&e.rod.fim==='voltas'){e.rod.fim='qtd';e.rod.qtd=String((parseInt(e.rod.voltas)||1)*Math.max(1,(e.itens||[]).filter(i=>(i.nome||'').trim()||(i.membros||[]).length).length))}if(e.exemplo&&e.titulo==='Revezamento da Limpeza da Capela'||e.titulo==='Rodízio da Limpeza da Capela'&&e.exemplo)e.titulo='Revezamento da Limpeza da Capela';e.tipo='rotation';(e.itens||[]).forEach(i=>{if(i.tipo!=='grupo')i.tipo='pessoa';if(!Array.isArray(i.membros))i.membros=[];if(i.obs==null)i.obs=''});e.rod=Object.assign(rodPadrao(),e.rod||{});e.areas=Object.assign(areasPadrao(),e.areas||{});if(e.areas.orient==null)e.areas.orient=areasPadrao().orient;if(['cartoes','quem','calendario'].includes(e.areas.estilo))e.areas.estilo='classico';if(!Array.isArray(e.areas.lista))e.areas.lista=areasPadrao().lista;e.areas.ativo=true;(e.itens||[]).forEach(i=>{if(e.modelo==='limpeza')i.tipo='grupo';else if(i.tipo==='grupo'){i.tipo='pessoa';if(!i.nome&&(i.membros||[]).length){i.nome=i.membros.join(', ');i.nomeAuto=true}}});if(e.areas.paginas!=='trimestre')e.areas.paginas='todas';if(!Array.isArray(e.rod.pular))e.rod.pular=[];return e}
 normalizar(estado);
 
 /* ---------- revezamento: gera as datas e distribui os participantes em ordem ---------- */
@@ -1404,7 +1409,13 @@ function lembreGrupos(){
 const nomeLembre=p=>((p.nome||'')+' '+(p.sobrenome||'')).replace(/\s+/g,' ').trim();
 const tokNome=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w&&!['de','da','do','dos','das','e'].includes(w));
 function nmGruposSel(){const g=lembreGrupos();if(Array.isArray(estado.nmSel))return g.filter(x=>estado.nmSel.includes(x.chave));return g.filter(x=>x.chave==='MN'||/vi[uú]v|solo|solteir/i.test(x.rotulo))}
+function nmMeses(){const m=parseInt(estado.nmMeses,10);return m>0?m:12}
+function renderNmMeses(){const m=nmMeses();document.querySelectorAll('.nm-mes').forEach(b=>{const on=+b.dataset.m===m;b.classList.toggle('btn-primary',on)});const o=$('nmMesesOutro');if(o&&document.activeElement!==o)o.value=[12,24,36].includes(m)?'':m}
+function nmDentroDoPrazo(p){const b=String(p.batismo||'');if(!/^\d{4}-\d{2}-\d{2}/.test(b))return true;const lim=new Date();lim.setHours(0,0,0,0);lim.setMonth(lim.getMonth()-nmMeses());return new Date(b.slice(0,10)+'T00:00:00')>=lim}
+document.addEventListener('click',e=>{const b=e.target.closest('.nm-mes');if(!b)return;estado.nmMeses=+b.dataset.m;renderNmMeses();alterou()});
+$('nmMesesOutro').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(v>0){estado.nmMeses=Math.min(v,600);document.querySelectorAll('.nm-mes').forEach(b=>b.classList.remove('btn-primary'));alterou()}});
 function renderNm(){
+  renderNmMeses();
   const el=$('nmGrupos');if(!el)return;const g=lembreGrupos(),sel=nmGruposSel().map(x=>x.chave),tem=lembrePessoas().length;
   if(!tem){el.innerHTML='<p class="hint-small">Não encontrei a lista do Lembre de Mim neste aparelho. Abra o Lembre de Mim uma vez, volte aqui e os grupos aparecem.</p>';return}
   el.innerHTML=g.map(x=>`<label class="nm-g"><input type="checkbox" data-nm="${esc(x.chave)}"${sel.includes(x.chave)?' checked':''}><span>${esc(x.rotulo)}</span><small>${x.n} ${x.n===1?'pessoa':'pessoas'}</small></label>`).join('')+(g.length<2?'<p class="hint-small">Para incluir viúvas, mães solo e pais solo, crie esses grupos no Lembre de Mim (Gerenciar grupos) e marque as pessoas. Eles aparecem aqui.</p>':'');
@@ -1417,7 +1428,7 @@ function montarFolhasNm(){
     const ems=[...new Set(Object.keys(MN_ORG).filter(k=>MIN[k]&&MIN[k].emitido).map(k=>dataEmitido(MIN[k].emitido)))];
     if(ems.length){const top=p.el.querySelector('.p-top');if(top&&!top.querySelector('.p-range')){const r=document.createElement('div');r.className='p-range';r.innerHTML=`<div class="k">Dados do sistema da Igreja</div><div class="v">${esc(ems.join(' · '))}</div>`;top.appendChild(r)}}
     if(titulo){const b=document.createElement('div');b.className='mn-band';b.style.background='#7A5C1E';b.innerHTML=`<b>${esc(titulo)}${cont?' (continuação)':''}</b><small>${esc(info||'')}</small>`;body.appendChild(b);
-      const h=document.createElement('div');h.className='nm-row h';h.innerHTML='<div>Nome</div><div>Telefone</div><div>Batismo</div>';body.appendChild(h)}
+      const h=document.createElement('div');h.className='nm-row h';h.innerHTML='<div>Nome</div><div>Telefone</div>';body.appendChild(h)}
     host.appendChild(p.el);const x={el:p.el,W:p.W,H:p.H};pags.push(x);return x;
   };
   if(!MIN.elderes&&!MIN.socorro){const p=montarFolha([],1,1);p.el.querySelector('.p-body').innerHTML='<div class="p-empty">Envie os PDFs de ministração na Etapa II.</div>';return [p]}
@@ -1429,12 +1440,12 @@ function montarFolhasNm(){
     let pg=null;const body=()=>pg.el.querySelector('.p-body');
     const colocar=(nos,titulo,info)=>{const b=body();nos.forEach(n=>b.appendChild(n));if(b.scrollHeight>b.clientHeight+1&&b.children.length>nos.length+2){nos.forEach(n=>n.remove());pg=nova(titulo,true,info);nos.forEach(n=>body().appendChild(n))}};
     grupos.forEach(g=>{
-      const todos=ps.filter(p=>etqPessoa(p).includes(g.chave)),sem=todos.filter(p=>!ministrado(p)).sort((a,b)=>nomeLembre(a).localeCompare(nomeLembre(b),'pt-BR'));
+      const todos=ps.filter(p=>etqPessoa(p).includes(g.chave)&&(g.chave!=='MN'||nmDentroDoPrazo(p))),sem=todos.filter(p=>!ministrado(p)).sort((a,b)=>nomeLembre(a).localeCompare(nomeLembre(b),'pt-BR'));
       if(!todos.length)return;
-      const info=`${sem.length} de ${todos.length} sem dupla`;
+      const info=`${sem.length} de ${todos.length} sem dupla`+(g.chave==='MN'?` · batizados nos últimos ${nmMeses()} meses`:'');
       pg=nova(g.rotulo,false,info);
       if(!sem.length){const e=document.createElement('div');e.className='mn-vazio';e.textContent='Todos deste grupo constam como designados.';body().appendChild(e);return}
-      sem.forEach(p=>{const r=document.createElement('div');r.className='nm-row';const bt=p.batismo?String(p.batismo).split('-').reverse().join('/'):'';r.innerHTML=`<div><b>${esc(nomeLembre(p))}</b></div><div>${esc(p.telefone||'')}</div><div>${esc(bt)}</div>`;colocar([r],g.rotulo,info)});
+      sem.forEach(p=>{const r=document.createElement('div');r.className='nm-row';r.innerHTML=`<div><b>${esc(nomeLembre(p))}</b></div><div>${p.telefone?esc(p.telefone):'—'}</div>`;colocar([r],g.rotulo,info)});
     });
     if(!pags.length)pg=nova('',false,'');
   }finally{pags.forEach(x=>{if(x.el.parentNode===host)host.removeChild(x.el)})}
