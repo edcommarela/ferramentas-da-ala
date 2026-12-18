@@ -2641,7 +2641,7 @@ function ataMontarForm(m){
       h += '<div class="field" style="grid-column:1/-1"><label>'+_aEsc(it.l)+'</label><div id="lista_'+m+'_'+it.id+'"></div><button type="button" class="add-btn" id="add_'+m+'_'+it.id+'">+ Adicionar</button></div>';
     }
   });
-  h += '</div><div class="actions"><button type="button" class="btn btn-primary" id="pdf_'+m+'">Gerar PDF</button><button type="button" class="btn btn-outline" id="prev_'+m+'">👁 Pré-visualizar PDF</button><button type="button" class="btn btn-outline" id="salvar_'+m+'">Salvar</button><button type="button" class="btn btn-outline" id="limpar_'+m+'">Limpar</button></div>'
+  h += '</div><div class="actions"><button type="button" class="btn btn-primary" id="pdf_'+m+'">Gerar PDF</button><button type="button" class="btn btn-outline" id="prev_'+m+'">👁 Pré-visualizar PDF</button><button type="button" class="btn btn-outline" id="salvar_'+m+'">Salvar Formulário</button><button type="button" class="btn btn-outline" id="limpar_'+m+'">Limpar</button></div>'
     + '<details class="pesquisa-historico" style="margin-top:14px"><summary id="sumSalvos_'+m+'">📂 Atas salvas (0)</summary><div id="salvos_'+m+'" style="margin-top:8px"></div></details></div>';
   sec.innerHTML = h;
   const ref = _a$('previaFixa'); document.body.insertBefore(sec, ref || null);
