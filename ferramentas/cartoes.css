@@ -1,0 +1,27 @@
+/* Padrão único dos submenus: os mesmos cartões da página Bispado (ver .cartao em estilo.css). */
+.ft-grade{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:16px!important;margin:0!important;padding:0!important}
+body:not(.v-menu) nav.ft-grade{display:none!important}
+.ft-cartao{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;gap:14px!important;min-height:152px!important;min-width:0;padding:20px!important;background:var(--card,#fff)!important;border:1px solid var(--line)!important;border-radius:12px!important;color:var(--navy)!important;text-align:left;cursor:pointer;font-family:inherit}
+.ft-cartao[hidden],.ft-cartao[style*="display:none"],.ft-cartao[style*="display: none"]{display:none!important}
+.ft-cartao:hover,.ft-cartao:focus-within{border-color:var(--gold)!important}
+.ft-ic{width:48px!important;height:48px!important;flex:none!important;border-radius:10px!important;background:var(--navy)!important;color:var(--paper)!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.ft-tx{display:block;min-width:0;max-width:100%}
+.ft-t{display:block!important;font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:700!important;font-size:26px!important;line-height:1.05!important;color:var(--navy)!important;overflow-wrap:break-word!important;hyphens:manual!important}
+.ft-d{display:block!important;font-family:Inter,system-ui,sans-serif!important;font-weight:400!important;font-size:13px!important;line-height:1.25!important;color:var(--ink-soft,var(--soft))!important;margin-top:6px!important}
+.ft-cab{width:100%;padding-bottom:16px;margin:0 0 18px;border-bottom:2px solid var(--gold-soft,var(--gold-s))}
+.ft-cab h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:42px;line-height:1.02;letter-spacing:0;text-transform:none;margin:0;color:var(--navy)}
+.ft-cab p{font-family:Inter,system-ui,sans-serif;font-style:normal;font-size:14px;margin:8px 0 0;color:var(--ink-soft,var(--soft))}
+body:not(.v-menu):not(.menu-tipos):not(.ft-sempre) .ft-cab{display:none}
+/* No menu, o cabeçalho antigo dá lugar ao padrão */
+body.v-menu header.top{display:none!important}
+body.menu-tipos header.top{border-bottom:0!important}
+body.menu-tipos header.top .brand,body.menu-tipos .tipo-header .field>label{display:none!important}
+body.v-menu .ft-cab{margin-top:26px}
+body.v-menu nav.ft-grade{margin-bottom:20px!important}
+@media (max-width:640px){
+  .ft-grade{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  .ft-cartao{padding:16px!important}
+  .ft-ic{width:44px!important;height:44px!important}
+  .ft-t{font-size:22px!important}
+  .ft-cab h1{font-size:32px}
+}
