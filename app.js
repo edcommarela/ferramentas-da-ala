@@ -31,7 +31,7 @@ function preencherDadosAla(){
 /* Ordem: do acesso mais amplo para o mais restrito */
 var FERR = [
  { id:'planejamento', nome:'Planejamento', curto:'Planejamento', desc:'Planos e Cronogramas', icone:'cal', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/planly.html', prefixo:'planly_' },
- { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
+ { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
  { id:'reuniao', nome:'Ata da Reunião', curto:'Reunião', desc:'Atas e histórico', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
  { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }

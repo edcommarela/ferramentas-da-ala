@@ -23,8 +23,8 @@ create table if not exists public.permissoes (
   primary key (papel, app)
 );
 insert into public.permissoes (papel, app) values
-  ('secretario','lembre'),('secretario','planejamento'),
-  ('presidente','lembre'),('presidente','planejamento'),
+  ('secretario','planejamento'),
+  ('presidente','planejamento'),
   ('lider','planejamento')
 on conflict do nothing;
 
