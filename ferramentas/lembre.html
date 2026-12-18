@@ -458,7 +458,21 @@
         <button type="button" class="cartao-menu" data-rel="idade"><b>Faixa etária e sexo</b><span>Quem falta, por idade e sexo</span></button>
         <button type="button" class="cartao-menu" data-rel="seguidas"><b>Ausências seguidas</b><span>Quem faltou 2 semanas ou mais em sequência</span></button>
         <button type="button" class="cartao-menu" data-rel="retornos"><b>Retornos e novas ausências</b><span>Quem voltou e quem passou a faltar</span></button>
+        <button type="button" class="cartao-menu" data-rel="naomin"><b>Não ministrados</b><span>Cruza os PDFs de ministração com membros novos, viúvas, mães e pais solo</span></button>
         <button type="button" class="cartao-menu" data-rel="arquivos"><b>Listas e arquivos</b><span>PDF do dia, listas rápidas e planilha</span></button>
+      </div>
+      <div id="relNaoMin" style="display:none">
+        <p class="hint-small" style="margin:0 0 12px">1) Envie os PDFs "Designações de ministração" (um ou os dois). 2) Escolha o período dos membros novos e os grupos. O relatório lista quem não consta como membro de nenhuma família designada.</p>
+        <div id="nmSlots" style="display:grid;gap:8px;margin-bottom:12px"></div>
+        <div class="rel-barra" style="margin:0 0 6px"><span><b>Membros novos: batizados nos últimos</b></span>
+          <button type="button" class="btn btn-outline nm-mes" data-m="12">12 meses</button><button type="button" class="btn btn-outline nm-mes" data-m="24">24 meses</button><button type="button" class="btn btn-outline nm-mes" data-m="36">36 meses</button>
+          <input type="number" id="nmOutro" min="1" max="600" inputmode="numeric" placeholder="Outro" style="width:90px" autocomplete="off"><span>meses</span></div>
+        <p class="hint-small" style="margin:0 0 12px">Vale só para o grupo Membros Novos (MN), pelo mês de batismo cadastrado. Quem está sem batismo cadastrado continua aparecendo.</p>
+        <div style="font-weight:600;font-size:13px;margin-bottom:6px">Grupos no relatório</div>
+        <div id="nmGrupos" style="margin-bottom:12px"></div>
+        <div class="rel-barra"><span class="acoes" style="margin-left:0"><button type="button" class="btn btn-gold" id="nmGerar">Gerar PDF</button></span></div>
+        <p class="hint-small" style="margin:8px 0 0">Privacidade: os PDFs são lidos aqui, no seu aparelho, e não são guardados. Ao atualizar a página, envie-os de novo.</p>
+        <input type="file" id="nmArq" accept="application/pdf,.pdf" hidden>
       </div>
       <div id="relGrafico" style="display:none">
         <div class="rel-barra" id="relPeriodoBarra">
@@ -692,9 +706,10 @@ let logoDataUrl = loadJSON(LS.logo, null);
 
 /* Marca d'água pré-clareada (opacidade aplicada na própria imagem): não depende de transparência do leitor de PDF, que em alguns celulares sai em cor sólida */
 let logoMarcaDagua = null;
+let logoEhPadrao = false;
 /* Logo padrão da Igreja: usado quando ninguém enviou um logo próprio (não é gravado no aparelho) */
 if(!logoDataUrl){ const _im = new Image(); _im.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'), k = Math.min(240/_im.width, 240/_im.height);
-  g.drawImage(_im, (240-_im.width*k)/2, (240-_im.height*k)/2, _im.width*k, _im.height*k); logoDataUrl = c.toDataURL('image/png'); if(typeof prepararMarcaDagua === 'function') prepararMarcaDagua(); }catch(e){} }; _im.src = '../icones/logo-classico.png'; }
+  g.drawImage(_im, (240-_im.width*k)/2, (240-_im.height*k)/2, _im.width*k, _im.height*k); logoDataUrl = c.toDataURL('image/png'); logoEhPadrao = true; }catch(e){} }; _im.src = '../icones/logo-classico.png'; }
 
 function prepararMarcaDagua(){
   logoMarcaDagua = null;
@@ -738,7 +753,7 @@ document.getElementById('logoInput').addEventListener('change', (e)=>{
   const file = e.target.files[0]; if(!file) return;
   const reader = new FileReader();
   reader.onload = async () => {
-    logoDataUrl = await comprimirImagem(reader.result, 220); prepararMarcaDagua();
+    logoDataUrl = await comprimirImagem(reader.result, 220); logoEhPadrao = false; prepararMarcaDagua();
     tratarFalhaDeSalvamento(saveJSON(LS.logo, logoDataUrl));
     renderLogo();
   };
@@ -1604,7 +1619,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
     doc.text('LEMBRE DE MIM V2026.10.2 · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'), 105, 293, { align:'center' });
   }
   function desenharMarcaDagua(){
-    if(!logoDataUrl) return;
+    if(!logoDataUrl || logoEhPadrao) return;
     try{ const tam=120; if(logoMarcaDagua){ doc.addImage(logoMarcaDagua, 'PNG', (210-tam)/2, (297-tam)/2, tam, tam); } else { doc.saveGraphicsState(); doc.setGState(new doc.GState({opacity:0.06})); doc.addImage(logoDataUrl, undefined, (210-tam)/2, (297-tam)/2, tam, tam); doc.restoreGraphicsState(); } }catch(e){}
   }
   function prepararPagina(){ desenharMoldura(); desenharMarcaDagua(); }
@@ -2835,7 +2850,7 @@ async function gerarPdfLista(f){
     doc.setDrawColor(169,129,46); doc.setLineWidth(0.7); doc.rect(8,8,194,281); doc.setLineWidth(0.25); doc.rect(10.5,10.5,189,276);
     doc.setFont('helvetica','italic'); doc.setFontSize(5.5); doc.setTextColor(150,150,150);
     doc.text('LEMBRE DE MIM V2026.10.2 · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'), 105, 293, { align:'center' });
-    if(logoDataUrl){ try{ const tam=120; if(logoMarcaDagua) doc.addImage(logoMarcaDagua,'PNG',(210-tam)/2,(297-tam)/2,tam,tam); else { doc.saveGraphicsState(); doc.setGState(new doc.GState({opacity:0.06})); doc.addImage(logoDataUrl,undefined,(210-tam)/2,(297-tam)/2,tam,tam); doc.restoreGraphicsState(); } }catch(e){} }
+    if(logoDataUrl && !logoEhPadrao){ try{ const tam=120; if(logoMarcaDagua) doc.addImage(logoMarcaDagua,'PNG',(210-tam)/2,(297-tam)/2,tam,tam); else { doc.saveGraphicsState(); doc.setGState(new doc.GState({opacity:0.06})); doc.addImage(logoDataUrl,undefined,(210-tam)/2,(297-tam)/2,tam,tam); doc.restoreGraphicsState(); } }catch(e){} }
   };
   pagina();
   // Cabeçalho (mesmo estilo do relatório)
@@ -3126,6 +3141,8 @@ async function mostrarPreviaFixa(blob, nomeArq){
   function escolher(tipo){
     relAtual = tipo;
     document.querySelectorAll('#relCartoes .cartao-menu').forEach(b => b.classList.toggle('sel', b.getAttribute('data-rel')===tipo));
+    const nmOn = tipo==='naomin'; $('relNaoMin').style.display = nmOn ? '' : 'none';
+    if(nmOn){ document.body.classList.remove('v-arq'); $('stArquivos').style.display = 'none'; $('relGrafico').style.display = 'none'; svgAtual = null; if(window.__nmRender) window.__nmRender(); return; }
     const arq = tipo==='arquivos';
     document.body.classList.toggle('v-arq', arq);
     $('stArquivos').style.display = arq ? '' : 'none';
@@ -3167,6 +3184,119 @@ async function mostrarPreviaFixa(blob, nomeArq){
     catch(e){ setStatus('Erro ao gerar o PDF: '+(e&&e.message||e)); }
   });
   window.__lembreRel = { vista, escolher, construir };
+})();
+</script>
+<script src="ministracao-leitor.js"></script>
+<script>
+/* ---------- Relatório "Não ministrados" ---------- */
+(function(){
+  const $ = id => document.getElementById(id), esc = t => String(t==null?'':t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ORG = { elderes:{ nome:'Quórum de Élderes', sx:'Homens' }, socorro:{ nome:'Sociedade de Socorro', sx:'Mulheres' } };
+  const MIN = { elderes:null, socorro:null };               // só em memória: nunca é salvo
+  const KP = 'lembrados_nm_prefs';
+  let prefs = (() => { try{ return JSON.parse(localStorage.getItem(KP)) || {}; }catch(e){ return {}; } })();
+  if(!(prefs.meses > 0)) prefs.meses = 12;
+  const salvaPrefs = () => { try{ localStorage.setItem(KP, JSON.stringify(prefs)); }catch(e){} };
+  const tok = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w => w && !['de','da','do','dos','das','e'].includes(w));
+  const nomeDe = p => { const n = String(p.nome||'').trim(); return tok(n).length >= 2 ? n : (n+' '+(p.sobrenome||'')).replace(/\s+/g,' ').trim(); };
+  const MESES_EN = { Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12' };
+  const dataEm = t => { const m = String(t||'').match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/); return m && MESES_EN[m[2]] ? ('0'+m[1]).slice(-2)+'/'+MESES_EN[m[2]]+'/'+m[3] : (t||''); };
+  function grupos(){
+    const g = [], vistos = new Set();
+    gruposPersonalizados.forEach(x => { if(x && x.chave && !x.visitantes && !vistos.has(x.chave)){ vistos.add(x.chave); g.push({ chave:x.chave, rotulo:x.rotulo || x.chave }); } });
+    if(!vistos.has('MN')) g.unshift({ chave:'MN', rotulo:'Membros Novos' });
+    g.forEach(x => { x.n = ausentesCadastro.filter(p => etiquetasDaPessoa(p).includes(x.chave)).length; });
+    return g.filter(x => x.chave==='MN' || x.n>0 || true);
+  }
+  function selecionados(){
+    const g = grupos();
+    if(Array.isArray(prefs.grupos)) return g.filter(x => prefs.grupos.includes(x.chave));
+    return g.filter(x => x.chave==='MN' || /vi[uú]v|solo|solteir/i.test(x.rotulo));
+  }
+  function dentroDoPrazo(p){
+    const m = /^(\d{4})-(\d{2})/.exec(p.batismo || ''); if(!m) return true;
+    const h = new Date(), dif = (h.getFullYear()*12 + h.getMonth()) - (+m[1]*12 + (+m[2]-1));
+    return dif <= prefs.meses;
+  }
+  function render(){
+    $('nmSlots').innerHTML = Object.keys(ORG).map(k => { const o = ORG[k], m = MIN[k];
+      return '<div style="border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)"><b>'+o.nome+'</b>'+(m
+        ? '<div style="font-size:13px;margin:4px 0 8px">✔ '+esc(m.arquivo)+': '+m.distritos.length+' distrito(s) · '+m.duplas+' duplas · '+m.familias+' famílias'+(m.emitido ? ' · dados de '+esc(dataEm(m.emitido)) : '')+'</div><button type="button" class="btn btn-outline" data-nm="envia" data-k="'+k+'">Trocar PDF</button> <button type="button" class="btn btn-outline" data-nm="rem" data-k="'+k+'">Remover</button>'
+        : '<div class="hint-small" style="margin:4px 0 8px">PDF "Designações de ministração" dos <b>'+o.sx+'</b>.</div><button type="button" class="btn btn-primary" data-nm="envia" data-k="'+k+'">Escolher PDF</button>')+'<div class="hint-small" id="nmE_'+k+'" role="status" style="color:#b03a2e"></div></div>'; }).join('');
+    document.querySelectorAll('.nm-mes').forEach(b => b.classList.toggle('btn-primary', +b.dataset.m === prefs.meses));
+    if(document.activeElement !== $('nmOutro')) $('nmOutro').value = [12,24,36].includes(prefs.meses) ? '' : prefs.meses;
+    const sel = selecionados().map(x => x.chave);
+    $('nmGrupos').innerHTML = grupos().map(x => '<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--paper);font-size:14px"><input type="checkbox" data-g="'+esc(x.chave)+'"'+(sel.includes(x.chave)?' checked':'')+' style="width:18px;height:18px"><span>'+esc(x.rotulo)+'</span><small style="margin-left:auto;color:var(--ink-soft)">'+x.n+(x.n===1?' pessoa':' pessoas')+'</small></label>').join('')
+      + (grupos().length < 3 ? '<p class="hint-small">Para incluir viúvas, mães solo e pais solo, crie esses grupos em "Gerenciar grupos" e marque as pessoas. Eles aparecem aqui.</p>' : '');
+  }
+  window.__nmRender = render;
+  let alvo = '';
+  $('nmSlots').addEventListener('click', e => { const b = e.target.closest('[data-nm]'); if(!b) return; const k = b.dataset.k;
+    if(b.dataset.nm === 'rem'){ MIN[k] = null; render(); return; }
+    alvo = k; $('nmArq').value = ''; $('nmArq').click(); });
+  $('nmArq').addEventListener('change', async e => {
+    const f = e.target.files[0], k = alvo; if(!f || !k) return; const er = $('nmE_'+k); er.textContent = 'Lendo o PDF…';
+    try{ await garantirPdfJs(); const r = await window.MinLeitor.ler(window.pdfjsLib, await f.arrayBuffer());
+      if(!r.distritos.length){ er.textContent = 'Não reconheci este PDF. Use o relatório "Designações de ministração" do sistema da Igreja.'; return; }
+      r.arquivo = f.name; MIN[k] = r; render();
+    }catch(x){ er.textContent = 'Não foi possível ler: ' + (x && x.message ? x.message : x); }
+  });
+  document.querySelectorAll('.nm-mes').forEach(b => b.addEventListener('click', () => { prefs.meses = +b.dataset.m; salvaPrefs(); render(); }));
+  $('nmOutro').addEventListener('input', e => { const v = parseInt(e.target.value, 10); if(v > 0){ prefs.meses = Math.min(v, 600); salvaPrefs(); document.querySelectorAll('.nm-mes').forEach(b => b.classList.remove('btn-primary')); } });
+  $('nmGrupos').addEventListener('change', e => { const c = e.target.closest('[data-g]'); if(!c) return; const s = new Set(selecionados().map(x => x.chave)); c.checked ? s.add(c.dataset.g) : s.delete(c.dataset.g); prefs.grupos = [...s]; salvaPrefs(); });
+
+  $('nmGerar').addEventListener('click', async () => {
+    try{
+      if(!MIN.elderes && !MIN.socorro){ setStatus('Envie ao menos um PDF de ministração antes de gerar o relatório.'); return; }
+      const gs = selecionados(); if(!gs.length){ setStatus('Marque ao menos um grupo.'); return; }
+      setStatus('Gerando PDF…'); await garantirBibliotecas();
+      if(!window.jspdf){ setStatus('Não foi possível carregar a biblioteca de PDF. Verifique sua conexão e tente novamente.'); return; }
+      const fam = []; Object.keys(ORG).forEach(k => MIN[k] && MIN[k].distritos.forEach(d => d.duplas.forEach(x => x.fam.forEach(f => (f.mem.length ? f.mem.map(m => m.nome) : [f.nome]).forEach(n => { const t = tok(n); if(t.length) fam.push(t); })))));
+      const ministrado = p => { const t = tok(nomeDe(p)); if(!t.length) return false; return fam.some(m => { const a = t.length <= m.length ? t : m, b = t.length <= m.length ? m : t; return a.length >= 2 && a.every(w => b.includes(w)); }); };
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ unit:'mm', format:'a4' }), mL = 14, mR = 196;
+      const ems = [...new Set(Object.keys(ORG).filter(k => MIN[k] && MIN[k].emitido).map(k => dataEm(MIN[k].emitido)))];
+      const hoje = new Date().toISOString().slice(0,10);
+      const pagina = () => {
+        doc.setDrawColor(169,129,46); doc.setLineWidth(0.7); doc.rect(8,8,194,281); doc.setLineWidth(0.25); doc.rect(10.5,10.5,189,276);
+        doc.setFont('helvetica','italic'); doc.setFontSize(5.5); doc.setTextColor(150,150,150);
+        doc.text('LEMBRE DE MIM V2026.10.2 · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'), 105, 293, { align:'center' });
+        if(logoDataUrl && !logoEhPadrao){ try{ const tam = 120; if(logoMarcaDagua) doc.addImage(logoMarcaDagua,'PNG',(210-tam)/2,(297-tam)/2,tam,tam); }catch(e){} }
+      };
+      const cabecalho = () => {
+        let y = 17; doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(90,70,35); doc.text(formatarDataBR(hoje), mR, y+1, { align:'right' });
+        if(logoDataUrl){ try{ doc.addImage(logoDataUrl, undefined, mL, y-4, 18, 18); }catch(e){} }
+        doc.setFont('times','bold'); doc.setFontSize(8.5); doc.setTextColor(150,115,45); doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS', 105, y+1, { align:'center' }); y += 11.5;
+        doc.setFont('times','bold'); doc.setFontSize(25); doc.setTextColor(30,40,55); doc.text('NÃO MINISTRADOS', 105, y, { align:'center' }); y += 4.5;
+        doc.setDrawColor(169,129,46); doc.setLineWidth(0.35); doc.line(105-62, y, 105-5, y); doc.line(105+5, y, 105+62, y);
+        doc.setFillColor(169,129,46); doc.triangle(105-3, y, 105, y-2.2, 105+3, y, 'F'); doc.triangle(105-3, y, 105, y+2.2, 105+3, y, 'F'); y += 6.5;
+        const loc = [$('nomeEstaca').value.trim(), $('nomeAla').value.trim()].filter(Boolean).join('          ');
+        if(loc){ doc.setFont('times','bold'); doc.setFontSize(11); doc.setTextColor(60,50,35); doc.text(loc, 105, y, { align:'center' }); y += 6; }
+        if(ems.length){ doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(110,100,85); doc.text('Dados do sistema da Igreja: '+ems.join(' · '), 105, y, { align:'center' }); y += 6; }
+        return y + 3;
+      };
+      let primeira = true, y = 0;
+      gs.forEach(g => {
+        const todos = ausentesCadastro.filter(p => etiquetasDaPessoa(p).includes(g.chave) && (g.chave !== 'MN' || dentroDoPrazo(p)));
+        if(!todos.length) return;
+        const sem = todos.filter(p => !ministrado(p)).sort((a,b) => nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'));
+        if(!primeira) doc.addPage(); primeira = false; pagina(); y = cabecalho();
+        const titulo = (g.rotulo || g.chave) + (g.chave === 'MN' ? ' · batizados nos últimos '+prefs.meses+' meses' : '');
+        const cab = () => { doc.setFont('times','bold'); doc.setFontSize(14); doc.setTextColor(120,90,40); doc.text(titulo+'  ('+sem.length+' de '+todos.length+' sem dupla)', mL, y); y += 1.5; doc.setDrawColor(200,180,120); doc.setLineWidth(0.3); doc.line(mL, y, mR, y); y += 6;
+          doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(90,85,70); doc.text('NOME', mL+3, y); doc.text('TELEFONE', mR-60, y); y += 2; doc.line(mL, y, mR, y); y += 5; };
+        cab();
+        if(!sem.length){ doc.setFont('helvetica','italic'); doc.setFontSize(10.5); doc.setTextColor(120,120,120); doc.text('Todos deste grupo constam como designados.', mL, y); return; }
+        sem.forEach((p,i) => {
+          if(y + 7 > 272){ doc.addPage(); pagina(); y = 20; doc.setFont('times','bold'); doc.setFontSize(10); doc.setTextColor(120,90,40); doc.text(titulo+' (continuação)', mL, y); y += 7; }
+          if(i % 2 === 0){ doc.setFillColor(250,246,236); doc.rect(mL, y-4, mR-mL, 6.6, 'F'); }
+          doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(40,40,40); doc.text((i+1)+'. '+nomeDe(p), mL+3, y);
+          doc.setFont('helvetica','normal'); doc.text(p.telefone ? String(p.telefone) : '—', mR-60, y); y += 6.6;
+        });
+      });
+      if(primeira){ pagina(); y = cabecalho(); doc.setFont('helvetica','italic'); doc.setFontSize(10.5); doc.setTextColor(120,120,120); doc.text('Nenhuma pessoa encontrada nos grupos escolhidos.', mL, y); }
+      const nomeArq = 'LEMBRE DE MIM NAO MINISTRADOS '+hoje+'.pdf';
+      await mostrarPreviaPdf(doc.output('blob'), nomeArq); setStatus('Relatório pronto. Use "Baixar PDF" na pré-visualização.');
+    }catch(e){ setStatus('Erro ao gerar o PDF: ' + (e && e.message ? e.message : e)); }
+  });
 })();
 </script>
 </body>

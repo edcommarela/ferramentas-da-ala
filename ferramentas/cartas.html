@@ -1149,9 +1149,10 @@ function carregarPrefs(){
 /* =================== Logotipo e marca d'água =================== */
 let logoDataUrl = lerLS(LS.logo, null);
 let logoMarcaDagua = null;
+let logoEhPadrao = false;
 /* Logo padrão da Igreja: usado quando ninguém enviou um logo próprio (não é gravado no aparelho) */
 if(!logoDataUrl){ const _im = new Image(); _im.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'), k = Math.min(240/_im.width, 240/_im.height);
-  g.drawImage(_im, (240-_im.width*k)/2, (240-_im.height*k)/2, _im.width*k, _im.height*k); logoDataUrl = c.toDataURL('image/png'); if(typeof prepararMarcaDagua === 'function') prepararMarcaDagua(); }catch(e){} }; _im.src = '../icones/logo-classico.png'; }
+  g.drawImage(_im, (240-_im.width*k)/2, (240-_im.height*k)/2, _im.width*k, _im.height*k); logoDataUrl = c.toDataURL('image/png'); logoEhPadrao = true; }catch(e){} }; _im.src = '../icones/logo-classico.png'; }
 
 function prepararMarcaDagua(){
   logoMarcaDagua = null;
@@ -1194,7 +1195,7 @@ $('logoInput').addEventListener('change', (e) => {
   const file = e.target.files[0]; if(!file) return;
   const reader = new FileReader();
   reader.onload = async () => {
-    logoDataUrl = await comprimirImagem(reader.result, 260);
+    logoDataUrl = await comprimirImagem(reader.result, 260); logoEhPadrao = false;
     if(!gravarLS(LS.logo, logoDataUrl)) setStatus('O logotipo foi aplicado, mas não pôde ser guardado neste aparelho.');
     prepararMarcaDagua(); renderLogo(); atualizar();
   };
@@ -1299,7 +1300,7 @@ function realcar(s){ return esc(s).replace(/\[[^\]]+\]/g, m => `<span class="ph"
 function renderFolha(carta, d){
   const linhaLocal = [d.nomeEstaca, d.nomeAla].map(x => (x||'').trim()).filter(Boolean).join(' · ');
   let h = '';
-  if(logoDataUrl) h += `<img class="marca" src="${logoDataUrl}" alt="">`;
+  if(logoDataUrl && !logoEhPadrao) h += `<img class="marca" src="${logoDataUrl}" alt="">`;
   h += '<div class="cab">';
   if(logoDataUrl) h += `<img src="${logoDataUrl}" alt="">`;
   h += `<div class="igreja">A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS</div><div class="tit">${esc(carta.titulo)}</div><div class="div"><i></i><b></b><i></i></div>`;
@@ -1505,7 +1506,7 @@ function desenharCartaPdf(doc, carta, d, logo, logoMarca, rubricas){
     doc.text('CARTAS E CONVITES FORMAIS V2026.2 · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'), 105, 293, { align:'center' });
   }
   function marcaDagua(){
-    if(!logo) return;
+    if(!logo || logoEhPadrao) return;
     try{
       const tam = 120;
       if(logoMarca) doc.addImage(logoMarca, 'PNG', (210-tam)/2, (297-tam)/2, tam, tam);

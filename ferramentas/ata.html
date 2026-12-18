@@ -828,9 +828,10 @@ let logoDataUrl = loadJSON(LS.logo, null);
 
 /* Marca d'água pré-clareada (opacidade aplicada na própria imagem): não depende de transparência do leitor de PDF, que em alguns celulares sai em cor sólida */
 let logoMarcaDagua = null;
+let logoEhPadrao = false;
 /* Logo padrão da Igreja: usado quando ninguém enviou um logo próprio (não é gravado no aparelho) */
 if(!logoDataUrl){ const _im = new Image(); _im.onload = () => { try{ const c = document.createElement('canvas'); c.width = c.height = 240; const g = c.getContext('2d'), k = Math.min(240/_im.width, 240/_im.height);
-  g.drawImage(_im, (240-_im.width*k)/2, (240-_im.height*k)/2, _im.width*k, _im.height*k); logoDataUrl = c.toDataURL('image/png'); if(typeof prepararMarcaDagua === 'function') prepararMarcaDagua(); }catch(e){} }; _im.src = '../icones/logo-classico.png'; }
+  g.drawImage(_im, (240-_im.width*k)/2, (240-_im.height*k)/2, _im.width*k, _im.height*k); logoDataUrl = c.toDataURL('image/png'); logoEhPadrao = true; }catch(e){} }; _im.src = '../icones/logo-classico.png'; }
 
 function prepararMarcaDagua(){
   logoMarcaDagua = null;
@@ -881,7 +882,7 @@ document.getElementById('logoInput').addEventListener('change', (e)=>{
   if(!file) return;
   const reader = new FileReader();
   reader.onload = async () => {
-    logoDataUrl = await comprimirImagem(reader.result, 220); prepararMarcaDagua();
+    logoDataUrl = await comprimirImagem(reader.result, 220); logoEhPadrao = false; prepararMarcaDagua();
     const resultado = saveJSON(LS.logo, logoDataUrl);
     tratarFalhaDeSalvamento(resultado);
     renderLogo();
@@ -1516,7 +1517,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
     doc.text('ATA DA REUNIÃO SACRAMENTAL V2026.10.2 · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'), 105, 293, { align:'center' });
   }
   function desenharMarcaDagua(){
-    if(!logoDataUrl) return;
+    if(!logoDataUrl || logoEhPadrao) return;
     try{
       const tam = 120;
       if(logoMarcaDagua){ doc.addImage(logoMarcaDagua, 'PNG', (210-tam)/2, (297-tam)/2, tam, tam); }
