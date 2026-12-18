@@ -398,7 +398,7 @@
       </div>
 
       <div class="field">
-        <label>3. Reconhecimentos <button type="button" class="recolher-btn" data-alvo="corpoReconh" aria-expanded="true">▾ Recolher</button></label>
+        <label>3. Reconhecimentos</label>
         <div id="corpoReconh">
         <div id="reconhecimentosWrap"></div>
         <div class="reconh-add-row">
@@ -410,7 +410,7 @@
       </div>
 
       <div class="field">
-        <label>4. Anúncios <button type="button" class="recolher-btn" data-alvo="corpoAnuncios" aria-expanded="true">▾ Recolher</button></label>
+        <label>4. Anúncios</label>
         <div id="corpoAnuncios">
         <div class="mini-label">Escolha o tipo de data — única, período de dias consecutivos, ou recorrente (semanal/mensal)</div>
         <div id="anunciosWrap"></div>
@@ -896,49 +896,8 @@ document.getElementById('logoInput').addEventListener('change', (e)=>{
   reader.readAsDataURL(file);
 });
 
-/* ---------------- Recolher Reconhecimentos / Anúncios ---------------- */
-document.querySelectorAll('.recolher-btn').forEach(btn => {
-  const alvo = document.getElementById(btn.dataset.alvo);
-  const chave = 'ata_sud_recolhido_' + btn.dataset.alvo;
-  function aplicar(rec){
-    alvo.classList.toggle('recolhido', rec);
-    btn.textContent = rec ? '▸ Expandir' : '▾ Recolher';
-    btn.setAttribute('aria-expanded', String(!rec));
-  }
-  let ini = false;
-  try { ini = localStorage.getItem(chave) === '1'; } catch(e){}
-  aplicar(ini);
-  btn.addEventListener('click', ev => {
-    ev.preventDefault(); ev.stopPropagation();
-    const rec = !alvo.classList.contains('recolhido');
-    aplicar(rec);
-    try { localStorage.setItem(chave, rec ? '1' : '0'); } catch(e){}
-  });
-});
-
-/* ---------------- Recolher cada etapa (I a IV) ---------------- */
-document.querySelectorAll('section.stage').forEach((sec, i) => {
-  const head = sec.querySelector('.stage-head'), corpo = sec.querySelector('.stage-body');
-  if(!head || !corpo) return;
-  if(/Gerenciamento Externo/.test(head.textContent)) return; // sempre aberto: tem Salvar Formulário, Gerar PDF e Exportar
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'recolher-btn';
-  head.appendChild(btn);
-  const chave = 'ata_sud_recolhido_etapa' + i;
-  function aplicar(rec){
-    corpo.classList.toggle('recolhido', rec);
-    btn.textContent = rec ? '▸ Expandir' : '▾ Recolher';
-    btn.setAttribute('aria-expanded', String(!rec));
-  }
-  let ini = false;
-  try { ini = localStorage.getItem(chave) === '1'; } catch(e){}
-  aplicar(ini);
-  btn.addEventListener('click', () => {
-    const rec = !corpo.classList.contains('recolhido');
-    aplicar(rec);
-    try { localStorage.setItem(chave, rec ? '1' : '0'); } catch(e){}
-  });
-});
+/* Sem opção de recolher: tudo fica sempre aberto (padrão das demais atas). */
+document.querySelectorAll('.recolhido').forEach(el => el.classList.remove('recolhido'));
 
 /* ---------------- Reconhecimentos (dinâmico) ---------------- */
 const reconhecimentosWrap = document.getElementById('reconhecimentosWrap');
