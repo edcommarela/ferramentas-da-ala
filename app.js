@@ -34,7 +34,7 @@ var FERR = [
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
  { id:'reuniao', nome:'Atas de Reunião', curto:'Atas', desc:'Batismal, atividade, presidência e convite', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
- { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
+ { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], soBispado:true, arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
 ];
 var EXCL = /(pin_hash|pin_ok|bio_id|recolhido|rascunho|sync_cfg|modo_marcacao|ultimo_backup|cabecalho)/;
 var ICONES = {
@@ -71,7 +71,7 @@ async function carregarPermissoes(){
   }catch(e){ ACESSO_EDIT=false; }
 }
 var PESSOA_MODO=false, ACES_PES={};
-function pode(f){ if(!U) return false; if(U.papel==='bispado') return true; if(PESSOA_MODO) return (U.apps||[]).indexOf(f.id)>=0; return f.papeis.indexOf(U.papel) >= 0; }
+function pode(f){ if(!U) return false; if(U.papel==='bispado') return true; if(f.soBispado) return false; if(PESSOA_MODO) return (U.apps||[]).indexOf(f.id)>=0; return f.papeis.indexOf(U.papel) >= 0; }
 
 /* ---------- Estado ---------- */
 var U = null;          // usuário: {id,email,nome,papel,ativo}
@@ -409,7 +409,7 @@ function novoAcesso(){
   var el=document.getElementById('novoAcesso'); if(!el||el.getAttribute('data-ok')) return; el.setAttribute('data-ok','1');
   el.innerHTML='<h2>Novo acesso</h2><p class="nota">Cria a conta da pessoa já ativa, com o perfil escolhido. A senha provisória aparece só uma vez, para você enviar em mensagem privada.</p>'+
     '<form id="fNovoAc" class="bloco" style="max-width:460px" autocomplete="off"><label>Nome<input type="text" id="naNome" maxlength="80" required></label><label>E-mail<input type="email" id="naEmail" required></label>'+
-    '<span class="nota" style="display:block;margin:6px 0 2px">Ferramentas que esta pessoa abre:</span><span style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px">'+FERR.filter(function(f){ return f.arquivo; }).map(function(f){ return '<label class="ck"><input type="checkbox" class="naFerr" value="'+esc(f.id)+'"> '+esc(f.nome)+'</label>'; }).join('')+'</span>'+
+    '<span class="nota" style="display:block;margin:6px 0 2px">Ferramentas que esta pessoa abre:</span><span style="display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px">'+FERR.filter(function(f){ return f.arquivo && !f.soBispado; }).map(function(f){ return '<label class="ck"><input type="checkbox" class="naFerr" value="'+esc(f.id)+'"> '+esc(f.nome)+'</label>'; }).join('')+'</span>'+
     '<label>Perfil (rótulo)<select id="naPapel">'+PAPEIS_ORD.map(function(k){ return '<option value="'+k+'"'+(k==='lider'?' selected':'')+'>'+esc(PAPEIS[k])+'</option>'; }).join('')+'</select></label>'+
     '<div id="naOrgs" style="display:none"><span class="nota" style="display:block;margin:6px 0 2px">Organizações que esta pessoa acessa no Lembre de Mim:</span><span style="display:flex;flex-wrap:wrap;gap:4px 16px">'+caixasOrgs([],'naOrg')+'</span></div>'+
     '<label>Senha provisória<span style="display:flex;gap:8px"><input type="text" id="naSenha" minlength="8" maxlength="72" required style="flex:1"><button type="button" class="btn claro" id="naGerar">Gerar</button></span></label>'+
@@ -473,9 +473,9 @@ async function carregarAcessos(){
 function slugPerfil(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40); }
 function quadroAcessos(pessoas){
   var el=document.getElementById('quadroAc'); if(!el) return;
-  var tools=FERR.filter(function(f){ return f.arquivo; });
+  var tools=FERR.filter(function(f){ return f.arquivo && !f.soBispado; });
   if(!PESSOA_MODO){ el.innerHTML='<h2>Quem acessa o quê</h2><p class="nota">Para liberar ferramenta por pessoa, rode uma vez no Supabase (SQL Editor) o arquivo <b>supabase/acessos pessoais.sql</b> e recarregue o site.</p>'; return; }
-  var h='<h2>Quem acessa o quê</h2><p class="nota">Marque o que cada pessoa pode abrir. O Bispado sempre acessa tudo. A mudança vale na hora, no banco de dados; o menu da pessoa muda na próxima vez que ela entrar.</p><div class="tabela"><table class="mat"><thead><tr><th>Nome</th><th>Liberado</th>'+tools.map(function(f){ return '<th title="'+esc(f.nome)+'">'+esc(f.curto)+'</th>'; }).join('')+'</tr></thead><tbody>';
+  var h='<h2>Quem acessa o quê</h2><p class="nota">Marque o que cada pessoa pode abrir. O Bispado sempre acessa tudo, e Comunicação é só dele. A mudança vale na hora, no banco de dados; o menu da pessoa muda na próxima vez que ela entrar.</p><div class="tabela"><table class="mat"><thead><tr><th>Nome</th><th><span>Liberado</span></th>'+tools.map(function(f){ return '<th title="'+esc(f.nome)+'"><span>'+esc(f.curto)+'</span></th>'; }).join('')+'</tr></thead><tbody>';
   (pessoas||[]).forEach(function(p){
     var bisp=p.papel==='bispado', self=p.id===U.id, ap=ACES_PES[p.id]||[];
     h+='<tr><th scope="row"><b>'+esc(p.nome||p.email)+(self?' (você)':'')+'</b><span class="nota" style="display:block;margin:0">'+esc(p.email||'')+'</span></th>'+

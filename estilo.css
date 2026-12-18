@@ -73,6 +73,7 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
 .linha .nome b{display:block;font-size:15px}
 .linha .nome span{font-size:12px;color:var(--soft);word-break:break-all}
 .linha select{height:44px;font-size:14px}
+.bloco label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:36px}
 .linha label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
 .linha input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
 .vazio{padding:20px;color:var(--soft);font-size:14px}
@@ -143,3 +144,10 @@ table.mat thead th:not(:first-child){width:54px;white-space:normal}
 table.mat input[type=checkbox]{width:22px;height:22px}
 @media (min-width:700px){ table.mat th, table.mat td{padding:10px 8px} table.mat td, table.mat thead th:not(:first-child){font-size:13px} table.mat th:first-child, table.mat td:first-child{max-width:none} }
 @media (max-width:699px){ table.mat th:first-child .nota{display:none!important} table.mat th:first-child, table.mat td:first-child{min-width:84px;max-width:96px} table.mat thead th:not(:first-child){font-size:10px;width:46px} }
+#naSenha{min-width:0}
+@media (max-width:699px){
+  table.mat{table-layout:fixed;min-width:0}
+  table.mat th:first-child, table.mat td:first-child{width:36%;min-width:0;max-width:none;white-space:normal;overflow-wrap:break-word;font-size:13px}
+  table.mat thead th:not(:first-child){width:auto;height:118px;padding:8px 0;vertical-align:bottom;text-transform:none;letter-spacing:0;font-size:12px}
+  table.mat thead th:not(:first-child) span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block}
+}

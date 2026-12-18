@@ -8,7 +8,7 @@ create table if not exists public.acessos_pessoa (
 -- Quem já usa o sistema continua com o que o perfil dava (menos o Lembre de Mim, que fica só com o Bispado até você marcar)
 insert into public.acessos_pessoa (usuario, app)
   select p.id, x.app from public.perfis p join public.permissoes x on x.papel = p.papel
-  where p.papel <> 'bispado' and x.app <> 'lembre'
+  where p.papel <> 'bispado' and x.app not in ('lembre','comunicacao')
 on conflict do nothing;
 
 -- A regra do banco passa a olhar a pessoa, não o perfil
@@ -17,6 +17,7 @@ language sql stable security definer set search_path = public as $$
   select case
     when public.meu_papel() = 'bispado' then true
     when public.meu_papel() is null then false
+    when p_app = 'comunicacao' then false -- Comunicação é sempre só do Bispado
     else exists (select 1 from public.acessos_pessoa where usuario = auth.uid() and app = p_app)
   end
 $$;
