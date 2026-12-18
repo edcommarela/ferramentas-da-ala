@@ -502,8 +502,8 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
       </div>
     </div>
     <div class="head-fields" hidden style="display:none">
-      <div><label for="nomeEstaca">Estaca (opcional)</label><input type="text" id="nomeEstaca" placeholder="Estaca"></div>
-      <div><label for="nomeAla">Ala/Ramo</label><input type="text" id="nomeAla" placeholder="Ala ou ramo"></div>
+      <div><label for="nomeEstaca">Estaca (opcional)</label><input type="text" id="nomeEstaca" autocomplete="off" placeholder="Estaca"></div>
+      <div><label for="nomeAla">Ala/Ramo</label><input type="text" id="nomeAla" autocomplete="off" placeholder="Ala ou ramo"></div>
     </div>
     <div class="tipo-header">
       <div class="field" style="margin-bottom:0">
@@ -536,7 +536,7 @@ body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none
       <div class="field"><label for="titulo">Título do cronograma</label><input type="text" id="titulo" maxlength="90" placeholder="Ex.: Noites de Integração — 1º semestre"></div>
       <div class="row2">
         <div class="field"><label for="subtitulo">Subtítulo (opcional)</label><input type="text" id="subtitulo" maxlength="140"></div>
-        <div class="field" id="campoOrgI"><label for="organizacao" id="lblOrg">Organização responsável (opcional)</label><input type="text" id="organizacao" maxlength="80" placeholder="Ex.: Primária, Moças, Rapazes"></div>
+        <div class="field" id="campoOrgI"><label for="organizacao" id="lblOrg">Organização responsável (opcional)</label><input type="text" id="organizacao" autocomplete="off" maxlength="80" placeholder="Ex.: Primária, Moças, Rapazes"></div>
       </div>
       <div class="row2">
         <div class="field"><label for="orient">Orientação da folha</label>
@@ -1278,7 +1278,7 @@ function montarFolha(r,pag,tot,rotTri,kTri){
   const tab=modoTabela();const SEM=ehSem(),W5=eh5w(),AUL=ehAula(),HI=ehHier(),JV=ehJov(),MN=ehMin()||ehNm();const enfUsados=ehAtiv()?ENFOQUES.filter(e=>r.some(x=>enfsDe(x.enfoque).some(q=>q[0]===e[0]))):[];const rg=SEM?null:ehAtiv()&&kTri?[Date.UTC(kTri.y,kTri.q*3,1),Date.UTC(kTri.y,kTri.q*3+3,0)]:tab&&r.length?[semanaDe(r[0].s)[0],semanaDe(r[r.length-1].s)[1]]:intervalo(r);
   const ala=$('nomeAla').value.trim(),est=$('nomeEstaca').value.trim();
   const semBisp=t=>String(t||'').replace(/\bbispado\b/gi,'').replace(/^[\s·,;\-–]+|[\s·,;\-–]+$/g,'').replace(/\s{2,}/g,' ');
-  const org=[(ehAtiv()&&!SEM)||estado.modelo==='limpeza'?'':semBisp(estado.organizacao),semBisp(ala),semBisp(est)].map(s=>(s||'').trim()).filter(Boolean).join(' · ');
+  const org=[(ehAtiv()&&!SEM)||estado.modelo==='limpeza'||MN||/@/.test(estado.organizacao||'')?'':semBisp(estado.organizacao),semBisp(ala),semBisp(est)].map(s=>(s||'').trim()).filter(Boolean).join(' · ');
   const el=document.createElement('div');el.className='paper '+(land?'land':'port')+(tab?' compacta est-'+(estado.areas.estilo||'classico'):'')+(a3?' a3':'')+(estado.cabCompleto?' cab':'');el.style.width=W+'px';el.style.height=H+'px';
   const qtd=HI?r.length:AUL?r.reduce((t,g)=>t+g.itens.length,0):r.length;const pessoas=new Set(r.map(x=>x.pid)).size;
   const hoje=new Date();
