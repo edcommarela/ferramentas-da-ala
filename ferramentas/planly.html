@@ -308,9 +308,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .nm-g{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--paper);font-size:14px}.nm-g input{width:18px;height:18px;accent-color:var(--gold)}.nm-g small{color:var(--ink-soft);margin-left:auto}
 .nm-row{display:grid;grid-template-columns:1fr 190px;gap:8px;padding:5px 8px;border-bottom:1px solid #E7DFC8;font-size:12px}.nm-row.h{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#5B5548;border-bottom:2px solid #A9812E}.p-body>.nm-row,.p-body>.mn-band{flex:none}
 .mn-slot{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--paper)}.mn-slot-t{font-weight:700;margin-bottom:6px}.mn-ok{font-size:14px;color:#2F6B4F;font-weight:600;margin-bottom:8px}.mn-acoes{display:flex;gap:8px;flex-wrap:wrap}.mn-erro{color:#9B4436;font-weight:600;font-size:13px;margin-top:6px}
-.p-body>.mn-d,.p-body>.mn-band{flex:none}
+.p-body>.mn-d,.p-body>.mn-t,.p-body>.mn-band{flex:none}
 .mn-band{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;border-radius:6px;padding:8px 12px;margin-bottom:8px}.mn-band b{font-family:var(--f-display);font-size:16px;letter-spacing:.04em;text-transform:uppercase}.mn-band small{font-size:11px;opacity:.92;text-align:right}
 .mn-d{display:grid;grid-template-columns:205px 1fr;border:1px solid #DCD2B6;border-radius:6px;margin-bottom:6px;overflow:hidden;background:#fff}.mn-m{background:#F2ECDC;padding:7px 9px;border-right:1px solid #DCD2B6}.mn-m .t{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--cor);margin-bottom:3px}.mn-m div.p{font-size:11.5px;font-weight:700;line-height:1.25;margin-top:3px}.mn-m div.p small{display:block;font-weight:400;font-size:10px;color:#5B5548}
+.mn-t{margin:0 0 7px;padding:0 2px;break-inside:avoid}.mn-t .tt{font-size:12px;font-weight:700;color:#1E2833;border-bottom:1px solid #E3D9BD;padding:2px 0 2px;margin-bottom:2px}.mn-t .tt .n{display:inline-block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cor);margin-right:8px}.mn-t .tt i{font-weight:400;font-style:normal;color:#6B6452}.mn-t .tf{display:flex;gap:6px;padding:1px 0 1px 14px;font-size:11px;line-height:1.3;color:#2E2A22}.mn-t .tf .g{color:#B79B52;font-family:monospace;flex:none}.mn-t em{font-weight:400;color:#9A927E}
 .mn-f{display:flex;flex-wrap:wrap;padding:4px 6px}.mn-fam{flex:0 0 50%;box-sizing:border-box;padding:3px 5px;font-size:11px;line-height:1.25}.mn-fam b{display:block}.mn-fam span{display:block;font-size:9.5px;color:#5B5548}.mn-vazio{padding:8px;font-size:10.5px;color:#9A927E;font-style:italic}
 
 
@@ -1378,8 +1379,9 @@ function montarFolhasMin(){
     body.appendChild(band);host.appendChild(p.el);pags.push({p,k});return p;
   };
   const card=(x,i,cor)=>{
-    const c=document.createElement('div');c.className='mn-d';c.style.setProperty('--cor',cor);
-    c.innerHTML=`<div class="mn-m"><div class="t">Dupla ${i}</div>${x.min.map(u=>`<div class="p">${esc(u.nome)}${u.tel?`<small>${esc(u.tel)}</small>`:''}</div>`).join('')||'<div class="mn-vazio">Sem ministrantes</div>'}</div><div class="mn-f">${x.fam.length?x.fam.map(f=>{const mem=f.mem.map(m=>m.nome).filter(n=>n&&n!==f.nome);return `<div class="mn-fam"><b>${esc(f.pessoa?f.nome:(f.nome?'Família '+f.nome:'Família'))}</b>${mem.length?`<span>${esc(mem.join(', '))}</span>`:''}</div>`}).join(''):'<div class="mn-vazio">Nenhuma família designada</div>'}</div>`;
+    const c=document.createElement('div');c.className='mn-t';c.style.setProperty('--cor',cor);
+    const fams=x.fam.map(f=>{const mem=f.mem.map(m=>m.nome).filter(Boolean);return mem.length?mem.join(' · '):(f.pessoa?f.nome:(f.nome?'Família '+f.nome:'Família'))});
+    c.innerHTML=`<div class="tt"><span class="n">Dupla ${i}</span>${x.min.map(u=>esc(u.nome)).join(' <i>e</i> ')||'<em>Sem ministrantes</em>'}</div>`+(fams.length?fams.map((t,j)=>`<div class="tf"><span class="g">${j===fams.length-1?'└':'├'}</span><span>${esc(t)}</span></div>`).join(''):'<div class="tf"><span class="g">└</span><em>Nenhuma família designada</em></div>');
     return c;
   };
   try{
