@@ -469,7 +469,8 @@ function quadroAcessos(){
   if(ACESSO_EDIT){
     h+='<div class="acoes"><button class="btn" id="quadroSalvar">Salvar alterações</button></div>'+
        '<form id="formPerfil" class="acoes" style="align-items:flex-end"><label style="flex:1 1 220px">Novo perfil<input type="text" id="perfilNome" placeholder="Ex.: Presidente da Primária" maxlength="60" required></label><button class="btn claro" type="submit">Criar perfil</button></form>'+
-       '<p class="nota">O Bispado sempre acessa tudo. A regra vale no banco de dados na hora; o menu de cada pessoa muda na próxima vez que ela entrar no site. Depois de criar um perfil, marque o que ele acessa e dê o perfil à pessoa na lista acima.</p>';
+       '<p class="nota">O Bispado sempre acessa tudo. A regra vale no banco de dados na hora; o menu de cada pessoa muda na próxima vez que ela entrar no site. Depois de criar um perfil, marque o que ele acessa e dê o perfil à pessoa na lista acima.</p>'+
+       '<p class="nota"><b>Lembre de Mim:</b> guarda nomes, telefones e nascimento (inclusive de menores). Quem tiver esta caixa marcada lê esses dados no banco. Só o Bispado decide quem marca; deixe desmarcado para Secretário e Presidente se não quiser que vejam.</p>';
   } else {
     h+='<p class="nota">Para editar este quadro, rode uma vez no Supabase (SQL Editor) o arquivo <b>supabase/acessos.sql</b> do projeto e recarregue o site.</p>';
   }
