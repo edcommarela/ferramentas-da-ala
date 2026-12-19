@@ -48,7 +48,7 @@ function $(i){return document.getElementById(i)}
 function campo(id,rot,tipo,extra){return '<label for="'+id+'">'+rot+'</label><input '+(tipo==='tel'?'type="tel" inputmode="tel"':tipo==='date'?'type="date"':'type="text"')+' id="'+id+'" maxlength="'+(extra&&extra.max||120)+'" '+((extra&&extra.ph)?'placeholder="'+extra.ph+'"':'')+' autocomplete="off">'}
 function fotoCampo(id,rot){return '<span class="rot">'+rot+'</span><div class="foto"><img id="'+id+'_i" alt=""><label class="bt" for="'+id+'">Tirar foto ou escolher</label><input type="file" id="'+id+'" accept="image/*"></div>'}
 function respBloco(p,tit,obrig){
-  return '<h2><i>'+(p==='r1'?'2':'')+'</i>'+tit+'</h2>'+(p==='r2'?'<p class="nota">Opcional.</p>':'')
+  return '<h2><i>'+(p==='r1'?'1':'2')+'</i>'+tit+'</h2>'+(p==='r2'?'<p class="nota">Opcional.</p>':'')
    +'<label for="'+p+'_par">Parentesco</label><select id="'+p+'_par"><option>Mãe</option><option>Pai</option><option>Tutor(a)</option><option>Guardião(ã)</option></select>'
    +campo(p+'_nome','Nome completo')+campo(p+'_tel','Telefone (com DDD)','tel',{max:30})
    +'<div class="g2"><div>'+campo(p+'_rg','RG',0,{max:30})+'</div><div>'+campo(p+'_org','Órgão expedidor',0,{max:20})+'</div></div>'
