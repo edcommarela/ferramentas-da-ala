@@ -72,7 +72,7 @@ async function abrir(id){
    +'<p class="nota">"Enviar link com convite" cria a imagem do convite com o cartaz e o link e abre o compartilhamento (WhatsApp, por exemplo).</p></div>'
    +'<div class="bloco"><h2>Relatórios</h2><div class="acoes"><button class="btn" id="rCk">Checklist (PDF)</button><button class="btn claro" id="rAu">Autorizações preenchidas (PDF)</button><button class="btn claro" id="rXl">Planilha</button></div>'
    +(BISPO?'':'<p class="nota">As autorizações preenchidas, as fotos e os dados de saúde só aparecem para o Bispado.</p>')+'</div>'
-   +'<div class="bloco"><h2>Inscritos ('+INS.length+')</h2><div id="inT"></div></div>'
+   +'<div class="bloco"><h2>Inscritos ('+INS.length+')</h2><div class="acoes" style="margin:0 0 8px"><button class="btn claro" id="inWa">Compartilhar lista no WhatsApp</button></div><div id="inT"></div></div>'
    +'<div class="bloco"><h2>Depois do evento</h2><p class="nota">Apague os dados dos jovens (documentos, fotos e saúde) quando o evento terminar.</p><div class="acoes"><button class="btn claro" id="inAp">Apagar dados das inscrições</button><button class="btn claro" id="inEx">Excluir o evento</button></div></div>';
   $('evV').onclick=lista;$('inEd').onclick=function(){formEv(id)};
   $('inCp').onclick=function(){var v=$('inL').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){msg('Link copiado.',1)},function(){$('inL').select();msg('Selecione e copie o link acima.')})};
@@ -81,7 +81,16 @@ async function abrir(id){
   $('rCk').onclick=function(){pdfChecklist()};$('rAu').onclick=function(){pdfAut()};$('rXl').onclick=function(){planilha()};
   $('inAp').onclick=async function(){if(!INS.length){msg('Não há inscrições.');return}if(!confirm('Apagar TODAS as inscrições deste evento (inclusive documentos e fotos)? Não dá para desfazer. Gere os relatórios antes.'))return;var x=await sb.from('inscricoes').delete().eq('evento_id',id);if(x.error){msg('Não foi possível apagar.');return}abrir(id)};
   $('inEx').onclick=async function(){if(!confirm('Excluir o evento e todas as inscrições? Não dá para desfazer.'))return;var x=await sb.from('eventos_externos').delete().eq('id',id);if(x.error){msg('Não foi possível excluir.');return}lista()};
-  tabela();
+  $('inWa').onclick=listaWa;tabela();
+}
+function listaWa(){
+  if(!INS.length){msg('Não há inscritos.');return}
+  var st=function(v){return v==='ok'||v==='na'},t='*'+ATUAL.nome+'* — inscritos ('+INS.length+')\n';
+  INS.forEach(function(x,i){var c=x.ctrl||{},p=[];if(!x.aut_ok)p.push('autorização');if(!st(c.mae))p.push('assin. mãe');if(!st(c.pai))p.push('assin. pai');if(!x.tem_doc)p.push('RG jovem');if(!x.tem_docresp)p.push('RG responsável');if(!x.tem_med)p.push('inf. médicas');if(!st(c.pago))p.push('pagamento');
+    t+='\n'+(i+1)+'. '+x.nome+' — '+(p.length?'falta: '+p.join(', '):'✅ tudo certo')});
+  t+='\n\nSó nomes e pendências, sem documentos nem dados de saúde.';
+  if(navigator.share){navigator.share({text:t}).catch(function(e){if(!e||e.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')});return}
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
 var ST=[['nok','NOkay'],['ok','Okay'],['na','Não se aplica']];
 function tabela(){

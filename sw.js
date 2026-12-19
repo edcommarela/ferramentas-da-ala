@@ -1,5 +1,5 @@
 /* Cache simples para uso offline: tenta a rede e, sem conexão, usa a cópia guardada. */
-const V='fta-v93';
+const V='fta-v94';
 const BASE=['./','index.html','estilo.css','app.js','config.js','lib/supabase.js','ferramentas/cartoes.css','ferramentas/cartoes.js','ferramentas/saida.js','ferramentas/lembre.html','ferramentas/ata.html','ferramentas/planly.html','ferramentas/cartas.html','ferramentas/jovens.html','ferramentas/ministracao-leitor.js','ferramentas/chamados-leitor.js','metas.html','inscricao.html','ferramentas/inscricoes.js','ferramentas/mao-convite.jpg','ferramentas/convite-modelo.js','icones/icone-192.png','icones/icone-512.png','icones/favicon.png','icones/logo-classico.png','icones/logo-escuro.png','icones/logo-cinza.png','icones/logo-rosa.png','icones/logo-verde.png','icones/favicon-classico.png','icones/favicon-escuro.png','icones/favicon-cinza.png','icones/favicon-rosa.png','icones/favicon-verde.png','icones/apple-touch-icon.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(BASE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
