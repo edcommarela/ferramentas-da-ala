@@ -16,8 +16,10 @@ create table if not exists public.eventos_externos (
   valor text not null default '', prazo date,
   detalhes text not null default '' check (char_length(detalhes) <= 3000),
   adulto_resp text not null default '', adulto_tel text not null default '',
+  lideres jsonb not null default '[]'::jsonb,   -- líderes responsáveis: [{nome, tel}] (opcional)
   cartaz text check (cartaz is null or char_length(cartaz) <= 900000)
 );
+alter table public.eventos_externos add column if not exists lideres jsonb not null default '[]'::jsonb;
 alter table public.eventos_externos enable row level security;
 drop policy if exists ee_all on public.eventos_externos;
 create policy ee_all on public.eventos_externos for all to authenticated
@@ -69,7 +71,7 @@ begin
   select valor into v_ala from public.config_ala where chave = 'ala';
   return json_build_object('ok', true, 'ala', coalesce(v_ala,''), 'tipo', e.tipo, 'nome', e.nome, 'inicio', e.inicio, 'fim', e.fim,
     'local', e.local, 'cidade_uf', e.cidade_uf, 'valor', e.valor, 'prazo', e.prazo, 'detalhes', e.detalhes,
-    'adulto_resp', e.adulto_resp, 'adulto_tel', e.adulto_tel, 'cartaz', e.cartaz);
+    'adulto_resp', e.adulto_resp, 'adulto_tel', e.adulto_tel, 'lideres', e.lideres, 'cartaz', e.cartaz);
 end $$;
 
 create or replace function public.inscricao_enviar(p_token text, p_resp jsonb, p_jovens jsonb, p_aut jsonb) returns integer

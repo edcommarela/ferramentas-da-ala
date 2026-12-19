@@ -85,7 +85,7 @@ function pegaResp(p){return {parentesco:v(p+'_par'),nome:v(p+'_nome'),telefone:v
 function form(){
   var e=EV,h='<div class="ev">'+(e.cartaz?'<img src="'+esc(e.cartaz)+'" alt="Cartaz do evento">':'')+'<div><b>'+esc(e.nome)+'</b><br>'
    +(e.inicio?'📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):'')+'<br>':'')+(e.local||e.cidade_uf?'📍 '+esc([e.local,e.cidade_uf].filter(Boolean).join(' · '))+'<br>':'')
-   +(e.valor?'💰 Valor: '+esc(e.valor)+'<br>':'')+(e.prazo?'⏰ Inscrições até '+dt(e.prazo)+'<br>':'')+(e.adulto_resp?'👤 Adulto responsável: '+esc(e.adulto_resp)+(e.adulto_tel?' · '+esc(e.adulto_tel):'')+'<br>':'')
+   +(e.valor?'💰 Valor: '+esc(e.valor)+'<br>':'')+(e.prazo?'⏰ Inscrições até '+dt(e.prazo)+'<br>':'')+(function(){var L=(e.lideres&&e.lideres.length?e.lideres:(e.adulto_resp?[{nome:e.adulto_resp,tel:e.adulto_tel}]:[]));return L.map(function(l){return '👤 Líder responsável: '+esc(l.nome)+(l.tel?' · '+esc(l.tel):'')+'<br>'}).join('')})()
    +(e.detalhes?'<div style="padding:8px 0 0;white-space:pre-wrap;color:var(--soft)">'+esc(e.detalhes)+'</div>':'')+'</div></div>'
    +'<form id="f" autocomplete="off"><div class="sec">'+respBloco('r1','Responsável 1')+'<h3 style="margin:16px 0 0;font-size:16px;color:var(--navy)">Documento do responsável</h3><p class="nota">Foto do RG ou outro documento, para conferir a assinatura.</p>'+fotoCampo('rdoc','Documento do responsável')+'</div>'
    +'<div class="sec">'+respBloco('r2','Responsável 2')+'</div>'
