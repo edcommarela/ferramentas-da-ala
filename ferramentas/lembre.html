@@ -258,6 +258,12 @@
   body:not(.v-cad) .vc{display:none!important}
   body:not(.v-fil) .vf{display:none!important}
   .fil-bloco{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+  .fil-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .fil-btn{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+  .fil-btn[aria-expanded=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+  .fil-btn b{background:var(--navy);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+  .fil-painel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+  .fil-gr{display:none}.fil-gr.on{display:block}
   .fil-rot{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold,#8a6d1f);margin:10px 0 5px}
   .fil-chips{display:flex;flex-wrap:wrap;gap:6px}
   .fil-chip{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
@@ -347,10 +353,14 @@
     <div class="stage-head"><span class="num">I</span><h2>Filtros</h2></div>
     <div class="fil-bloco">
       <input type="text" id="filBusca" placeholder="🔎 Buscar por nome ou sobrenome/referência" autocomplete="off">
-      <div class="fil-rot">Organização / grupo</div><div class="fil-chips" id="filOrg"></div>
-      <div class="fil-rot">Faixa etária</div><div class="fil-chips" id="filIdade"></div>
-      <div class="fil-rot">Sexo</div><div class="fil-chips" id="filSexo"></div>
-      <div class="fil-rot">Histórico de faltas</div><div class="fil-chips" id="filHist"></div>
+      <div class="fil-btns" id="filBtns" style="margin-top:10px"></div>
+      <div class="fil-painel" id="filPainel" hidden>
+        <div class="fil-gr" data-g="org"><div class="fil-rot">Organização / grupo (toque para marcar)</div><div class="fil-chips" id="filOrg"></div></div>
+        <div class="fil-gr" data-g="idade"><div class="fil-rot">Faixa etária</div><div class="fil-chips" id="filIdade"></div></div>
+        <div class="fil-gr" data-g="sexo"><div class="fil-rot">Sexo</div><div class="fil-chips" id="filSexo"></div></div>
+        <div class="fil-gr" data-g="hist"><div class="fil-rot">Histórico de faltas</div><div class="fil-chips" id="filHist"></div></div>
+        <div style="margin-top:10px"><button type="button" class="btn" id="filPronto">Pronto</button></div>
+      </div>
       <p class="hint-small" id="filNota"></p>
     </div>
     <div class="fil-chips" id="filSalvas" style="margin:6px 0"></div>
@@ -3010,7 +3020,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
   const FIL_LS = 'lembrados_filtros_salvos';
   const FIL_IDADES = [['0-11','Crianças'],['12-17','Jovens'],['18-130','Adultos']];
   const FIL_HIST = [['seg','2+ semanas seguidas'],['volt','Voltaram recentemente'],['nunca','Nunca ausentes']];
-  let FIL = { q:'', org:[], idade:[], sexo:[], hist:[] };
+  let FIL = { q:'', org:[], idade:[], sexo:[], hist:[] }, FIL_ABERTO = '';
   const filNorm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   function filNomeCompleto(p){ return String(p.nome||'').trim() + (p.sobrenome ? ' ' + String(p.sobrenome).trim() : ''); }
   function filFaltas(){
@@ -3041,6 +3051,10 @@ async function mostrarPreviaFixa(blob, nomeArq){
     chips('filIdade', FIL_IDADES, 'idade');
     chips('filSexo', [['M','Homens'],['F','Mulheres']], 'sexo');
     chips('filHist', FIL_HIST, 'hist');
+    const GRS = [['org','Organização'],['idade','Idade'],['sexo','Sexo'],['hist','Faltas']], bx = $('filBtns'); bx.innerHTML = '';
+    GRS.forEach(([g, r]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fil-btn'; b.setAttribute('aria-expanded', String(FIL_ABERTO === g)); b.innerHTML = r + (FIL[g].length ? ' <b>' + FIL[g].length + '</b>' : '') + ' ▾'; b.onclick = () => { FIL_ABERTO = FIL_ABERTO === g ? '' : g; filDesenhar(); }; bx.appendChild(b); });
+    document.querySelectorAll('#filPainel .fil-gr').forEach(el => el.classList.toggle('on', el.dataset.g === FIL_ABERTO));
+    $('filPainel').hidden = !FIL_ABERTO;
     const salvas = loadJSON(FIL_LS, []), sv = $('filSalvas'); sv.innerHTML = '';
     salvas.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fil-chip'; b.textContent = '★ ' + c.nome; b.onclick = () => { FIL = Object.assign({ q:'', org:[], idade:[], sexo:[], hist:[] }, JSON.parse(JSON.stringify(c.f))); $('filBusca').value = FIL.q; filDesenhar(); }; b.oncontextmenu = ev => { ev.preventDefault(); if(confirm('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }; let t; b.addEventListener('touchstart', () => { t = setTimeout(() => { if(confirm('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }, 700); }, { passive:true }); b.addEventListener('touchend', () => clearTimeout(t)); sv.appendChild(b); });
     if(salvas.length){ const d = document.createElement('span'); d.className = 'hint-small'; d.textContent = 'Toque e segure (ou botão direito) numa combinação para excluir.'; sv.appendChild(d); }
@@ -3054,6 +3068,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
   function filLinhas(){ return filLista().map(x => [filNomeCompleto(x.p), etiquetasDaPessoa(x.p).map(filRotOrg).join(', '), x.idade == null ? '' : x.idade, x.seg || 0, x.p.telefone || '']); }
   function filResumo(){ const r = []; if(FIL.q) r.push('busca "' + FIL.q + '"'); if(FIL.org.length) r.push(FIL.org.map(filRotOrg).join(' ou ')); if(FIL.idade.length) r.push(FIL.idade.map(v => FIL_IDADES.find(x => x[0] === v)[1]).join(' ou ')); if(FIL.sexo.length) r.push(FIL.sexo.map(v => v === 'M' ? 'Homens' : 'Mulheres').join(' ou ')); if(FIL.hist.length) r.push(FIL.hist.map(v => FIL_HIST.find(x => x[0] === v)[1]).join(' ou ')); return r.join(' · ') || 'Todas as pessoas'; }
   $('filBusca').addEventListener('input', e => { FIL.q = e.target.value; filDesenhar(); });
+  $('filPronto').onclick = () => { FIL_ABERTO = ''; filDesenhar(); };
   $('filLimpar').onclick = () => { FIL = { q:'', org:[], idade:[], sexo:[], hist:[] }; $('filBusca').value = ''; filDesenhar(); };
   $('filSalvar').onclick = () => { const nome = (prompt('Nome da combinação (ex.: Jovens ausentes):') || '').trim(); if(!nome) return; const a = loadJSON(FIL_LS, []).filter(c => c.nome !== nome); a.push({ nome, f: JSON.parse(JSON.stringify(FIL)) }); saveJSON(FIL_LS, a); filDesenhar(); };
   $('filPdf').onclick = async () => {
