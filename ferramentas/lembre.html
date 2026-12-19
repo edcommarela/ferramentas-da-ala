@@ -258,6 +258,11 @@
   body:not(.v-cad) .vc{display:none!important}
   body:not(.v-fil) .vf{display:none!important}
   .fil-bloco{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+  .cons-abas{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;margin:4px 0 12px;gap:2px}
+  #relCartoes.cons-abas{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;flex-wrap:nowrap}
+  #relCartoes.cons-abas button{width:auto!important;min-width:0;margin:0!important;box-shadow:none!important;padding:9px 2px!important}
+  .cons-abas button{flex:1;font:inherit;font-size:13px;padding:9px 2px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+  .cons-abas button.sel{background:var(--gold,#d9c58a);color:#1c1c1c;font-weight:700}
   .fil-btns{display:flex;flex-wrap:wrap;gap:8px}
   .fil-btn{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
   .fil-btn[aria-expanded=true]{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
@@ -342,32 +347,11 @@
   </header>
   <div class="aviso-backup" id="avisoBackup"></div>
   <nav id="menuLembre" aria-label="Menu do Lembre de Mim">
-    <button type="button" class="cartao-menu" data-vista="fil"><b>Filtros</b><span>Encontrar pessoas por organização, idade e faltas</span></button>
     <button type="button" class="cartao-menu" data-vista="ident"><b>Identificação</b><span>Marcar os ausentes da semana e salvar o relatório</span></button>
     <button type="button" class="cartao-menu" data-vista="cad"><b>Cadastrar Membros Novos e Visitantes</b><span>Incluir membros, visitantes e grupos na lista de acompanhamento</span></button>
-    <button type="button" class="cartao-menu" data-vista="rel"><b>Relatórios</b><span>Gráficos, listas e arquivos em PDF e planilha</span></button>
+    <button type="button" class="cartao-menu" data-vista="rel"><b>Consultas e Relatórios</b><span>Encontrar pessoas, ver gráficos e gerar listas</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
-
-  <section class="stage vf" id="vistaFiltros">
-    <div class="stage-head"><span class="num">I</span><h2>Filtros</h2></div>
-    <div class="fil-bloco">
-      <input type="text" id="filBusca" placeholder="🔎 Buscar por nome ou sobrenome/referência" autocomplete="off">
-      <div class="fil-btns" id="filBtns" style="margin-top:10px"></div>
-      <div class="fil-painel" id="filPainel" hidden>
-        <div class="fil-gr" data-g="org"><div class="fil-rot">Organização / grupo (toque para marcar)</div><div class="fil-chips" id="filOrg"></div></div>
-        <div class="fil-gr" data-g="idade"><div class="fil-rot">Faixa etária</div><div class="fil-chips" id="filIdade"></div></div>
-        <div class="fil-gr" data-g="sexo"><div class="fil-rot">Sexo</div><div class="fil-chips" id="filSexo"></div></div>
-        <div class="fil-gr" data-g="hist"><div class="fil-rot">Histórico de faltas</div><div class="fil-chips" id="filHist"></div></div>
-        <div style="margin-top:10px"><button type="button" class="btn" id="filPronto">Pronto</button></div>
-      </div>
-      <p class="hint-small" id="filNota"></p>
-    </div>
-    <div class="fil-chips" id="filSalvas" style="margin:6px 0"></div>
-    <div style="font-size:14px;margin:8px 0"><b id="filQtd">0</b> <span id="filQtdTxt"></span></div>
-    <div id="filTabela"></div>
-    <div class="fil-acoes"><button type="button" class="btn" id="filPdf">Baixar PDF</button><button type="button" class="btn btn-outline" id="filXls">Planilha</button><button type="button" class="btn btn-outline" id="filSalvar">Salvar combinação</button><button type="button" class="btn btn-outline" id="filLimpar">Limpar</button></div>
-  </section>
 
   <section class="stage vi">
     <div class="stage-head"><span class="num">I</span><h2>Selecionar Ausentes</h2></div>
@@ -489,16 +473,30 @@
   </section>
 
   <section class="stage vr" id="relPainel">
-    <div class="stage-head"><span class="num">&#9638;</span><h2>Relatórios</h2></div>
+    <div class="stage-head"><span class="num">&#9638;</span><h2>Consultas e Relatórios</h2></div>
     <div class="stage-body">
-      <div id="relCartoes">
-        <button type="button" class="cartao-menu" data-rel="freq"><b>Frequência Semanal</b><span>Presentes, ausentes e visitantes por data</span></button>
-        <button type="button" class="cartao-menu" data-rel="grupos"><b>Ausências por Grupo</b><span>Média por semana em cada etiqueta</span></button>
-        <button type="button" class="cartao-menu" data-rel="idade"><b>Faixa Etária e Sexo</b><span>Quem falta, por idade e sexo</span></button>
-        <button type="button" class="cartao-menu" data-rel="seguidas"><b>Ausências Seguidas</b><span>Quem faltou 2 semanas ou mais em sequência</span></button>
-        <button type="button" class="cartao-menu" data-rel="retornos"><b>Retornos e Novas Ausências</b><span>Quem voltou e quem passou a faltar</span></button>
-        <button type="button" class="cartao-menu" data-rel="naomin"><b>Não Ministrados</b><span>Cruza os PDFs de ministração com membros novos, viúvas, mães e pais solo</span></button>
-        <button type="button" class="cartao-menu" data-rel="arquivos"><b>Listas e Arquivos</b><span>PDF do dia, listas rápidas e planilha</span></button>
+      <div class="cons-abas" id="relCartoes">
+        <button type="button" data-rel="pessoas">Pessoas</button><button type="button" data-rel="freq">Frequência</button><button type="button" data-rel="grupos">Por grupo</button><button type="button" data-rel="idade">Idade e sexo</button><button type="button" data-rel="naomin">Ministração</button>
+      </div>
+      <div id="consFiltros">
+    <div class="fil-bloco">
+      <input type="text" id="filBusca" placeholder="🔎 Buscar por nome ou sobrenome/referência" autocomplete="off">
+      <div class="fil-btns" id="filBtns" style="margin-top:10px"></div>
+      <div class="fil-painel" id="filPainel" hidden>
+        <div class="fil-gr" data-g="org"><div class="fil-rot">Organização / grupo (toque para marcar)</div><div class="fil-chips" id="filOrg"></div></div>
+        <div class="fil-gr" data-g="idade"><div class="fil-rot">Faixa etária</div><div class="fil-chips" id="filIdade"></div></div>
+        <div class="fil-gr" data-g="sexo"><div class="fil-rot">Sexo</div><div class="fil-chips" id="filSexo"></div></div>
+        <div class="fil-gr" data-g="hist"><div class="fil-rot">Histórico de faltas</div><div class="fil-chips" id="filHist"></div></div>
+        <div style="margin-top:10px"><button type="button" class="btn" id="filPronto">Pronto</button></div>
+      </div>
+      <p class="hint-small" id="filNota"></p>
+    </div>
+        <div class="fil-chips" id="filSalvas" style="margin:6px 0"></div>
+        <div style="font-size:14px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span><b id="filQtd">0</b> <span id="filQtdTxt"></span></span><button type="button" class="btn btn-outline" id="filLimpar" hidden>Limpar filtros</button></div>
+      </div>
+      <div id="consPessoas">
+        <div id="filTabela"></div>
+        <div class="fil-acoes"><button type="button" class="btn btn-gold" id="filPdf">Baixar PDF</button><button type="button" class="btn btn-outline" id="filXls">Planilha</button><button type="button" class="btn btn-outline" id="filRapidas">Listas rápidas</button><button type="button" class="btn btn-outline" id="filSalvar">Salvar combinação</button></div>
       </div>
       <div id="relNaoMin" style="display:none">
         <p class="hint-small" style="margin:0 0 12px">1) Envie os PDFs "Designações de ministração" (um ou os dois). 2) Escolha o período dos membros novos e os grupos. O relatório lista quem não consta como membro de nenhuma família designada.</p>
@@ -527,8 +525,8 @@
     </div>
   </section>
 
-  <section class="stage vr" id="stArquivos" style="display:none">
-    <div class="stage-head"><span class="num">&#9638;</span><h2>Listas e Arquivos</h2></div>
+  <section class="stage vi" id="stArquivos">
+    <div class="stage-head"><span class="num">&#9638;</span><h2>PDF do dia e arquivos</h2></div>
     <div class="stage-body">
     <div class="actions">
       <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
@@ -3019,7 +3017,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
   /* ---------- Filtros ---------- */
   const FIL_LS = 'lembrados_filtros_salvos';
   const FIL_IDADES = [['0-11','Crianças'],['12-17','Jovens'],['18-130','Adultos']];
-  const FIL_HIST = [['seg','2+ semanas seguidas'],['volt','Voltaram recentemente'],['nunca','Nunca ausentes']];
+  const FIL_HIST = [['seg','2+ semanas seguidas'],['volt','Voltaram recentemente'],['nova','Novas ausências'],['nunca','Nunca ausentes']];
   let FIL = { q:'', org:[], idade:[], sexo:[], hist:[] }, FIL_ABERTO = '';
   const filNorm = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   function filNomeCompleto(p){ return String(p.nome||'').trim() + (p.sobrenome ? ' ' + String(p.sobrenome).trim() : ''); }
@@ -3027,21 +3025,23 @@ async function mostrarPreviaFixa(blob, nomeArq){
     const regs = loadJSON(LS.historico, []).filter(d => d && d.data && Array.isArray(d.ausentes)).sort((a,b) => b.data.localeCompare(a.data));
     const nomes = r => new Set(r.ausentes.map(a => String(a.nome||'').trim().toLowerCase()));
     const conj = regs.map(nomes);
-    return { regs, conj, seg: n => { let k = 0; for(const c of conj){ if(c.has(n)) k++; else break; } return k; }, volt: n => conj.length >= 2 && !conj[0].has(n) && conj[1].has(n), nunca: n => conj.length > 0 && !conj.some(c => c.has(n)) };
+    return { regs, conj, seg: n => { let k = 0; for(const c of conj){ if(c.has(n)) k++; else break; } return k; }, volt: n => conj.length >= 2 && !conj[0].has(n) && conj[1].has(n), nova: n => conj.length >= 1 && conj[0].has(n) && !(conj[1] && conj[1].has(n)), nunca: n => conj.length > 0 && !conj.some(c => c.has(n)) };
+  }
+  const filAtivo = () => !!(FIL.q || FIL.org.length || FIL.idade.length || FIL.sexo.length || FIL.hist.length);
+  function filPassa(p, F){
+    const q = filNorm(FIL.q), n = String(p.nome||'').trim().toLowerCase(), idade = p.dataNascimento ? calcularIdade(p.dataNascimento) : null;
+    if(q && !filNorm(filNomeCompleto(p)).includes(q)) return false;
+    if(FIL.org.length && !FIL.org.some(ch => etiquetasDaPessoa(p).includes(ch))) return false;
+    if(FIL.sexo.length && !FIL.sexo.includes(p.sexo)) return false;
+    if(FIL.idade.length){ if(idade == null) return false; if(!FIL.idade.some(f => { const [a,b] = f.split('-').map(Number); return idade >= a && idade <= b; })) return false; }
+    if(FIL.hist.length && !FIL.hist.some(h => h === 'seg' ? F.seg(n) >= 2 : h === 'volt' ? F.volt(n) : h === 'nova' ? F.nova(n) : F.nunca(n))) return false;
+    return true;
   }
   function filLista(){
-    const F = filFaltas(), q = filNorm(FIL.q);
-    return (ausentesCadastro || []).map(p => {
-      const n = String(p.nome||'').trim().toLowerCase(), idade = calcularIdade(p.dataNascimento);
-      return { p, idade, seg: F.seg(n), volt: F.volt(n), nunca: F.nunca(n) };
-    }).filter(x => {
-      const p = x.p;
-      if(q && !filNorm(filNomeCompleto(p)).includes(q)) return false;
-      if(FIL.org.length && !FIL.org.some(ch => etiquetasDaPessoa(p).includes(ch))) return false;
-      if(FIL.sexo.length && !FIL.sexo.includes(p.sexo)) return false;
-      if(FIL.idade.length){ if(x.idade === null) return false; if(!FIL.idade.some(f => { const [a,b] = f.split('-').map(Number); return x.idade >= a && x.idade <= b; })) return false; }
-      if(FIL.hist.length && !FIL.hist.some(h => h === 'seg' ? x.seg >= 2 : h === 'volt' ? x.volt : x.nunca)) return false;
-      return true;
+    const F = filFaltas();
+    return (ausentesCadastro || []).filter(p => filPassa(p, F)).map(p => {
+      const n = String(p.nome||'').trim().toLowerCase();
+      return { p, idade: calcularIdade(p.dataNascimento), seg: F.seg(n) };
     }).sort((a,b) => b.seg - a.seg || filNomeCompleto(a.p).localeCompare(filNomeCompleto(b.p), 'pt-BR'));
   }
   const filRotOrg = ch => { const t = TAGS_AUSENTE.find(x => x.chave === ch); return t ? t.rotulo : ch; };
@@ -3060,6 +3060,8 @@ async function mostrarPreviaFixa(blob, nomeArq){
     if(salvas.length){ const d = document.createElement('span'); d.className = 'hint-small'; d.textContent = 'Toque e segure (ou botão direito) numa combinação para excluir.'; sv.appendChild(d); }
     const lista = filLista(), total = (ausentesCadastro || []).length, F = filFaltas();
     $('filQtd').textContent = lista.length; $('filQtdTxt').textContent = 'de ' + total + ' pessoas';
+    $('filLimpar').hidden = !filAtivo();
+    if(relAtual !== 'pessoas' && relAtual !== 'naomin') atualizarGrafico();
     $('filNota').textContent = F.regs.length ? 'Faltas contadas nos ' + F.regs.length + ' relatórios salvos (último: ' + formatarDataBR(F.regs[0].data) + ').' : 'Ainda não há relatórios salvos: os filtros de faltas ficam vazios.';
     const tb = $('filTabela');
     if(!lista.length){ tb.innerHTML = '<p class="hint-small">Ninguém corresponde a esses filtros.</p>'; return; }
@@ -3068,6 +3070,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
   function filLinhas(){ return filLista().map(x => [filNomeCompleto(x.p), etiquetasDaPessoa(x.p).map(filRotOrg).join(', '), x.idade == null ? '' : x.idade, x.seg || 0, x.p.telefone || '']); }
   function filResumo(){ const r = []; if(FIL.q) r.push('busca "' + FIL.q + '"'); if(FIL.org.length) r.push(FIL.org.map(filRotOrg).join(' ou ')); if(FIL.idade.length) r.push(FIL.idade.map(v => FIL_IDADES.find(x => x[0] === v)[1]).join(' ou ')); if(FIL.sexo.length) r.push(FIL.sexo.map(v => v === 'M' ? 'Homens' : 'Mulheres').join(' ou ')); if(FIL.hist.length) r.push(FIL.hist.map(v => FIL_HIST.find(x => x[0] === v)[1]).join(' ou ')); return r.join(' · ') || 'Todas as pessoas'; }
   $('filBusca').addEventListener('input', e => { FIL.q = e.target.value; filDesenhar(); });
+  $('filRapidas').onclick = () => { const b = $('btnListaPdf'); if(b) b.click(); };
   $('filPronto').onclick = () => { FIL_ABERTO = ''; filDesenhar(); };
   $('filLimpar').onclick = () => { FIL = { q:'', org:[], idade:[], sexo:[], hist:[] }; $('filBusca').value = ''; filDesenhar(); };
   $('filSalvar').onclick = () => { const nome = (prompt('Nome da combinação (ex.: Jovens ausentes):') || '').trim(); if(!nome) return; const a = loadJSON(FIL_LS, []).filter(c => c.nome !== nome); a.push({ nome, f: JSON.parse(JSON.stringify(FIL)) }); saveJSON(FIL_LS, a); filDesenhar(); };
@@ -3090,12 +3093,11 @@ async function mostrarPreviaFixa(blob, nomeArq){
 
   /* ---------- vistas ---------- */
   function vista(v){
-    document.body.classList.remove('v-menu','v-ident','v-rel','v-arq','v-cad','v-fil');
+    document.body.classList.remove('v-menu','v-ident','v-rel','v-cad');
     document.body.classList.add('v-'+v);
-    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Relatórios' : v==='cad' ? 'Cadastrar Membros Novos e Visitantes' : v==='fil' ? 'Filtros' : '';
+    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Consultas e Relatórios' : v==='cad' ? 'Cadastrar Membros Novos e Visitantes' : v==='fil' ? 'Filtros' : '';
     window.scrollTo(0,0);
     if(v==='rel') escolher(relAtual);
-    if(v==='fil') filDesenhar();
   }
   document.querySelectorAll('#menuLembre [data-vista]').forEach(b => b.addEventListener('click', () => vista(b.getAttribute('data-vista'))));
   $('voltarMenu').addEventListener('click', () => vista('menu'));
@@ -3200,8 +3202,25 @@ async function mostrarPreviaFixa(blob, nomeArq){
   /* ---------- relatórios ---------- */
   const MINIMO = { freq:1, grupos:1, idade:1, seguidas:2, retornos:2 };
   const NOMES = { freq:'Frequência Semanal', grupos:'Ausências por Grupo', idade:'Faixa Etária e Sexo', seguidas:'Ausências Seguidas', retornos:'Retornos e Novas Ausências' };
+  function filSub(t){ return filAtivo() ? t + ' · filtros: ' + filResumo() : t; }
+  function filCtx(){ const porChave = {}, porNome = {}; (ausentesCadastro||[]).forEach(p => { porChave[chaveP(p)] = p; porNome[String(p.nome||'').trim().toLowerCase()] = p; }); const F = filFaltas();
+    return a => { const p = porChave[chaveP(a)] || porNome[String(a.nome||'').trim().toLowerCase()] || { nome:a.nome, sobrenome:a.sobrenome, etiquetas:a.etiquetas }; return filPassa(p, F); }; }
   function construir(tipo){
     const h = registros();
+    if(filAtivo() && tipo==='freq'){
+      const hs = comLista(h).concat(h.filter(d => Array.isArray(d.ausentes) && !d.ausentes.length)).sort((a,b) => a.data.localeCompare(b.data));
+      if(!hs.length) return { vazio:'Nenhum relatório com a lista de ausentes neste período, então não dá para aplicar os filtros.' };
+      const ok = filCtx(), aus = hs.map(d => d.ausentes.filter(a => contaNosTotaisDeAusentes(a.etiquetas) && ok(a)).length), ma = media(aus);
+      return { svg: graficoPaineis('Frequência Semanal (ausentes filtrados)', filSub(periodoTxt(hs)+' · média: '+f1(ma)+' ausentes por semana · presentes e visitantes não têm filtro por pessoa'), hs.map(d => dm(d.data)), [ { nome:'Ausentes', cor:SEQ[1], valores:aus } ]), n:hs.length };
+    }
+    if(filAtivo() && tipo==='grupos'){
+      const hs = comLista(h); if(!hs.length) return { vazio:'Nenhum relatório com a lista de ausentes neste período.' };
+      const ok = filCtx(), soma = {};
+      hs.forEach(d => d.ausentes.forEach(a => { if(!contaNosTotaisDeAusentes(a.etiquetas) || !ok(a)) return; (a.etiquetas||[]).forEach(k => { soma[k] = (soma[k]||0) + 1; }); }));
+      const itens = Object.keys(soma).map(k => ({ rotulo:rotuloGrupo(k)+' ('+k+')', valor:soma[k]/hs.length, cor:SEQ[0], texto:f1(soma[k]/hs.length)+' por semana' })).sort((a,b) => b.valor-a.valor);
+      if(!itens.length) return { vazio:'Ninguém atende aos filtros neste período.' };
+      return { svg: graficoBarrasH('Ausências por Grupo', filSub(periodoTxt(hs)+' · quem tem mais de uma etiqueta conta em cada uma'), itens, 'média de ausentes por semana'), n:hs.length };
+    }
     if(tipo==='freq'){
       if(h.length < 1) return { vazio:'Ainda não há relatórios salvos neste período. Salve o relatório de cada domingo em Identificação.' };
       const pres = h.map(d => num(d.quantidadePresentes)), aus = h.map(d => (Array.isArray(d.ausentes)&&d.ausentes.length)||d.ausentesResumo ? totalAusentesNoRegistro(d) : null), vis = h.map(d => num(d.quantidadeVisitantes));
@@ -3225,10 +3244,11 @@ async function mostrarPreviaFixa(blob, nomeArq){
       const faixas = ['0–11','12–17','18–29','30–49','50–64','65+','Sem data'];
       const fx = i => i==null ? 6 : i<12?0 : i<18?1 : i<30?2 : i<50?3 : i<65?4 : 5;
       const cont = { M:faixas.map(()=>0), F:faixas.map(()=>0), N:faixas.map(()=>0) };
-      hs.forEach(d => d.ausentes.forEach(a => { if(!contaNosTotaisDeAusentes(a.etiquetas)) return; const p = porChave[chaveP(a)] || porNome[String(a.nome||'').trim().toLowerCase()];
+      const okF = filAtivo() ? filCtx() : null;
+      hs.forEach(d => d.ausentes.forEach(a => { if(!contaNosTotaisDeAusentes(a.etiquetas)) return; if(okF && !okF(a)) return; const p = porChave[chaveP(a)] || porNome[String(a.nome||'').trim().toLowerCase()];
         const k = p && (p.sexo==='M'||p.sexo==='F') ? p.sexo : 'N'; cont[k][fx(p ? calcularIdade(p.dataNascimento) : null)]++; }));
       const porSem = arr => arr.map(v => Math.round(v/hs.length*10)/10);
-      return { svg: graficoBarrasV('Faixa Etária e Sexo', periodoTxt(hs)+' · média de ausentes por semana (idade de hoje)', faixas, [
+      return { svg: graficoBarrasV('Faixa Etária e Sexo', filSub(periodoTxt(hs)+' · média de ausentes por semana (idade de hoje)'), faixas, [
         { nome:'Masculino', cor:SEQ[0], valores:porSem(cont.M) }, { nome:'Feminino', cor:SEQ[4], valores:porSem(cont.F) }, { nome:'Não informado', cor:'#878787', valores:porSem(cont.N) } ]), n:hs.length };
     }
     if(tipo==='seguidas'){
@@ -3255,18 +3275,21 @@ async function mostrarPreviaFixa(blob, nomeArq){
     return { vazio:'' };
   }
 
-  let relAtual = 'freq', svgAtual = null;
+  let relAtual = 'pessoas', svgAtual = null;
   function escolher(tipo){
     relAtual = tipo;
-    document.querySelectorAll('#relCartoes .cartao-menu').forEach(b => b.classList.toggle('sel', b.getAttribute('data-rel')===tipo));
-    const nmOn = tipo==='naomin'; $('relNaoMin').style.display = nmOn ? '' : 'none';
-    if(nmOn){ document.body.classList.remove('v-arq'); $('stArquivos').style.display = 'none'; $('relGrafico').style.display = 'none'; svgAtual = null; if(window.__nmRender) window.__nmRender(); return; }
-    const arq = tipo==='arquivos';
-    document.body.classList.toggle('v-arq', arq);
-    $('stArquivos').style.display = arq ? '' : 'none';
-    $('relGrafico').style.display = arq ? 'none' : '';
-    if(arq){ svgAtual = null; return; }
-    const r = construir(tipo);
+    document.querySelectorAll('#relCartoes [data-rel]').forEach(b => b.classList.toggle('sel', b.getAttribute('data-rel')===tipo));
+    const nm = tipo==='naomin', pes = tipo==='pessoas';
+    $('relNaoMin').style.display = nm ? '' : 'none';
+    $('consFiltros').style.display = nm ? 'none' : '';
+    $('consPessoas').style.display = pes ? '' : 'none';
+    $('relGrafico').style.display = (nm || pes) ? 'none' : '';
+    if(nm){ svgAtual = null; if(window.__nmRender) window.__nmRender(); return; }
+    if(pes) svgAtual = null;
+    filDesenhar();
+  }
+  function atualizarGrafico(){
+    const r = construir(relAtual);
     $('relPeriodoBarra').querySelector('label').style.display = r.semPeriodo ? 'none' : '';
     $('relDatas').style.display = (!r.semPeriodo && $('relPeriodo').value==='datas') ? '' : 'none';
     if(r.svg){ svgAtual = r.svg; $('relSaida').innerHTML = r.svg; }
