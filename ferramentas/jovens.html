@@ -22,7 +22,7 @@ body.ver .barra{display:flex}body.ver #menuBox{display:none}body:not(.ver) .pain
 #menuBox{overflow:auto;flex:1;padding:26px 18px 30px;max-width:1016px;margin:0 auto;width:100%}
 .painel{flex:1;min-height:0;display:none}.painel.on{display:block}
 iframe{width:100%;height:100%;border:0;background:var(--paper)}
-#p-metas{overflow:auto;padding:18px 16px 40px}
+#p-metas,#p-insc{overflow:auto;padding:18px 16px 40px}
 .col{max-width:760px;margin:0 auto}
 h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:0 0 4px;color:var(--navy)}
 h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin:0 0 6px;color:var(--navy)}
@@ -65,6 +65,7 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
     <button type="button" class="opt" data-p="crono"><b>Cronograma de Atividades de Crianças e Jovens</b><small>Calendário das atividades das crianças e dos jovens, por datas ou numa semana típica</small></button>
     <button type="button" class="opt" data-p="ata"><b>Ata da Reunião dos Jovens</b><small>Registro da reunião de presidência e conselho dos jovens, com PDF</small></button>
     <button type="button" class="opt" data-p="metas"><b>Metas de Crianças e Jovens</b><small>Link com formulário para eles informarem as metas do mês e relatório A4 por organização</small></button>
+    <button type="button" class="opt" data-p="insc"><b>Inscrição para Conferência e Atividades Externas</b><small>Link com formulário para pais e jovens (dados, autorizações e documentos), convite com o cartaz e relatórios</small></button>
   </div>
 </div>
 <div class="barra" id="barra"><button type="button" id="voltarMenu">← Voltar</button><strong id="tituloFerr"></strong></div>
@@ -72,8 +73,10 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 <div class="painel" id="p-crono"><iframe title="Cronograma de Atividades de Crianças e Jovens" data-src="planly.html?grupo=jovens&aba=crono"></iframe></div>
 <div class="painel" id="p-ata"><iframe title="Ata da Reunião dos Jovens" data-src="ata.html?grupo=jovens"></iframe></div>
 <div class="painel" id="p-metas"><div class="col" id="metas"></div></div>
+<div class="painel" id="p-insc"><div class="col" id="insc"></div></div>
 <div id="host"></div>
 <script src="saida.js"></script>
+<script src="inscricoes.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script>
@@ -82,15 +85,16 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 /* ---------- abas ---------- */
-var TIT={fichas:'Atividades das Moças e dos Rapazes',crono:'Cronograma de Atividades de Crianças e Jovens',ata:'Ata da Reunião dos Jovens',metas:'Metas de Crianças e Jovens'};
+var TIT={fichas:'Atividades das Moças e dos Rapazes',crono:'Cronograma de Atividades de Crianças e Jovens',ata:'Ata da Reunião dos Jovens',metas:'Metas de Crianças e Jovens',insc:'Inscrição para Conferência e Atividades Externas'};
 function aba(p){
   var ver=!!p&&!!TIT[p];document.body.classList.toggle('ver',ver);
-  ['fichas','crono','ata','metas'].forEach(function(k){
+  ['fichas','crono','ata','metas','insc'].forEach(function(k){
     var on=k===p;$('p-'+k).classList.toggle('on',on);
     if(on){var f=$('p-'+k).querySelector('iframe');if(f&&!f.src)f.src=f.getAttribute('data-src')}
   });
   $('tituloFerr').textContent=ver?TIT[p]:'';
   if(p==='metas')iniMetas();
+  if(p==='insc'&&window.FTAInsc)FTAInsc.ini();
   try{sessionStorage.setItem('jov_aba',p||'')}catch(e){}
 }
 [].forEach.call(document.querySelectorAll('.opt'),function(b){b.onclick=function(){aba(b.getAttribute('data-p'))}});

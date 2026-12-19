@@ -1,0 +1,166 @@
+/* Inscrição para Conferência e Atividades Externas — parte da liderança (usado por jovens.html) */
+(function(){
+'use strict';
+var CFG=window.FTA_CONFIG||{},sb=null,R=null,EVS=[],ATUAL=null,INS=[],SENS={},BISPO=false;
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dt(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function tok(){var c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(24),s='';crypto.getRandomValues(a);for(var i=0;i<24;i++)s+=c[a[i]%c.length];return s}
+function link(t){return new URL('../inscricao.html',location.href).href.split('?')[0]+'?e='+t}
+function msg(t,ok){var e=$('inE');if(e){e.style.color=ok?'var(--ok)':'';e.textContent=t||''}}
+function lib(urls,teste){return new Promise(function(res,rej){if(teste()){return res()}var i=0;(function t(){if(i>=urls.length)return rej(new Error('biblioteca indisponível'));var s=document.createElement('script');s.src=urls[i++];s.onload=function(){res()};s.onerror=t;document.head.appendChild(s)})()})}
+function libPdf(){return lib(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas}).then(function(){return lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],function(){return window.jspdf})})}
+function libXlsx(){return lib(['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],function(){return window.XLSX})}
+function baixar(blob,nome){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+
+async function ini(){
+  R=$('insc');if(sb)return;
+  R.innerHTML='<h1>Inscrição para Conferência e Atividades Externas</h1><p class="nota">Crie o evento, envie o link e acompanhe as inscrições, as autorizações e o pagamento.</p><div id="inE" class="erro" role="status"></div><div id="inC"></div>';
+  if(!CFG.url||!CFG.chave||!window.supabase){$('inC').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  var s=await sb.auth.getSession();
+  if(!s.data||!s.data.session){sb=null;$('inC').innerHTML='<div class="bloco"><p class="erro">Entre de novo no site para usar esta parte.</p></div>';return}
+  var p=await sb.rpc('meu_papel');BISPO=p&&p.data==='bispado';
+  lista();
+}
+async function lista(){
+  ATUAL=null;var C=$('inC');msg('');
+  var r=await sb.from('eventos_externos').select('id,nome,tipo,inicio,fim,ativo,prazo').order('criado_em',{ascending:false});
+  if(r.error){C.innerHTML='<div class="bloco"><p class="erro">Falta rodar o arquivo supabase/inscricoes.sql no Supabase (uma vez).</p></div>';return}
+  EVS=r.data||[];var c=await sb.from('inscricoes').select('evento_id'),n={};(c.data||[]).forEach(function(x){n[x.evento_id]=(n[x.evento_id]||0)+1});
+  C.innerHTML='<div class="acoes"><button class="btn" id="inNovo">+ Novo evento</button></div>'+(EVS.length?EVS.map(function(e){return '<div class="bloco" style="cursor:pointer" data-ev="'+e.id+'" tabindex="0" role="button"><h2>'+esc(e.nome)+'</h2><p class="nota">'+esc(e.tipo)+(e.inicio?' · '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+'</p><p class="nota"><b>'+(n[e.id]||0)+'</b> inscrito(s) · '+(e.ativo?'inscrições abertas':'inscrições fechadas')+'</p></div>'}).join(''):'<div class="bloco"><p class="nota">Nenhum evento ainda. Clique em "+ Novo evento".</p></div>');
+  $('inNovo').onclick=function(){formEv(null)};
+  [].forEach.call(C.querySelectorAll('[data-ev]'),function(b){b.onclick=function(){abrir(b.getAttribute('data-ev'))};b.onkeydown=function(k){if(k.key==='Enter')b.click()}});
+}
+function reduz(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};im.src=r.result};r.readAsDataURL(arq)})}
+async function formEv(id){
+  var e=id?(await sb.from('eventos_externos').select('*').eq('id',id).single()).data:{},C=$('inC'),cartaz=e.cartaz||null;
+  function f(i,r,t,v,ph){return '<label class="nota" style="display:block;margin-top:8px"><b>'+r+'</b><input type="'+(t||'text')+'" id="'+i+'" value="'+esc(v||'')+'" placeholder="'+(ph||'')+'" style="width:100%"></label>'}
+  C.innerHTML='<div class="bloco"><h2>'+(id?'Editar evento':'Novo evento externo')+'</h2>'
+   +'<label class="nota" style="display:block"><b>Tipo</b><select id="evT" style="width:100%">'+['FSY','Conferência','Atividade externa','Outro'].map(function(t){return '<option'+(e.tipo===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></label>'
+   +f('evN','Nome do evento','text',e.nome,'Ex.: FSY 2027')+'<div class="filtros">'+f('evI','Início','date',e.inicio)+f('evF','Fim','date',e.fim)+'</div>'
+   +f('evL','Local','text',e.local,'Ex.: Acampamento Esperança')+f('evC','Cidade/UF','text',e.cidade_uf)+'<div class="filtros">'+f('evV','Valor','text',e.valor,'Ex.: R$ 450,00')+f('evP','Inscrições até','date',e.prazo)+'</div>'
+   +'<label class="nota" style="display:block;margin-top:8px"><b>Detalhes</b> (saída, o que levar, pagamento/PIX)<textarea id="evD" maxlength="3000" rows="5" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">'+esc(e.detalhes||'')+'</textarea></label>'
+   +'<div class="filtros">'+f('evA','Adulto responsável','text',e.adulto_resp)+f('evTel','Telefone do adulto','tel',e.adulto_tel)+'</div>'
+   +'<span class="nota" style="display:block;margin-top:10px"><b>Cartaz de divulgação</b></span><img id="evCI" alt="" style="max-width:220px;border-radius:8px;display:'+(cartaz?'block':'none')+';margin:6px 0" src="'+esc(cartaz||'')+'"><input type="file" id="evCF" accept="image/*">'
+   +'<div class="acoes"><button class="btn" id="evS">'+(id?'Salvar':'Criar evento e gerar link')+'</button><button class="btn claro" id="evX">Cancelar</button></div></div>';
+  $('evCF').onchange=async function(){var a=this.files[0];if(!a)return;try{cartaz=await reduz(a);$('evCI').src=cartaz;$('evCI').style.display='block'}catch(x){msg('Não foi possível ler a imagem do cartaz.')}};
+  $('evX').onclick=function(){id?abrir(id):lista()};
+  $('evS').onclick=async function(){
+    var nome=$('evN').value.trim();if(nome.length<2){msg('Escreva o nome do evento.');return}
+    var v={tipo:$('evT').value,nome:nome,inicio:$('evI').value||null,fim:$('evF').value||null,local:$('evL').value.trim(),cidade_uf:$('evC').value.trim(),valor:$('evV').value.trim(),prazo:$('evP').value||null,detalhes:$('evD').value.trim(),adulto_resp:$('evA').value.trim(),adulto_tel:$('evTel').value.trim(),cartaz:cartaz};
+    var x;if(id)x=await sb.from('eventos_externos').update(v).eq('id',id).select('id').single();else{v.token=tok();x=await sb.from('eventos_externos').insert(v).select('id').single()}
+    if(x.error){msg('Não foi possível salvar.');return}
+    abrir(x.data.id);
+  };
+}
+async function abrir(id){
+  var C=$('inC');msg('');
+  var e=(await sb.from('eventos_externos').select('*').eq('id',id).single()).data;if(!e){lista();return}
+  var q=await sb.from('inscricoes').select('*').eq('evento_id',id).order('nome');INS=q.data||[];ATUAL=e;SENS={};
+  if(BISPO&&INS.length){var s=await sb.from('inscricoes_sens').select('inscricao_id,dados').in('inscricao_id',INS.map(function(x){return x.id}));(s.data||[]).forEach(function(x){SENS[x.inscricao_id]=x.dados})}
+  var L=link(e.token);
+  C.innerHTML='<div class="acoes"><button class="btn claro" id="evV">← Eventos</button></div>'
+   +'<div class="bloco"><h2>'+esc(e.nome)+'</h2><p class="nota">'+esc(e.tipo)+(e.inicio?' · '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+(e.valor?' · '+esc(e.valor):'')+(e.prazo?' · até '+dt(e.prazo):'')+'</p>'
+   +'<input class="link" readonly id="inL" value="'+esc(L)+'" onfocus="this.select()"><div class="acoes"><button class="btn" id="inEnv">Enviar link com convite</button><button class="btn claro" id="inCp">Copiar link</button><button class="btn claro" id="inEd">Editar</button><button class="btn claro" id="inAt">'+(e.ativo?'Fechar inscrições':'Reabrir inscrições')+'</button></div>'
+   +'<p class="nota">"Enviar link com convite" cria a imagem do convite com o cartaz e o link e abre o compartilhamento (WhatsApp, por exemplo).</p></div>'
+   +'<div class="bloco"><h2>Relatórios</h2><div class="acoes"><button class="btn" id="rCk">Checklist (PDF)</button><button class="btn claro" id="rAu">Autorizações preenchidas (PDF)</button><button class="btn claro" id="rXl">Planilha</button></div>'
+   +(BISPO?'':'<p class="nota">As autorizações preenchidas, as fotos e os dados de saúde só aparecem para o Bispado.</p>')+'</div>'
+   +'<div class="bloco"><h2>Inscritos ('+INS.length+')</h2><div id="inT"></div></div>'
+   +'<div class="bloco"><h2>Depois do evento</h2><p class="nota">Apague os dados dos jovens (documentos, fotos e saúde) quando o evento terminar.</p><div class="acoes"><button class="btn claro" id="inAp">Apagar dados das inscrições</button><button class="btn claro" id="inEx">Excluir o evento</button></div></div>';
+  $('evV').onclick=lista;$('inEd').onclick=function(){formEv(id)};
+  $('inCp').onclick=function(){var v=$('inL').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){msg('Link copiado.',1)},function(){$('inL').select();msg('Selecione e copie o link acima.')})};
+  $('inAt').onclick=async function(){await sb.from('eventos_externos').update({ativo:!e.ativo}).eq('id',id);abrir(id)};
+  $('inEnv').onclick=function(){enviarConvite(e,L)};
+  $('rCk').onclick=function(){pdfChecklist()};$('rAu').onclick=function(){pdfAut()};$('rXl').onclick=function(){planilha()};
+  $('inAp').onclick=async function(){if(!INS.length){msg('Não há inscrições.');return}if(!confirm('Apagar TODAS as inscrições deste evento (inclusive documentos e fotos)? Não dá para desfazer. Gere os relatórios antes.'))return;var x=await sb.from('inscricoes').delete().eq('evento_id',id);if(x.error){msg('Não foi possível apagar.');return}abrir(id)};
+  $('inEx').onclick=async function(){if(!confirm('Excluir o evento e todas as inscrições? Não dá para desfazer.'))return;var x=await sb.from('eventos_externos').delete().eq('id',id);if(x.error){msg('Não foi possível excluir.');return}lista()};
+  tabela();
+}
+var ST=[['nok','NOkay'],['ok','Okay'],['na','Não se aplica']];
+function tabela(){
+  var T=$('inT');if(!INS.length){T.innerHTML='<p class="nota">Ainda não chegou nenhuma inscrição.</p>';return}
+  function sel(x,k){var v=(x.ctrl||{})[k]||'nok';return '<select data-id="'+x.id+'" data-k="'+k+'" style="padding:5px;font-size:13px">'+ST.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===v?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select>'}
+  T.innerHTML='<div style="overflow:auto"><table style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr style="text-align:left;border-bottom:2px solid var(--gold)"><th>#</th><th>Nome</th><th>Autoriz.</th><th>Assin. mãe</th><th>Assin. pai</th><th>RG partic.</th><th>RG respons.</th><th>Inf. méd.</th><th>Pago</th><th></th></tr></thead><tbody>'
+   +INS.map(function(x,i){var ok=function(b){return b?'Okay':'NOkay'};return '<tr style="border-bottom:1px solid var(--line)"><td>'+(i+1)+'</td><td><b>'+esc(x.nome)+'</b><br><small>'+esc(x.resp_nome)+' · '+esc(x.resp_tel)+'</small></td><td>'+ok(x.aut_ok)+'</td><td>'+sel(x,'mae')+'</td><td>'+sel(x,'pai')+'</td><td>'+ok(x.tem_doc)+'</td><td>'+ok(x.tem_docresp)+'</td><td>'+ok(x.tem_med)+'</td><td>'+sel(x,'pago')+'</td><td><button class="btn claro" data-del="'+x.id+'" style="padding:5px 9px;font-size:12px">Excluir</button></td></tr>'}).join('')+'</tbody></table></div>';
+  [].forEach.call(T.querySelectorAll('select'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-id'),k=s.getAttribute('data-k'),x=INS.filter(function(y){return y.id===id})[0];x.ctrl=x.ctrl||{};x.ctrl[k]=s.value;var r=await sb.from('inscricoes').update({ctrl:x.ctrl}).eq('id',id);if(r.error)msg('Não foi possível salvar a marcação.');else msg('')}});
+  [].forEach.call(T.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta inscrição e os dados dela?'))return;await sb.from('inscricoes').delete().eq('id',+b.getAttribute('data-del'));abrir(ATUAL.id)}});
+}
+/* ---------- convite com o cartaz ---------- */
+async function enviarConvite(e,L){
+  msg('Criando o convite…',1);
+  var texto=(e.nome+(e.inicio?'\n📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+(e.local?'\n📍 '+e.local+(e.cidade_uf?' · '+e.cidade_uf:''):'')+(e.valor?'\n💰 '+e.valor:'')+(e.prazo?'\n⏰ Inscrições até '+dt(e.prazo):'')+'\n\nInscreva-se e preencha a autorização neste link:\n'+L);
+  var blob=null;
+  try{await libPdf();blob=await conviteImg(e,L)}catch(x){blob=null}
+  try{
+    if(blob&&navigator.canShare){var f=new File([blob],'Convite '+e.nome+'.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:texto});msg('Convite enviado para o compartilhamento.',1);return}}
+    if(navigator.share&&!blob){await navigator.share({text:texto});return}
+  }catch(x){if(x&&x.name==='AbortError'){msg('');return}}
+  if(blob)baixar(blob,'Convite '+e.nome+'.png');
+  try{await navigator.clipboard.writeText(texto)}catch(x){}
+  msg(blob?'Convite baixado e texto com o link copiado. Cole na conversa e anexe a imagem.':'Texto com o link copiado. Cole na conversa.',1);
+}
+async function conviteImg(e,L){
+  var host=$('inHost');if(!host){host=document.createElement('div');host.id='inHost';host.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(host)}
+  host.innerHTML='<div id="cv" style="width:720px;background:#2C3A46;color:#FAF6EC;font-family:Inter,system-ui,sans-serif;padding:22px">'
+   +'<div style="background:#FAF6EC;border-radius:16px;overflow:hidden;color:#242019">'+(e.cartaz?'<img id="cvI" src="'+e.cartaz+'" style="width:100%;display:block">':'')
+   +'<div style="padding:20px 24px;font-size:20px;line-height:1.5"><div style="font-family:Georgia,serif;font-size:34px;font-weight:700;color:#2C3A46;line-height:1.1;margin-bottom:8px">'+esc(e.nome)+'</div>'
+   +(e.inicio?'📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):'')+'<br>':'')+(e.local||e.cidade_uf?'📍 '+esc([e.local,e.cidade_uf].filter(Boolean).join(' · '))+'<br>':'')+(e.valor?'💰 '+esc(e.valor)+'<br>':'')+(e.prazo?'⏰ Inscrições até '+dt(e.prazo)+'<br>':'')
+   +'<div style="margin-top:14px;padding:12px 14px;background:#F2ECDC;border-left:5px solid #A9812E;border-radius:6px;font-size:17px"><b>Inscreva-se e preencha a autorização:</b><br><span style="word-break:break-all">'+esc(L)+'</span></div>'
+   +'<div style="margin-top:10px;font-size:13px;color:#5B5548">'+esc([ls('fta_ala'),ls('fta_estaca')].filter(Boolean).join(' · '))+'</div></div></div></div>';
+  var im=$('cvI');if(im&&!im.complete)await new Promise(function(r){im.onload=im.onerror=r});
+  var cv=await html2canvas($('cv'),{scale:1.5,backgroundColor:'#2C3A46',logging:false});
+  return new Promise(function(r){cv.toBlob(r,'image/png')});
+}
+/* ---------- relatórios ---------- */
+var CSSP='.pgx{width:794px;height:1123px;background:#fff;color:#242019;font-family:Inter,system-ui,sans-serif;position:relative;overflow:hidden;padding:34px 40px 0}.pgx h1{margin:0;font-size:24px;color:#2C3A46;font-family:Georgia,serif}.pgx .sub{font-size:11.5px;color:#5B5548;margin:2px 0 10px;border-bottom:3px solid #A9812E;padding-bottom:8px}.pgx table{border-collapse:collapse;width:100%;font-size:11px}.pgx th{background:#2C3A46;color:#fff;padding:5px 4px;text-align:center;font-size:9.5px}.pgx td{padding:5px 4px;border-bottom:1px solid #DCD2B6;text-align:center}.pgx td.n{text-align:left;font-weight:700}.pgx .no{color:#9B4436;font-weight:700}.pgx .okc{color:#2F6B4F;font-weight:700}.pgx .rod{position:absolute;left:40px;right:40px;bottom:14px;font-size:9px;color:#5B5548;border-top:1px solid #DCD2B6;padding-top:5px;display:flex;justify-content:space-between}';
+function hostPg(){var h=$('inHost');if(!h){h=document.createElement('div');h.id='inHost';h.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(h)}h.innerHTML='<style>'+CSSP+'</style>';return h}
+function cel(k,v){var x=v==='ok'?1:v==='na'?2:0;return '<td class="'+(x===1?'okc':x===0?'no':'')+'">'+(x===1?'Okay':x===0?'NOkay':'N/A')+'</td>'}
+function bo(b){return cel('',b?'ok':'nok')}
+function cabPg(tit){var e=ATUAL;return '<h1>'+esc(tit)+'</h1><div class="sub">'+esc(e.nome)+(e.inicio?' · '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+' · '+esc([ls('fta_ala'),ls('fta_estaca')].filter(Boolean).join(' · '))+'</div>'}
+async function salvarPdf(pgs,nome){
+  var pdf=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+  for(var i=0;i<pgs.length;i++){var cv=await html2canvas(pgs[i],{scale:2.2,backgroundColor:'#ffffff',logging:false,width:794,height:1123,windowWidth:794});if(i>0)pdf.addPage('a4','portrait');pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297,undefined,'FAST')}
+  baixar(pdf.output('blob'),nome);
+}
+async function pdfChecklist(){
+  if(!INS.length){msg('Não há inscritos.');return}
+  msg('Gerando PDF…',1);
+  try{await libPdf();var h=hostPg(),pgs=[],POR=32,tot=Math.ceil(INS.length/POR);
+    for(var p=0;p<tot;p++){var d=document.createElement('div');d.className='pgx';
+      d.innerHTML=cabPg('Checklist de documentação')+'<table><thead><tr><th>QTD</th><th style="text-align:left">NOME</th><th>AUTORIZ.</th><th>ASSIN. MÃE</th><th>ASSIN. PAI</th><th>RG PARTIC.</th><th>RG RESPONS.</th><th>INF. MÉDICAS</th><th>PAGO</th></tr></thead><tbody>'
+       +INS.slice(p*POR,(p+1)*POR).map(function(x,i){var c=x.ctrl||{};return '<tr><td>'+(p*POR+i+1)+'</td><td class="n" style="text-align:left">'+esc(x.nome)+'</td>'+bo(x.aut_ok)+cel('',c.mae||'nok')+cel('',c.pai||'nok')+bo(x.tem_doc)+bo(x.tem_docresp)+bo(x.tem_med)+cel('',c.pago||'nok')+'</tr>'}).join('')+'</tbody></table><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span>Página '+(p+1)+' de '+tot+'</span></div>';
+      h.appendChild(d);pgs.push(d)}
+    await salvarPdf(pgs,'Checklist - '+ATUAL.nome+'.pdf');msg('Checklist gerado.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
+}
+function linha(r,v){return '<tr><td style="text-align:left;width:34%;color:#5B5548;font-size:10px">'+r+'</td><td style="text-align:left;font-weight:600">'+esc(v||'—')+'</td></tr>'}
+async function pdfAut(){
+  if(!BISPO){msg('As autorizações preenchidas só podem ser geradas pelo Bispado.');return}
+  if(!INS.length){msg('Não há inscritos.');return}
+  msg('Gerando autorizações…',1);
+  try{await libPdf();var h=hostPg(),pgs=[],e=ATUAL;
+    INS.forEach(function(x){var s=SENS[x.id]||{},j=s.jovem||{},r1=s.resp1||{},r2=s.resp2||{},m=j.medico||{},a=s.aut||{};if(!s.jovem)return;
+      var d=document.createElement('div');d.className='pgx';
+      d.innerHTML='<h1>Autorização</h1><div class="sub">Tratamento médico de emergência · viagem nacional · hospedagem nacional de menor desacompanhado · uso de imagem</div>'
+       +'<table>'+linha('Atividade',e.nome)+linha('Local / cidade-UF',[e.local,e.cidade_uf].filter(Boolean).join(' · '))+linha('Período',e.inicio?dt(e.inicio)+(e.fim?' a '+dt(e.fim):''):'')+linha('Adulto responsável acompanhante',[e.adulto_resp,e.adulto_tel].filter(Boolean).join(' · '))+'</table>'
+       +'<div style="font-weight:700;margin:10px 0 3px;color:#2C3A46">Participante</div><table>'+linha('Nome',j.nome)+linha('Nascimento / sexo',dt(j.nascimento)+' · '+(j.sexo||''))+linha('Naturalidade',j.naturalidade)+linha('RG / órgão / expedição',[j.rg,j.orgao,dt(j.expedicao)].filter(Boolean).join(' · '))+linha('CPF',j.cpf)+linha('Outro documento',j.outro_doc)+linha('Telefone',j.telefone)+linha('Endereço',[j.endereco,j.cidade].filter(Boolean).join(' · '))+linha('Tipo sanguíneo',j.sangue)+linha('Ala / Estaca',[j.ala,j.estaca].filter(Boolean).join(' / '))+'</table>'
+       +[r1,r2].map(function(r,i){return r.nome?'<div style="font-weight:700;margin:10px 0 3px;color:#2C3A46">Responsável '+(i+1)+' ('+esc(r.parentesco||'')+')</div><table>'+linha('Nome',r.nome)+linha('Telefone',r.telefone)+linha('RG / órgão / expedição',[r.rg,r.orgao,dt(r.expedicao)].filter(Boolean).join(' · '))+linha('CPF',r.cpf)+linha('Endereço',[r.endereco,r.cidade].filter(Boolean).join(' · '))+'</table>':''}).join('')
+       +'<div style="font-weight:700;margin:10px 0 3px;color:#2C3A46">Informações médicas</div><table>'+linha('Dieta especial',m.dieta)+linha('Alergias',m.alergias)+linha('Medicação regular',m.medicacao)+linha('Doença crônica',m.cronica)+linha('Outros',m.outros)+linha('Cirurgia/doença grave (12 meses)',m.cirurgia)+linha('Limitações físicas',m.limites)+'</table>'
+       +'<p style="font-size:10.5px;margin:10px 0 0">Uso de imagem: <b>'+(a.imagem?'autorizado':'não autorizado')+'</b>. Aceite online de '+esc(a.assinante||'')+' em '+esc(a.em?dt(a.em):'')+'.</p>'
+       +'<div style="display:flex;gap:30px;margin-top:34px"><div style="flex:1;border-top:1px solid #242019;padding-top:4px;font-size:10px;text-align:center">Assinatura do responsável 01</div><div style="flex:1;border-top:1px solid #242019;padding-top:4px;font-size:10px;text-align:center">Assinatura do responsável 02</div></div>'
+       +'<p style="font-size:9.5px;color:#5B5548;margin-top:8px">Levar cópia do documento do responsável para conferência da assinatura.</p><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span>'+esc(j.nome||'')+'</span></div>';
+      h.appendChild(d);pgs.push(d)});
+    if(!pgs.length){msg('Sem dados completos para gerar.');return}
+    await salvarPdf(pgs,'Autorizações - '+e.nome+'.pdf');msg('Autorizações geradas ('+pgs.length+').',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
+}
+async function planilha(){
+  if(!INS.length){msg('Não há inscritos.');return}
+  try{await libXlsx();var ok=function(b){return b?'Okay':'NOkay'},st=function(v){return v==='ok'?'Okay':v==='na'?'Não se aplica':'NOkay'};
+    var rows=[['QTD','NOME','AUTORIZ.','ASSINATURA MÃE','ASSINATURA PAI','RG PARTIC.','RG RESPONS.','INF. MÉDICAS','PAGO','RESPONSÁVEL','TELEFONE']].concat(INS.map(function(x,i){var c=x.ctrl||{};return [i+1,x.nome,ok(x.aut_ok),st(c.mae),st(c.pai),ok(x.tem_doc),ok(x.tem_docresp),ok(x.tem_med),st(c.pago),x.resp_nome,x.resp_tel]}));
+    var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:32},{wch:11},{wch:15},{wch:13},{wch:11},{wch:12},{wch:13},{wch:13},{wch:26},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,'Checklist');
+    if(BISPO&&Object.keys(SENS).length){var r2=[['NOME','NASCIMENTO','SEXO','CPF','RG','TIPO SANGUÍNEO','ALERGIAS','MEDICAÇÃO','DOENÇA CRÔNICA','DIETA','LIMITAÇÕES']].concat(INS.map(function(x){var j=(SENS[x.id]||{}).jovem||{},m=j.medico||{};return [x.nome,dt(x.nascimento),x.sexo,j.cpf||'',j.rg||'',j.sangue||'',m.alergias||'',m.medicacao||'',m.cronica||'',m.dieta||'',m.limites||'']}));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Dados (Bispado)')}
+    var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(new Blob([out],{type:'application/octet-stream'}),'Inscrições - '+ATUAL.nome+'.xlsx');msg('Planilha gerada.',1)}catch(x){msg('Erro ao gerar a planilha: '+(x&&x.message||x))}
+}
+window.FTAInsc={ini:ini};
+})();
