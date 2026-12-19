@@ -2731,27 +2731,8 @@ aplicarModoExibicao();
   });
 })();
 
-/* Recolher/expandir cada seção (Selecionar Ausentes, Cadastrar Membros) */
-document.querySelectorAll('section.stage').forEach((sec, i) => {
-  const head = sec.querySelector('.stage-head'), corpo = sec.querySelector('.stage-body');
-  if(!head || !corpo) return;
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'recolher-btn'; head.appendChild(btn);
-  const chave = 'lembrados_recolhido_secao' + i;
-  function aplicar(rec){
-    corpo.classList.toggle('recolhido', rec);
-    btn.textContent = rec ? '▸ Expandir' : '▾ Recolher';
-    btn.setAttribute('aria-expanded', String(!rec));
-  }
-  let ini = false;
-  try { ini = localStorage.getItem(chave) === '1'; } catch(e){}
-  aplicar(ini);
-  btn.addEventListener('click', () => {
-    const rec = !corpo.classList.contains('recolhido');
-    aplicar(rec);
-    try { localStorage.setItem(chave, rec ? '1' : '0'); } catch(e){}
-  });
-});
+/* Sem opção de recolher: as seções ficam sempre abertas (padrão das atas). */
+document.querySelectorAll('.recolhido').forEach(el => el.classList.remove('recolhido'));
 
 /* ---------------- Pré-visualização do PDF (etapa final) ---------------- */
 document.getElementById('btnPdf').addEventListener('click', (e) => { window.__previaPdf = !!e.__previa; }, true);
