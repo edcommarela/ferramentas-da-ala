@@ -259,8 +259,10 @@
   body:not(.v-fil) .vf{display:none!important}
   .fil-bloco{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
   .cons-abas{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;margin:4px 0 12px;gap:2px}
-  #relCartoes.cons-abas{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;flex-wrap:nowrap}
-  #relCartoes.cons-abas button{width:auto!important;min-width:0;margin:0!important;box-shadow:none!important;padding:9px 2px!important}
+  #relCartoes.cons-abas{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:4px!important}
+  #relCartoes.cons-abas button{grid-column:span 2}
+  #relCartoes.cons-abas button:nth-child(n+4){grid-column:span 3}
+  #relCartoes.cons-abas button{width:auto!important;min-width:0;margin:0!important;box-shadow:none!important;padding:11px 4px!important;white-space:nowrap;font-size:14px!important;overflow:hidden;text-overflow:ellipsis}
   .cons-abas button{flex:1;font:inherit;font-size:13px;padding:9px 2px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
   .cons-abas button.sel{background:var(--gold,#d9c58a);color:#1c1c1c;font-weight:700}
   .fil-btns{display:flex;flex-wrap:wrap;gap:8px}
