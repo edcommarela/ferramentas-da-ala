@@ -372,6 +372,7 @@
       <input type="text" id="buscaHistorico" placeholder="Digite um nome">
       <div class="pesquisa-resultados" id="resultadosHistorico"></div>
     </details>
+    <div id="salvosSac" class="vs" style="flex-basis:100%"></div>
   </header>
   <nav id="menuAta" aria-label="Modelos de ata">
     <button type="button" class="cartao-menu" data-vista="sac"><b>Ata da Reunião Sacramental</b><span>Jejum e testemunhos, discursos e apresentação da Primária</span></button>
@@ -577,6 +578,7 @@
 <datalist id="listaHinosNovos"></datalist>
 
 <script src="saida.js"></script>
+<script src="salvos.js"></script>
 <script src="convite-modelo.js"></script>
 <script>
 window.addEventListener('error', (ev) => {
@@ -1751,6 +1753,7 @@ function salvarFormularioSac(semExcel){
   memorizarNomesEChamados(dados);
   const resultado = salvarRegistroNoHistorico(dados);
   if(resultado.ok){
+    try{ _svSac.atualizar(); }catch(e){}
     if(window.ftaSaida) ftaSaida.limpar();
     if(semExcel){ setStatus(`Formulário salvo (${resultado.historico.length} ata(s) no histórico).`); return true; }
     setStatus(`Formulário salvo (${resultado.historico.length} ata(s) no histórico). Atualizando a planilha...`);
@@ -2002,6 +2005,7 @@ document.getElementById('inputPlanilha').addEventListener('change', async (e) =>
         });
       }
       tratarFalhaDeSalvamento(saveJSON(LS.historico, historicoFinal));
+      try{ _svSac.atualizar(); }catch(e){}
       // Se já houver uma ata salva para a data escolhida no formulário, carrega-a agora
       const dataEscolhidaAgora = document.getElementById('dataReuniao').value;
       const regAgora = historicoFinal.find(r => r && r.data === dataEscolhidaAgora);
@@ -2216,6 +2220,19 @@ function preencherFormulario(dados, restaurarMarcas){
     setStatus('Último registro carregado — confira e ajuste os dados desta semana.');
   }
 })();
+
+
+/* ---------------- Atas sacramentais salvas (lista padrão) ---------------- */
+const _TIPOS_SAC = { A:'Jejum e Testemunhos', B:'Discursos', C:'Apresentação da Primária' };
+const _svSac = ftaSalvos.montar(document.getElementById('salvosSac'), {
+  titulo: 'Atas sacramentais salvas',
+  itens: () => loadJSON(LS.historico, []).filter(d => d && d.data).map(d => ({ id:d.data, data:d.data, titulo:_TIPOS_SAC[d.tipoReuniao] || 'Ata', sub: d.dirigidoPor ? 'Dirigida por ' + d.dirigidoPor : '' })),
+  abrir: it => { const r = loadJSON(LS.historico, []).find(d => d.data === it.id); if(!r) return; preencherFormulario(r, true); document.getElementById('dataReuniao').value = r.data; window.scrollTo(0,0); setStatus(`Ata de ${formatarDataBR(r.data)} aberta. Clique em "Gerar PDF da Ata" para baixar o PDF dessa reunião.`); },
+  duplicar: it => { const r = loadJSON(LS.historico, []).find(d => d.data === it.id); if(!r) return; preencherFormulario(r, true); document.getElementById('dataReuniao').value = ''; window.scrollTo(0,0); setStatus('Cópia aberta. Escolha a nova data, ajuste e clique em Salvar Formulário.'); },
+  excluir: ids => { const h = loadJSON(LS.historico, []), rem = h.filter(d => ids.map(String).includes(String(d.data))); tratarFalhaDeSalvamento(saveJSON(LS.historico, h.filter(d => !ids.map(String).includes(String(d.data))))); return rem; },
+  restaurar: rem => { tratarFalhaDeSalvamento(saveJSON(LS.historico, [...loadJSON(LS.historico, []), ...rem])); },
+  nota: 'A planilha continua sendo o backup: exporte antes de excluir datas que queira guardar.'
+});
 
 /* ---------------- Carregar ata salva ao digitar uma data já registrada ---------------- */
 document.getElementById('dataReuniao').addEventListener('change', () => {
@@ -2610,7 +2627,7 @@ function ataMontarForm(m){
     }
   });
   h += '</div><div class="actions"><button type="button" class="btn btn-primary" id="pdf_'+m+'">Gerar PDF</button><button type="button" class="btn btn-outline" id="prev_'+m+'">👁 Pré-visualizar PDF</button><button type="button" class="btn btn-outline" id="salvar_'+m+'">Salvar Formulário</button><button type="button" class="btn btn-outline" id="limpar_'+m+'">Limpar</button></div>'
-    + '<details class="pesquisa-historico" style="margin-top:14px"><summary id="sumSalvos_'+m+'">📂 Atas salvas (0)</summary><div id="salvos_'+m+'" style="margin-top:8px"></div></details></div>';
+    + '<div id="salvos_'+m+'"></div></div>';
   sec.innerHTML = h;
   const ref = _a$('previaFixa'); document.body.insertBefore(sec, ref || null);
   M.itens.forEach(it => { if(it.k==='c' && it.t==='hino'){ const id = 'a_'+m+'_'+it.id, nE = _a$(id+'_n'), tE = _a$(id+'_t'), hE = _a$(id); ligarHinoNumNome(nE, tE, () => 'hino'); const compor = () => { const n = nE.value.trim(), t = tE.value.trim(); hE.value = n && t ? 'Nº '+n+' — '+t : n ? 'Nº '+n : t; ataRascunho(m); }; nE.addEventListener('input', compor); tE.addEventListener('input', compor); }
@@ -2633,15 +2650,18 @@ function ataSalvar(m){
   ataListarSalvos(m);
   return true;
 }
+const _ataSv = {};
 function ataListarSalvos(m){
-  const lista = ataSalvos(m).sort((a,b) => b.data.localeCompare(a.data)), box = _a$('salvos_'+m);
-  _a$('sumSalvos_'+m).textContent = '📂 Atas salvas ('+lista.length+')'; box.innerHTML = '';
-  lista.forEach(r => {
-    const l = document.createElement('div'); l.style.cssText = 'display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap';
-    const t = document.createElement('span'); t.style.flex = '1 1 200px'; t.textContent = formatarDataBR(r.data) + (r.titulo ? ' — ' + r.titulo : ''); l.appendChild(t);
-    const a = document.createElement('button'); a.type = 'button'; a.className = 'btn btn-outline'; a.style.padding = '6px 12px'; a.textContent = 'Abrir'; a.onclick = () => { ataPreencher(m, r.dados); ataRascunho(m); window.scrollTo(0,0); setStatus('Ata aberta.'); }; l.appendChild(a);
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-outline'; x.style.padding = '6px 12px'; x.textContent = 'Excluir'; x.onclick = () => { if(!confirm('Excluir esta ata salva?')) return; try{ localStorage.setItem(MODELOS_ATA[m].pref+'historico', JSON.stringify(ataSalvos(m).filter(z => z.id!==r.id))); }catch(e){} ataListarSalvos(m); }; l.appendChild(x);
-    box.appendChild(l);
+  const box = _a$('salvos_'+m); if(!box) return;
+  if(_ataSv[m] && box.firstChild){ _ataSv[m].atualizar(); return; }
+  const gravar = lista => { try{ localStorage.setItem(MODELOS_ATA[m].pref+'historico', JSON.stringify(lista)); }catch(e){ setStatus('Não foi possível gravar: o armazenamento do navegador está cheio.'); } };
+  _ataSv[m] = ftaSalvos.montar(box, {
+    titulo: 'Atas salvas',
+    itens: () => ataSalvos(m).map(r => ({ id:r.id, data:r.data, titulo:r.titulo || '' })),
+    abrir: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, r.dados); ataRascunho(m); window.scrollTo(0,0); setStatus('Ata aberta.'); },
+    duplicar: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, Object.assign({}, r.dados, { data:new Date().toISOString().slice(0,10) })); ataRascunho(m); window.scrollTo(0,0); setStatus('Cópia aberta. Ajuste a data e os dados e clique em Salvar.'); },
+    excluir: ids => { const todas = ataSalvos(m), rem = todas.filter(z => ids.map(String).includes(String(z.id))); gravar(todas.filter(z => !ids.map(String).includes(String(z.id)))); return rem; },
+    restaurar: rem => { gravar([...ataSalvos(m), ...rem]); }
   });
 }
 const ENDERECO_CAPELA = 'R. Manoel Serafim, 965 · Centro · Sapucaia do Sul – RS · 93220-250';

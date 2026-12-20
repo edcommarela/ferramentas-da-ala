@@ -76,6 +76,7 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 <div class="painel" id="p-insc"><div class="col" id="insc"></div></div>
 <div id="host"></div>
 <script src="saida.js"></script>
+<script src="salvos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="inscricoes.js"></script>
@@ -114,7 +115,7 @@ function gerarToken(){var c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(
 
 async function iniMetas(){
   if(ok)return;var M=$('metas');
-  M.innerHTML='<h1>Metas de Crianças e Jovens</h1><p class="nota">Gere um link, envie para as crianças e os jovens e eles informam suas metas do mês nas três áreas. Depois você gera o relatório em PDF.</p><div id="lk"></div><div id="rl"></div>';
+  M.innerHTML='<h1>Metas de Crianças e Jovens</h1><p class="nota">Gere um link, envie para as crianças e os jovens e eles informam suas metas do mês nas três áreas. Depois você gera o relatório em PDF.</p><div id="lk"></div><div id="rl"></div><div id="rsv"></div>';
   if(DEMO||!window.supabase){$('lk').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
   var s=await sb.auth.getSession();
@@ -138,7 +139,18 @@ async function carregar(){
   var r=await sb.from('metas').select('id,enviado_em,organizacao,nome,mes,acreditar,pertencer,tornar_se').order('mes',{ascending:false}).order('enviado_em',{ascending:false}).limit(3000);
   var el=$('rl');
   if(r.error){el.innerHTML='';return}
-  DADOS=r.data||[];desenharRel();
+  DADOS=r.data||[];desenharRel();svMetas();
+}
+var SVM=null;
+function svMetas(){
+  if(!window.ftaSalvos)return;
+  if(SVM){SVM.atualizar();return}
+  SVM=ftaSalvos.montar($('rsv'),{titulo:'Relatórios salvos',
+    itens:function(){var U=unicos(DADOS),g={};U.forEach(function(x){var o=g[x.mes]||(g[x.mes]={mes:x.mes,Moças:0,Rapazes:0});if(o[x.organizacao]!=null)o[x.organizacao]++});
+      return Object.keys(g).map(function(m){var o=g[m];return {id:m,data:m+'-01',dataTxt:mesTxt(m),titulo:'',sub:(o['Moças']+o['Rapazes'])+' metas · '+o['Moças']+' Moças · '+o['Rapazes']+' Rapazes'}})},
+    abrir:function(it){desenharRel({mes:it.id,org:'todas'});var e=$('rl');if(e)e.scrollIntoView({behavior:'smooth'})},
+    excluir:async function(ids){var r=await sb.from('metas').delete().in('mes',ids.map(String));if(r.error){alert('Não foi possível excluir.');return []}await carregar();return []},
+    nota:'Cada mês é um relatório. Ao excluir um mês, as metas dele são apagadas e não dá para recuperar.'});
 }
 /* a mesma pessoa no mesmo mês: vale o último envio */
 function unicos(l){var m={};l.slice().sort(function(a,b){return a.enviado_em<b.enviado_em?-1:1}).forEach(function(x){m[x.organizacao+'|'+norm(x.nome)+'|'+x.mes]=x});return Object.keys(m).map(function(k){return m[k]})}
