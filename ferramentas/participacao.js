@@ -30,7 +30,7 @@ function desenhar(m){
   a.innerHTML='<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
    +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
   $('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
-  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);LISTA[m]=[];desenhar(m)}};
+  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
   atualizar(m)
 }
 var LISTA={};
@@ -40,11 +40,11 @@ async function criar(m){
   var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'retorno'),valor:v(m,'valor'),detalhes:v(m,'obs')};
   var r=await c.from('atividade_links').insert(o).select('id,token,ativo').single();
   if(r.error||!r.data){msg(m,'Não foi possível criar o link. Verifique se você entrou no sistema e se o Supabase foi atualizado.',1);return}
-  gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});msg(m,'Link criado.');desenhar(m)
+  gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});ataRascunho(m);if(window.ftaSaida)ftaSaida.marcar();msg(m,'Link criado. Clique em Salvar Formulário para guardar junto com esta ata.');desenhar(m)
 }
 async function copiar(m){var k=lerLink(m),t=textoLink(m,k.token);try{await navigator.clipboard.writeText(t);msg(m,'Texto com o link copiado.')}catch(e){var u=$('pc_'+m+'_u');u.select();msg(m,'Selecione e copie o link acima.')}}
 async function enviar(m){var k=lerLink(m),t=textoLink(m,k.token);if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}copiar(m)}
-async function alternar(m){var k=lerLink(m),c=cli(),n=!(k.ativo===false);var r=await c.from('atividade_links').update({ativo:!n}).eq('id',k.id);if(r.error){msg(m,'Não foi possível alterar.',1);return}k.ativo=!n;gravaLink(m,k);msg(m,k.ativo?'Confirmações reabertas.':'Confirmações encerradas.');desenhar(m)}
+async function alternar(m){var k=lerLink(m),c=cli(),n=!(k.ativo===false);var r=await c.from('atividade_links').update({ativo:!n}).eq('id',k.id);if(r.error){msg(m,'Não foi possível alterar.',1);return}k.ativo=!n;gravaLink(m,k);ataRascunho(m);msg(m,k.ativo?'Confirmações reabertas.':'Confirmações encerradas.');desenhar(m)}
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;
   var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut').eq('link_id',k.id).order('criado_em');
@@ -67,6 +67,6 @@ function passar(m){
   if(m==='ati'&&$('a_ati_membros')&&!$('a_ati_membros').value)$('a_ati_membros').value=L.length;
   ataRascunho(m);msg(m,L.length+' nome(s) passados para a lista.')
 }
-window.ftaPart={montar:montar};
+window.ftaPart={montar:montar,redesenhar:function(m){LISTA[m]=[];msg(m,'');desenhar(m)}};
 montar('ati');montar('car');
 })();

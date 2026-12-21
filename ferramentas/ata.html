@@ -2620,10 +2620,12 @@ function ataLerDados(m){
     else if(it.k==='i'){ const e = _a$('a_'+m+'_'+it.id); d[it.id] = e ? e.value : ''; }
     else { d[it.id] = [].map.call(_a$('lista_'+m+'_'+it.id).querySelectorAll('.lin'), r => { const o = {}; it.cols.forEach(c => { o[c.id] = r.querySelector('[data-c="'+c.id+'"]').value; }); return o; }).filter(o => Object.values(o).some(v => String(v).trim())); }
   });
+  if(m==='ati'||m==='car'){ try{ const l = JSON.parse(localStorage.getItem(M.pref+'link')||'null'); if(l) d._link = l; }catch(e){} }
   return d;
 }
 function ataPreencher(m, d){
   const M = MODELOS_ATA[m]; d = Object.assign({}, M.def || {}, d || {});
+  if(m==='ati'||m==='car'){ try{ if(d._link) localStorage.setItem(M.pref+'link', JSON.stringify(d._link)); else localStorage.removeItem(M.pref+'link'); }catch(e){} if(window.ftaPart) setTimeout(() => ftaPart.redesenhar(m), 0); }
   M.itens.forEach(it => {
     if(it.k==='i'){ const e = _a$('a_'+m+'_'+it.id), p = _a$('a_'+m+'_'+it.id+'_p'); if(e) e.value = d[it.id] || ''; if(p) p.src = d[it.id] || 'batismo-cena.jpg'; return; }
     if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); if(e) e.value = d[it.id] || '';
