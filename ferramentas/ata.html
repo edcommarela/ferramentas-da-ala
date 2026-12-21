@@ -310,6 +310,7 @@
   body:not(.v-pre) .vp{display:none!important}
   body:not(.v-cns) .vn{display:none!important}
   body:not(.v-con) .vc{display:none!important}
+  body:not(.v-cbt) .vt{display:none!important}
   body:not(.v-geral) #vistaGeral{display:none!important}
   body.v-geral .page > *:not(#barraVista):not(#vistaGeral):not(#pinOverlay){display:none!important}
   body:not(.v-jov) .vj{display:none!important}
@@ -382,6 +383,7 @@
     <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e tarefas da presidência de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
     <button type="button" class="cartao-menu" data-vista="cnv"><b>Convite para Reunião</b><span>Carta de convite com data, horário, local e confirmação</span></button>
+    <button type="button" class="cartao-menu" data-vista="cbt"><b>Convite Batismal</b><span>Convite para batismo com nomes, data, horário, local e escritura</span></button>
     <button type="button" class="cartao-menu" data-vista="geral"><b>Convite Geral</b><span>Convite formal para reuniões, atividades e outros assuntos</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
@@ -2497,7 +2499,7 @@ async function garantirPdfJs(){
   const box = document.createElement('section'); box.id = 'previaFixa'; box.setAttribute('aria-label','Pré-visualização do PDF');
   box.innerHTML = '<div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="btn btn-gold" id="pfAtualizar">Atualizar</button><button type="button" class="btn btn-outline" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em <b>Atualizar</b> para ver aqui como o relatório vai ficar em PDF.</div></div>';
   document.body.appendChild(box);
-  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','pre','con','jov','cns'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else document.getElementById('btnPrevia').click(); });
+  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','pre','con','jov','cns','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else document.getElementById('btnPrevia').click(); });
 })();
 async function mostrarPreviaPdf(blob, nomeArq){
   const corpo = document.getElementById('pfCorpo');
@@ -2580,6 +2582,14 @@ const MODELOS_ATA = {
     { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
+  cbt: { pref:'ata_sud_convbat_', titulo:'Convite Batismal', pdf:'CONVITE BATISMAL',
+    def:{ titulo:'Batismo', local:'R Manoel Serafim, 965 - Centro, Sapucaia do Sul', escRef:'2 Néfi 31:12 —', escTxt:'E também veio a mim a voz do Filho, dizendo: Àquele que for batizado em meu nome o Pai dará o Espírito Santo, como a mim; segui-me, pois; e fazei as coisas que me vistes fazer.', hora:'16:00' },
+    itens:[
+    { k:'c', id:'titulo', l:'Título do convite' }, { k:'c', id:'nome', l:'Nome(s) de quem será batizado' },
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Horário', t:'time' },
+    { k:'c', id:'local', l:'Endereço do local' },
+    { k:'c', id:'escRef', l:'Escritura (referência)' }, { k:'c', id:'escTxt', l:'Escritura (texto)', t:'textarea' },
+    { k:'i', id:'img', l:'Imagem do convite' } ] },
   con: { pref:'ata_sud_convite_', titulo:'Convite para Reunião', pdf:'CONVITE PARA REUNIÃO', itens:[
     { k:'c', id:'nome', l:'Reunião (título)' }, { k:'c', id:'convidados', l:'Para (nome ou grupo, opcional)' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Horário', t:'time' }, { k:'c', id:'local', l:'Local' },
@@ -2593,13 +2603,15 @@ function ataLerDados(m){
   const M = MODELOS_ATA[m], d = {};
   M.itens.forEach(it => {
     if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); d[it.id] = e ? e.value : ''; }
+    else if(it.k==='i'){ const e = _a$('a_'+m+'_'+it.id); d[it.id] = e ? e.value : ''; }
     else { d[it.id] = [].map.call(_a$('lista_'+m+'_'+it.id).querySelectorAll('.lin'), r => { const o = {}; it.cols.forEach(c => { o[c.id] = r.querySelector('[data-c="'+c.id+'"]').value; }); return o; }).filter(o => Object.values(o).some(v => String(v).trim())); }
   });
   return d;
 }
 function ataPreencher(m, d){
-  const M = MODELOS_ATA[m]; d = d || {};
+  const M = MODELOS_ATA[m]; d = Object.assign({}, M.def || {}, d || {});
   M.itens.forEach(it => {
+    if(it.k==='i'){ const e = _a$('a_'+m+'_'+it.id), p = _a$('a_'+m+'_'+it.id+'_p'); if(e) e.value = d[it.id] || ''; if(p) p.src = d[it.id] || 'batismo-cena.jpg'; return; }
     if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); if(e) e.value = d[it.id] || '';
       if(it.t==='hino'){ const v = String(d[it.id]||''), mm = v.match(/^Nº\s*(\S+)(?:\s*—\s*(.*))?$/), nE = _a$('a_'+m+'_'+it.id+'_n'), tE = _a$('a_'+m+'_'+it.id+'_t'); if(nE) nE.value = mm ? mm[1] : ''; if(tE) tE.value = mm ? (mm[2]||'') : v; if(nE) nE.dataset.auto = ''; if(tE) tE.dataset.auto = ''; } }
     else { const w = _a$('lista_'+m+'_'+it.id); w.innerHTML = ''; (d[it.id] && d[it.id].length ? d[it.id] : [{}]).forEach(o => ataAddLinha(m, it, o)); }
@@ -2613,7 +2625,7 @@ function ataAddLinha(m, it, o){
 }
 function ataRascunho(m){ try{ localStorage.setItem(MODELOS_ATA[m].pref+'rascunho', JSON.stringify(ataLerDados(m))); }catch(e){} }
 function ataMontarForm(m){
-  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',pre:'vp',con:'vc',jov:'vj',cns:'vn'}[m]); sec.id = 'form_'+m;
+  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',pre:'vp',con:'vc',jov:'vj',cns:'vn',cbt:'vt'}[m]); sec.id = 'form_'+m;
   let h = '<div class="stage-head"><span class="num">&#9638;</span><h2>'+_aEsc(M.titulo)+'</h2></div><div class="stage-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">';
   M.itens.forEach(it => {
     if(it.k==='c'){
@@ -2622,6 +2634,9 @@ function ataMontarForm(m){
       else if(it.t==='textarea') h += '<div class="field" style="grid-column:1/-1"><label for="'+id+'">'+_aEsc(it.l)+'</label><textarea id="'+id+'" rows="3" style="width:100%"></textarea></div>';
       else if(it.t==='org') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="text" id="'+id+'" list="dl_'+id+'"><datalist id="dl_'+id+'">'+ORGS_ATA.map(o => '<option value="'+_aEsc(o)+'">').join('')+'</datalist></div>';
       else h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="'+(it.t||'text')+'" id="'+id+'"'+(it.t==='number'?' min="0" inputmode="numeric"':'')+'></div>';
+    } else if(it.k==='i'){
+      const id = 'a_'+m+'_'+it.id;
+      h += '<div class="field" style="grid-column:1/-1"><label>'+_aEsc(it.l)+'</label><input type="hidden" id="'+id+'"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img id="'+id+'_p" alt="" style="width:150px;height:92px;object-fit:cover;border-radius:6px;border:1px solid var(--line)"><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn btn-outline" style="cursor:pointer;margin:0">Trocar imagem<input type="file" id="'+id+'_f" accept="image/*" style="display:none"></label><button type="button" class="btn btn-outline" id="'+id+'_r">Usar a imagem padrão</button></div></div></div>';
     } else {
       h += '<div class="field" style="grid-column:1/-1"><label>'+_aEsc(it.l)+'</label><div id="lista_'+m+'_'+it.id+'"></div><button type="button" class="add-btn" id="add_'+m+'_'+it.id+'">+ Adicionar</button></div>';
     }
@@ -2630,8 +2645,11 @@ function ataMontarForm(m){
     + '<div id="salvos_'+m+'"></div></div>';
   sec.innerHTML = h;
   const ref = _a$('previaFixa'); document.body.insertBefore(sec, ref || null);
+  M.itens.forEach(it => { if(it.k!=='i') return; const id = 'a_'+m+'_'+it.id, inp = _a$(id), prev = _a$(id+'_p');
+    _a$(id+'_f').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100/Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); inp.value = c.toDataURL('image/jpeg', .82); prev.src = inp.value; ataRascunho(m); }; im.onerror = () => setStatus('Não foi possível ler essa imagem.'); im.src = rd.result; }; rd.readAsDataURL(f); e.target.value = ''; });
+    _a$(id+'_r').addEventListener('click', () => { inp.value = ''; prev.src = 'batismo-cena.jpg'; ataRascunho(m); }); });
   M.itens.forEach(it => { if(it.k==='c' && it.t==='hino'){ const id = 'a_'+m+'_'+it.id, nE = _a$(id+'_n'), tE = _a$(id+'_t'), hE = _a$(id); ligarHinoNumNome(nE, tE, () => 'hino'); const compor = () => { const n = nE.value.trim(), t = tE.value.trim(); hE.value = n && t ? 'Nº '+n+' — '+t : n ? 'Nº '+n : t; ataRascunho(m); }; nE.addEventListener('input', compor); tE.addEventListener('input', compor); }
-    else if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); } else { _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
+    else if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); } else if(it.k==='l'){ _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
   let rasc = null; try{ rasc = JSON.parse(localStorage.getItem(M.pref+'rascunho') || 'null'); }catch(e){}
   ataPreencher(m, rasc || { data:new Date().toISOString().slice(0,10) });
   _a$('pdf_'+m).onclick = () => ataGerar(m, false);
@@ -2686,6 +2704,47 @@ async function ataConviteImagem(d, ala){
   doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
   return { blob: doc.output('blob'), jpg: r.jpg };
 }
+
+/* ---------------- Convite Batismal (cartaz A4) ---------------- */
+function ataBatismalHTML(d){
+  const e = _aEsc, MESES = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+  let sem = 'DIA DA SEMANA', dia = '[DATA]', ano = '', hora = '[HORÁRIO]';
+  if(d.data){ const p = d.data.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2], 12); sem = dt.toLocaleDateString('pt-BR', { weekday:'long' }).toUpperCase() + ','; dia = (+p[2]) + ' DE ' + MESES[+p[1]-1]; ano = 'DE ' + p[0]; }
+  if(d.hora){ const q = d.hora.split(':'); hora = (+q[0]) + 'H' + (q[1] && q[1] !== '00' ? q[1] : ''); }
+  const nome = String(d.nome||'').trim() || '[nome de quem será batizado]', fs = nome.length <= 30 ? 46 : nome.length <= 50 ? 38 : 30;
+  const folha = '<path d="M0 0C6-10 6-26 0-38 -6-26 -6-10 0 0Z" fill="#d8b46a" opacity=".9"/>';
+  const ramo = (lado) => '<svg viewBox="0 0 70 260" width="46" height="170" style="position:absolute;top:590px;'+lado+':46px;opacity:.85"><path d="M35 255C34 190 36 90 35 10" stroke="#c9a45c" stroke-width="1.6" fill="none"/>' + [20,55,90,125,160,195].map((y,i) => '<g transform="translate(35 '+(y+30)+') rotate('+(i%2?60:-60)+')">'+folha+'</g>').join('') + '<g transform="translate(35 12)">'+folha+'</g></svg>';
+  const orn = '<svg viewBox="0 0 300 16" width="260" height="14" style="display:block;margin:0 auto"><path d="M0 8H110M190 8H300" stroke="#c9a45c" stroke-width="1"/><path d="M150 1 158 8 150 15 142 8Z" fill="none" stroke="#c9a45c" stroke-width="1.2"/><circle cx="130" cy="8" r="2" fill="#c9a45c"/><circle cx="170" cy="8" r="2" fill="#c9a45c"/></svg>';
+  const img = d.img || 'batismo-cena.jpg';
+  return '<div id="cbtPg" style="position:relative;width:794px;height:1123px;overflow:hidden;font-family:\'Cormorant Garamond\',Georgia,serif;color:#12376b;background:radial-gradient(ellipse at 0% 45%,rgba(95,140,200,.42),transparent 17%),radial-gradient(ellipse at 100% 62%,rgba(95,140,200,.38),transparent 17%),radial-gradient(ellipse at 0% 100%,rgba(95,140,200,.4),transparent 24%),radial-gradient(ellipse at 100% 0%,rgba(95,140,200,.3),transparent 20%),linear-gradient(180deg,#fbf4e1,#f4e9cc)">'
+   + '<div style="position:absolute;inset:26px;border:2px solid #c9a45c"></div><div style="position:absolute;inset:36px;border:1px solid #d8bd82"></div>'
+   + ramo('left') + ramo('right')
+   + '<img id="cbtImg" src="'+e(img)+'" alt="" style="position:absolute;left:62px;top:52px;width:670px;height:412px;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%)">'
+   + '<div style="position:absolute;left:0;right:0;top:455px;text-align:center;font-size:118px;line-height:1;font-weight:500;letter-spacing:-1px">'+e(d.titulo||'Batismo')+'</div>'
+   + '<div style="position:absolute;left:150px;right:150px;top:590px">'+orn+'</div>'
+   + '<div style="position:absolute;left:90px;right:90px;top:612px;min-height:66px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:'+fs+'px;font-weight:700;line-height:1.05;color:#a9812e">'+e(nome)+'</div>'
+   + '<div style="position:absolute;left:108px;right:108px;top:712px;height:150px;border-top:1px solid #dcc995;border-bottom:1px solid #dcc995;display:flex;align-items:center">'
+   +   '<div style="flex:1.55;text-align:center"><div style="font-size:26px;letter-spacing:7px;font-weight:600">'+e(sem)+'</div><div style="font-size:46px;line-height:1.05;font-weight:500;letter-spacing:1px">'+e(dia)+'</div><div style="font-size:22px;letter-spacing:9px;font-weight:600">'+e(ano)+'</div></div>'
+   +   '<div style="width:1px;height:104px;background:#c9a45c"></div>'
+   +   '<div style="flex:1;text-align:center"><svg viewBox="0 0 40 40" width="38" height="38" style="display:block;margin:0 auto 2px"><circle cx="20" cy="20" r="17" fill="none" stroke="#c9a45c" stroke-width="1.6"/><path d="M20 9V20L27 25" fill="none" stroke="#c9a45c" stroke-width="1.8"/></svg><div style="font-size:70px;line-height:1;font-weight:500">'+e(hora)+'</div></div></div>'
+   + '<div style="position:absolute;left:84px;right:84px;top:886px;height:62px;border:1.5px solid #d8bd82;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:600;padding:0 16px">'+e(d.local||'[endereço]')+'</div>'
+   + '<div style="position:absolute;left:84px;right:84px;top:966px;height:128px;border:1.5px solid #d8bd82;border-radius:6px;background:#fbf4e1;box-shadow:inset 0 0 0 4px #fbf4e1,inset 0 0 0 5px #e4d0a0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px"><div style="font-size:25px;font-weight:600">'+e(d.escRef||'')+'</div><div style="font-size:20px;line-height:1.22;font-weight:500;margin-top:2px">'+e(d.escTxt||'')+'</div></div>'
+   + '</div>';
+}
+async function ataConviteBatismalPdf(d){
+  await garantirBibliotecas();
+  if(!window.html2canvas) await carregarComAlternativas(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js']);
+  if(!window.html2canvas || !window.jspdf) throw new Error('não foi possível carregar a biblioteca de imagem/PDF (verifique a internet)');
+  try{ await document.fonts.load('700 40px "Cormorant Garamond"'); await document.fonts.load('500 40px "Cormorant Garamond"'); await document.fonts.ready; }catch(e){}
+  let host = _a$('cbtHost'); if(!host){ host = document.createElement('div'); host.id = 'cbtHost'; host.style.cssText = 'position:fixed;left:-10000px;top:0'; document.body.appendChild(host); }
+  host.innerHTML = ataBatismalHTML(d);
+  const im = _a$('cbtImg'); if(im && !im.complete) await new Promise(r => { im.onload = im.onerror = r; });
+  const cv = await html2canvas(_a$('cbtPg'), { scale:2.4, backgroundColor:'#fbf4e1', logging:false, width:794, height:1123, windowWidth:794 });
+  const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
+  doc.addImage(cv.toDataURL('image/jpeg', .93), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+  host.innerHTML = '';
+  return doc.output('blob');
+}
 async function ataGerar(m, previa){
   setStatus('Gerando PDF...');
   try{ await garantirBibliotecas(); }catch(e){}
@@ -2695,6 +2754,11 @@ async function ataGerar(m, previa){
     const ML = 18, MR = 192, TOP = 20, BOT = 281; let y = TOP;
     const quebra = (h) => { if(y + h > BOT){ doc.addPage(); y = TOP; } };
     const ala = (_a$('nomeAla')||{}).value || '', estaca = (_a$('nomeEstaca')||{}).value || '';
+    if(m==='cbt'){
+      const nomeB = M.pdf + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.pdf', blobB = await ataConviteBatismalPdf(d);
+      if(previa){ await mostrarPreviaPdf(blobB, nomeB); setStatus('Pré-visualização pronta.'); return; }
+      const sv = await salvarArquivo(nomeB, blobB); setStatus(sv.ok ? 'PDF gerado: '+nomeB : sv.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.'); return;
+    }
     if(m==='con'){
       const nomeC = M.pdf + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.pdf', rc = await ataConviteImagem(d, ala);
       if(previa){ await mostrarPreviaPdf(rc.blob, nomeC); setStatus('Pré-visualização pronta.'); return; }
@@ -2728,12 +2792,12 @@ async function ataGerar(m, previa){
   }catch(e){ setStatus('Erro ao gerar PDF: ' + (e && e.message ? e.message : e)); }
 }
 function ataVista(v){
-  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov','v-cns','v-geral','v-cnv'); document.body.classList.add('v-'+v); if(v==='cnv') document.body.classList.add('v-geral'); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='con' ? 'Convite para Reunião' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-pre','v-con','v-jov','v-cns','v-cbt','v-geral','v-cnv'); document.body.classList.add('v-'+v); if(v==='cnv') document.body.classList.add('v-geral'); VISTA_ATA = v;
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='con' ? 'Convite para Reunião' : v==='cbt' ? 'Convite Batismal' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
   if(v==='geral'||v==='cnv'){ const fr = _a$('frGeral'), alvo = 'cartas.html?so=' + (v==='cnv' ? 'reuniao' : 'geral'); if(fr.getAttribute('src')!==alvo) fr.setAttribute('src',alvo); }
   window.scrollTo(0,0);
 }
-ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns');
+ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns'); ataMontarForm('cbt');
 document.querySelectorAll('#menuAta [data-vista]').forEach(b => b.addEventListener('click', () => ataVista(b.getAttribute('data-vista'))));
 _a$('voltarMenu').addEventListener('click', () => ataVista('menu'));
 /* Pergunta "Deseja salvar antes de sair?" */
