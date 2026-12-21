@@ -42,9 +42,9 @@ function desenhar(m){
   var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="pcb"';
   if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="pcb pri" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
   a.innerHTML=extrasHTML(m)+'<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
-   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
+   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
   ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
-  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
+  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
   atualizar(m)
 }
 var LISTA={};
@@ -85,6 +85,34 @@ async function atualizar(m){
    +L.map(function(x){return '<tr style="border-top:1px solid #DCD2B6"><td>'+esc(x.nome)+'</td><td>'+x.idade+'</td>'+(vis?'<td>'+esc(x.documento)+'</td>':'')+'<td>'+(x.onibus?'Sim':'—')+'</td><td>'+(x.menor?(x.tem_aut?'<button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">Ver foto</button>':'Pendente'):'—')+'</td><td><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></td></tr>'}).join('')+'</table></div>':'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta confirmação?'))return;var x=await c.from('atividade_confirmacoes').delete().eq('id',b.getAttribute('data-d'));if(x.error)msg(m,'Não foi possível excluir.',1);else atualizar(m)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-f]'),function(b){b.onclick=async function(){var x=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',b.getAttribute('data-f')).single();if(x.error||!x.data||!x.data.foto_aut){msg(m,'A foto da autorização só aparece para o Bispado.',1);return}var w=window.open('','_blank');if(w){w.document.write('<img src="'+x.data.foto_aut+'" style="max-width:100%">');w.document.close()}}})
+}
+async function relatorio(m,tipo){
+  var k=lerLink(m);if(!k)return;msg(m,'Gerando relatório…');
+  await atualizar(m);var L=(LISTA[m]||[]).slice();
+  if(tipo==='onibus')L=L.filter(function(x){return x.onibus});
+  if(!L.length){msg(m,tipo==='onibus'?'Ninguém reservou lugar no ônibus ainda.':'Ainda não há confirmações.',1);return}
+  if(tipo==='onibus'&&L.every(function(x){return !x.documento})){msg(m,'O número do documento só aparece para o Bispado. Peça a ele este relatório.',1);return}
+  try{if(typeof garantirBibliotecas==='function')await garantirBibliotecas()}catch(e){}
+  if(!window.jspdf){msg(m,'Não foi possível carregar a biblioteca de PDF. Verifique a internet e tente de novo.',1);return}
+  var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),ML=18,MR=192,BOT=282,y=20,bus=tipo==='onibus';
+  var nome=v(m,'nome')||(m==='car'?'Caravana':'Atividade'),d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
+  function cab(){y=20;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(150,115,45);doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS',105,y,{align:'center'});y+=7;
+    doc.setFontSize(16);doc.setTextColor(44,58,70);doc.text(bus?'RELATÓRIO DO ÔNIBUS':'RELATÓRIO DE PARTICIPANTES',105,y,{align:'center'});y+=7;
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(nome,105,y,{align:'center'});y+=6;
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,85,72);
+    var q=[dt,v(m,'hora')?(v(m,'hora')+(v(m,'fim')?' às '+v(m,'fim'):'')):'',v(m,'local')].filter(Boolean).join(' · ');if(q){doc.text(q,105,y,{align:'center'});y+=5}
+    doc.text(L.length+(bus?(L.length===1?' pessoa':' pessoas')+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':''):(L.length===1?' participante confirmado':' participantes confirmados')),105,y,{align:'center'});y+=4;
+    doc.setDrawColor(216,196,140);doc.setLineWidth(.6);doc.line(ML,y,MR,y);y+=7}
+  function cols(){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(44,58,70);doc.text('Nº',ML,y);doc.text(bus?'Nome completo':'Nome',ML+12,y);doc.text('Idade',bus?122:160,y);if(bus)doc.text('Documento',142,y);y+=2;doc.setDrawColor(190,180,150);doc.setLineWidth(.3);doc.line(ML,y,MR,y);y+=5}
+  cab();cols();
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,30,30);
+  L.forEach(function(x,i){if(y>BOT){doc.addPage();cab();cols();doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,30,30)}
+    doc.text(String(i+1),ML,y);doc.text(String(x.nome).slice(0,bus?52:80),ML+12,y);doc.text(String(x.idade),bus?122:160,y);if(bus)doc.text(String(x.documento||'—').slice(0,24),142,y);
+    doc.setDrawColor(235,228,208);doc.setLineWidth(.2);doc.line(ML,y+2,MR,y+2);y+=7});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,115,100);doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR')+' às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),ML,290);
+  var arq=(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf',blob=doc.output('blob');
+  if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?'Relatório gerado: '+arq:(r&&r.motivo==='declined'?'Download cancelado.':'Falha ao salvar o PDF.'),!(r&&r.ok))}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=arq;document.body.appendChild(a);a.click();a.remove();msg(m,'Relatório gerado: '+arq)}
 }
 function passar(m){
   var L=LISTA[m]||[];if(!L.length){msg(m,'Ainda não há confirmações.',1);return}
