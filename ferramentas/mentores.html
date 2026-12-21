@@ -93,6 +93,43 @@ function painel(){
   });
   return h;
 }
+function lib(urls,teste){return new Promise(function(res,rej){if(teste())return res();var i=0;(function t(){if(i>=urls.length)return rej(new Error('biblioteca indisponível'));var x=document.createElement('script');x.src=urls[i++];x.onload=function(){res()};x.onerror=t;document.head.appendChild(x)})()})}
+function baixar(b,n){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function conviteHTML(){
+  var u=link().replace(/^https?:\/\//,''),logo=new URL('../icones/logo-classico.png',location.href).href;
+  return '<div id="cvP" style="position:relative;width:1080px;height:1350px;overflow:hidden;font-family:\'Cormorant Garamond\',Georgia,serif;color:#12376b;text-align:center;background:radial-gradient(ellipse at 0% 40%,rgba(95,140,200,.35),transparent 22%),radial-gradient(ellipse at 100% 70%,rgba(95,140,200,.3),transparent 22%),#fbf4e1">'
+   +'<div style="position:absolute;inset:34px;border:3px solid #c9a45c"></div><div style="position:absolute;inset:50px;border:1.5px solid #d8bd82"></div>'
+   +'<img src="'+logo+'" style="width:130px;margin-top:105px" alt="">'
+   +'<div style="font-size:120px;font-weight:500;line-height:1;margin-top:20px">Banco de Mentores</div>'
+   +'<div style="font-size:34px;letter-spacing:8px;color:#a9812e;font-weight:700;margin-top:14px">'+esc(String(NOME_ALA||'ALA').toUpperCase())+'</div>'
+   +'<div style="width:300px;height:2px;background:#c9a45c;margin:34px auto"></div>'
+   +'<div style="font-size:56px;line-height:1.2;font-style:italic;color:#a9812e;margin:0 90px">Quer ajudar alguém? Ou precisa de uma mão?</div>'
+   +'<div style="display:flex;gap:26px;justify-content:center;margin:56px 80px 0">'
+   +'<div style="flex:1;border:2px solid #d8bd82;border-radius:18px;background:#fff9e8;padding:30px 20px"><div style="font-size:50px;font-weight:700">Quero ser mentor</div><div style="font-size:30px;font-family:Inter,Arial,sans-serif;color:#5b5548;margin-top:8px">Ajudar com a minha experiência</div></div>'
+   +'<div style="flex:1;border:2px solid #d8bd82;border-radius:18px;background:#fff9e8;padding:30px 20px"><div style="font-size:50px;font-weight:700">Preciso de um mentor</div><div style="font-size:30px;font-family:Inter,Arial,sans-serif;color:#5b5548;margin-top:8px">Receber ajuda e orientação</div></div></div>'
+   +'<div style="font-size:42px;letter-spacing:6px;margin-top:48px;font-weight:700">EMPREGO · ESTUDOS</div>'
+   +'<div style="position:absolute;left:0;right:0;bottom:92px;font-size:30px"><div style="font-size:34px;margin-bottom:8px;color:#a9812e;font-weight:700">Escolha como participar</div><div style="font-family:Inter,Arial,sans-serif">'+esc(u)+'</div></div></div>';
+}
+var NOME_ALA='';
+async function enviarConvite(){
+  msg('Criando o convite…',true);
+  var t='Banco de Mentores da ala: quer ajudar alguém com emprego ou estudos, ou precisa de uma mão? Escolha uma opção neste link: '+link(),blob=null;
+  try{
+    await lib(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas});
+    try{await document.fonts.load('700 40px "Cormorant Garamond"');await document.fonts.ready}catch(x){}
+    var h=$('cvH');if(!h){h=document.createElement('div');h.id='cvH';h.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(h)}
+    h.innerHTML=conviteHTML();var im=h.querySelector('img');if(im&&!im.complete)await new Promise(function(r){im.onload=im.onerror=r});
+    var cv=await html2canvas($('cvP'),{scale:1,backgroundColor:'#fbf4e1',logging:false,width:1080,height:1350,windowWidth:1080});
+    blob=await new Promise(function(r){cv.toBlob(r,'image/png')});h.innerHTML='';
+  }catch(x){blob=null}
+  try{
+    if(blob&&navigator.canShare){var f=new File([blob],'Convite Banco de Mentores.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});msg('Convite enviado para o compartilhamento.',true);return}}
+    if(navigator.share&&!blob){await navigator.share({text:t});return}
+  }catch(x){if(x&&x.name==='AbortError'){msg('');return}}
+  if(blob)baixar(blob,'Convite Banco de Mentores.png');
+  try{await navigator.clipboard.writeText(t)}catch(x){}
+  msg(blob?'Convite baixado e texto com o link copiado. Cole na conversa e anexe a imagem.':'Texto com o link copiado. Cole na conversa.',true);
+}
 function mlink(m){return new URL('../mentor.html',location.href).href.split('?')[0]+'?t='+m.token}
 function mentoresB(){
   var h='<p class="nota">Quem se cadastra pelo link aparece aqui. Aprove o cadastro e envie o link pessoal do mentor: é por ele que o mentor vê o mural.</p>';
@@ -119,7 +156,7 @@ function pedidosB(){
 function linkB(){
   var u=link(),t='Banco de Mentores da ala: quer ajudar alguém com emprego ou estudos, ou precisa de uma mão? Escolha uma opção neste link: '+u;
   return '<div class="bloco"><h2>Link do Banco de Mentores</h2><p class="nota">Um só link para todos. Quem abre escolhe se quer ser mentor ou pedir um mentor.</p><input class="link" id="lk" readonly value="'+esc(u)+'">'
-   +'<div class="acoes"><button class="btn" id="cp">Copiar link</button><a class="btn claro" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Compartilhar no WhatsApp</a></div></div>'
+   +'<div class="acoes"><button class="btn" id="cp">Copiar link</button><button class="btn" id="cvi">Enviar convite (imagem)</button><a class="btn claro" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Só o texto no WhatsApp</a></div><p class="nota">O convite é uma imagem com o link. No celular abre o compartilhamento; no computador baixa a imagem.</p></div>'
    +'<div class="bloco"><h2>Como funciona</h2><p class="nota">1. Mentores se cadastram pelo link e você aprova na aba Mentores.<br>2. Você envia a cada mentor aprovado o link pessoal dele.<br>3. Quem precisa de ajuda pede pelo mesmo link. O mentor vê o mural e se candidata.<br>4. Você aprova a conexão no Painel e o contato do membro é liberado ao mentor.</p></div>';
 }
 
@@ -144,6 +181,7 @@ function ligar(){
   q('[data-rmm]',function(b){b.onclick=async function(){if(!confirm('Remover este mentor? As candidaturas e conexões dele serão apagadas. Não dá para desfazer.'))return;if(await chamar(sb.from('mentores').delete().eq('id',b.getAttribute('data-rmm'))))atualizar()}});
   q('[data-rmp]',function(b){b.onclick=async function(){if(!confirm('Excluir este pedido e os dados dele (telefone e detalhes)? Não dá para desfazer.'))return;if(await chamar(sb.from('pedidos_mentoria').delete().eq('id',b.getAttribute('data-rmp'))))atualizar()}});
   var cp=$('cp');if(cp)cp.onclick=function(){var i=$('lk');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}msg('Link copiado.',true)};
+  var cvi=$('cvi');if(cvi)cvi.onclick=enviarConvite;
   q('[data-cl]',function(b){b.onclick=function(){var t=b.getAttribute('data-cl');try{navigator.clipboard.writeText(t)}catch(e){}msg('Link do mentor copiado.',true)}});
 }
 async function ini(){
@@ -154,6 +192,7 @@ async function ini(){
   var p=await sb.rpc('meu_papel');BISPO=!!p&&p.data==='bispado';
   if(!BISPO){$('c').innerHTML='<div class="bloco"><p class="nota">Esta ferramenta é só do Bispado.</p></div>';return}
   $('sub').textContent='Conecte membros que pedem mentoria com mentores da ala.';
+  try{var ia=await sb.rpc('mentoria_info');NOME_ALA=(ia.data&&ia.data.ala)||''}catch(x){}
   await carregar();desenhar();
 }
 ini();
