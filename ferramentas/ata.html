@@ -2642,7 +2642,7 @@ function ataAddLinha(m, it, o){
 function ataRascunho(m){ try{ localStorage.setItem(MODELOS_ATA[m].pref+'rascunho', JSON.stringify(ataLerDados(m))); }catch(e){} }
 function ataMontarForm(m){
   const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',car:'vk',pre:'vp',con:'vc',jov:'vj',cns:'vn',cbt:'vt'}[m]); sec.id = 'form_'+m;
-  let h = '<div class="stage-head"><span class="num">&#9638;</span><h2>'+_aEsc(M.titulo)+'</h2></div><div class="stage-body"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">';
+  let h = '<div class="stage-head"><span class="num">&#9638;</span><h2>'+_aEsc(M.titulo)+'</h2></div><div class="stage-body"><div id="salvos_'+m+'" style="margin-bottom:6px"></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">';
   M.itens.forEach(it => {
     if(it.k==='c'){
       const id = 'a_'+m+'_'+it.id;
@@ -2658,7 +2658,7 @@ function ataMontarForm(m){
     }
   });
   h += '</div><div class="actions"><button type="button" class="btn btn-primary" id="pdf_'+m+'">Gerar PDF</button><button type="button" class="btn btn-outline" id="prev_'+m+'">👁 Pré-visualizar PDF</button><button type="button" class="btn btn-outline" id="salvar_'+m+'">Salvar Formulário</button><button type="button" class="btn btn-outline" id="limpar_'+m+'">Limpar</button></div>'
-    + '<div id="salvos_'+m+'"></div></div>';
+    + '</div>';
   sec.innerHTML = h;
   const ref = _a$('previaFixa'); document.body.insertBefore(sec, ref || null);
   M.itens.forEach(it => { if(it.k!=='i') return; const id = 'a_'+m+'_'+it.id, inp = _a$(id), prev = _a$(id+'_p');
@@ -2691,7 +2691,7 @@ function ataListarSalvos(m){
   if(_ataSv[m] && box.firstChild){ _ataSv[m].atualizar(); return; }
   const gravar = lista => { try{ localStorage.setItem(MODELOS_ATA[m].pref+'historico', JSON.stringify(lista)); }catch(e){ setStatus('Não foi possível gravar: o armazenamento do navegador está cheio.'); } };
   _ataSv[m] = ftaSalvos.montar(box, {
-    titulo: 'Atas salvas',
+    titulo: m==='car' ? 'Caravanas salvas' : m==='ati' ? 'Atividades salvas' : 'Atas salvas',
     itens: () => ataSalvos(m).map(r => ({ id:r.id, data:r.data, titulo:r.titulo || '' })),
     abrir: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, r.dados); ataRascunho(m); window.scrollTo(0,0); setStatus('Ata aberta.'); },
     duplicar: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, Object.assign({}, r.dados, { data:new Date().toISOString().slice(0,10) })); ataRascunho(m); window.scrollTo(0,0); setStatus('Cópia aberta. Ajuste a data e os dados e clique em Salvar.'); },
