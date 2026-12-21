@@ -77,7 +77,7 @@ function tela(qual){
   ULT=qual;
   if(qual==='form'){form();return}
   var enc=!A.ativo,cheio=restantes()===0,h=cartazHTML()+infoHTML();
-  if(qual==='ok'){h='<div class="ok"><div class="v">✔</div><h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p>'+(BUS?'<p><b>🚌 Seu lugar no ônibus está reservado.</b></p>':'')+'</div>'+(cheio||enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+listaHTML()+h}
+  if(qual==='ok'){h='<div class="ok"><div class="v">✔</div><h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p>'+(BUS?'<p><b>🚌 Seu lugar no ônibus está reservado.</b></p>':'')+'</div>'+(cheio||enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+h+listaHTML()}
   else{h=(enc?'<div class="card"><b>As confirmações desta atividade foram encerradas.</b></div>':cheio?'<div class="card"><b>As vagas acabaram.</b> Fale com a liderança se quiser ficar na espera.</div>':'<button type="button" class="pri" id="quero" style="margin-bottom:16px">QUERO PARTICIPAR</button>')+h+listaHTML()}
   $('m').innerHTML=h;
   if($('quero'))$('quero').onclick=function(){FOTO=null;tela('form');window.scrollTo(0,0)};
