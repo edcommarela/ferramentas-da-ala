@@ -122,6 +122,34 @@ begin
   return v_ct;
 end $$;
 
+-- Inclusão pela liderança (mesmas regras de nome, documento, vagas e ônibus; não exige foto do menor)
+create or replace function public.atividade_adicionar(p_link uuid, p_nome text, p_idade int, p_doc text, p_onibus boolean default false, p_acompanhado boolean default false, p_foto text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare l record; v_id uuid; v_menor boolean;
+begin
+  if not public.pode_acessar('planejamento') then raise exception 'sem permissão'; end if;
+  select * into l from public.atividade_links where id = p_link;
+  if not found then raise exception 'não encontrado'; end if;
+  if char_length(btrim(coalesce(p_nome,''))) < 3 then raise exception 'informe o nome completo'; end if;
+  if p_idade is null or p_idade < 0 or p_idade > 120 then raise exception 'informe a idade'; end if;
+  if char_length(btrim(coalesce(p_doc,''))) < 4 then raise exception 'informe o número do documento'; end if;
+  if p_foto is not null and (p_foto not like 'data:image/%' or char_length(p_foto) > 2500000) then raise exception 'foto inválida'; end if;
+  if l.vagas is not null and (select count(*) from public.atividade_confirmacoes where link_id = l.id) >= l.vagas then raise exception 'lotado'; end if;
+  if coalesce(p_onibus,false) then
+    if l.onibus_vagas is null then raise exception 'sem ônibus'; end if;
+    if (select count(*) from public.atividade_confirmacoes where link_id = l.id and onibus) >= l.onibus_vagas then raise exception 'onibus lotado'; end if;
+  end if;
+  if exists (select 1 from public.atividade_confirmacoes where link_id = l.id and public.atividade_norm(nome) = public.atividade_norm(p_nome)) then raise exception 'ja inscrito'; end if;
+  if exists (select 1 from public.atividade_confirmacoes c join public.atividade_conf_sens s on s.conf_id = c.id where c.link_id = l.id and public.atividade_norm(s.documento) = public.atividade_norm(p_doc)) then raise exception 'ja inscrito'; end if;
+  v_menor := p_idade < 18;
+  insert into public.atividade_confirmacoes(link_id, nome, idade, menor, tem_aut, onibus, acompanhado)
+  values (l.id, left(btrim(p_nome),120), p_idade, v_menor, v_menor and not coalesce(p_acompanhado,false) and p_foto is not null, coalesce(p_onibus,false), v_menor and coalesce(p_acompanhado,false)) returning id into v_id;
+  insert into public.atividade_conf_sens(conf_id, documento, foto_aut)
+  values (v_id, left(btrim(p_doc),40), case when v_menor and not coalesce(p_acompanhado,false) then p_foto else null end);
+end $$;
+revoke all on function public.atividade_adicionar(uuid,text,int,text,boolean,boolean,text) from public;
+grant execute on function public.atividade_adicionar(uuid,text,int,text,boolean,boolean,text) to authenticated;
+
 -- A própria pessoa cancela a sua confirmação (o código fica só no aparelho em que ela confirmou)
 create or replace function public.atividade_cancelar(p_token text, p_cancel text) returns boolean
 language plpgsql security definer set search_path = public as $$

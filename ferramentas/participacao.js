@@ -42,9 +42,9 @@ function desenhar(m){
   var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="pcb"';
   if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="pcb pri" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
   a.innerHTML=extrasHTML(m)+'<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
-   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
+   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_ad">Adicionar pessoa</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
   ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
-  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
+  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_ad').onclick=function(){adicionar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
   atualizar(m)
 }
 var LISTA={};
@@ -116,6 +116,23 @@ async function relatorio(m,tipo){
   var arq=(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf',blob=doc.output('blob');
   if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?'Relatório gerado: '+arq:(r&&r.motivo==='declined'?'Download cancelado.':'Falha ao salvar o PDF.'),!(r&&r.ok))}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=arq;document.body.appendChild(a);a.click();a.remove();msg(m,'Relatório gerado: '+arq)}
+}
+function adicionar(m){
+  var k=lerLink(m);if(!k)return;var box=$('pc_'+m+'_ed');if(!box){box=document.createElement('div');box.id='pc_'+m+'_ed';$('pc_'+m+'_l').parentNode.insertBefore(box,$('pc_'+m+'_l'))}
+  box.style.cssText='margin:10px 0;padding:12px;border:2px solid #2C3A46;border-radius:10px;background:#fff';var p='pc_'+m+'_n_',FT=null;
+  box.innerHTML='<b>Adicionar pessoa à lista</b><div style="display:grid;gap:8px;margin-top:8px"><label>Nome completo<input type="text" id="'+p+'n" style="width:100%"></label><label>Idade<input type="number" id="'+p+'i" min="0" max="120" style="width:100%"></label><label>Número do documento<input type="text" id="'+p+'d" style="width:100%"></label>'
+   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="'+p+'b"> Reservar lugar no ônibus</label>'
+   +'<div id="'+p+'m" hidden><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="'+p+'a"> Menor de 18 anos acompanhado de pai, mãe ou responsável</label><label>Foto da autorização (opcional)<input type="file" id="'+p+'f" accept="image/*" style="width:100%"></label></div></div>'
+   +'<div style="margin-top:10px"><button type="button" class="pcb pri" id="'+p+'s">Adicionar</button><button type="button" class="pcb" id="'+p+'c">Cancelar</button></div>';
+  $(p+'i').oninput=function(){var q=$(p+'i').value;$(p+'m').hidden=!(q!==''&&+q<18)};
+  $(p+'f').onchange=function(){var x=this.files&&this.files[0];if(!x)return;reduz(x).then(function(d){FT=d},function(){FT=null;msg(m,'Não foi possível ler a imagem.',1)})};
+  $(p+'c').onclick=function(){box.remove()};
+  $(p+'s').onclick=async function(){
+    var n=$(p+'n').value.trim().replace(/\s+/g,' '),i=$(p+'i').value,d=$(p+'d').value.trim();
+    if(n.split(' ').length<2){msg(m,'Escreva o nome e o sobrenome.',1);return}if(i===''){msg(m,'Informe a idade.',1);return}if(d.length<4){msg(m,'Informe o número do documento.',1);return}
+    var menor=+i<18,r=await cli().rpc('atividade_adicionar',{p_link:k.id,p_nome:n,p_idade:+i,p_doc:d,p_onibus:$(p+'b').checked,p_acompanhado:menor&&$(p+'a').checked,p_foto:(menor&&!$(p+'a').checked)?FT:null});
+    if(r.error){var t=r.error.message||'';msg(m,/ja inscrito/.test(t)?'Esta pessoa já foi confirmada (mesmo nome ou documento).':/onibus lotado/.test(t)?'Os lugares no ônibus já estão todos ocupados.':/sem ônibus/.test(t)?'Defina o limite de lugares no ônibus antes.':/lotado/.test(t)?'O limite total de inscritos foi atingido.':/permiss/.test(t)?'Você não tem permissão para adicionar.':'Não foi possível adicionar.',1);return}
+    box.remove();msg(m,'Pessoa adicionada à lista.');atualizar(m)}
 }
 function editar(m,x,vis){
   if(!x)return;var box=$('pc_'+m+'_ed');if(!box){box=document.createElement('div');box.id='pc_'+m+'_ed';$('pc_'+m+'_l').parentNode.insertBefore(box,$('pc_'+m+'_l'))}
