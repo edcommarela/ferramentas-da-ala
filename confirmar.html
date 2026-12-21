@@ -8,74 +8,116 @@
 <title>Confirmar participação</title>
 <link rel="icon" type="image/png" href="icones/favicon.png">
 <style>
-:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
-*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
-.topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 18px}.topo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.1}.topo p{margin:6px 0 0;opacity:.88;font-size:14px}
-main{max-width:600px;margin:0 auto;padding:16px 16px 50px}
-.sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px 16px;margin-top:14px}
-label,.rot{display:block;font-weight:600;font-size:14.5px;margin:13px 0 5px}
-input[type=text],input[type=number],input[type=tel]{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-input:focus-visible{outline:2px solid #D8C48C;outline-offset:1px}
-.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;margin-top:12px}
-.aut{border:2px dashed var(--gold);border-radius:10px;padding:12px;margin-top:14px;background:#FFF9E8}
-.aut img{display:none;max-width:100%;max-height:260px;margin-top:10px;border-radius:8px;border:1px solid var(--line)}.aut img.on{display:block}
-.bf{display:block;text-align:center;font-weight:700;padding:13px;border-radius:10px;border:1px solid var(--navy);color:var(--navy);background:#fff;cursor:pointer}
-.bf input{position:absolute;opacity:0;width:1px;height:1px}
-button.env{font:inherit;font-weight:700;font-size:17px;width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}button:disabled{opacity:.55}
-.okx{text-align:center;padding:30px 8px}.okx h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;margin:0 0 8px;color:var(--ok)}
-.res{font-size:15px;line-height:1.5;margin:0}.res b{color:var(--navy)}
+:root{--paper:#FAF6EC;--ink:#1F1B15;--soft:#4F493D;--navy:#2C3A46;--gold:#A9812E;--line:#D9CFB2;--ok:#1F6B43;--okbg:#E6F3EA;--danger:#A12F20}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:20px;line-height:1.45;-webkit-text-size-adjust:100%}
+.topo{background:var(--navy);color:#FAF6EC;padding:20px 18px 18px}.topo small{display:block;opacity:.85;font-size:16px}.topo h1{margin:4px 0 0;font-size:30px;line-height:1.15}
+main{max-width:640px;margin:0 auto;padding:16px 16px 60px}
+.cartaz{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.inf{margin:0;padding:0;list-style:none}.inf li{padding:8px 0;border-top:1px solid #EFE8D2;font-size:21px}.inf li:first-child{border-top:0}.inf b{display:block;font-size:16px;color:var(--soft);font-weight:600}
+.vagas{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;background:#FFF1C9;font-weight:700;font-size:18px}.vagas.cheio{background:#F6D9D4;color:var(--danger)}
+button,.bf{font:inherit;font-weight:700;font-size:22px;width:100%;min-height:66px;border-radius:16px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px 16px}
+.pri{background:var(--ok);color:#fff}.sec{background:#fff;color:var(--navy);border:3px solid var(--navy)!important;margin-top:12px}
+button:disabled{opacity:.55}
+label.l{display:block;font-weight:700;font-size:22px;margin:20px 0 4px}
+.aj{font-size:17px;color:var(--soft);margin:0 0 8px}
+input[type=text],input[type=number]{width:100%;font:inherit;font-size:24px;padding:14px;border:3px solid #BDB291;border-radius:14px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--navy)}
+.aut{border:3px dashed var(--gold);border-radius:16px;padding:14px;margin-top:20px;background:#FFF9E8}
+.aut img{display:none;max-width:100%;max-height:300px;margin-top:12px;border-radius:10px;border:1px solid var(--line)}.aut img.on{display:block}
+.bf{background:var(--navy);color:#fff}.bf input{position:absolute;opacity:0;width:1px;height:1px}
+.erro{color:var(--danger);font-weight:700;font-size:20px;margin-top:14px}
+.ok{background:var(--okbg);border:3px solid var(--ok);border-radius:18px;padding:20px;text-align:center;margin-bottom:16px}.ok .v{font-size:64px;line-height:1;color:var(--ok)}.ok h2{margin:6px 0;font-size:28px;color:var(--ok)}.ok p{margin:6px 0 0}
+h3{font-size:24px;margin:8px 0 8px}
+.lista{margin:0;padding:0;list-style:none}.lista li{padding:11px 0;border-top:1px solid #EFE8D2;font-size:21px;display:flex;justify-content:space-between;gap:10px;align-items:center}.lista li:first-child{border-top:0}
+.eu{background:var(--ok);color:#fff;border-radius:999px;font-size:16px;font-weight:700;padding:3px 12px;white-space:nowrap}
+.vazio{color:var(--soft)}.priv{font-size:16px;color:var(--soft);margin:12px 0 0}
 </style>
 </head>
 <body>
-<div class="topo"><h1 id="t">Confirmar participação</h1><p id="s"></p></div>
+<div class="topo"><small id="al"></small><h1 id="t">Confirmar participação</h1></div>
 <main id="m"><p>Carregando…</p></main>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null;
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null,A=null,NOMES=[],ULT='';
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+var DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 function dataBR(s){if(!s)return '';var p=String(s).slice(0,10).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return DIAS[d.getDay()]+', '+p[2]+'/'+p[1]+'/'+p[0]}
+function meus(){try{return JSON.parse(localStorage.getItem('conf_'+TK)||'[]')}catch(e){return []}}
+function guardaMeu(n){var a=meus();a.push(n);try{localStorage.setItem('conf_'+TK,JSON.stringify(a))}catch(e){}}
 function reduzir(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(arq)})}
-function form(a){
-  $('t').textContent=a.nome;
-  $('s').textContent=[dataBR(a.data),a.hora,a.local].filter(Boolean).join(' · ');
-  var car=a.tipo==='caravana',inf=[];
-  if(car&&a.retorno)inf.push('<b>Retorno:</b> '+esc(a.retorno));
-  if(car&&a.valor)inf.push('<b>Valor por pessoa:</b> '+esc(a.valor));
-  if(a.detalhes)inf.push(esc(a.detalhes).replace(/\n/g,'<br>'));
-  $('m').innerHTML='<div class="sec"><p class="nota">Preencha para confirmar a sua participação'+(car?' na caravana':'')+(a.org?' · '+esc(a.org):'')+'.</p>'+(inf.length?'<p class="res">'+inf.join('<br>')+'</p>':'')
-   +'<label for="n">Nome completo</label><input type="text" id="n" autocomplete="name" maxlength="120">'
-   +'<label for="i">Idade</label><input type="number" id="i" inputmode="numeric" min="0" max="120">'
-   +'<label for="d">Número do documento (RG, CPF ou certidão)</label><input type="text" id="d" maxlength="40" autocomplete="off">'
-   +'<div id="au" class="aut" hidden><div class="rot" style="margin-top:0">Autorização dos pais ou responsáveis</div><p class="nota">Como você tem menos de 18 anos, envie a foto da autorização assinada por seus pais ou responsáveis. Peça o modelo à liderança, se ainda não tiver.</p><label class="bf" for="f">Tirar foto ou escolher imagem<input type="file" id="f" accept="image/*"></label><img id="fi" alt="Foto da autorização"></div>'
-   +'<div id="e" class="erro" role="alert"></div><button type="button" class="env" id="b">Confirmar participação</button></div>';
+function restantes(){return A.vagas?Math.max(0,A.vagas-NOMES.length):null}
+function infoHTML(){
+  var car=A.tipo==='caravana',li=[];
+  if(A.data)li.push('<li><b>Dia</b>'+esc(dataBR(A.data))+'</li>');
+  if(A.hora)li.push('<li><b>'+(car?'Saída':'Horário')+'</b>'+esc(A.hora)+(A.local&&car?' — '+esc(A.local):'')+'</li>');
+  if(A.local&&!car)li.push('<li><b>Local</b>'+esc(A.local)+'</li>');
+  if(car&&A.retorno)li.push('<li><b>Retorno</b>'+esc(A.retorno)+'</li>');
+  if(A.valor)li.push('<li><b>Valor</b>'+esc(A.valor)+'</li>');
+  if(A.detalhes)li.push('<li><b>Avisos</b>'+esc(A.detalhes).replace(/\n/g,'<br>')+'</li>');
+  var r=restantes(),v=r===null?'':(r>0?'<span class="vagas">Ainda há '+r+(r===1?' vaga':' vagas')+'</span>':'<span class="vagas cheio">Vagas esgotadas</span>');
+  return '<div class="card"><ul class="inf">'+li.join('')+'</ul>'+v+'</div>'
+}
+function listaHTML(){
+  var m=meus().map(function(x){return x.toLowerCase()});
+  return '<div class="card"><h3>Quem já confirmou'+(NOMES.length?' ('+NOMES.length+')':'')+'</h3>'
+   +(NOMES.length?'<ul class="lista">'+NOMES.map(function(n){return '<li><span>'+esc(n)+'</span>'+(m.indexOf(String(n).toLowerCase())>=0?'<span class="eu">Você</span>':'')+'</li>'}).join('')+'</ul>':'<p class="vazio">Ninguém confirmou ainda. Seja o primeiro!</p>')
+   +'<button type="button" class="sec" id="atu" style="min-height:54px;font-size:19px">Atualizar a lista</button></div>'
+}
+function cartazHTML(){return A.cartaz?'<img class="cartaz" alt="Cartaz da atividade" src="'+A.cartaz+'">':''}
+async function carregaLista(){var r=await sb.rpc('atividade_lista',{p_token:TK});NOMES=(r&&Array.isArray(r.data))?r.data:[]}
+async function recarrega(){var r=await sb.rpc('atividade_info',{p_token:TK});if(r.data&&r.data.ok)A=r.data;await carregaLista()}
+function tela(qual){
+  ULT=qual;
+  if(qual==='form'){form();return}
+  var enc=!A.ativo,cheio=restantes()===0,h=cartazHTML()+infoHTML();
+  if(qual==='ok'){h='<div class="ok"><div class="v">✔</div><h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p></div>'+(cheio||enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+listaHTML()+h}
+  else{h=(enc?'<div class="card"><b>As confirmações desta atividade foram encerradas.</b></div>':cheio?'<div class="card"><b>As vagas acabaram.</b> Fale com a liderança se quiser ficar na espera.</div>':'<button type="button" class="pri" id="quero" style="margin-bottom:16px">QUERO PARTICIPAR</button>')+h+listaHTML()}
+  $('m').innerHTML=h;
+  if($('quero'))$('quero').onclick=function(){FOTO=null;tela('form');window.scrollTo(0,0)};
+  if($('outra'))$('outra').onclick=function(){FOTO=null;tela('form');window.scrollTo(0,0)};
+  if($('atu'))$('atu').onclick=async function(){this.disabled=true;await recarrega();tela(ULT)}
+}
+function form(){
+  $('m').innerHTML='<div class="card"><h3 style="margin-top:0">Preencha 3 coisas</h3>'
+   +'<label class="l" for="n">1. Nome completo</label><p class="aj">Escreva o nome e o sobrenome.</p><input type="text" id="n" autocomplete="name" maxlength="120">'
+   +'<label class="l" for="i">2. Idade</label><p class="aj">Só o número. Exemplo: 35</p><input type="number" id="i" inputmode="numeric" min="0" max="120">'
+   +'<label class="l" for="d">3. Número do documento</label><p class="aj">Pode ser o RG, o CPF ou a certidão de nascimento.</p><input type="text" id="d" maxlength="40" autocomplete="off">'
+   +'<div id="au" class="aut" hidden><b style="font-size:22px">Autorização do responsável</b><p class="aj" style="margin-top:6px;color:#1F1B15">Quem tem menos de 18 anos precisa de uma autorização <b>assinada pelo pai, mãe ou responsável</b>. Tire uma foto do papel assinado.</p><label class="bf" for="f">📷 Tirar foto da autorização<input type="file" id="f" accept="image/*"></label><img id="fi" alt="Foto da autorização"></div>'
+   +'<div id="e" class="erro" role="alert"></div>'
+   +'<button type="button" class="pri" id="b" style="margin-top:20px">CONFIRMAR</button>'
+   +'<button type="button" class="sec" id="vt">Voltar</button>'
+   +'<p class="priv">Seu nome ficará visível na lista de quem vai. Idade e documento ficam só com a liderança.</p></div>';
   $('i').oninput=function(){var v=$('i').value;$('au').hidden=!(v!==''&&+v<18)};
-  $('f').onchange=function(){var x=this.files&&this.files[0];if(!x)return;reduzir(x).then(function(d){FOTO=d;$('fi').src=d;$('fi').className='on'},function(){FOTO=null;$('e').textContent='Não foi possível ler essa imagem. Tire uma foto ou escolha um arquivo JPG ou PNG.'})};
-  $('b').onclick=enviar;
+  $('f').onchange=function(){var x=this.files&&this.files[0];if(!x)return;reduzir(x).then(function(d){FOTO=d;$('fi').src=d;$('fi').className='on';$('e').textContent=''},function(){FOTO=null;$('e').textContent='Não consegui ler essa foto. Tente tirar de novo.'})};
+  $('b').onclick=enviar;$('vt').onclick=function(){tela(meus().length?'ok':'ini')}
 }
 async function enviar(){
   var e=$('e');e.textContent='';
   var n=$('n').value.trim().replace(/\s+/g,' '),i=$('i').value,d=$('d').value.trim();
-  if(n.split(' ').length<2||n.length<5){e.textContent='Escreva o nome completo.';return}
-  if(i===''||+i<0||+i>120){e.textContent='Informe a idade.';return}
-  if(d.length<4){e.textContent='Informe o número do documento.';return}
-  if(+i<18&&!FOTO){e.textContent='Envie a foto da autorização assinada pelos pais ou responsáveis.';return}
+  if(n.split(' ').length<2||n.length<5){e.textContent='Escreva o nome e o sobrenome.';$('n').focus();return}
+  if(i===''||+i<0||+i>120){e.textContent='Digite a idade (só o número).';$('i').focus();return}
+  if(d.length<4){e.textContent='Digite o número do documento.';$('d').focus();return}
+  if(+i<18&&!FOTO){e.textContent='Falta a foto da autorização assinada pelo responsável.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
   var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:+i<18?FOTO:null});
-  if(x.error){$('b').disabled=false;$('b').textContent='Confirmar participação';e.textContent=/encerradas/.test(x.error.message)?'As confirmações desta atividade foram encerradas.':/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
-  $('m').innerHTML='<div class="okx"><h2>Participação confirmada</h2><p>Obrigado, '+esc(n.split(' ')[0])+'! Sua presença foi registrada. Até lá!</p></div>';
+  if(x.error){$('b').disabled=false;$('b').textContent='CONFIRMAR';var m=x.error.message||'';
+    e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome já está na lista. Você já confirmou!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
+  guardaMeu(n);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
 }
 (async function(){
   TK=new URLSearchParams(location.search).get('a')||'';
-  if(!TK||!cfg.url||!cfg.chave||!window.supabase){$('m').innerHTML='<p class="erro">Link inválido.</p>';return}
+  var ruim='<p class="erro">Este link não está funcionando. Peça um novo à liderança.</p>';
+  if(!TK||!cfg.url||!cfg.chave||!window.supabase){$('m').innerHTML=ruim;return}
   sb=window.supabase.createClient(cfg.url,cfg.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   var r=await sb.rpc('atividade_info',{p_token:TK});
-  if(r.error||!r.data||!r.data.ok){$('m').innerHTML='<p class="erro">Link inválido ou atividade não encontrada.</p>';return}
-  if(!r.data.ativo){$('t').textContent=r.data.nome;$('m').innerHTML='<div class="sec"><p class="res">As confirmações desta atividade foram encerradas.</p></div>';return}
-  form(r.data);
+  if(r.error||!r.data||!r.data.ok){$('m').innerHTML=ruim;return}
+  A=r.data;$('t').textContent=A.nome;$('al').textContent=A.ala||'';document.title=A.nome;
+  await carregaLista();
+  tela(meus().length?'ok':'ini')
 })();
 })();
 </script>

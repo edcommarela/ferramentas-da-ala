@@ -32,6 +32,8 @@ alter table public.atividade_links add column if not exists tipo text not null d
 alter table public.atividade_links add column if not exists retorno text not null default '';
 alter table public.atividade_links add column if not exists valor text not null default '';
 alter table public.atividade_links add column if not exists detalhes text not null default '';
+alter table public.atividade_links add column if not exists cartaz text check (cartaz is null or char_length(cartaz) <= 2500000);
+alter table public.atividade_links add column if not exists vagas int check (vagas is null or vagas between 1 and 1000);
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'atividade_links_tipo_chk') then
     alter table public.atividade_links add constraint atividade_links_tipo_chk check (tipo in ('atividade','caravana'));
@@ -75,12 +77,23 @@ grant select on public.atividade_conf_sens to authenticated;
 
 create or replace function public.atividade_info(p_token text) returns json
 language plpgsql stable security definer set search_path = public as $$
-declare l record; v_ala text;
+declare l record; v_ala text; v_tot int;
 begin
   select * into l from public.atividade_links where token = p_token;
   if not found then return json_build_object('ok', false); end if;
   select valor into v_ala from public.config_ala where chave = 'ala';
-  return json_build_object('ok', true, 'ativo', l.ativo, 'nome', l.nome, 'data', l.data, 'hora', l.hora, 'local', l.local, 'org', l.org, 'tipo', l.tipo, 'retorno', l.retorno, 'valor', l.valor, 'detalhes', l.detalhes, 'ala', coalesce(v_ala, ''));
+  select count(*) into v_tot from public.atividade_confirmacoes where link_id = l.id;
+  return json_build_object('ok', true, 'ativo', l.ativo, 'nome', l.nome, 'data', l.data, 'hora', l.hora, 'local', l.local, 'org', l.org, 'tipo', l.tipo, 'retorno', l.retorno, 'valor', l.valor, 'detalhes', l.detalhes, 'cartaz', l.cartaz, 'vagas', l.vagas, 'total', v_tot, 'ala', coalesce(v_ala, ''));
+end $$;
+
+-- Lista pública só com os NOMES de quem já confirmou (sem idade, documento ou foto)
+create or replace function public.atividade_lista(p_token text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare l record;
+begin
+  select * into l from public.atividade_links where token = p_token;
+  if not found then return '[]'::json; end if;
+  return coalesce((select json_agg(x.nome order by x.criado_em) from public.atividade_confirmacoes x where x.link_id = l.id), '[]'::json);
 end $$;
 
 create or replace function public.atividade_confirmar(p_token text, p_nome text, p_idade int, p_doc text, p_foto text) returns void
@@ -92,6 +105,8 @@ begin
   if char_length(btrim(coalesce(p_nome,''))) < 3 then raise exception 'informe o nome completo'; end if;
   if p_idade is null or p_idade < 0 or p_idade > 120 then raise exception 'informe a idade'; end if;
   if char_length(btrim(coalesce(p_doc,''))) < 4 then raise exception 'informe o número do documento'; end if;
+  if l.vagas is not null and (select count(*) from public.atividade_confirmacoes where link_id = l.id) >= l.vagas then raise exception 'lotado'; end if;
+  if exists (select 1 from public.atividade_confirmacoes where link_id = l.id and lower(btrim(nome)) = lower(btrim(p_nome))) then raise exception 'ja inscrito'; end if;
   v_menor := p_idade < 18;
   if v_menor and (p_foto is null or p_foto not like 'data:image/%') then raise exception 'envie a foto da autorização'; end if;
   if p_foto is not null and char_length(p_foto) > 2500000 then raise exception 'foto muito grande'; end if;
@@ -105,4 +120,6 @@ end $$;
 revoke all on function public.atividade_info(text) from public;
 revoke all on function public.atividade_confirmar(text,text,int,text,text) from public;
 grant execute on function public.atividade_info(text) to anon, authenticated;
+revoke all on function public.atividade_lista(text) from public;
+grant execute on function public.atividade_lista(text) to anon, authenticated;
 grant execute on function public.atividade_confirmar(text,text,int,text,text) to anon, authenticated;

@@ -2,7 +2,7 @@
    Cria o link, mostra quem confirmou e passa os nomes para a lista do formulário. */
 (function(){
 'use strict';
-var CFG=window.FTA_CONFIG||{},sb=null,TIPO={ati:'atividade',car:'caravana'};
+var CFG=window.FTA_CONFIG||{},sb=null,TIPO={ati:'atividade',car:'caravana'},CART={};
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function cli(){if(sb)return sb;if(!CFG.url||!CFG.chave||!window.supabase)return null;sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});return sb}
@@ -14,7 +14,19 @@ function gravaLink(m,o){try{if(o)localStorage.setItem(chave(m),JSON.stringify(o)
 function v(m,k){var e=$('a_'+m+'_'+k);return e?e.value.trim():''}
 function msg(m,t,erro){var e=$('pc_'+m+'_s');if(e){e.textContent=t||'';e.style.color=erro?'#9B4436':'#2F6B4F'}}
 function textoLink(m,t){var d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
-  return (m==='car'?'Caravana: ':'Atividade: ')+v(m,'nome')+(dt?' — '+dt:'')+(v(m,'hora')?' às '+v(m,'hora'):'')+'\nConfirme sua participação por este link:\n'+link(t)}
+  return (m==='car'?'🚌 ':'📌 ')+v(m,'nome')+(dt?' — '+dt:'')+(v(m,'hora')?' às '+v(m,'hora'):'')+'\n\n👉 Toque no link abaixo para confirmar a sua participação e ver quem já vai:\n'+link(t)}
+function reduz(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(arq)})}
+function extrasHTML(m){return '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px">'
+  +'<div style="flex:1 1 240px"><label style="font-weight:600;font-size:13px">Cartaz para enviar junto (imagem)</label><input type="file" id="pc_'+m+'_cf" accept="image/*" style="width:100%"><img id="pc_'+m+'_cp" alt="Cartaz" style="display:none;max-height:90px;margin-top:6px;border-radius:6px;border:1px solid #DCD2B6"></div>'
+  +'<div style="flex:0 0 130px"><label for="pc_'+m+'_vg" style="font-weight:600;font-size:13px">Vagas (opcional)</label><input type="number" id="pc_'+m+'_vg" min="1" max="1000" inputmode="numeric" placeholder="Ex.: 46" style="width:100%"></div></div>'}
+function ligaExtras(m){
+  var f=$('pc_'+m+'_cf'),vg=$('pc_'+m+'_vg');
+  function mostra(){var im=$('pc_'+m+'_cp');if(CART[m]){im.src=CART[m];im.style.display='block'}else im.style.display='none'}
+  mostra();
+  f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;reduz(x).then(async function(d){CART[m]=d;mostra();var k=lerLink(m);if(k){var r=await cli().from('atividade_links').update({cartaz:d}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar o cartaz.':'Cartaz guardado no link.',!!r.error)}else msg(m,'Cartaz pronto. Ele vai junto quando você criar o link.')},function(){msg(m,'Não foi possível ler essa imagem.',1)})};
+  vg.onchange=async function(){var k=lerLink(m);if(!k)return;var n=vg.value?Math.max(1,Math.min(1000,+vg.value)):null;var r=await cli().from('atividade_links').update({vagas:n}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar as vagas.':'Vagas atualizadas.',!!r.error)};
+  var k=lerLink(m);if(k&&cli()){cli().from('atividade_links').select('cartaz,vagas').eq('id',k.id).single().then(function(r){if(r.data){if(r.data.cartaz&&!CART[m]){CART[m]=r.data.cartaz;mostra()}if(r.data.vagas&&!vg.value)vg.value=r.data.vagas}})}
+}
 function montar(m){
   var sec=$('form_'+m);if(!sec||$('pc_'+m))return;
   var box=document.createElement('div');box.id='pc_'+m;box.style.cssText='margin:6px 0 16px;padding:12px 14px;border:1px solid #D8C48C;border-radius:10px;background:#FFF9E8';
@@ -26,10 +38,10 @@ function montar(m){
 }
 function desenhar(m){
   var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="btn btn-outline" style="margin:0 6px 6px 0"';
-  if(!k){a.innerHTML='<button type="button" class="btn btn-primary" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
-  a.innerHTML='<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
+  if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="btn btn-primary" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
+  a.innerHTML=extrasHTML(m)+'<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
    +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
-  $('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
+  ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
   $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
   atualizar(m)
 }
@@ -37,13 +49,25 @@ var LISTA={};
 async function criar(m){
   var c=cli();if(!c){msg(m,'Sem conexão com o servidor.',1);return}
   if(!v(m,'nome')||!v(m,'data')){msg(m,'Preencha o nome e a data antes de criar o link.',1);return}
-  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'retorno'),valor:v(m,'valor'),detalhes:v(m,'obs')};
+  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'retorno'),valor:v(m,'valor'),detalhes:v(m,'obs'),cartaz:CART[m]||null,vagas:$('pc_'+m+'_vg')&&$('pc_'+m+'_vg').value?Math.max(1,Math.min(1000,+$('pc_'+m+'_vg').value)):null};
   var r=await c.from('atividade_links').insert(o).select('id,token,ativo').single();
   if(r.error||!r.data){msg(m,'Não foi possível criar o link. Verifique se você entrou no sistema e se o Supabase foi atualizado.',1);return}
   gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});ataRascunho(m);if(window.ftaSaida)ftaSaida.marcar();msg(m,'Link criado. Clique em Salvar Formulário para guardar junto com esta ata.');desenhar(m)
 }
 async function copiar(m){var k=lerLink(m),t=textoLink(m,k.token);try{await navigator.clipboard.writeText(t);msg(m,'Texto com o link copiado.')}catch(e){var u=$('pc_'+m+'_u');u.select();msg(m,'Selecione e copie o link acima.')}}
-async function enviar(m){var k=lerLink(m),t=textoLink(m,k.token);if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}copiar(m)}
+async function enviar(m){
+  var k=lerLink(m),t=textoLink(m,k.token),arq=null;
+  if(CART[m]){try{var b=await (await fetch(CART[m])).blob();arq=new File([b],'Cartaz '+(v(m,'nome')||'atividade')+'.jpg',{type:'image/jpeg'})}catch(e){}}
+  if(navigator.share){
+    try{
+      if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){await navigator.share({files:[arq],text:t});return}
+      await navigator.share({text:t});if(arq)msg(m,'Dica: seu aparelho não enviou o cartaz junto. Use "Baixar cartaz" e anexe no WhatsApp.');return
+    }catch(e){if(e&&e.name==='AbortError')return}
+  }
+  if(arq){var a=document.createElement('a');a.href=CART[m];a.download=arq.name;document.body.appendChild(a);a.click();a.remove()}
+  try{await navigator.clipboard.writeText(t)}catch(e){}
+  msg(m,arq?'Cartaz baixado e texto copiado. No WhatsApp, anexe o cartaz e cole o texto.':'Texto copiado. Cole no WhatsApp.')
+}
 async function alternar(m){var k=lerLink(m),c=cli(),n=!(k.ativo===false);var r=await c.from('atividade_links').update({ativo:!n}).eq('id',k.id);if(r.error){msg(m,'Não foi possível alterar.',1);return}k.ativo=!n;gravaLink(m,k);ataRascunho(m);msg(m,k.ativo?'Confirmações reabertas.':'Confirmações encerradas.');desenhar(m)}
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;
