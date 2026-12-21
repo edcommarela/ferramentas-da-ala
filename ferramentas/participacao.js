@@ -4,6 +4,7 @@
 'use strict';
 var CFG=window.FTA_CONFIG||{},sb=null,TIPO={ati:'atividade',car:'caravana'},CART={};
 function $(i){return document.getElementById(i)}
+(function(){var st=document.createElement('style');st.textContent='#pc_ati,#pc_car{color:#242019!important;font-size:15px}#pc_ati *,#pc_car *{color:#242019;text-shadow:none}#pc_ati b,#pc_car b,#pc_ati th,#pc_car th{color:#242019!important}#pc_ati p,#pc_car p,#pc_ati label,#pc_car label{color:#4A4436!important}#pc_ati input,#pc_car input{background:#fff!important;color:#242019!important;border:2px solid #8C8468;border-radius:8px;padding:9px;font-size:16px;box-sizing:border-box}#pc_ati input::placeholder,#pc_car input::placeholder{color:#6F6850!important}#pc_ati .pcb,#pc_car .pcb{font:inherit;font-weight:700;font-size:16px;background:#fff!important;color:#2C3A46!important;border:2px solid #2C3A46!important;border-radius:10px;padding:11px 16px;min-height:46px;margin:0 8px 8px 0;cursor:pointer;opacity:1!important}#pc_ati .pcb.pri,#pc_car .pcb.pri{background:#2C3A46!important;color:#fff!important}#pc_ati td,#pc_car td{color:#242019!important;padding:6px 4px}#pc_ati td button,#pc_car td button{background:#fff!important;color:#2C3A46!important;border:1px solid #2C3A46;border-radius:6px;padding:6px 10px;font-size:14px}';document.head.appendChild(st)})();
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function cli(){if(sb)return sb;if(!CFG.url||!CFG.chave||!window.supabase)return null;sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});return sb}
 function tok(){var a=new Uint8Array(15);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'a').replace(/\//g,'b').replace(/=/g,'')}
@@ -30,15 +31,15 @@ function ligaExtras(m){
 function montar(m){
   var sec=$('form_'+m);if(!sec||$('pc_'+m))return;
   var box=document.createElement('div');box.id='pc_'+m;box.style.cssText='margin:6px 0 16px;padding:12px 14px;border:1px solid #D8C48C;border-radius:10px;background:#FFF9E8';
-  box.innerHTML='<b style="font-size:15px">Confirmação de participação por link</b>'
+  box.innerHTML='<b style="font-size:18px">Confirmação de participação por link</b>'
    +'<p style="margin:6px 0 10px;font-size:13px;color:#5B5548">Gere o link, envie aos membros e acompanhe quem confirmou. Cada pessoa informa nome completo, idade e documento; menores de 18 anos enviam a foto da autorização assinada pelos responsáveis.</p>'
    +'<div id="pc_'+m+'_a"></div><div id="pc_'+m+'_s" role="status" style="font-size:13px;margin-top:8px;font-weight:600"></div><div id="pc_'+m+'_l"></div>';
   var alvo=sec.querySelector('.actions');alvo.parentNode.insertBefore(box,alvo);
   desenhar(m)
 }
 function desenhar(m){
-  var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="btn btn-outline" style="margin:0 6px 6px 0"';
-  if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="btn btn-primary" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
+  var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="pcb"';
+  if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="pcb pri" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
   a.innerHTML=extrasHTML(m)+'<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
    +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
   ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
