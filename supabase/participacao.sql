@@ -86,6 +86,10 @@ begin
   return coalesce((select json_agg(x.nome order by x.criado_em) from public.atividade_confirmacoes x where x.link_id = l.id), '[]'::json);
 end $$;
 
+create or replace function public.atividade_norm(p text) returns text language sql immutable as $$
+  select lower(regexp_replace(btrim(coalesce(p,'')), '[^[:alnum:]]+', '', 'g'))
+$$;
+
 drop function if exists public.atividade_confirmar(text,text,int,text,text);
 drop function if exists public.atividade_confirmar(text,text,int,text,text,boolean);
 create or replace function public.atividade_confirmar(p_token text, p_nome text, p_idade int, p_doc text, p_foto text, p_onibus boolean default false, p_acompanhado boolean default false) returns void
@@ -102,7 +106,8 @@ begin
     if l.onibus_vagas is null then raise exception 'sem ônibus'; end if;
     if (select count(*) from public.atividade_confirmacoes where link_id = l.id and onibus) >= l.onibus_vagas then raise exception 'onibus lotado'; end if;
   end if;
-  if exists (select 1 from public.atividade_confirmacoes where link_id = l.id and lower(btrim(nome)) = lower(btrim(p_nome))) then raise exception 'ja inscrito'; end if;
+  if exists (select 1 from public.atividade_confirmacoes where link_id = l.id and public.atividade_norm(nome) = public.atividade_norm(p_nome)) then raise exception 'ja inscrito'; end if;
+  if exists (select 1 from public.atividade_confirmacoes c join public.atividade_conf_sens s on s.conf_id = c.id where c.link_id = l.id and public.atividade_norm(s.documento) = public.atividade_norm(p_doc)) then raise exception 'ja inscrito'; end if;
   v_menor := p_idade < 18;
   if v_menor and not coalesce(p_acompanhado,false) and (p_foto is null or p_foto not like 'data:image/%') then raise exception 'envie a foto da autorização'; end if;
   if p_foto is not null and char_length(p_foto) > 2500000 then raise exception 'foto muito grande'; end if;
@@ -112,6 +117,38 @@ begin
   insert into public.atividade_conf_sens(conf_id, documento, foto_aut)
   values (v_id, left(btrim(p_doc),40), case when v_menor and not coalesce(p_acompanhado,false) then p_foto else null end);
 end $$;
+
+-- Edição pela liderança (nome, idade, ônibus, acompanhado; documento só pelo Bispado)
+create or replace function public.atividade_editar(p_id uuid, p_nome text, p_idade int, p_onibus boolean, p_acompanhado boolean, p_doc text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare c record; l record; v_menor boolean; v_doc text;
+begin
+  if not public.pode_acessar('planejamento') then raise exception 'sem permissão'; end if;
+  select * into c from public.atividade_confirmacoes where id = p_id;
+  if not found then raise exception 'não encontrado'; end if;
+  select * into l from public.atividade_links where id = c.link_id;
+  if char_length(btrim(coalesce(p_nome,''))) < 3 then raise exception 'informe o nome completo'; end if;
+  if p_idade is null or p_idade < 0 or p_idade > 120 then raise exception 'informe a idade'; end if;
+  if exists (select 1 from public.atividade_confirmacoes x where x.link_id = c.link_id and x.id <> c.id and public.atividade_norm(x.nome) = public.atividade_norm(p_nome)) then raise exception 'ja inscrito'; end if;
+  if p_doc is not null and public.meu_papel() = 'bispado' then
+    if char_length(btrim(p_doc)) < 4 then raise exception 'informe o número do documento'; end if;
+    if exists (select 1 from public.atividade_confirmacoes x join public.atividade_conf_sens s on s.conf_id = x.id where x.link_id = c.link_id and x.id <> c.id and public.atividade_norm(s.documento) = public.atividade_norm(p_doc)) then raise exception 'ja inscrito'; end if;
+  end if;
+  if coalesce(p_onibus,false) and not c.onibus then
+    if l.onibus_vagas is null then raise exception 'sem ônibus'; end if;
+    if (select count(*) from public.atividade_confirmacoes where link_id = c.link_id and onibus) >= l.onibus_vagas then raise exception 'onibus lotado'; end if;
+  end if;
+  v_menor := p_idade < 18;
+  update public.atividade_confirmacoes set nome = left(btrim(p_nome),120), idade = p_idade, menor = v_menor,
+    onibus = coalesce(p_onibus,false), acompanhado = v_menor and coalesce(p_acompanhado,false),
+    tem_aut = v_menor and not coalesce(p_acompanhado,false) and exists (select 1 from public.atividade_conf_sens s where s.conf_id = c.id and s.foto_aut is not null)
+  where id = c.id;
+  if p_doc is not null and public.meu_papel() = 'bispado' then
+    update public.atividade_conf_sens set documento = left(btrim(p_doc),40) where conf_id = c.id;
+  end if;
+end $$;
+revoke all on function public.atividade_editar(uuid,text,int,boolean,boolean,text) from public;
+grant execute on function public.atividade_editar(uuid,text,int,boolean,boolean,text) to authenticated;
 
 revoke all on function public.atividade_info(text) from public;
 revoke all on function public.atividade_confirmar(text,text,int,text,text,boolean,boolean) from public;

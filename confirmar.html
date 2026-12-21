@@ -115,7 +115,7 @@ async function enviar(){
   $('b').disabled=true;$('b').textContent='Enviando…';
   var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:!!($('bus')&&$('bus').checked),p_acompanhado:acomp});
   if(x.error){$('b').disabled=false;$('b').textContent='CONFIRMAR';var m=x.error.message||'';
-    e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome já está na lista. Você já confirmou!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
+    e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome ou este documento já foi confirmado. Você já está na lista!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
   BUS=!!($('bus')&&$('bus').checked);guardaMeu(n);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
 }
 (async function(){

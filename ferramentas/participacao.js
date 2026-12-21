@@ -84,7 +84,8 @@ async function atualizar(m){
   var vis=L.length&&Object.keys(sens).length;
   $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+'</div>'
    +(L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px"><tr style="text-align:left"><th>Nome</th><th>Idade</th>'+(vis?'<th>Documento</th>':'')+'<th>Ônibus</th><th>Autorização</th><th></th></tr>'
-   +L.map(function(x){return '<tr style="border-top:1px solid #DCD2B6"><td>'+esc(x.nome)+'</td><td>'+x.idade+'</td>'+(vis?'<td>'+esc(x.documento)+'</td>':'')+'<td>'+(x.onibus?'Sim':'—')+'</td><td>'+(x.menor?(x.acompanhado?'Com responsável':x.tem_aut?'<button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">Ver foto</button>':'Pendente'):'—')+'</td><td><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></td></tr>'}).join('')+'</table></div>':'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
+   +L.map(function(x){return '<tr style="border-top:1px solid #DCD2B6"><td>'+esc(x.nome)+'</td><td>'+x.idade+'</td>'+(vis?'<td>'+esc(x.documento)+'</td>':'')+'<td>'+(x.onibus?'Sim':'—')+'</td><td>'+(x.menor?(x.acompanhado?'Com responsável':x.tem_aut?'<button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">Ver foto</button>':'Pendente'):'—')+'</td><td style="white-space:nowrap"><button type="button" data-e="'+x.id+'" style="font:inherit;font-size:12.5px;margin-right:4px">Editar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></td></tr>'}).join('')+'</table></div>':'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
+  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-e]'),function(b){b.onclick=function(){editar(m,L.filter(function(x){return x.id===b.getAttribute('data-e')})[0],vis)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta confirmação?'))return;var x=await c.from('atividade_confirmacoes').delete().eq('id',b.getAttribute('data-d'));if(x.error)msg(m,'Não foi possível excluir.',1);else atualizar(m)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-f]'),function(b){b.onclick=async function(){var x=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',b.getAttribute('data-f')).single();if(x.error||!x.data||!x.data.foto_aut){msg(m,'A foto da autorização só aparece para o Bispado.',1);return}var w=window.open('','_blank');if(w){w.document.write('<img src="'+x.data.foto_aut+'" style="max-width:100%">');w.document.close()}}})
 }
@@ -115,6 +116,22 @@ async function relatorio(m,tipo){
   var arq=(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf',blob=doc.output('blob');
   if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?'Relatório gerado: '+arq:(r&&r.motivo==='declined'?'Download cancelado.':'Falha ao salvar o PDF.'),!(r&&r.ok))}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=arq;document.body.appendChild(a);a.click();a.remove();msg(m,'Relatório gerado: '+arq)}
+}
+function editar(m,x,vis){
+  if(!x)return;var box=$('pc_'+m+'_ed');if(!box){box=document.createElement('div');box.id='pc_'+m+'_ed';$('pc_'+m+'_l').parentNode.insertBefore(box,$('pc_'+m+'_l'))}
+  box.style.cssText='margin:10px 0;padding:12px;border:2px solid #2C3A46;border-radius:10px;background:#fff';
+  var p='pc_'+m+'_e_';
+  box.innerHTML='<b>Editar confirmação</b><div style="display:grid;gap:8px;margin-top:8px"><label>Nome completo<input type="text" id="'+p+'n" value="'+esc(x.nome)+'" style="width:100%"></label><label>Idade<input type="number" id="'+p+'i" value="'+x.idade+'" min="0" max="120" style="width:100%"></label>'
+   +(vis?'<label>Documento<input type="text" id="'+p+'d" value="'+esc(x.documento)+'" style="width:100%"></label>':'<p style="margin:0;font-size:13px">O documento só pode ser editado pelo Bispado.</p>')
+   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="'+p+'b"'+(x.onibus?' checked':'')+'> Lugar no ônibus reservado</label>'
+   +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="'+p+'a"'+(x.acompanhado?' checked':'')+'> Menor de 18 anos acompanhado de pai, mãe ou responsável</label></div>'
+   +'<div style="margin-top:10px"><button type="button" class="pcb pri" id="'+p+'s">Salvar alterações</button><button type="button" class="pcb" id="'+p+'c">Cancelar</button></div>';
+  $(p+'c').onclick=function(){box.remove()};
+  $(p+'s').onclick=async function(){
+    var idade=$(p+'i').value;if($(p+'n').value.trim().split(/\s+/).length<2){msg(m,'Escreva o nome e o sobrenome.',1);return}if(idade===''){msg(m,'Informe a idade.',1);return}
+    var r=await cli().rpc('atividade_editar',{p_id:x.id,p_nome:$(p+'n').value.trim(),p_idade:+idade,p_onibus:$(p+'b').checked,p_acompanhado:$(p+'a').checked,p_doc:vis?$(p+'d').value.trim():null});
+    if(r.error){var t=r.error.message||'';msg(m,/ja inscrito/.test(t)?'Já existe outra pessoa com esse nome ou documento.':/onibus lotado/.test(t)?'Os lugares no ônibus já estão todos ocupados.':/sem ônibus/.test(t)?'Defina o limite de lugares no ônibus antes.':/documento/.test(t)?'Informe o número do documento.':'Não foi possível salvar.',1);return}
+    box.remove();msg(m,'Confirmação atualizada.');atualizar(m)}
 }
 function passar(m){
   var L=LISTA[m]||[];if(!L.length){msg(m,'Ainda não há confirmações.',1);return}
