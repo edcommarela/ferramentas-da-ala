@@ -16,9 +16,9 @@ begin
              and pg_get_constraintdef(oid) like '%comunicacao%'
   loop execute format('alter table %s drop constraint %I', c.t, c.conname); end loop;
 end $$;
-alter table public.dados_app add constraint dados_app_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores','atividades'));
-alter table public.permissoes add constraint permissoes_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores','atividades'));
-alter table public.acessos_pessoa add constraint acessos_pessoa_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores','atividades'));
+alter table public.dados_app add constraint dados_app_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
+alter table public.permissoes add constraint permissoes_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
+alter table public.acessos_pessoa add constraint acessos_pessoa_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
 
 -- 2) Mentores (se cadastram pelo link público; o Bispado aprova e envia o link pessoal)
 create extension if not exists pgcrypto;

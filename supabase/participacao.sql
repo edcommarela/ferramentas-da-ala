@@ -2,20 +2,7 @@
 -- Rode UMA vez: Supabase > SQL Editor > New query > colar tudo > Run. Pode rodar de novo sem problema.
 -- Rode DEPOIS de "acessos pessoais.sql". O membro abre o link, digita nome completo, idade e número
 -- do documento; se tiver menos de 18 anos, envia também a foto da autorização assinada pelos pais.
--- Quem tem acesso ao menu Caravanas ao Templo e Atividades da Ala vê nome, idade e se a autorização chegou. Documento e foto: só o Bispado.
-
--- 0) Libera o novo menu "atividades" nas tabelas de dados e de permissões
-do $$
-declare c record;
-begin
-  for c in select conname, conrelid::regclass::text as t from pg_constraint
-           where contype='c' and conrelid in ('public.dados_app'::regclass,'public.permissoes'::regclass,'public.acessos_pessoa'::regclass)
-             and pg_get_constraintdef(oid) like '%comunicacao%'
-  loop execute format('alter table %s drop constraint %I', c.t, c.conname); end loop;
-end $$;
-alter table public.dados_app add constraint dados_app_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores','atividades'));
-alter table public.permissoes add constraint permissoes_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores','atividades'));
-alter table public.acessos_pessoa add constraint acessos_pessoa_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores','atividades'));
+-- Quem tem acesso a Planejamento (Atividades da Ala e Caravanas ao Templo) vê nome, idade e se a autorização chegou. Documento e foto: só o Bispado.
 
 create table if not exists public.atividade_links (
   id uuid primary key default gen_random_uuid(),
@@ -42,7 +29,7 @@ end $$;
 alter table public.atividade_links enable row level security;
 drop policy if exists al_all on public.atividade_links;
 create policy al_all on public.atividade_links for all to authenticated
-  using (public.pode_acessar('atividades')) with check (public.pode_acessar('atividades'));
+  using (public.pode_acessar('planejamento')) with check (public.pode_acessar('planejamento'));
 revoke all on public.atividade_links from anon;
 grant select, insert, update, delete on public.atividade_links to authenticated;
 
@@ -58,9 +45,9 @@ create table if not exists public.atividade_confirmacoes (
 create index if not exists atividade_conf_link on public.atividade_confirmacoes(link_id);
 alter table public.atividade_confirmacoes enable row level security;
 drop policy if exists ac_ver on public.atividade_confirmacoes;
-create policy ac_ver on public.atividade_confirmacoes for select to authenticated using (public.pode_acessar('atividades'));
+create policy ac_ver on public.atividade_confirmacoes for select to authenticated using (public.pode_acessar('planejamento'));
 drop policy if exists ac_del on public.atividade_confirmacoes;
-create policy ac_del on public.atividade_confirmacoes for delete to authenticated using (public.pode_acessar('atividades'));
+create policy ac_del on public.atividade_confirmacoes for delete to authenticated using (public.pode_acessar('planejamento'));
 revoke all on public.atividade_confirmacoes from anon;
 grant select, delete on public.atividade_confirmacoes to authenticated;
 

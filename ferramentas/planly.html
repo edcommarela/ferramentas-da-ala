@@ -480,6 +480,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
 body.menu-tipos .page>section.stage{display:none!important}
 body.menu-tipos #barraEditor{display:none}
+body.ata-aberta .tipo-header,body.ata-aberta #barraEditor,body.ata-aberta #salvosBox,body.ata-aberta .page>section.stage{display:none!important}
+#painelAta[hidden]{display:none}
 body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none}
 body.direto #voltarTipos{display:none!important}
 body.direto:not(.menu-tipos) #salvosBox{display:block}
@@ -521,8 +523,13 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
           <label class="radio-opt"><input type="radio" name="modelo" value="w5h2"><span>Planejamento 5W2H<small>Plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa</small></span></label>
 
         </div>
+        <div class="radio-group" id="outrosTipos" style="margin-top:8px">
+          <label class="radio-opt" role="button" tabindex="0" data-ata="ati"><span>Atividades da Ala<small>Ata da atividade, com link e cartaz para os membros confirmarem a participação</small></span></label>
+          <label class="radio-opt" role="button" tabindex="0" data-ata="car"><span>Caravanas ao Templo<small>Link e cartaz de convite para a caravana e lista de participantes confirmados</small></span></label>
+        </div>
       </div>
     </div>
+    <div id="painelAta" hidden style="width:100%;flex:1 1 100%"><div style="display:flex;align-items:center;gap:12px;margin:6px 0 10px"><button type="button" class="btn btn-outline" id="voltarAta">← Tipos</button><strong id="tituloAta" style="font-family:var(--f-display);font-size:20px"></strong></div><iframe id="frAta" title="Ata ou lista" style="width:100%;height:calc(100vh - 110px);min-height:520px;border:0"></iframe></div>
     <div id="barraEditor"><button type="button" class="btn btn-outline" id="voltarTipos">← Tipos</button><strong id="tipoAtual"></strong></div>
     <details class="salvos" id="salvosBox">
       <summary>📂 Cronogramas salvos (<span id="salvosCount">0</span>)</summary>
@@ -1122,6 +1129,11 @@ function mostrarMenu(){document.body.classList.add('menu-tipos');window.scrollTo
 $('modeloGroup').addEventListener('click',e=>{if(e.target.closest('.radio-opt'))setTimeout(mostrarEditor,30)});
 $('voltarTipos').onclick=mostrarMenu;
 document.body.classList.add('menu-tipos');
+/* Ata da Atividade e Lista para Caravana: abrem dentro do Planejamento */
+function abrirAta(v){const fr=$('frAta'),alvo='ata.html?grupo=planejamento&vista='+v;if(fr.getAttribute('src')!==alvo)fr.setAttribute('src',alvo);$('tituloAta').textContent=v==='car'?'Caravanas ao Templo':'Atividades da Ala';$('painelAta').hidden=false;document.body.classList.add('ata-aberta');window.scrollTo(0,0)}
+function fecharAta(){$('painelAta').hidden=true;document.body.classList.remove('ata-aberta');window.scrollTo(0,0)}
+document.querySelectorAll('#outrosTipos [data-ata]').forEach(b=>{b.addEventListener('click',()=>abrirAta(b.dataset.ata));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirAta(b.dataset.ata)}})});
+$('voltarAta').onclick=fecharAta;
 function renderForm(){
   aplicarModelo();
   $('titulo').value=estado.titulo||'';$('subtitulo').value=estado.subtitulo||'';$('organizacao').value=estado.organizacao||'';

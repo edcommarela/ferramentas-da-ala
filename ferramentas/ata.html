@@ -2546,7 +2546,7 @@ const MODELOS_ATA = {
     { k:'c', id:'hinoFim', l:'Hino final', t:'hino' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'membros', l:'Membros presentes', t:'number' }, { k:'c', id:'visit', l:'Visitantes presentes', t:'number' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
-  ati: { pref:'ativ_ata_atividade_', antigo:'ata_sud_atividade_', titulo:'Ata da Atividade', pdf:'ATA DA ATIVIDADE', itens:[
+  ati: { pref:'planly_ata_atividade_', antigo:['ata_sud_atividade_','ativ_ata_atividade_'], titulo:'Ata da Atividade', pdf:'ATA DA ATIVIDADE', itens:[
     { k:'c', id:'nome', l:'Nome da atividade' }, { k:'c', id:'org', l:'Organização responsável', t:'org' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
@@ -2557,7 +2557,7 @@ const MODELOS_ATA = {
     { k:'l', id:'desp', l:'Despesas e recursos (opcional)', cols:[ { id:'item', ph:'Item' }, { id:'valor', ph:'Valor (R$)' } ] },
     { k:'l', id:'resp', l:'Responsáveis e tarefas (opcional)', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' } ] },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
-  car: { pref:'ativ_caravana_', titulo:'Lista para Caravana', pdf:'LISTA PARA CARAVANA', itens:[
+  car: { pref:'planly_caravana_', antigo:['ativ_caravana_'], titulo:'Lista para Caravana', pdf:'LISTA PARA CARAVANA', itens:[
     { k:'c', id:'nome', l:'Destino ou nome da caravana' }, { k:'c', id:'org', l:'Organização responsável', t:'org' },
     { k:'c', id:'data', l:'Data de saída', t:'date' }, { k:'c', id:'hora', l:'Horário de saída', t:'time' }, { k:'c', id:'local', l:'Local de saída' },
     { k:'c', id:'retorno', l:'Retorno previsto' }, { k:'c', id:'valor', l:'Valor por pessoa (opcional)' },
@@ -2818,7 +2818,7 @@ function ataVista(v){
   window.scrollTo(0,0);
 }
 /* A Ata da Atividade agora fica em Planejamento: copia o que já estava salvo no prefixo antigo (sem apagar o antigo) */
-['rascunho','historico'].forEach(k => { try{ const M = MODELOS_ATA.ati; if(localStorage.getItem(M.pref+k)===null && localStorage.getItem(M.antigo+k)!==null) localStorage.setItem(M.pref+k, localStorage.getItem(M.antigo+k)); }catch(e){} });
+['ati','car'].forEach(m => ['rascunho','historico'].forEach(k => { try{ const M = MODELOS_ATA[m]; if(localStorage.getItem(M.pref+k)!==null) return; const o = M.antigo.find(x => localStorage.getItem(x+k)!==null); if(o) localStorage.setItem(M.pref+k, localStorage.getItem(o+k)); }catch(e){} }));
 ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('car'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns'); ataMontarForm('cbt');
 document.querySelectorAll('#menuAta [data-vista]').forEach(b => b.addEventListener('click', () => ataVista(b.getAttribute('data-vista'))));
 _a$('voltarMenu').addEventListener('click', () => ataVista('menu'));
@@ -2830,10 +2830,12 @@ ftaSaida.registrar({
 });
 ataVista('menu');
 /* Dentro de Crianças e Jovens só existe a Ata dos Jovens; no menu normal ela não aparece */
-if(new URLSearchParams(location.search).get('grupo')==='atividades'){
-  /* Menu "Caravanas ao Templo e Atividades da Ala": só a Ata da Atividade e a Lista para Caravana */
-  const h1 = document.querySelector('h1'); if(h1) h1.textContent = 'CARAVANAS AO TEMPLO E ATIVIDADES DA ALA'; document.title = 'Caravanas ao Templo e Atividades da Ala';
-  document.querySelectorAll('#menuAta [data-vista]').forEach(b => { if(['ati','car'].indexOf(b.getAttribute('data-vista'))<0) b.style.display='none'; });
+if(new URLSearchParams(location.search).get('grupo')==='planejamento'){
+  /* Dentro de Planejamento: Atividades da Ala (vista=ati) ou Caravanas ao Templo (vista=car) */
+  const vp = new URLSearchParams(location.search).get('vista')==='car' ? 'car' : 'ati';
+  document.querySelectorAll('#menuAta [data-vista]').forEach(b => { b.style.display='none'; });
+  const vm = _a$('voltarMenu'); if(vm) vm.style.display='none';
+  ataVista(vp);
 } else if(new URLSearchParams(location.search).get('grupo')==='jovens'){
   document.querySelectorAll('#menuAta [data-vista]').forEach(b => { if(b.getAttribute('data-vista')!=='jov') b.style.display='none'; });
   const vm = _a$('voltarMenu'); if(vm) vm.style.display='none';
