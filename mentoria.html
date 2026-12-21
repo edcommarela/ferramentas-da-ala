@@ -13,7 +13,7 @@
 .topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 18px}.topo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.05}.topo p{margin:6px 0 0;opacity:.85;font-size:14px}
 main{max-width:600px;margin:0 auto;padding:16px 16px 50px}
 label,.rot{display:block;font-weight:600;font-size:14.5px;margin:13px 0 5px}
-input[type=text],input[type=tel],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #D8C48C;outline-offset:1px}
 textarea{min-height:70px;resize:vertical}
 .sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 14px 16px;margin-top:16px}
@@ -24,6 +24,7 @@ textarea{min-height:70px;resize:vertical}
 button{font:inherit;font-weight:700;font-size:17px;width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}
 button:disabled{opacity:.55}
 .esc{display:block;width:100%;text-align:left;margin-top:14px;padding:16px;border:2px solid var(--gold);border-radius:12px;background:#fff;color:var(--navy);font-size:17px}.esc small{display:block;font-weight:500;font-size:13.5px;color:var(--soft);margin-top:4px}button.sec2{background:transparent;border:2px solid var(--navy);color:var(--navy);font-size:15px;padding:12px}.chk.ar{display:inline-flex;margin:8px 16px 0 0}
+.cmp{display:inline-block;margin-top:14px;font-weight:600;color:var(--navy)}
 .okx{text-align:center;padding:30px 8px}.okx h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;margin:0 0 8px;color:var(--ok)}
 </style>
 </head>
@@ -36,6 +37,7 @@ button:disabled{opacity:.55}
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null;
+function comp(to,sub,body){return 'mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
 function escolha(){
   $('m').innerHTML='<div class="sec"><h2>Como você quer participar?</h2><p class="nota">O Banco de Mentores conecta membros da ala que querem ajudar com quem precisa de uma mão, em emprego e estudos.</p>'
    +'<button type="button" class="esc" id="eM">Quero ser mentor<small>Ajudar alguém da ala com a minha experiência</small></button>'
@@ -47,6 +49,7 @@ function formMentor(){
    +'<label for="mn">Seu nome</label><input type="text" id="mn" autocomplete="name" maxlength="100">'
    +'<div class="g2"><div><label for="ma">Sua ala</label><input type="text" id="ma" maxlength="100" placeholder="Ex.: Ala Sapucaia do Sul"></div><div><label for="me">Sua estaca</label><input type="text" id="me" maxlength="100" placeholder="Ex.: Estaca Canoas"></div></div>'
    +'<label for="mt">Telefone (WhatsApp)</label><input type="tel" id="mt" autocomplete="tel" maxlength="30">'
+   +'<label for="mm">E-mail</label><input type="email" id="mm" autocomplete="email" maxlength="120">'
    +'<div class="rot">Em que áreas você pode ajudar?</div><label class="chk ar" for="mE"><input type="checkbox" id="mE" value="Emprego"> Emprego</label><label class="chk ar" for="mS"><input type="checkbox" id="mS" value="Estudos"> Estudos</label>'
    +'<label for="mv">Quantas pessoas você consegue acompanhar ao mesmo tempo?</label><select id="mv"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>'
    +'<label for="mo">Experiência e disponibilidade (opcional)</label><textarea id="mo" maxlength="500" placeholder="Ex.: Trabalho em RH. Posso ajudar com currículo e entrevistas à noite."></textarea>'
@@ -59,17 +62,19 @@ async function enviarMentor(){
   if(n.length<2){e.textContent='Informe seu nome.';return}
   if($('ma').value.trim().length<2||$('me').value.trim().length<2){e.textContent='Informe sua ala e sua estaca.';return}
   if(t.replace(/\D/g,'').length<8){e.textContent='Informe um telefone com DDD.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('mm').value.trim())){e.textContent='Informe um e-mail válido.';return}
   if(!ar.length){e.textContent='Marque ao menos uma área.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('mentor_inscrever',{p_nome:n,p_ala:$('ma').value.trim(),p_estaca:$('me').value.trim(),p_areas:ar,p_vagas:+$('mv').value,p_tel:t,p_obs:$('mo').value.trim()});
+  var x=await sb.rpc('mentor_inscrever',{p_nome:n,p_ala:$('ma').value.trim(),p_estaca:$('me').value.trim(),p_areas:ar,p_vagas:+$('mv').value,p_tel:t,p_email:$('mm').value.trim(),p_obs:$('mo').value.trim()});
   if(x.error){$('b').disabled=false;$('b').textContent='Enviar cadastro';e.textContent=/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
-  $('m').innerHTML='<div class="okx"><h2>Cadastro enviado</h2><p>Obrigado por se oferecer! O Bispado vai avaliar e te enviar um link pessoal pelo WhatsApp.</p></div>';
+  $('m').innerHTML='<div class="okx"><h2>Cadastro enviado</h2><p>Obrigado por se oferecer! O Bispado vai avaliar e te enviar um link pessoal por e-mail.</p><a class="cmp" href="'+comp($('mm').value.trim(),'Cadastro de mentor enviado','Olá, '+n+'! Recebi o seu cadastro como mentor no Banco de Mentores. O Bispado vai avaliar e enviar o seu link pessoal por e-mail.')+'">Guardar comprovante no meu e-mail</a></div>';
 }
 function form(){
   $('m').innerHTML='<div class="sec"><h2>Preciso de um mentor</h2><p class="nota">Um mentor da ala poderá te ajudar. Os mentores aprovados verão só seu nome, a área e o resumo curto. Seu telefone e os detalhes ficam só com o Bispado, que decide a quem passar o seu contato.</p>'
    +'<label for="n">Seu nome</label><input type="text" id="n" autocomplete="name" maxlength="100">'
    +'<div class="g2"><div><label for="al">Sua ala</label><input type="text" id="al" maxlength="100" placeholder="Ex.: Ala Sapucaia do Sul"></div><div><label for="es">Sua estaca</label><input type="text" id="es" maxlength="100" placeholder="Ex.: Estaca Canoas"></div></div>'
    +'<label for="t">Telefone (WhatsApp)</label><input type="tel" id="t" autocomplete="tel" maxlength="30">'
+   +'<label for="em">E-mail</label><input type="email" id="em" autocomplete="email" maxlength="120">'
    +'<label for="a">Em que área você quer ajuda?</label><select id="a"><option>Emprego</option><option>Estudos</option></select>'
    +'<label for="r">Resumo curto (os mentores verão isto)</label><textarea id="r" maxlength="300" placeholder="Ex.: Procuro vaga na área de logística. Disponível à noite."></textarea>'
    +'<label for="d">Detalhes (só o Bispado vê, opcional)</label><textarea id="d" maxlength="2000"></textarea>'
@@ -83,12 +88,13 @@ async function enviar(){
   if(n.length<2){e.textContent='Informe seu nome.';return}
   if($('al').value.trim().length<2||$('es').value.trim().length<2){e.textContent='Informe sua ala e sua estaca.';return}
   if(t.replace(/\D/g,'').length<8){e.textContent='Informe um telefone com DDD.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('em').value.trim())){e.textContent='Informe um e-mail válido.';return}
   if(r.length<5){e.textContent='Escreva um resumo curto do que você precisa.';return}
   if(!$('c').checked){e.textContent='É preciso autorizar para enviar o pedido.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('mentoria_pedir',{p_nome:n,p_ala:$('al').value.trim(),p_estaca:$('es').value.trim(),p_area:$('a').value,p_resumo:r,p_detalhes:$('d').value.trim(),p_tel:t,p_consent:true});
+  var x=await sb.rpc('mentoria_pedir',{p_nome:n,p_ala:$('al').value.trim(),p_estaca:$('es').value.trim(),p_area:$('a').value,p_resumo:r,p_detalhes:$('d').value.trim(),p_tel:t,p_email:$('em').value.trim(),p_consent:true});
   if(x.error){$('b').disabled=false;$('b').textContent='Enviar pedido';e.textContent=/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
-  $('m').innerHTML='<div class="okx"><h2>Pedido enviado</h2><p>Obrigado! A liderança vai avaliar e um mentor da ala entrará em contato com você.</p></div>';
+  $('m').innerHTML='<div class="okx"><h2>Pedido enviado</h2><p>Obrigado! A liderança vai avaliar e um mentor da ala entrará em contato com você.</p><a class="cmp" href="'+comp($('em').value.trim(),'Pedido de mentoria enviado','Olá, '+n+'! Recebi o seu pedido de mentoria ('+$('a').value+') no Banco de Mentores. A liderança vai avaliar e um mentor da ala entrará em contato.')+'">Guardar comprovante no meu e-mail</a></div>';
 }
 (async function(){
   if(!cfg.url||!cfg.chave||!window.supabase){$('m').innerHTML='<p class="erro">Este formulário funciona quando o site está ligado ao banco de dados.</p>';return}

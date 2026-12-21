@@ -60,7 +60,7 @@ async function carregar(){
   var c=await sb.from('mentores').select('*').order('nome');
   var d=await sb.from('conexoes').select('*');
   D.ped=a.data||[];D.cand=b.data||[];D.men=c.data||[];D.cx=d.data||[];
-  var s=await sb.from('pedidos_sens').select('pedido_id,detalhes,tel');D.sens={};(s.data||[]).forEach(function(x){D.sens[x.pedido_id]=x});
+  var s=await sb.from('pedidos_sens').select('pedido_id,detalhes,tel,email');D.sens={};(s.data||[]).forEach(function(x){D.sens[x.pedido_id]=x});
 }
 function al(x){return x&&x.ala?' <small class="nota">('+esc(x.ala)+(x.estaca?' · '+esc(x.estaca):'')+')</small>':''}
 function ped(id){return D.ped.filter(function(p){return p.id===id})[0]||{}}
@@ -90,7 +90,7 @@ function painel(){
   at.forEach(function(x){
     var p=ped(x.pedido_id),m=men(x.mentor_id),n=dias(x.ultimo_contato||x.inicio),par=n!=null&&n>=30;
     h+='<div class="bloco"><div class="lin"><b>'+esc(m.nome)+' ↔ '+esc(p.nome)+'</b><span class="tag '+(par?'a':'v')+'">'+(par?'Parada':'Ativa')+'</span></div><p class="nota">'+esc(p.area)+' · início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato)+' ('+ha(x.ultimo_contato)+')':'ainda não registrado')+'</p>'
-     +'<div class="acoes"><button class="btn claro p" data-fim="'+x.id+'">Marcar como concluída</button></div></div>';
+     +'<div class="acoes"><a class="btn p" style="text-decoration:none" href="'+mail(m.email,'Banco de Mentores: conexão aprovada','Olá, '+m.nome+'!\n\nO Bispado aprovou sua conexão com '+p.nome+' ('+p.area+'). Veja o contato no seu link pessoal:\n'+mlink(m)+'\n\nSugestão: faça o primeiro contato nos próximos dias.')+'">Avisar mentor por e-mail</a><a class="btn p" style="text-decoration:none" href="'+mail((D.sens[p.id]||{}).email,'Banco de Mentores: um mentor vai falar com você','Olá, '+p.nome+'!\n\nSeu pedido de mentoria foi aprovado. O mentor '+m.nome+(m.tel?' ('+m.tel+')':'')+' vai entrar em contato com você em breve.\n\nQualquer dúvida, fale com a liderança da ala.')+'">Avisar mentorado por e-mail</a><button class="btn claro p" data-fim="'+x.id+'">Marcar como concluída</button></div></div>';
   });
   return h;
 }
@@ -131,6 +131,7 @@ async function enviarConvite(){
   try{await navigator.clipboard.writeText(t)}catch(x){}
   msg(blob?'Convite baixado e texto com o link copiado. Cole na conversa e anexe a imagem.':'Texto com o link copiado. Cole na conversa.',true);
 }
+function mail(to,sub,body){return 'mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
 function mlink(m){return new URL('../mentor.html',location.href).href.split('?')[0]+'?t='+m.token}
 function mentoresB(){
   var h='<p class="nota">Quem se cadastra pelo link aparece aqui. Aprove o cadastro e envie o link pessoal do mentor: é por ele que o mentor vê o mural.</p>';
@@ -138,8 +139,8 @@ function mentoresB(){
   D.men.slice().sort(function(a,b){return (a.aprovado?1:0)-(b.aprovado?1:0)}).forEach(function(m){
     var n=D.cx.filter(function(x){return x.mentor_id===m.id&&x.status==='ativa'}).length,u=mlink(m),t='Olá, '+m.nome+'! Seu cadastro no Banco de Mentores foi aprovado. Este é o seu link pessoal para ver quem pediu mentoria e escolher quem quer ajudar (não compartilhe): '+u;
     h+='<div class="bloco"><div class="lin"><span><b>'+esc(m.nome)+'</b>'+al(m)+'</span><span class="tag '+(m.aprovado?'v':'a')+'">'+(m.aprovado?'Aprovado':'Aguardando aprovação')+'</span></div>'
-     +'<p class="nota">Áreas: '+esc((m.areas||[]).join(', ')||'—')+' · vagas: '+n+' de '+m.vagas+' ocupadas'+(m.tel?' · '+esc(m.tel):'')+'</p>'+(m.obs?'<p class="nota">'+esc(m.obs)+'</p>':'')
-     +'<div class="acoes">'+(m.aprovado?'<a class="btn p" style="text-decoration:none" target="_blank" rel="noopener" href="'+wa(m.tel,t)+'">Enviar link pelo WhatsApp</a><button class="btn claro p" data-cl="'+esc(u)+'">Copiar link</button><button class="btn claro p" data-susp="'+m.id+'">Suspender</button>':'<button class="btn p" data-apm="'+m.id+'">Aprovar mentor</button>')+'<button class="btn perigo p" data-rmm="'+m.id+'">Remover</button></div></div>';
+     +'<p class="nota">Áreas: '+esc((m.areas||[]).join(', ')||'—')+' · vagas: '+n+' de '+m.vagas+' ocupadas'+(m.tel?' · '+esc(m.tel):'')+(m.email?' · '+esc(m.email):'')+'</p>'+(m.obs?'<p class="nota">'+esc(m.obs)+'</p>':'')
+     +'<div class="acoes">'+(m.aprovado?'<a class="btn p" style="text-decoration:none" href="'+mail(m.email,'Banco de Mentores: seu link pessoal','Olá, '+m.nome+'!\n\nSeu cadastro no Banco de Mentores foi aprovado. Este é o seu link pessoal para ver quem pediu mentoria e escolher quem você quer ajudar (não compartilhe):\n'+u+'\n\nObrigado por se oferecer para ajudar!')+'">Enviar link por e-mail</a><a class="btn claro p" style="text-decoration:none" target="_blank" rel="noopener" href="'+wa(m.tel,t)+'">WhatsApp</a><button class="btn claro p" data-cl="'+esc(u)+'">Copiar link</button><button class="btn claro p" data-susp="'+m.id+'">Suspender</button>':'<button class="btn p" data-apm="'+m.id+'">Aprovar mentor</button>')+'<button class="btn perigo p" data-rmm="'+m.id+'">Remover</button></div></div>';
   });
   return h;
 }
@@ -149,7 +150,7 @@ function pedidosB(){
   D.ped.forEach(function(p){
     var s=D.sens[p.id]||{},st={aberto:'Aberto',ativo:'Com mentor',concluido:'Concluído',cancelado:'Cancelado'}[p.status]||p.status;
     h+='<div class="bloco"><div class="lin"><span><b>'+esc(p.nome)+' · '+esc(p.area)+'</b>'+al(p)+'</span><span class="tag '+(p.status==='ativo'?'v':'')+'">'+esc(st)+'</span></div><p class="nota" style="margin:4px 0">'+esc(p.resumo)+'</p>'
-     +'<p class="nota">'+dt(p.criado_em)+(s.tel?' · '+esc(s.tel):'')+'</p>'+(s.detalhes?'<div class="det">'+esc(s.detalhes)+'</div>':'')
+     +'<p class="nota">'+dt(p.criado_em)+(s.tel?' · '+esc(s.tel):'')+(s.email?' · '+esc(s.email):'')+'</p>'+(s.detalhes?'<div class="det">'+esc(s.detalhes)+'</div>':'')
      +'<div class="acoes">'+(s.tel?'<a class="btn claro p" style="text-decoration:none" target="_blank" rel="noopener" href="'+wa(s.tel)+'">WhatsApp</a>':'')+'<button class="btn perigo p" data-rmp="'+p.id+'">Excluir pedido</button></div></div>';
   });
   return h;

@@ -66,7 +66,7 @@ function desenhar(){
   q('[data-cand]',function(b){b.onclick=async function(){b.disabled=true;if(await rpc('mentor_candidatar',{p_token:TK,p_pedido:b.getAttribute('data-cand')})){await dados();desenhar();msg('Candidatura enviada.',true)}else b.disabled=false}});
   q('[data-ret]',function(b){b.onclick=async function(){if(await rpc('mentor_retirar',{p_token:TK,p_pedido:b.getAttribute('data-ret')})){await dados();desenhar()}}});
   q('[data-ctt]',function(b){b.onclick=async function(){var id=b.getAttribute('data-ctt'),r=await rpc('mentor_contato',{p_token:TK,p_conexao:id});if(!r)return;var d=r.data||{};
-    $('ct_'+id).innerHTML=d.ok?'<div class="det"><b>'+esc(d.nome)+'</b> · '+esc(d.tel||'sem telefone')+(d.tel?'  <a target="_blank" rel="noopener" href="'+wa(d.tel,'Olá! Sou da ala e vou te acompanhar na mentoria.')+'">Abrir WhatsApp</a>':'')+'</div>':'<div class="det">Contato indisponível.</div>'}});
+    $('ct_'+id).innerHTML=d.ok?'<div class="det"><b>'+esc(d.nome)+'</b> · '+esc(d.tel||'sem telefone')+(d.tel?'  <a target="_blank" rel="noopener" href="'+wa(d.tel,'Olá! Sou da ala e vou te acompanhar na mentoria.')+'">Abrir WhatsApp</a>':'')+(d.email?'<br>'+esc(d.email)+'  <a href="mailto:'+encodeURIComponent(d.email)+'">Enviar e-mail</a>':'')+'</div>':'<div class="det">Contato indisponível.</div>'}});
   q('[data-hoje]',function(b){b.onclick=async function(){if(await rpc('mentor_registrar_contato',{p_token:TK,p_conexao:b.getAttribute('data-hoje')})){await dados();desenhar();msg('Contato registrado.',true)}}});
 }
 (async function(){
