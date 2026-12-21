@@ -45,6 +45,7 @@ create table if not exists public.atividade_confirmacoes (
 );
 alter table public.atividade_confirmacoes add column if not exists onibus boolean not null default false;
 alter table public.atividade_confirmacoes add column if not exists acompanhado boolean not null default false;
+alter table public.atividade_confirmacoes add column if not exists cancel_token text;
 create index if not exists atividade_conf_link on public.atividade_confirmacoes(link_id);
 alter table public.atividade_confirmacoes enable row level security;
 drop policy if exists ac_ver on public.atividade_confirmacoes;
@@ -92,9 +93,10 @@ $$;
 
 drop function if exists public.atividade_confirmar(text,text,int,text,text);
 drop function if exists public.atividade_confirmar(text,text,int,text,text,boolean);
-create or replace function public.atividade_confirmar(p_token text, p_nome text, p_idade int, p_doc text, p_foto text, p_onibus boolean default false, p_acompanhado boolean default false) returns void
+drop function if exists public.atividade_confirmar(text,text,int,text,text,boolean,boolean);
+create or replace function public.atividade_confirmar(p_token text, p_nome text, p_idade int, p_doc text, p_foto text, p_onibus boolean default false, p_acompanhado boolean default false) returns text
 language plpgsql security definer set search_path = public as $$
-declare l record; v_id uuid; v_menor boolean;
+declare l record; v_id uuid; v_menor boolean; v_ct text;
 begin
   select * into l from public.atividade_links where token = p_token;
   if not found or not l.ativo then raise exception 'confirmações encerradas'; end if;
@@ -112,11 +114,27 @@ begin
   if v_menor and not coalesce(p_acompanhado,false) and (p_foto is null or p_foto not like 'data:image/%') then raise exception 'envie a foto da autorização'; end if;
   if p_foto is not null and char_length(p_foto) > 2500000 then raise exception 'foto muito grande'; end if;
   if (select count(*) from public.atividade_confirmacoes where link_id = l.id and criado_em > now() - interval '1 hour') > 300 then raise exception 'muitos envios, tente mais tarde'; end if;
-  insert into public.atividade_confirmacoes(link_id, nome, idade, menor, tem_aut, onibus, acompanhado)
-  values (l.id, left(btrim(p_nome),120), p_idade, v_menor, v_menor and not coalesce(p_acompanhado,false) and p_foto is not null, coalesce(p_onibus,false), v_menor and coalesce(p_acompanhado,false)) returning id into v_id;
+  v_ct := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+  insert into public.atividade_confirmacoes(link_id, nome, idade, menor, tem_aut, onibus, acompanhado, cancel_token)
+  values (l.id, left(btrim(p_nome),120), p_idade, v_menor, v_menor and not coalesce(p_acompanhado,false) and p_foto is not null, coalesce(p_onibus,false), v_menor and coalesce(p_acompanhado,false), v_ct) returning id into v_id;
   insert into public.atividade_conf_sens(conf_id, documento, foto_aut)
   values (v_id, left(btrim(p_doc),40), case when v_menor and not coalesce(p_acompanhado,false) then p_foto else null end);
+  return v_ct;
 end $$;
+
+-- A própria pessoa cancela a sua confirmação (o código fica só no aparelho em que ela confirmou)
+create or replace function public.atividade_cancelar(p_token text, p_cancel text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if p_cancel is null or char_length(p_cancel) < 20 then return false; end if;
+  delete from public.atividade_confirmacoes c using public.atividade_links l
+   where c.link_id = l.id and l.token = p_token and c.cancel_token = p_cancel;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+revoke all on function public.atividade_cancelar(text,text) from public;
+grant execute on function public.atividade_cancelar(text,text) to anon, authenticated;
 
 -- Edição pela liderança (nome, idade, ônibus, acompanhado; documento só pelo Bispado)
 create or replace function public.atividade_editar(p_id uuid, p_nome text, p_idade int, p_onibus boolean, p_acompanhado boolean, p_doc text default null) returns void

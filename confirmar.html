@@ -32,6 +32,7 @@ input:focus{outline:none;border-color:var(--navy)}
 h3{font-size:24px;margin:8px 0 8px}
 .lista{margin:0;padding:0;list-style:none}.lista li{padding:11px 0;border-top:1px solid #EFE8D2;font-size:21px;display:flex;justify-content:space-between;gap:10px;align-items:center}.lista li:first-child{border-top:0}
 .eu{background:var(--ok);color:#fff;border-radius:999px;font-size:16px;font-weight:700;padding:3px 12px;white-space:nowrap}
+.canc{width:auto!important;min-height:44px!important;font-size:17px!important;padding:6px 14px!important;background:#fff;color:var(--danger);border:2px solid var(--danger)!important;border-radius:12px}
 .vazio{color:var(--soft)}.priv{font-size:16px;color:var(--soft);margin:12px 0 0}
 </style>
 </head>
@@ -43,12 +44,14 @@ h3{font-size:24px;margin:8px 0 8px}
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null,A=null,NOMES=[],ULT='',BUS=false;
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null,A=null,NOMES=[],ULT='',BUS=false,AVISO='';
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 function dataBR(s){if(!s)return '';var p=String(s).slice(0,10).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return DIAS[d.getDay()]+', '+p[2]+'/'+p[1]+'/'+p[0]}
 function meus(){try{return JSON.parse(localStorage.getItem('conf_'+TK)||'[]')}catch(e){return []}}
-function guardaMeu(n){var a=meus();a.push(n);try{localStorage.setItem('conf_'+TK,JSON.stringify(a))}catch(e){}}
+function guardaMeu(n,ct){var a=meus();a.push(n);try{localStorage.setItem('conf_'+TK,JSON.stringify(a));var c=cods();c[String(n).toLowerCase()]=ct;localStorage.setItem('cod_'+TK,JSON.stringify(c))}catch(e){}}
+function cods(){try{return JSON.parse(localStorage.getItem('cod_'+TK)||'{}')}catch(e){return {}}}
+function tiraMeu(n){var a=meus().filter(function(x){return String(x).toLowerCase()!==String(n).toLowerCase()}),c=cods();delete c[String(n).toLowerCase()];try{localStorage.setItem('conf_'+TK,JSON.stringify(a));localStorage.setItem('cod_'+TK,JSON.stringify(c))}catch(e){}}
 function reduzir(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(arq)})}
 function busRest(){return A.onibus_vagas?Math.max(0,A.onibus_vagas-(A.onibus_usados||0)):null}
 function restantes(){return A.vagas?Math.max(0,A.vagas-NOMES.length):null}
@@ -67,7 +70,7 @@ function infoHTML(){
 function listaHTML(){
   var m=meus().map(function(x){return x.toLowerCase()});
   return '<div class="card"><h3>Quem já confirmou'+(NOMES.length?' ('+NOMES.length+')':'')+'</h3>'
-   +(NOMES.length?'<ul class="lista">'+NOMES.map(function(n){return '<li><span>'+esc(n)+'</span>'+(m.indexOf(String(n).toLowerCase())>=0?'<span class="eu">Você</span>':'')+'</li>'}).join('')+'</ul>':'<p class="vazio">Ninguém confirmou ainda. Seja o primeiro!</p>')
+   +(NOMES.length?'<ul class="lista">'+NOMES.map(function(n){return '<li><span>'+esc(n)+'</span>'+(m.indexOf(String(n).toLowerCase())>=0?'<span style="display:flex;gap:8px;align-items:center"><span class="eu">Você</span>'+(cods()[String(n).toLowerCase()]?'<button type="button" class="canc" data-c="'+esc(String(n).toLowerCase())+'">Cancelar</button>':'')+'</span>':'')+'</li>'}).join('')+'</ul>':'<p class="vazio">Ninguém confirmou ainda. Seja o primeiro!</p>')
    +'<button type="button" class="sec" id="atu" style="min-height:54px;font-size:19px">Atualizar a lista</button></div>'
 }
 function cartazHTML(){return A.cartaz?'<img class="cartaz" alt="Cartaz da atividade" src="'+A.cartaz+'">':''}
@@ -79,9 +82,11 @@ function tela(qual){
   var enc=!A.ativo,cheio=restantes()===0,h=cartazHTML()+infoHTML();
   if(qual==='ok'){h='<div class="ok"><div class="v">✔</div><h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p>'+(BUS?'<p><b>🚌 Seu lugar no ônibus está reservado.</b></p>':'')+'</div>'+(cheio||enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+h+listaHTML()}
   else{h=(enc?'<div class="card"><b>As confirmações desta atividade foram encerradas.</b></div>':cheio?'<div class="card"><b>As vagas acabaram.</b> Fale com a liderança se quiser ficar na espera.</div>':'<button type="button" class="pri" id="quero" style="margin-bottom:16px">QUERO PARTICIPAR</button>')+h+listaHTML()}
+  if(AVISO){h='<div class="ok" style="padding:14px;margin-bottom:16px"><h2 style="font-size:22px;margin:0">'+esc(AVISO)+'</h2></div>'+h;AVISO=''}
   $('m').innerHTML=h;
   if($('quero'))$('quero').onclick=function(){FOTO=null;tela('form');window.scrollTo(0,0)};
   if($('outra'))$('outra').onclick=function(){FOTO=null;tela('form');window.scrollTo(0,0)};
+  [].forEach.call(document.querySelectorAll('.canc'),function(b){b.onclick=function(){cancelar(b.getAttribute('data-c'))}});
   if($('atu'))$('atu').onclick=async function(){this.disabled=true;await recarrega();tela(ULT)}
 }
 function form(){
@@ -103,6 +108,16 @@ function form(){
   $('f').onchange=function(){var x=this.files&&this.files[0];if(!x)return;reduzir(x).then(function(d){FOTO=d;$('fi').src=d;$('fi').className='on';$('e').textContent=''},function(){FOTO=null;$('e').textContent='Não consegui ler essa foto. Tente tirar de novo.'})};
   $('b').onclick=enviar;$('vt').onclick=function(){tela(meus().length?'ok':'ini')}
 }
+function cancelar(nl){
+  var nome=NOMES.filter(function(n){return String(n).toLowerCase()===nl})[0]||nl;
+  $('m').innerHTML='<div class="card"><h3 style="margin-top:0">Cancelar a participação?</h3><p style="font-size:22px">Você vai cancelar a participação de <b>'+esc(nome)+'</b>. O nome sai da lista e o lugar (inclusive no ônibus) fica livre para outra pessoa.</p>'
+   +'<button type="button" class="pri" id="sim" style="background:var(--danger)">SIM, CANCELAR</button><button type="button" class="sec" id="nao">NÃO, MANTER</button><div id="e" class="erro" role="alert"></div></div>';
+  $('nao').onclick=function(){tela(meus().length?'ok':'ini')};
+  $('sim').onclick=async function(){this.disabled=true;this.textContent='Cancelando…';
+    var r=await sb.rpc('atividade_cancelar',{p_token:TK,p_cancel:cods()[nl]});
+    if(r.error){$('sim').disabled=false;$('sim').textContent='SIM, CANCELAR';$('e').textContent='Não foi possível cancelar agora. Tente de novo.';return}
+    tiraMeu(nl);await recarrega();AVISO=r.data?'Participação cancelada. Seu nome saiu da lista.':'Esta participação já tinha sido cancelada.';tela(meus().length?'ok':'ini');window.scrollTo(0,0)}
+}
 async function enviar(){
   var e=$('e');e.textContent='';
   var n=$('n').value.trim().replace(/\s+/g,' '),i=$('i').value,d=$('d').value.trim();
@@ -116,7 +131,7 @@ async function enviar(){
   var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:!!($('bus')&&$('bus').checked),p_acompanhado:acomp});
   if(x.error){$('b').disabled=false;$('b').textContent='CONFIRMAR';var m=x.error.message||'';
     e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome ou este documento já foi confirmado. Você já está na lista!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
-  BUS=!!($('bus')&&$('bus').checked);guardaMeu(n);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
+  BUS=!!($('bus')&&$('bus').checked);guardaMeu(n,x.data);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
 }
 (async function(){
   TK=new URLSearchParams(location.search).get('a')||'';
