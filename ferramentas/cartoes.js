@@ -42,7 +42,7 @@ function botoes(nav,attr,chaves){
 }
 function cab(antes,t,d){ var c=document.createElement('div'); c.className='ft-cab'; c.innerHTML='<h1></h1><p></p>'; c.firstChild.textContent=t; c.lastChild.textContent=d; antes.parentNode.insertBefore(c,antes); }
 var q=function(s){return document.querySelector(s);}, n;
-if((n=q('#menuAta'))){ botoes(n,'data-vista'); cab(n,'Atas de Reunião','Escolha o modelo de ata.'); }
+if((n=q('#menuAta'))){ botoes(n,'data-vista'); if(/grupo=atividades/.test(location.search)) cab(n,'Caravanas ao Templo e Atividades da Ala','Escolha o que fazer.'); else cab(n,'Atas de Reunião','Escolha o modelo de ata.'); }
 if((n=q('#menuLembre'))){ botoes(n,'data-vista'); cab(n,'Lembre de Mim','Presentes e ausentes.'); }
 if((n=q('#menuCartas'))){
   botoes(n,'',[].map.call(document.querySelectorAll('input[name=tipoCarta]'),function(r){return r.value;}));
