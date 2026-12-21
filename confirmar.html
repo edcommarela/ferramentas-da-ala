@@ -24,6 +24,7 @@ label.l{display:block;font-weight:700;font-size:22px;margin:20px 0 4px}
 input[type=text],input[type=number]{width:100%;font:inherit;font-size:24px;padding:14px;border:3px solid #BDB291;border-radius:14px;background:#fff;color:var(--ink)}
 input:focus{outline:none;border-color:var(--navy)}
 .aut{border:3px dashed var(--gold);border-radius:16px;padding:14px;margin-top:20px;background:#FFF9E8}
+.op{display:flex;gap:14px;align-items:center;border:3px solid #BDB291;border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;margin-top:10px;font-size:20px}.op input{width:30px;height:30px;flex:0 0 30px}.op:has(input:checked){border-color:var(--ok);background:var(--okbg)}
 .aut img{display:none;max-width:100%;max-height:300px;margin-top:12px;border-radius:10px;border:1px solid var(--line)}.aut img.on{display:block}
 .bf{background:var(--navy);color:#fff}.bf input{position:absolute;opacity:0;width:1px;height:1px}
 .erro{color:var(--danger);font-weight:700;font-size:20px;margin-top:14px}
@@ -89,12 +90,16 @@ function form(){
    +'<label class="l" for="i">2. Idade</label><p class="aj">Só o número. Exemplo: 35</p><input type="number" id="i" inputmode="numeric" min="0" max="120">'
    +'<label class="l" for="d">3. Número do documento</label><p class="aj">Pode ser o RG, o CPF ou a certidão de nascimento.</p><input type="text" id="d" maxlength="40" autocomplete="off">'
    +(A.onibus_vagas?(busRest()>0?'<label class="l" for="bus" style="display:flex;gap:14px;align-items:center;border:3px solid #BDB291;border-radius:14px;padding:14px;background:#fff;cursor:pointer;margin-top:24px"><input type="checkbox" id="bus" style="width:34px;height:34px;flex:0 0 34px"><span>🚌 Reservar lugar no ônibus<br><span class="aj" style="margin:0;font-weight:400">Restam '+busRest()+(busRest()===1?' lugar':' lugares')+'. Marque se quiser ir de ônibus.</span></span></label>':'<div class="card" style="margin-top:24px;background:#F6D9D4;border-color:#A12F20"><b>🚌 Os lugares no ônibus esgotaram.</b><br>Você ainda pode confirmar sua participação e ir por conta própria.</div>'):'')
-   +'<div id="au" class="aut" hidden><b style="font-size:22px">Autorização do responsável</b><p class="aj" style="margin-top:6px;color:#1F1B15">Quem tem menos de 18 anos precisa de uma autorização <b>assinada pelo pai, mãe ou responsável</b>. Tire uma foto do papel assinado.</p><label class="bf" for="f">📷 Tirar foto da autorização<input type="file" id="f" accept="image/*"></label><img id="fi" alt="Foto da autorização"></div>'
+   +'<div id="au" class="aut" hidden><b style="font-size:22px">Menor de 18 anos</b><p class="aj" style="margin-top:6px;color:#1F1B15">Escolha uma opção:</p>'
+   +'<label class="op" for="o1"><input type="radio" name="ac" id="o1" value="1"><span><b>Vou acompanhado(a) de pai, mãe ou responsável</b><br><span class="aj" style="margin:0">Não preciso de autorização.</span></span></label>'
+   +'<label class="op" for="o2"><input type="radio" name="ac" id="o2" value="0"><span><b>Vou sem os pais</b><br><span class="aj" style="margin:0">Preciso enviar a autorização assinada.</span></span></label>'
+   +'<div id="fau" hidden><p class="aj" style="margin-top:10px;color:#1F1B15">Tire uma foto da autorização <b>assinada pelo pai, mãe ou responsável</b>.</p><label class="bf" for="f">📷 Tirar foto da autorização<input type="file" id="f" accept="image/*"></label><img id="fi" alt="Foto da autorização"></div></div>'
    +'<div id="e" class="erro" role="alert"></div>'
    +'<button type="button" class="pri" id="b" style="margin-top:20px">CONFIRMAR</button>'
    +'<button type="button" class="sec" id="vt">Voltar</button>'
    +'<p class="priv">Seu nome ficará visível na lista de quem vai. Idade e documento ficam só com a liderança.</p></div>';
   $('i').oninput=function(){var v=$('i').value;$('au').hidden=!(v!==''&&+v<18)};
+  [].forEach.call(document.querySelectorAll('input[name=ac]'),function(r){r.onchange=function(){$('fau').hidden=($('o1').checked)}});
   $('f').onchange=function(){var x=this.files&&this.files[0];if(!x)return;reduzir(x).then(function(d){FOTO=d;$('fi').src=d;$('fi').className='on';$('e').textContent=''},function(){FOTO=null;$('e').textContent='Não consegui ler essa foto. Tente tirar de novo.'})};
   $('b').onclick=enviar;$('vt').onclick=function(){tela(meus().length?'ok':'ini')}
 }
@@ -104,9 +109,11 @@ async function enviar(){
   if(n.split(' ').length<2||n.length<5){e.textContent='Escreva o nome e o sobrenome.';$('n').focus();return}
   if(i===''||+i<0||+i>120){e.textContent='Digite a idade (só o número).';$('i').focus();return}
   if(d.length<4){e.textContent='Digite o número do documento.';$('d').focus();return}
-  if(+i<18&&!FOTO){e.textContent='Falta a foto da autorização assinada pelo responsável.';return}
+  var menor=+i<18,acomp=menor&&$('o1').checked;
+  if(menor&&!$('o1').checked&&!$('o2').checked){e.textContent='Escolha: vai com os pais ou sem os pais.';return}
+  if(menor&&!acomp&&!FOTO){e.textContent='Falta a foto da autorização assinada pelo responsável.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:+i<18?FOTO:null,p_onibus:!!($('bus')&&$('bus').checked)});
+  var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:!!($('bus')&&$('bus').checked),p_acompanhado:acomp});
   if(x.error){$('b').disabled=false;$('b').textContent='CONFIRMAR';var m=x.error.message||'';
     e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome já está na lista. Você já confirmou!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
   BUS=!!($('bus')&&$('bus').checked);guardaMeu(n);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
