@@ -1,0 +1,72 @@
+/* Confirmação de participação por link (Ata da Atividade e Lista para Caravana, dentro de Planejamento).
+   Cria o link, mostra quem confirmou e passa os nomes para a lista do formulário. */
+(function(){
+'use strict';
+var CFG=window.FTA_CONFIG||{},sb=null,TIPO={ati:'atividade',car:'caravana'};
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function cli(){if(sb)return sb;if(!CFG.url||!CFG.chave||!window.supabase)return null;sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});return sb}
+function tok(){var a=new Uint8Array(15);crypto.getRandomValues(a);return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'a').replace(/\//g,'b').replace(/=/g,'')}
+function link(t){return new URL('../confirmar.html?a='+encodeURIComponent(t),location.href).href}
+function chave(m){return MODELOS_ATA[m].pref+'link'}
+function lerLink(m){try{return JSON.parse(localStorage.getItem(chave(m))||'null')}catch(e){return null}}
+function gravaLink(m,o){try{if(o)localStorage.setItem(chave(m),JSON.stringify(o));else localStorage.removeItem(chave(m))}catch(e){}}
+function v(m,k){var e=$('a_'+m+'_'+k);return e?e.value.trim():''}
+function msg(m,t,erro){var e=$('pc_'+m+'_s');if(e){e.textContent=t||'';e.style.color=erro?'#9B4436':'#2F6B4F'}}
+function textoLink(m,t){var d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
+  return (m==='car'?'Caravana: ':'Atividade: ')+v(m,'nome')+(dt?' — '+dt:'')+(v(m,'hora')?' às '+v(m,'hora'):'')+'\nConfirme sua participação por este link:\n'+link(t)}
+function montar(m){
+  var sec=$('form_'+m);if(!sec||$('pc_'+m))return;
+  var box=document.createElement('div');box.id='pc_'+m;box.style.cssText='margin:6px 0 16px;padding:12px 14px;border:1px solid #D8C48C;border-radius:10px;background:#FFF9E8';
+  box.innerHTML='<b style="font-size:15px">Confirmação de participação por link</b>'
+   +'<p style="margin:6px 0 10px;font-size:13px;color:#5B5548">Gere o link, envie aos membros e acompanhe quem confirmou. Cada pessoa informa nome completo, idade e documento; menores de 18 anos enviam a foto da autorização assinada pelos responsáveis.</p>'
+   +'<div id="pc_'+m+'_a"></div><div id="pc_'+m+'_s" role="status" style="font-size:13px;margin-top:8px;font-weight:600"></div><div id="pc_'+m+'_l"></div>';
+  var alvo=sec.querySelector('.actions');alvo.parentNode.insertBefore(box,alvo);
+  desenhar(m)
+}
+function desenhar(m){
+  var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="btn btn-outline" style="margin:0 6px 6px 0"';
+  if(!k){a.innerHTML='<button type="button" class="btn btn-primary" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
+  a.innerHTML='<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
+   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
+  $('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
+  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);LISTA[m]=[];desenhar(m)}};
+  atualizar(m)
+}
+var LISTA={};
+async function criar(m){
+  var c=cli();if(!c){msg(m,'Sem conexão com o servidor.',1);return}
+  if(!v(m,'nome')||!v(m,'data')){msg(m,'Preencha o nome e a data antes de criar o link.',1);return}
+  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'retorno'),valor:v(m,'valor'),detalhes:v(m,'obs')};
+  var r=await c.from('atividade_links').insert(o).select('id,token,ativo').single();
+  if(r.error||!r.data){msg(m,'Não foi possível criar o link. Verifique se você entrou no sistema e se o Supabase foi atualizado.',1);return}
+  gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});msg(m,'Link criado.');desenhar(m)
+}
+async function copiar(m){var k=lerLink(m),t=textoLink(m,k.token);try{await navigator.clipboard.writeText(t);msg(m,'Texto com o link copiado.')}catch(e){var u=$('pc_'+m+'_u');u.select();msg(m,'Selecione e copie o link acima.')}}
+async function enviar(m){var k=lerLink(m),t=textoLink(m,k.token);if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}copiar(m)}
+async function alternar(m){var k=lerLink(m),c=cli(),n=!(k.ativo===false);var r=await c.from('atividade_links').update({ativo:!n}).eq('id',k.id);if(r.error){msg(m,'Não foi possível alterar.',1);return}k.ativo=!n;gravaLink(m,k);msg(m,k.ativo?'Confirmações reabertas.':'Confirmações encerradas.');desenhar(m)}
+async function atualizar(m){
+  var k=lerLink(m),c=cli();if(!k||!c)return;
+  var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut').eq('link_id',k.id).order('criado_em');
+  if(r.error){msg(m,'Não foi possível ler as confirmações.',1);return}
+  var L=r.data||[],sens={};
+  var s=await c.from('atividade_conf_sens').select('conf_id,documento').in('conf_id',L.map(function(x){return x.id}));
+  if(!s.error&&s.data)s.data.forEach(function(x){sens[x.conf_id]=x.documento});
+  L.forEach(function(x){x.documento=sens[x.id]||''});LISTA[m]=L;
+  var vis=L.length&&Object.keys(sens).length;
+  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+'</div>'
+   +(L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px"><tr style="text-align:left"><th>Nome</th><th>Idade</th>'+(vis?'<th>Documento</th>':'')+'<th>Autorização</th><th></th></tr>'
+   +L.map(function(x){return '<tr style="border-top:1px solid #DCD2B6"><td>'+esc(x.nome)+'</td><td>'+x.idade+'</td>'+(vis?'<td>'+esc(x.documento)+'</td>':'')+'<td>'+(x.menor?(x.tem_aut?'<button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">Ver foto</button>':'Pendente'):'—')+'</td><td><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></td></tr>'}).join('')+'</table></div>':'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
+  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta confirmação?'))return;var x=await c.from('atividade_confirmacoes').delete().eq('id',b.getAttribute('data-d'));if(x.error)msg(m,'Não foi possível excluir.',1);else atualizar(m)}});
+  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-f]'),function(b){b.onclick=async function(){var x=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',b.getAttribute('data-f')).single();if(x.error||!x.data||!x.data.foto_aut){msg(m,'A foto da autorização só aparece para o Bispado.',1);return}var w=window.open('','_blank');if(w){w.document.write('<img src="'+x.data.foto_aut+'" style="max-width:100%">');w.document.close()}}})
+}
+function passar(m){
+  var L=LISTA[m]||[];if(!L.length){msg(m,'Ainda não há confirmações.',1);return}
+  var w=$('lista_'+m+'_part');w.innerHTML='';
+  L.forEach(function(x){var o={nome:x.nome,idade:String(x.idade),aut:x.menor?(x.tem_aut?'Recebida':'Pendente'):'—'};if(m==='car')o.doc=x.documento||'';ataAddLinha(m,MODELOS_ATA[m].itens.filter(function(i){return i.id==='part'})[0],o)});
+  if(m==='ati'&&$('a_ati_membros')&&!$('a_ati_membros').value)$('a_ati_membros').value=L.length;
+  ataRascunho(m);msg(m,L.length+' nome(s) passados para a lista.')
+}
+window.ftaPart={montar:montar};
+montar('ati');montar('car');
+})();

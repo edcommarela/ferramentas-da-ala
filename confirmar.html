@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2C3A46">
+<title>Confirmar participação</title>
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 18px}.topo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.1}.topo p{margin:6px 0 0;opacity:.88;font-size:14px}
+main{max-width:600px;margin:0 auto;padding:16px 16px 50px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 14px 16px;margin-top:14px}
+label,.rot{display:block;font-weight:600;font-size:14.5px;margin:13px 0 5px}
+input[type=text],input[type=number],input[type=tel]{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input:focus-visible{outline:2px solid #D8C48C;outline-offset:1px}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;margin-top:12px}
+.aut{border:2px dashed var(--gold);border-radius:10px;padding:12px;margin-top:14px;background:#FFF9E8}
+.aut img{display:none;max-width:100%;max-height:260px;margin-top:10px;border-radius:8px;border:1px solid var(--line)}.aut img.on{display:block}
+.bf{display:block;text-align:center;font-weight:700;padding:13px;border-radius:10px;border:1px solid var(--navy);color:var(--navy);background:#fff;cursor:pointer}
+.bf input{position:absolute;opacity:0;width:1px;height:1px}
+button.env{font:inherit;font-weight:700;font-size:17px;width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}button:disabled{opacity:.55}
+.okx{text-align:center;padding:30px 8px}.okx h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;margin:0 0 8px;color:var(--ok)}
+.res{font-size:15px;line-height:1.5;margin:0}.res b{color:var(--navy)}
+</style>
+</head>
+<body>
+<div class="topo"><h1 id="t">Confirmar participação</h1><p id="s"></p></div>
+<main id="m"><p>Carregando…</p></main>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function dataBR(s){if(!s)return '';var p=String(s).slice(0,10).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return DIAS[d.getDay()]+', '+p[2]+'/'+p[1]+'/'+p[0]}
+function reduzir(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(arq)})}
+function form(a){
+  $('t').textContent=a.nome;
+  $('s').textContent=[dataBR(a.data),a.hora,a.local].filter(Boolean).join(' · ');
+  var car=a.tipo==='caravana',inf=[];
+  if(car&&a.retorno)inf.push('<b>Retorno:</b> '+esc(a.retorno));
+  if(car&&a.valor)inf.push('<b>Valor por pessoa:</b> '+esc(a.valor));
+  if(a.detalhes)inf.push(esc(a.detalhes).replace(/\n/g,'<br>'));
+  $('m').innerHTML='<div class="sec"><p class="nota">Preencha para confirmar a sua participação'+(car?' na caravana':'')+(a.org?' · '+esc(a.org):'')+'.</p>'+(inf.length?'<p class="res">'+inf.join('<br>')+'</p>':'')
+   +'<label for="n">Nome completo</label><input type="text" id="n" autocomplete="name" maxlength="120">'
+   +'<label for="i">Idade</label><input type="number" id="i" inputmode="numeric" min="0" max="120">'
+   +'<label for="d">Número do documento (RG, CPF ou certidão)</label><input type="text" id="d" maxlength="40" autocomplete="off">'
+   +'<div id="au" class="aut" hidden><div class="rot" style="margin-top:0">Autorização dos pais ou responsáveis</div><p class="nota">Como você tem menos de 18 anos, envie a foto da autorização assinada por seus pais ou responsáveis. Peça o modelo à liderança, se ainda não tiver.</p><label class="bf" for="f">Tirar foto ou escolher imagem<input type="file" id="f" accept="image/*"></label><img id="fi" alt="Foto da autorização"></div>'
+   +'<div id="e" class="erro" role="alert"></div><button type="button" class="env" id="b">Confirmar participação</button></div>';
+  $('i').oninput=function(){var v=$('i').value;$('au').hidden=!(v!==''&&+v<18)};
+  $('f').onchange=function(){var x=this.files&&this.files[0];if(!x)return;reduzir(x).then(function(d){FOTO=d;$('fi').src=d;$('fi').className='on'},function(){FOTO=null;$('e').textContent='Não foi possível ler essa imagem. Tire uma foto ou escolha um arquivo JPG ou PNG.'})};
+  $('b').onclick=enviar;
+}
+async function enviar(){
+  var e=$('e');e.textContent='';
+  var n=$('n').value.trim().replace(/\s+/g,' '),i=$('i').value,d=$('d').value.trim();
+  if(n.split(' ').length<2||n.length<5){e.textContent='Escreva o nome completo.';return}
+  if(i===''||+i<0||+i>120){e.textContent='Informe a idade.';return}
+  if(d.length<4){e.textContent='Informe o número do documento.';return}
+  if(+i<18&&!FOTO){e.textContent='Envie a foto da autorização assinada pelos pais ou responsáveis.';return}
+  $('b').disabled=true;$('b').textContent='Enviando…';
+  var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:+i<18?FOTO:null});
+  if(x.error){$('b').disabled=false;$('b').textContent='Confirmar participação';e.textContent=/encerradas/.test(x.error.message)?'As confirmações desta atividade foram encerradas.':/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
+  $('m').innerHTML='<div class="okx"><h2>Participação confirmada</h2><p>Obrigado, '+esc(n.split(' ')[0])+'! Sua presença foi registrada. Até lá!</p></div>';
+}
+(async function(){
+  TK=new URLSearchParams(location.search).get('a')||'';
+  if(!TK||!cfg.url||!cfg.chave||!window.supabase){$('m').innerHTML='<p class="erro">Link inválido.</p>';return}
+  sb=window.supabase.createClient(cfg.url,cfg.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  var r=await sb.rpc('atividade_info',{p_token:TK});
+  if(r.error||!r.data||!r.data.ok){$('m').innerHTML='<p class="erro">Link inválido ou atividade não encontrada.</p>';return}
+  if(!r.data.ativo){$('t').textContent=r.data.nome;$('m').innerHTML='<div class="sec"><p class="res">As confirmações desta atividade foram encerradas.</p></div>';return}
+  form(r.data);
+})();
+})();
+</script>
+</body>
+</html>

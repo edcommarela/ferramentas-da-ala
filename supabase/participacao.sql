@@ -1,0 +1,95 @@
+-- FERRAMENTAS DA ALA — confirmação de participação em atividades e caravanas (link público)
+-- Rode UMA vez: Supabase > SQL Editor > New query > colar tudo > Run. Pode rodar de novo sem problema.
+-- Rode DEPOIS de "acessos pessoais.sql". O membro abre o link, digita nome completo, idade e número
+-- do documento; se tiver menos de 18 anos, envia também a foto da autorização assinada pelos pais.
+-- Quem organiza (Planejamento) vê nome, idade e se a autorização chegou. Documento e foto: só o Bispado.
+
+create table if not exists public.atividade_links (
+  id uuid primary key default gen_random_uuid(),
+  criado_em timestamptz not null default now(),
+  token text not null unique,
+  nome text not null check (char_length(nome) between 2 and 150),
+  data date,
+  hora text not null default '' check (char_length(hora) <= 20),
+  local text not null default '' check (char_length(local) <= 200),
+  org text not null default '' check (char_length(org) <= 100),
+  ativo boolean not null default true
+);
+alter table public.atividade_links add column if not exists tipo text not null default 'atividade';
+alter table public.atividade_links add column if not exists retorno text not null default '';
+alter table public.atividade_links add column if not exists valor text not null default '';
+alter table public.atividade_links add column if not exists detalhes text not null default '';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'atividade_links_tipo_chk') then
+    alter table public.atividade_links add constraint atividade_links_tipo_chk check (tipo in ('atividade','caravana'));
+  end if;
+end $$;
+alter table public.atividade_links enable row level security;
+drop policy if exists al_all on public.atividade_links;
+create policy al_all on public.atividade_links for all to authenticated
+  using (public.pode_acessar('planejamento')) with check (public.pode_acessar('planejamento'));
+revoke all on public.atividade_links from anon;
+grant select, insert, update, delete on public.atividade_links to authenticated;
+
+create table if not exists public.atividade_confirmacoes (
+  id uuid primary key default gen_random_uuid(),
+  link_id uuid not null references public.atividade_links(id) on delete cascade,
+  criado_em timestamptz not null default now(),
+  nome text not null check (char_length(nome) between 3 and 120),
+  idade int not null check (idade between 0 and 120),
+  menor boolean not null default false,
+  tem_aut boolean not null default false
+);
+create index if not exists atividade_conf_link on public.atividade_confirmacoes(link_id);
+alter table public.atividade_confirmacoes enable row level security;
+drop policy if exists ac_ver on public.atividade_confirmacoes;
+create policy ac_ver on public.atividade_confirmacoes for select to authenticated using (public.pode_acessar('planejamento'));
+drop policy if exists ac_del on public.atividade_confirmacoes;
+create policy ac_del on public.atividade_confirmacoes for delete to authenticated using (public.pode_acessar('planejamento'));
+revoke all on public.atividade_confirmacoes from anon;
+grant select, delete on public.atividade_confirmacoes to authenticated;
+
+create table if not exists public.atividade_conf_sens (
+  conf_id uuid primary key references public.atividade_confirmacoes(id) on delete cascade,
+  documento text not null default '' check (char_length(documento) <= 40),
+  foto_aut text check (foto_aut is null or char_length(foto_aut) <= 2500000)
+);
+alter table public.atividade_conf_sens enable row level security;
+drop policy if exists acs_ver on public.atividade_conf_sens;
+create policy acs_ver on public.atividade_conf_sens for select to authenticated using (public.meu_papel() = 'bispado');
+revoke all on public.atividade_conf_sens from anon;
+grant select on public.atividade_conf_sens to authenticated;
+
+create or replace function public.atividade_info(p_token text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare l record; v_ala text;
+begin
+  select * into l from public.atividade_links where token = p_token;
+  if not found then return json_build_object('ok', false); end if;
+  select valor into v_ala from public.config_ala where chave = 'ala';
+  return json_build_object('ok', true, 'ativo', l.ativo, 'nome', l.nome, 'data', l.data, 'hora', l.hora, 'local', l.local, 'org', l.org, 'tipo', l.tipo, 'retorno', l.retorno, 'valor', l.valor, 'detalhes', l.detalhes, 'ala', coalesce(v_ala, ''));
+end $$;
+
+create or replace function public.atividade_confirmar(p_token text, p_nome text, p_idade int, p_doc text, p_foto text) returns void
+language plpgsql security definer set search_path = public as $$
+declare l record; v_id uuid; v_menor boolean;
+begin
+  select * into l from public.atividade_links where token = p_token;
+  if not found or not l.ativo then raise exception 'confirmações encerradas'; end if;
+  if char_length(btrim(coalesce(p_nome,''))) < 3 then raise exception 'informe o nome completo'; end if;
+  if p_idade is null or p_idade < 0 or p_idade > 120 then raise exception 'informe a idade'; end if;
+  if char_length(btrim(coalesce(p_doc,''))) < 4 then raise exception 'informe o número do documento'; end if;
+  v_menor := p_idade < 18;
+  if v_menor and (p_foto is null or p_foto not like 'data:image/%') then raise exception 'envie a foto da autorização'; end if;
+  if p_foto is not null and char_length(p_foto) > 2500000 then raise exception 'foto muito grande'; end if;
+  if (select count(*) from public.atividade_confirmacoes where link_id = l.id and criado_em > now() - interval '1 hour') > 300 then raise exception 'muitos envios, tente mais tarde'; end if;
+  insert into public.atividade_confirmacoes(link_id, nome, idade, menor, tem_aut)
+  values (l.id, left(btrim(p_nome),120), p_idade, v_menor, v_menor and p_foto is not null) returning id into v_id;
+  insert into public.atividade_conf_sens(conf_id, documento, foto_aut)
+  values (v_id, left(btrim(p_doc),40), case when v_menor then p_foto else null end);
+end $$;
+
+revoke all on function public.atividade_info(text) from public;
+revoke all on function public.atividade_confirmar(text,text,int,text,text) from public;
+grant execute on function public.atividade_info(text) to anon, authenticated;
+grant execute on function public.atividade_confirmar(text,text,int,text,text) to anon, authenticated;
