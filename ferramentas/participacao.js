@@ -98,23 +98,27 @@ async function relatorio(m,tipo){
   try{if(typeof garantirBibliotecas==='function')await garantirBibliotecas()}catch(e){}
   if(!window.jspdf){msg(m,'Não foi possível carregar a biblioteca de PDF. Verifique a internet e tente de novo.',1);return}
   var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),ML=18,MR=192,BOT=282,y=20,bus=tipo==='onibus';
+  var temDoc=L.some(function(x){return x.documento}),temTr=!!v(m,'onibus');
+  var CS=bus?[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome completo',x:ML+12,f:function(x){return String(x.nome).slice(0,52)}},{t:'Idade',x:122,f:function(x){return String(x.idade)}},{t:'Documento',x:142,f:function(x){return String(x.documento||'—').slice(0,24)}}]
+   :[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome',x:ML+10,f:function(x){return String(x.nome).slice(0,temDoc&&temTr?34:temDoc||temTr?44:70)}}].concat(temDoc?[{t:'CPF / Documento',x:temTr?104:130,f:function(x){return String(x.documento||'—').slice(0,22)}}]:[]).concat([{t:'Idade',x:temDoc?(temTr?140:164):(temTr?136:164),f:function(x){return String(x.idade)}}]).concat(temTr?[{t:'Transporte',x:156,f:function(x){return x.onibus?'Ônibus':'Carro próprio'}}]:[]);
   var nome=v(m,'nome')||(m==='car'?'Caravana':'Atividade'),d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
   function cab(){y=20;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(150,115,45);doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS',105,y,{align:'center'});y+=7;
     doc.setFontSize(16);doc.setTextColor(44,58,70);doc.text(bus?'RELATÓRIO DO ÔNIBUS':'RELATÓRIO DE PARTICIPANTES',105,y,{align:'center'});y+=7;
     doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(nome,105,y,{align:'center'});y+=6;
     doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,85,72);
     var q=[dt,v(m,'hora')?(v(m,'hora')+(v(m,'fim')?' às '+v(m,'fim'):'')):'',v(m,'local')].filter(Boolean).join(' · ');if(q){doc.text(q,105,y,{align:'center'});y+=5}
-    doc.text(L.length+(bus?(L.length===1?' pessoa':' pessoas')+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':''):(L.length===1?' participante confirmado':' participantes confirmados')),105,y,{align:'center'});y+=4;
+    doc.text(L.length+(bus?(L.length===1?' pessoa':' pessoas')+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':''):(L.length===1?' participante confirmado':' participantes confirmados')+(temTr?' · '+L.filter(function(x){return x.onibus}).length+' de ônibus, '+L.filter(function(x){return !x.onibus}).length+' de carro':'')),105,y,{align:'center'});y+=4;
     doc.setDrawColor(216,196,140);doc.setLineWidth(.6);doc.line(ML,y,MR,y);y+=7}
-  function cols(){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(44,58,70);doc.text('Nº',ML,y);doc.text(bus?'Nome completo':'Nome',ML+12,y);doc.text('Idade',bus?122:160,y);if(bus)doc.text('Documento',142,y);y+=2;doc.setDrawColor(190,180,150);doc.setLineWidth(.3);doc.line(ML,y,MR,y);y+=5}
+  function cols(){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(44,58,70);CS.forEach(function(c){doc.text(c.t,c.x,y)});y+=2;doc.setDrawColor(190,180,150);doc.setLineWidth(.3);doc.line(ML,y,MR,y);y+=5}
   cab();cols();
   doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,30,30);
   L.forEach(function(x,i){if(y>BOT){doc.addPage();cab();cols();doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,30,30)}
-    doc.text(String(i+1),ML,y);doc.text(String(x.nome).slice(0,bus?52:80),ML+12,y);doc.text(String(x.idade),bus?122:160,y);if(bus)doc.text(String(x.documento||'—').slice(0,24),142,y);
+    CS.forEach(function(c){doc.text(c.f(x,i),c.x,y)});
     doc.setDrawColor(235,228,208);doc.setLineWidth(.2);doc.line(ML,y+2,MR,y+2);y+=7});
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,115,100);doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR')+' às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),ML,290);
+  var avisoDoc=(!bus&&!temDoc)?' (sem a coluna de documento, que só o Bispado vê)':'';
   var arq=(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf',blob=doc.output('blob');
-  if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?'Relatório gerado: '+arq:(r&&r.motivo==='declined'?'Download cancelado.':'Falha ao salvar o PDF.'),!(r&&r.ok))}
+  if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?'Relatório gerado: '+arq+avisoDoc:(r&&r.motivo==='declined'?'Download cancelado.':'Falha ao salvar o PDF.'),!(r&&r.ok))}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=arq;document.body.appendChild(a);a.click();a.remove();msg(m,'Relatório gerado: '+arq)}
 }
 function adicionar(m){
