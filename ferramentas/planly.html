@@ -487,7 +487,7 @@ body.direto #voltarTipos{display:none!important}
 body.direto:not(.menu-tipos) #salvosBox{display:block}
 #barraEditor{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px}
 #barraEditor strong{font-family:var(--f-display);font-size:20px;color:var(--ink)}
-.radio-opt input[name=modelo]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.radio-opt input[name=modelo],.radio-opt input[name=ferr]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .radio-opt{position:relative;min-height:64px;align-items:center}
 .radio-opt span{font-weight:600}
 .radio-opt small{font-weight:400}
@@ -521,11 +521,9 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
           <label class="radio-opt"><input type="radio" name="modelo" value="jmocas"><span>Atividades das Moças e dos Rapazes<small>Ficha de planejamento feita por eles mesmos, com os três pilares e visão do trimestre. Você escolhe se é das Moças ou dos Rapazes</small></span></label>
           <label class="radio-opt" hidden style="display:none"><input type="radio" name="modelo" value="jrapazes"><span>Atividades dos Rapazes<small>Ficha de planejamento feita pelos próprios jovens, com os três pilares, e visão do trimestre</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="w5h2"><span>Planejamento 5W2H<small>Plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa</small></span></label>
+          <label class="radio-opt" role="button" tabindex="0" data-ata="ati"><input type="radio" name="ferr" value="ata_ati" tabindex="-1" aria-hidden="true"><span>Atividades da Ala<small>Ata da atividade, com link e cartaz para os membros confirmarem a participação</small></span></label>
+          <label class="radio-opt" role="button" tabindex="0" data-ata="car"><input type="radio" name="ferr" value="ata_car" tabindex="-1" aria-hidden="true"><span>Caravanas ao Templo<small>Link e cartaz de convite para a caravana e lista de participantes confirmados</small></span></label>
 
-        </div>
-        <div class="radio-group" id="outrosTipos" style="margin-top:8px">
-          <label class="radio-opt" role="button" tabindex="0" data-ata="ati"><span>Atividades da Ala<small>Ata da atividade, com link e cartaz para os membros confirmarem a participação</small></span></label>
-          <label class="radio-opt" role="button" tabindex="0" data-ata="car"><span>Caravanas ao Templo<small>Link e cartaz de convite para a caravana e lista de participantes confirmados</small></span></label>
         </div>
       </div>
     </div>
@@ -1126,13 +1124,13 @@ document.querySelectorAll('input[name=modelo]').forEach(r=>r.addEventListener('c
 /* tela inicial só com os tipos; ao escolher um, abre a tela dele */
 function mostrarEditor(){document.body.classList.remove('menu-tipos');window.scrollTo(0,0)}
 function mostrarMenu(){document.body.classList.add('menu-tipos');window.scrollTo(0,0)}
-$('modeloGroup').addEventListener('click',e=>{if(e.target.closest('.radio-opt'))setTimeout(mostrarEditor,30)});
+$('modeloGroup').addEventListener('click',e=>{const o=e.target.closest('.radio-opt');if(o&&!o.dataset.ata)setTimeout(mostrarEditor,30)});
 $('voltarTipos').onclick=mostrarMenu;
 document.body.classList.add('menu-tipos');
 /* Ata da Atividade e Lista para Caravana: abrem dentro do Planejamento */
 function abrirAta(v){const fr=$('frAta'),alvo='ata.html?grupo=planejamento&vista='+v;if(fr.getAttribute('src')!==alvo)fr.setAttribute('src',alvo);$('tituloAta').textContent=v==='car'?'Caravanas ao Templo':'Atividades da Ala';$('painelAta').hidden=false;document.body.classList.add('ata-aberta');window.scrollTo(0,0)}
 function fecharAta(){$('painelAta').hidden=true;document.body.classList.remove('ata-aberta');window.scrollTo(0,0)}
-document.querySelectorAll('#outrosTipos [data-ata]').forEach(b=>{b.addEventListener('click',()=>abrirAta(b.dataset.ata));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirAta(b.dataset.ata)}})});
+document.querySelectorAll('#modeloGroup [data-ata]').forEach(b=>{b.addEventListener('click',()=>abrirAta(b.dataset.ata));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirAta(b.dataset.ata)}})});
 $('voltarAta').onclick=fecharAta;
 function renderForm(){
   aplicarModelo();

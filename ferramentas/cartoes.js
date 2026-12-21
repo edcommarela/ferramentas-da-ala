@@ -18,7 +18,7 @@ var I={
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/>'
 };
 var M={
- atividades:['cal','Por datas ou semana típica'], aulas:['livro','Data, classe, aula e professor'], integracao:['users','Famílias responsáveis por data'], limpeza:['casa','Grupos por semana, com áreas'], w5h2:['lista','Plano de ação passo a passo'], hierarquia:['star','Organograma a partir do PDF de chamados'], ministracao:['users','Designações de ministração em PDF'], jmocas:['star','Ficha dos três pilares e trimestre'],
+ ata_ati:['check','Ata, link e cartaz de confirmação'], ata_car:['users','Link, cartaz e lista de participantes'], atividades:['cal','Por datas ou semana típica'], aulas:['livro','Data, classe, aula e professor'], integracao:['users','Famílias responsáveis por data'], limpeza:['casa','Grupos por semana, com áreas'], w5h2:['lista','Plano de ação passo a passo'], hierarquia:['star','Organograma a partir do PDF de chamados'], ministracao:['users','Designações de ministração em PDF'], jmocas:['star','Ficha dos três pilares e trimestre'],
  ident:['check','Marcar os ausentes da semana'], cad:['mais','Incluir na lista de acompanhamento'], rel:['graf','Gráficos, PDF e planilha'],
  sac:['doc','Jejum, discursos e Primária'], bat:['gota','Programa, batizador e testemunhas'], ati:['cal','Registro de uma atividade'], cns:['doc','Assuntos, decisões e tarefas'], pre:['users','Assuntos, decisões e tarefas'], jov:['star','Assuntos, decisões e tarefas'], con:['mail','Data, local e tópicos em PDF'],
  fichas:['star','Ficha dos três pilares e trimestre'], crono:['cal','Por datas ou semana típica'], ata:['doc','Assuntos, decisões e tarefas'], metas:['alvo','Formulário e relatório mensal'],
