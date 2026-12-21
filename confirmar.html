@@ -53,9 +53,9 @@ function restantes(){return A.vagas?Math.max(0,A.vagas-NOMES.length):null}
 function infoHTML(){
   var car=A.tipo==='caravana',li=[];
   if(A.data)li.push('<li><b>Dia</b>'+esc(dataBR(A.data))+'</li>');
-  if(A.hora)li.push('<li><b>'+(car?'Saída':'Horário')+'</b>'+esc(A.hora)+(A.local&&car?' — '+esc(A.local):'')+'</li>');
+  if(A.hora)li.push('<li><b>'+(car?'Saída':'Início')+'</b>'+esc(A.hora)+(A.local&&car?' — '+esc(A.local):'')+'</li>');
   if(A.local&&!car)li.push('<li><b>Local</b>'+esc(A.local)+'</li>');
-  if(car&&A.retorno)li.push('<li><b>Retorno</b>'+esc(A.retorno)+'</li>');
+  if(A.retorno)li.push('<li><b>'+(car?'Retorno (término)':'Término')+'</b>'+esc(A.retorno)+'</li>');
   if(A.valor)li.push('<li><b>Valor</b>'+esc(A.valor)+'</li>');
   if(A.detalhes)li.push('<li><b>Avisos</b>'+esc(A.detalhes).replace(/\n/g,'<br>')+'</li>');
   var r=restantes(),v=r===null?'':(r>0?'<span class="vagas">Ainda há '+r+(r===1?' vaga':' vagas')+'</span>':'<span class="vagas cheio">Vagas esgotadas</span>');

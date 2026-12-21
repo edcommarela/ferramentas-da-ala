@@ -14,7 +14,7 @@ function gravaLink(m,o){try{if(o)localStorage.setItem(chave(m),JSON.stringify(o)
 function v(m,k){var e=$('a_'+m+'_'+k);return e?e.value.trim():''}
 function msg(m,t,erro){var e=$('pc_'+m+'_s');if(e){e.textContent=t||'';e.style.color=erro?'#9B4436':'#2F6B4F'}}
 function textoLink(m,t){var d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
-  return (m==='car'?'🚌 ':'📌 ')+v(m,'nome')+(dt?' — '+dt:'')+(v(m,'hora')?' às '+v(m,'hora'):'')+'\n\n👉 Toque no link abaixo para confirmar a sua participação e ver quem já vai:\n'+link(t)}
+  return (m==='car'?'🚌 ':'📌 ')+v(m,'nome')+(dt?' — '+dt:'')+(v(m,'hora')?' das '+v(m,'hora')+(v(m,'fim')?' às '+v(m,'fim'):''):'')+'\n\n👉 Toque no link abaixo para confirmar a sua participação e ver quem já vai:\n'+link(t)}
 function reduz(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(arq)})}
 function extrasHTML(m){return '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px">'
   +'<div style="flex:1 1 240px"><label style="font-weight:600;font-size:13px">Cartaz para enviar junto (imagem)</label><input type="file" id="pc_'+m+'_cf" accept="image/*" style="width:100%"><img id="pc_'+m+'_cp" alt="Cartaz" style="display:none;max-height:90px;margin-top:6px;border-radius:6px;border:1px solid #DCD2B6"></div>'
@@ -49,7 +49,7 @@ var LISTA={};
 async function criar(m){
   var c=cli();if(!c){msg(m,'Sem conexão com o servidor.',1);return}
   if(!v(m,'nome')||!v(m,'data')){msg(m,'Preencha o nome e a data antes de criar o link.',1);return}
-  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'retorno'),valor:v(m,'valor'),detalhes:v(m,'obs'),cartaz:CART[m]||null,vagas:$('pc_'+m+'_vg')&&$('pc_'+m+'_vg').value?Math.max(1,Math.min(1000,+$('pc_'+m+'_vg').value)):null};
+  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),cartaz:CART[m]||null,vagas:$('pc_'+m+'_vg')&&$('pc_'+m+'_vg').value?Math.max(1,Math.min(1000,+$('pc_'+m+'_vg').value)):null};
   var r=await c.from('atividade_links').insert(o).select('id,token,ativo').single();
   if(r.error||!r.data){msg(m,'Não foi possível criar o link. Verifique se você entrou no sistema e se o Supabase foi atualizado.',1);return}
   gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});ataRascunho(m);if(window.ftaSaida)ftaSaida.marcar();msg(m,'Link criado. Clique em Salvar Formulário para guardar junto com esta ata.');desenhar(m)
