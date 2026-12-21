@@ -58,7 +58,7 @@ function infoHTML(){
   if(A.local&&!car)li.push('<li><b>Local</b>'+esc(A.local)+'</li>');
   if(A.retorno)li.push('<li><b>'+(car?'Retorno (término)':'Término')+'</b>'+esc(A.retorno)+'</li>');
   if(A.valor)li.push('<li><b>Valor</b>'+esc(A.valor)+'</li>');
-  if(A.detalhes)li.push('<li><b>Avisos</b>'+esc(A.detalhes).replace(/\n/g,'<br>')+'</li>');
+  if(A.detalhes)li.push('<li><b>Observações</b>'+esc(A.detalhes).replace(/\n/g,'<br>')+'</li>');
   var b=busRest(),bh=b===null?'':(b>0?' <span class="vagas">🚌 Ônibus: restam '+b+(b===1?' lugar':' lugares')+'</span>':' <span class="vagas cheio">🚌 Lugares no ônibus esgotados</span>');
   var r=restantes(),v=r===null?'':(r>0?'<span class="vagas">Ainda há '+r+(r===1?' vaga':' vagas')+'</span>':'<span class="vagas cheio">Vagas esgotadas</span>');
   return '<div class="card"><ul class="inf">'+li.join('')+'</ul>'+v+bh+'</div>'
