@@ -2583,7 +2583,7 @@ const MODELOS_ATA = {
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   cbt: { pref:'ata_sud_convbat_', titulo:'Convite Batismal', pdf:'CONVITE BATISMAL',
-    def:{ titulo:'Batismo', local:'R Manoel Serafim, 965 - Centro, Sapucaia do Sul', escRef:'2 Néfi 31:12 —', escTxt:'E também veio a mim a voz do Filho, dizendo: Àquele que for batizado em meu nome o Pai dará o Espírito Santo, como a mim; segui-me, pois; e fazei as coisas que me vistes fazer.', hora:'16:00' },
+    def:{ titulo:'Convite Batismal', local:'R Manoel Serafim, 965 - Centro, Sapucaia do Sul', escRef:'2 Néfi 31:12 —', escTxt:'E também veio a mim a voz do Filho, dizendo: Àquele que for batizado em meu nome o Pai dará o Espírito Santo, como a mim; segui-me, pois; e fazei as coisas que me vistes fazer.', hora:'16:00' },
     itens:[
     { k:'c', id:'titulo', l:'Título do convite' }, { k:'c', id:'nome', l:'Nome(s) de quem será batizado' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Horário', t:'time' },
@@ -2711,7 +2711,7 @@ function ataBatismalHTML(d){
   let sem = 'DIA DA SEMANA', dia = '[DATA]', ano = '', hora = '[HORÁRIO]';
   if(d.data){ const p = d.data.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2], 12); sem = dt.toLocaleDateString('pt-BR', { weekday:'long' }).toUpperCase() + ','; dia = (+p[2]) + ' DE ' + MESES[+p[1]-1]; ano = 'DE ' + p[0]; }
   if(d.hora){ const q = d.hora.split(':'); hora = (+q[0]) + 'H' + (q[1] && q[1] !== '00' ? q[1] : ''); }
-  const nome = String(d.nome||'').trim() || '[nome de quem será batizado]', fs = nome.length <= 30 ? 46 : nome.length <= 50 ? 38 : 30;
+  const tit = String(d.titulo||'Convite Batismal').trim(), fst = Math.max(48, Math.min(118, Math.floor(640/(Math.max(tit.length,1)*.47)))), nome = String(d.nome||'').trim() || '[nome de quem será batizado]', fs = nome.length <= 30 ? 46 : nome.length <= 50 ? 38 : 30;
   const folha = '<path d="M0 0C6-10 6-26 0-38 -6-26 -6-10 0 0Z" fill="#d8b46a" opacity=".9"/>';
   const ramo = (lado) => '<svg viewBox="0 0 70 260" width="46" height="170" style="position:absolute;top:590px;'+lado+':46px;opacity:.85"><path d="M35 255C34 190 36 90 35 10" stroke="#c9a45c" stroke-width="1.6" fill="none"/>' + [20,55,90,125,160,195].map((y,i) => '<g transform="translate(35 '+(y+30)+') rotate('+(i%2?60:-60)+')">'+folha+'</g>').join('') + '<g transform="translate(35 12)">'+folha+'</g></svg>';
   const orn = '<svg viewBox="0 0 300 16" width="260" height="14" style="display:block;margin:0 auto"><path d="M0 8H110M190 8H300" stroke="#c9a45c" stroke-width="1"/><path d="M150 1 158 8 150 15 142 8Z" fill="none" stroke="#c9a45c" stroke-width="1.2"/><circle cx="130" cy="8" r="2" fill="#c9a45c"/><circle cx="170" cy="8" r="2" fill="#c9a45c"/></svg>';
@@ -2720,7 +2720,7 @@ function ataBatismalHTML(d){
    + '<div style="position:absolute;inset:26px;border:2px solid #c9a45c"></div><div style="position:absolute;inset:36px;border:1px solid #d8bd82"></div>'
    + ramo('left') + ramo('right')
    + '<img id="cbtImg" src="'+e(img)+'" alt="" style="position:absolute;left:62px;top:52px;width:670px;height:412px;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%)">'
-   + '<div style="position:absolute;left:0;right:0;top:455px;text-align:center;font-size:118px;line-height:1;font-weight:500;letter-spacing:-1px">'+e(d.titulo||'Batismo')+'</div>'
+   + '<div style="position:absolute;left:0;right:0;top:470px;text-align:center;font-size:'+fst+'px;line-height:1.2;font-weight:500;letter-spacing:-1px;white-space:nowrap">'+e(tit)+'</div>'
    + '<div style="position:absolute;left:150px;right:150px;top:590px">'+orn+'</div>'
    + '<div style="position:absolute;left:90px;right:90px;top:612px;min-height:66px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:'+fs+'px;font-weight:700;line-height:1.05;color:#a9812e">'+e(nome)+'</div>'
    + '<div style="position:absolute;left:108px;right:108px;top:712px;height:150px;border-top:1px solid #dcc995;border-bottom:1px solid #dcc995;display:flex;align-items:center">'
