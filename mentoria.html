@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#2C3A46">
-<title>Pedir mentoria</title>
+<title>Banco de Mentores</title>
 <link rel="icon" type="image/png" href="icones/favicon.png">
 <style>
 :root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
@@ -22,11 +22,12 @@ textarea{min-height:70px;resize:vertical}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:14px 0 4px}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
 button{font:inherit;font-weight:700;font-size:17px;width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}
 button:disabled{opacity:.55}
+.esc{display:block;width:100%;text-align:left;margin-top:14px;padding:16px;border:2px solid var(--gold);border-radius:12px;background:#fff;color:var(--navy);font-size:17px}.esc small{display:block;font-weight:500;font-size:13.5px;color:var(--soft);margin-top:4px}button.sec2{background:transparent;border:2px solid var(--navy);color:var(--navy);font-size:15px;padding:12px}.chk.ar{display:inline-flex;margin:8px 16px 0 0}
 .okx{text-align:center;padding:30px 8px}.okx h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;margin:0 0 8px;color:var(--ok)}
 </style>
 </head>
 <body>
-<div class="topo"><h1>Pedir mentoria</h1><p id="ala"></p></div>
+<div class="topo"><h1>Banco de Mentores</h1><p id="ala"></p></div>
 <main id="m"><p>Carregando…</p></main>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
@@ -34,16 +35,43 @@ button:disabled{opacity:.55}
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null;
+function escolha(){
+  $('m').innerHTML='<div class="sec"><h2>Como você quer participar?</h2><p class="nota">O Banco de Mentores conecta membros da ala que querem ajudar com quem precisa de uma mão, em emprego e estudos.</p>'
+   +'<button type="button" class="esc" id="eM">Quero ser mentor<small>Ajudar alguém da ala com a minha experiência</small></button>'
+   +'<button type="button" class="esc" id="eP">Preciso de um mentor<small>Pedir ajuda com emprego ou estudos</small></button></div>';
+  $('eM').onclick=formMentor;$('eP').onclick=form;
+}
+function formMentor(){
+  $('m').innerHTML='<div class="sec"><h2>Quero ser mentor</h2><p class="nota">O Bispado vai avaliar seu cadastro e te enviar um link pessoal para ver quem pediu mentoria e escolher quem quer ajudar.</p>'
+   +'<label for="mn">Seu nome</label><input type="text" id="mn" autocomplete="name" maxlength="100">'
+   +'<label for="mt">Telefone (WhatsApp)</label><input type="tel" id="mt" autocomplete="tel" maxlength="30">'
+   +'<div class="rot">Em que áreas você pode ajudar?</div><label class="chk ar" for="mE"><input type="checkbox" id="mE" value="Emprego"> Emprego</label><label class="chk ar" for="mS"><input type="checkbox" id="mS" value="Estudos"> Estudos</label>'
+   +'<label for="mv">Quantas pessoas você consegue acompanhar ao mesmo tempo?</label><select id="mv"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>'
+   +'<label for="mo">Experiência e disponibilidade (opcional)</label><textarea id="mo" maxlength="500" placeholder="Ex.: Trabalho em RH. Posso ajudar com currículo e entrevistas à noite."></textarea>'
+   +'<div id="e" class="erro" role="alert"></div><button type="button" id="b">Enviar cadastro</button><button type="button" class="sec2" id="vl">Voltar</button></div>';
+  $('b').onclick=enviarMentor;$('vl').onclick=escolha;
+}
+async function enviarMentor(){
+  var e=$('e');e.textContent='';
+  var n=$('mn').value.trim(),t=$('mt').value.trim(),ar=[].map.call(document.querySelectorAll('#mE:checked,#mS:checked'),function(i){return i.value});
+  if(n.length<2){e.textContent='Informe seu nome.';return}
+  if(t.replace(/\D/g,'').length<8){e.textContent='Informe um telefone com DDD.';return}
+  if(!ar.length){e.textContent='Marque ao menos uma área.';return}
+  $('b').disabled=true;$('b').textContent='Enviando…';
+  var x=await sb.rpc('mentor_inscrever',{p_nome:n,p_areas:ar,p_vagas:+$('mv').value,p_tel:t,p_obs:$('mo').value.trim()});
+  if(x.error){$('b').disabled=false;$('b').textContent='Enviar cadastro';e.textContent=/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
+  $('m').innerHTML='<div class="okx"><h2>Cadastro enviado</h2><p>Obrigado por se oferecer! O Bispado vai avaliar e te enviar um link pessoal pelo WhatsApp.</p></div>';
+}
 function form(){
-  $('m').innerHTML='<div class="sec"><h2>Seu pedido</h2><p class="nota">Um mentor da ala poderá te ajudar. Os mentores aprovados verão só seu nome, a área e o resumo curto. Seu telefone e os detalhes ficam só com o Bispado, que decide a quem passar o seu contato.</p>'
+  $('m').innerHTML='<div class="sec"><h2>Preciso de um mentor</h2><p class="nota">Um mentor da ala poderá te ajudar. Os mentores aprovados verão só seu nome, a área e o resumo curto. Seu telefone e os detalhes ficam só com o Bispado, que decide a quem passar o seu contato.</p>'
    +'<label for="n">Seu nome</label><input type="text" id="n" autocomplete="name" maxlength="100">'
    +'<label for="t">Telefone (WhatsApp)</label><input type="tel" id="t" autocomplete="tel" maxlength="30">'
    +'<label for="a">Em que área você quer ajuda?</label><select id="a"><option>Emprego</option><option>Estudos</option></select>'
    +'<label for="r">Resumo curto (os mentores verão isto)</label><textarea id="r" maxlength="300" placeholder="Ex.: Procuro vaga na área de logística. Disponível à noite."></textarea>'
    +'<label for="d">Detalhes (só o Bispado vê, opcional)</label><textarea id="d" maxlength="2000"></textarea>'
    +'<label class="chk" for="c"><input type="checkbox" id="c"> Autorizo que meu nome e o resumo apareçam para os mentores aprovados da ala</label>'
-   +'<div id="e" class="erro" role="alert"></div><button type="button" id="b">Enviar pedido</button></div>';
-  $('b').onclick=enviar;
+   +'<div id="e" class="erro" role="alert"></div><button type="button" id="b">Enviar pedido</button><button type="button" class="sec2" id="vl">Voltar</button></div>';
+  $('b').onclick=enviar;$('vl').onclick=escolha;
 }
 async function enviar(){
   var e=$('e');e.textContent='';
@@ -63,7 +91,7 @@ async function enviar(){
   var r=await sb.rpc('mentoria_info');
   if(r.error||!r.data||!r.data.ok){$('m').innerHTML='<p class="erro">Formulário indisponível no momento.</p>';return}
   $('ala').textContent=r.data.ala||'';
-  form();
+  escolha();
 })();
 })();
 </script>

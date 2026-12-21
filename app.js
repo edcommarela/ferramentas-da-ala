@@ -34,7 +34,7 @@ var FERR = [
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
  { id:'reuniao', nome:'Atas de Reunião', curto:'Atas', desc:'Batismal, atividade, presidência e convite', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
- { id:'mentores', nome:'Mentores', curto:'Mentores', desc:'Mentoria entre membros', icone:'users', papeis:['bispado'], arquivo:'ferramentas/mentores.html', prefixo:'ment_' },
+ { id:'mentores', nome:'Banco de Mentores', curto:'Mentores', desc:'Mentores e quem precisa de mentoria', icone:'users', papeis:['bispado'], soBispado:true, arquivo:'ferramentas/mentores.html', prefixo:'ment_' },
  { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], soBispado:true, arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
 ];
 var EXCL = /(pin_hash|pin_ok|bio_id|recolhido|rascunho|sync_cfg|modo_marcacao|ultimo_backup|cabecalho)/;

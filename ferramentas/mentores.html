@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mentores</title>
+<title>Banco de Mentores</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#FAF6EC;--paper2:var(--paper-2,#F2ECDC);--ink:#242019;--soft:var(--ink-soft,#5B5548);--navy:#2C3A46;--gold:#A9812E;--gold-s:var(--gold-soft,#D8C48C);--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
@@ -37,13 +37,13 @@ textarea{min-height:60px}
 </style>
 </head>
 <body>
-<div class="col"><h1>Mentores</h1><p class="nota" id="sub"></p><div id="e" class="erro" role="status"></div><div id="c"></div></div>
+<div class="col"><h1>Banco de Mentores</h1><p class="nota" id="sub"></p><div id="e" class="erro" role="status"></div><div id="c"></div></div>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script>
 (function(){
 'use strict';
-var CFG=window.FTA_CONFIG||{},sb=null,BISPO=false,ABA='',D={ped:[],cand:[],men:[],cx:[],sens:{}},EU=null,AREAS=['Emprego','Estudos'];
+var CFG=window.FTA_CONFIG||{},sb=null,BISPO=false,ABA='',D={ped:[],cand:[],men:[],cx:[],sens:{}},AREAS=['Emprego','Estudos'];
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function dt(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
@@ -60,10 +60,8 @@ async function carregar(){
   var c=await sb.from('mentores').select('*').order('nome');
   var d=await sb.from('conexoes').select('*');
   D.ped=a.data||[];D.cand=b.data||[];D.men=c.data||[];D.cx=d.data||[];
-  if(BISPO){var s=await sb.from('pedidos_sens').select('pedido_id,detalhes,tel');D.sens={};(s.data||[]).forEach(function(x){D.sens[x.pedido_id]=x})}
-  else EU=D.men.filter(function(m){return m.user_id===UID})[0]||null;
+  var s=await sb.from('pedidos_sens').select('pedido_id,detalhes,tel');D.sens={};(s.data||[]).forEach(function(x){D.sens[x.pedido_id]=x});
 }
-var UID=null;
 function ped(id){return D.ped.filter(function(p){return p.id===id})[0]||{}}
 function men(id){return D.men.filter(function(m){return m.id===id})[0]||{}}
 
@@ -95,14 +93,15 @@ function painel(){
   });
   return h;
 }
+function mlink(m){return new URL('../mentor.html',location.href).href.split('?')[0]+'?t='+m.token}
 function mentoresB(){
-  var h='<p class="nota">Cada mentor entra com a própria conta (marque "Mentores" em Configurações → Acessos) e preenche o perfil. Ele só vê o mural depois que você aprovar aqui.</p>';
-  if(!D.men.length)h+='<p class="vazio">Nenhum mentor cadastrou o perfil ainda.</p>';
-  D.men.forEach(function(m){
-    var n=D.cx.filter(function(x){return x.mentor_id===m.id&&x.status==='ativa'}).length;
+  var h='<p class="nota">Quem se cadastra pelo link aparece aqui. Aprove o cadastro e envie o link pessoal do mentor: é por ele que o mentor vê o mural.</p>';
+  if(!D.men.length)h+='<p class="vazio">Nenhum mentor se cadastrou ainda.</p>';
+  D.men.slice().sort(function(a,b){return (a.aprovado?1:0)-(b.aprovado?1:0)}).forEach(function(m){
+    var n=D.cx.filter(function(x){return x.mentor_id===m.id&&x.status==='ativa'}).length,u=mlink(m),t='Olá, '+m.nome+'! Seu cadastro no Banco de Mentores foi aprovado. Este é o seu link pessoal para ver quem pediu mentoria e escolher quem quer ajudar (não compartilhe): '+u;
     h+='<div class="bloco"><div class="lin"><b>'+esc(m.nome)+'</b><span class="tag '+(m.aprovado?'v':'a')+'">'+(m.aprovado?'Aprovado':'Aguardando aprovação')+'</span></div>'
      +'<p class="nota">Áreas: '+esc((m.areas||[]).join(', ')||'—')+' · vagas: '+n+' de '+m.vagas+' ocupadas'+(m.tel?' · '+esc(m.tel):'')+'</p>'+(m.obs?'<p class="nota">'+esc(m.obs)+'</p>':'')
-     +'<div class="acoes">'+(m.aprovado?'<button class="btn claro p" data-susp="'+m.id+'">Suspender</button>':'<button class="btn p" data-apm="'+m.id+'">Aprovar mentor</button>')+'<button class="btn perigo p" data-rmm="'+m.id+'">Remover</button></div></div>';
+     +'<div class="acoes">'+(m.aprovado?'<a class="btn p" style="text-decoration:none" target="_blank" rel="noopener" href="'+wa(m.tel,t)+'">Enviar link pelo WhatsApp</a><button class="btn claro p" data-cl="'+esc(u)+'">Copiar link</button><button class="btn claro p" data-susp="'+m.id+'">Suspender</button>':'<button class="btn p" data-apm="'+m.id+'">Aprovar mentor</button>')+'<button class="btn perigo p" data-rmm="'+m.id+'">Remover</button></div></div>';
   });
   return h;
 }
@@ -118,55 +117,18 @@ function pedidosB(){
   return h;
 }
 function linkB(){
-  var u=link(),t='Precisa de ajuda com emprego ou estudos? Peça um mentor da ala por este link: '+u;
-  return '<div class="bloco"><h2>Link para pedir mentoria</h2><p class="nota">Envie ao membro. Ele preenche sozinho e autoriza que o nome e o resumo apareçam para os mentores.</p><input class="link" id="lk" readonly value="'+esc(u)+'">'
+  var u=link(),t='Banco de Mentores da ala: quer ajudar alguém com emprego ou estudos, ou precisa de uma mão? Escolha uma opção neste link: '+u;
+  return '<div class="bloco"><h2>Link do Banco de Mentores</h2><p class="nota">Um só link para todos. Quem abre escolhe se quer ser mentor ou pedir um mentor.</p><input class="link" id="lk" readonly value="'+esc(u)+'">'
    +'<div class="acoes"><button class="btn" id="cp">Copiar link</button><a class="btn claro" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Compartilhar no WhatsApp</a></div></div>'
-   +'<div class="bloco"><h2>Como adicionar um mentor</h2><p class="nota">1. Crie a conta da pessoa em Configurações → Acessos e marque a ferramenta "Mentores".<br>2. Ela entra, abre Mentores e preenche o perfil (áreas, vagas e telefone).<br>3. Você aprova o perfil na aba Mentores. Só então ela vê o mural.</p></div>';
-}
-
-/* ---------- Mentor ---------- */
-function perfilM(){
-  var m=EU||{areas:[],vagas:2},h='';
-  if(EU&&!EU.aprovado)h+='<p class="tag a" style="margin-top:12px">Aguardando a aprovação do Bispado</p>';
-  h+='<div class="bloco"><h2>Meu perfil de mentor</h2><label for="pn">Nome</label><input type="text" id="pn" maxlength="100" value="'+esc(m.nome||'')+'">'
-   +'<label>Áreas em que posso ajudar</label><div>'+AREAS.map(function(a){return '<label class="chk"><input type="checkbox" class="pa" value="'+a+'"'+((m.areas||[]).indexOf(a)>=0?' checked':'')+'> '+a+'</label>'}).join('')+'</div>'
-   +'<label for="pv">Quantas pessoas posso acompanhar ao mesmo tempo</label><input type="number" id="pv" min="1" max="20" value="'+(m.vagas||2)+'">'
-   +'<label for="pt">Meu telefone</label><input type="tel" id="pt" maxlength="30" value="'+esc(m.tel||'')+'">'
-   +'<label for="po">Observações (disponibilidade, experiência)</label><textarea id="po" maxlength="500">'+esc(m.obs||'')+'</textarea>'
-   +'<div class="acoes"><button class="btn" id="sp">Salvar perfil</button></div></div>';
-  return h;
-}
-function muralM(){
-  var sel=$('fa')?$('fa').value:'',h='<div class="lin" style="margin-top:12px"><p class="nota" style="margin:0">Pessoas que pediram mentoria e autorizaram aparecer aqui.</p><select id="fa" style="width:auto"><option value="">Todas as áreas</option>'+AREAS.map(function(a){return '<option'+(a===sel?' selected':'')+'>'+a+'</option>'}).join('')+'</select></div>';
-  var minhas={};D.cand.forEach(function(c){if(EU&&c.mentor_id===EU.id)minhas[c.pedido_id]=c});
-  var l=D.ped.filter(function(p){return p.status==='aberto'&&(!sel||p.area===sel)});
-  if(!l.length)h+='<p class="vazio">Nenhum pedido aberto no momento.</p>';
-  l.forEach(function(p){
-    var c=minhas[p.id];
-    h+='<div class="bloco"><div class="lin"><b>'+esc(p.nome)+'</b><span class="tag">'+esc(p.area)+'</span></div><p class="nota" style="margin:4px 0 8px">'+esc(p.resumo)+'</p><div class="lin"><span class="nota">Pedido '+ha(p.criado_em)+'</span>'
-     +(c?'<span><span class="tag v">Você se candidatou</span> <button class="btn claro p" data-ret="'+c.id+'">Retirar</button></span>':'<button class="btn p" data-cand="'+p.id+'">Quero ajudar</button>')+'</div>'+(c?'<p class="nota">O Bispado vai avaliar e liberar o contato, se aprovar.</p>':'')+'</div>';
-  });
-  return h;
-}
-function conexM(){
-  var l=EU?D.cx.filter(function(x){return x.mentor_id===EU.id&&x.status==='ativa'}):[],h='';
-  if(!l.length)h+='<p class="vazio">Você ainda não tem mentorados. Quando o Bispado aprovar uma candidatura sua, ela aparece aqui com o contato.</p>';
-  l.forEach(function(x){
-    var p=ped(x.pedido_id);
-    h+='<div class="bloco"><div class="lin"><b>'+esc(p.nome)+'</b><span class="tag">'+esc(p.area)+'</span></div><p class="nota">'+esc(p.resumo)+'</p><p class="nota">Início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato):'ainda não registrado')+'</p>'
-     +'<div id="ct_'+x.id+'"></div><div class="acoes"><button class="btn claro p" data-ctt="'+x.id+'">Ver contato</button><button class="btn p" data-hoje="'+x.id+'">Falei hoje</button></div></div>';
-  });
-  return h;
+   +'<div class="bloco"><h2>Como funciona</h2><p class="nota">1. Mentores se cadastram pelo link e você aprova na aba Mentores.<br>2. Você envia a cada mentor aprovado o link pessoal dele.<br>3. Quem precisa de ajuda pede pelo mesmo link. O mentor vê o mural e se candidata.<br>4. Você aprova a conexão no Painel e o contato do membro é liberado ao mentor.</p></div>';
 }
 
 /* ---------- tela ---------- */
-function abasM(){return EU&&EU.aprovado?[['mural','Mural',0],['conex','Meus mentorados',0],['perfil','Meu perfil',0]]:[['perfil','Meu perfil',0]]}
 function desenhar(){
-  var ab=BISPO?abasB():abasM();
+  var ab=abasB();
   if(!ab.some(function(a){return a[0]===ABA}))ABA=ab[0][0];
   var h='<div class="abas" role="tablist">'+ab.map(function(a){return '<button type="button" class="aba'+(a[0]===ABA?' on':'')+'" data-aba="'+a[0]+'">'+a[1]+(a[2]?'<i>'+a[2]+'</i>':'')+'</button>'}).join('')+'</div>';
-  if(BISPO)h+=ABA==='painel'?painel():ABA==='mentores'?mentoresB():ABA==='pedidos'?pedidosB():linkB();
-  else h+=ABA==='mural'?muralM():ABA==='conex'?conexM():perfilM();
+  h+=ABA==='painel'?painel():ABA==='mentores'?mentoresB():ABA==='pedidos'?pedidosB():linkB();
   $('c').innerHTML=h;ligar();
 }
 async function atualizar(){await carregar();desenhar()}
@@ -182,26 +144,16 @@ function ligar(){
   q('[data-rmm]',function(b){b.onclick=async function(){if(!confirm('Remover este mentor? As candidaturas e conexões dele serão apagadas. Não dá para desfazer.'))return;if(await chamar(sb.from('mentores').delete().eq('id',b.getAttribute('data-rmm'))))atualizar()}});
   q('[data-rmp]',function(b){b.onclick=async function(){if(!confirm('Excluir este pedido e os dados dele (telefone e detalhes)? Não dá para desfazer.'))return;if(await chamar(sb.from('pedidos_mentoria').delete().eq('id',b.getAttribute('data-rmp'))))atualizar()}});
   var cp=$('cp');if(cp)cp.onclick=function(){var i=$('lk');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}msg('Link copiado.',true)};
-  var fa=$('fa');if(fa)fa.onchange=desenhar;
-  q('[data-cand]',function(b){b.onclick=async function(){b.disabled=true;if(await chamar(sb.rpc('mentor_candidatar',{p_pedido:b.getAttribute('data-cand')}))){msg('Candidatura enviada.',true);atualizar()}else b.disabled=false}});
-  q('[data-ret]',function(b){b.onclick=async function(){if(await chamar(sb.from('candidaturas').delete().eq('id',+b.getAttribute('data-ret'))))atualizar()}});
-  q('[data-ctt]',function(b){b.onclick=async function(){var id=b.getAttribute('data-ctt'),r=await chamar(sb.rpc('mentor_contato',{p_conexao:id}));if(!r)return;var d=r.data||{},e=$('ct_'+id);
-    e.innerHTML=d.ok?'<div class="det"><b>'+esc(d.nome)+'</b> · '+esc(d.tel||'sem telefone')+(d.tel?'  <a target="_blank" rel="noopener" href="'+wa(d.tel,'Olá! Sou da ala e vou te acompanhar na mentoria.')+'">Abrir WhatsApp</a>':'')+'</div>':'<div class="det">Contato indisponível.</div>'}});
-  q('[data-hoje]',function(b){b.onclick=async function(){if(await chamar(sb.rpc('mentor_registrar_contato',{p_conexao:b.getAttribute('data-hoje')}))){msg('Contato registrado.',true);atualizar()}}});
-  var sp=$('sp');if(sp)sp.onclick=async function(){
-    var areas=[].map.call(document.querySelectorAll('.pa:checked'),function(i){return i.value});
-    if($('pn').value.trim().length<2){msg('Informe seu nome.');return}
-    if(!areas.length){msg('Marque ao menos uma área.');return}
-    if(await chamar(sb.rpc('mentor_salvar_perfil',{p_nome:$('pn').value,p_areas:areas,p_vagas:+$('pv').value||2,p_tel:$('pt').value,p_obs:$('po').value}))){msg('Perfil salvo.',true);atualizar()}};
+  q('[data-cl]',function(b){b.onclick=function(){var t=b.getAttribute('data-cl');try{navigator.clipboard.writeText(t)}catch(e){}msg('Link do mentor copiado.',true)}});
 }
 async function ini(){
   if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
   var s=await sb.auth.getSession();
   if(!s.data||!s.data.session){$('c').innerHTML='<div class="bloco"><p class="erro">Entre de novo no site para usar esta parte.</p></div>';return}
-  UID=s.data.session.user.id;
   var p=await sb.rpc('meu_papel');BISPO=!!p&&p.data==='bispado';
-  $('sub').textContent=BISPO?'Conecte membros que pedem mentoria com mentores da ala.':'Escolha quem você quer ajudar. O Bispado aprova a conexão.';
+  if(!BISPO){$('c').innerHTML='<div class="bloco"><p class="nota">Esta ferramenta é só do Bispado.</p></div>';return}
+  $('sub').textContent='Conecte membros que pedem mentoria com mentores da ala.';
   await carregar();desenhar();
 }
 ini();

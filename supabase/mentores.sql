@@ -1,11 +1,13 @@
--- FERRAMENTAS DA ALA — menu "Mentores" (conecta mentores e membros que pedem mentoria)
+-- FERRAMENTAS DA ALA — menu "Banco de Mentores" (conecta mentores e membros que pedem mentoria)
 -- Rode UMA vez: Supabase > SQL Editor > New query > colar tudo > Run.
 -- Rode DEPOIS de "acessos pessoais.sql" e de jovens.sql. Pode rodar de novo sem problema.
+-- Um único link público: a pessoa escolhe se quer ser Mentor ou pedir um Mentor.
 -- Privacidade: o mentor aprovado vê no mural só nome, área e resumo curto (e só de quem autorizou).
 -- Detalhes e telefone ficam numa tabela que SÓ o Bispado lê; o contato só é liberado ao mentor
--- depois que o Bispado aprova a candidatura dele.
+-- depois que o Bispado aprova a candidatura dele. O mentor entra por um link pessoal (sem conta),
+-- que o Bispado envia depois de aprovar o cadastro.
 
--- 1) Libera o novo menu "mentores" nas tabelas de dados e de permissões
+-- 1) Libera o novo menu "mentores" (só Bispado) nas tabelas de dados e de permissões
 do $$
 declare c record;
 begin
@@ -18,11 +20,12 @@ alter table public.dados_app add constraint dados_app_app_check check (app in ('
 alter table public.permissoes add constraint permissoes_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
 alter table public.acessos_pessoa add constraint acessos_pessoa_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
 
--- 2) Mentores (cada mentor tem uma conta; o Bispado aprova)
+-- 2) Mentores (se cadastram pelo link público; o Bispado aprova e envia o link pessoal)
+create extension if not exists pgcrypto;
 create table if not exists public.mentores (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null unique references auth.users(id) on delete cascade,
   criado_em timestamptz not null default now(),
+  token text not null unique default translate(encode(gen_random_bytes(18), 'base64'), '+/=', 'abc'),
   nome text not null check (char_length(nome) between 2 and 100),
   areas text[] not null default '{}',
   vagas int not null default 2 check (vagas between 1 and 20),
@@ -32,7 +35,7 @@ create table if not exists public.mentores (
 );
 alter table public.mentores enable row level security;
 drop policy if exists mt_ver on public.mentores;
-create policy mt_ver on public.mentores for select to authenticated using (user_id = auth.uid() or public.meu_papel() = 'bispado');
+create policy mt_ver on public.mentores for select to authenticated using (public.meu_papel() = 'bispado');
 drop policy if exists mt_adm on public.mentores;
 create policy mt_adm on public.mentores for update to authenticated using (public.meu_papel() = 'bispado') with check (public.meu_papel() = 'bispado');
 drop policy if exists mt_del on public.mentores;
@@ -40,18 +43,7 @@ create policy mt_del on public.mentores for delete to authenticated using (publi
 revoke all on public.mentores from anon;
 grant select, update, delete on public.mentores to authenticated;
 
--- O mentor salva o próprio perfil por aqui (não consegue se aprovar)
-create or replace function public.mentor_salvar_perfil(p_nome text, p_areas text[], p_vagas int, p_tel text, p_obs text) returns void
-language plpgsql security definer set search_path = public as $$
-begin
-  if auth.uid() is null or not public.pode_acessar('mentores') then raise exception 'sem acesso'; end if;
-  if char_length(btrim(coalesce(p_nome,''))) < 2 then raise exception 'informe o nome'; end if;
-  insert into public.mentores(user_id, nome, areas, vagas, tel, obs)
-  values (auth.uid(), left(btrim(p_nome),100), coalesce(p_areas,'{}'), greatest(1,least(20,coalesce(p_vagas,2))), left(coalesce(p_tel,''),30), left(coalesce(p_obs,''),500))
-  on conflict (user_id) do update set nome = excluded.nome, areas = excluded.areas, vagas = excluded.vagas, tel = excluded.tel, obs = excluded.obs;
-end $$;
-
--- 3) Pedidos de mentoria (parte que o mentor aprovado pode ver) e dados sensíveis (só Bispado)
+-- 3) Pedidos de mentoria e dados sensíveis (só Bispado)
 create table if not exists public.pedidos_mentoria (
   id uuid primary key default gen_random_uuid(),
   criado_em timestamptz not null default now(),
@@ -62,6 +54,8 @@ create table if not exists public.pedidos_mentoria (
 );
 create index if not exists pedidos_mentoria_status on public.pedidos_mentoria(status);
 alter table public.pedidos_mentoria enable row level security;
+drop policy if exists pm_ver on public.pedidos_mentoria;
+create policy pm_ver on public.pedidos_mentoria for select to authenticated using (public.meu_papel() = 'bispado');
 drop policy if exists pm_adm on public.pedidos_mentoria;
 create policy pm_adm on public.pedidos_mentoria for update to authenticated using (public.meu_papel() = 'bispado') with check (public.meu_papel() = 'bispado');
 drop policy if exists pm_del on public.pedidos_mentoria;
@@ -92,11 +86,9 @@ create table if not exists public.candidaturas (
 );
 alter table public.candidaturas enable row level security;
 drop policy if exists cd_ver on public.candidaturas;
-create policy cd_ver on public.candidaturas for select to authenticated using (
-  public.meu_papel() = 'bispado' or mentor_id in (select id from public.mentores where user_id = auth.uid()));
+create policy cd_ver on public.candidaturas for select to authenticated using (public.meu_papel() = 'bispado');
 drop policy if exists cd_del on public.candidaturas;
-create policy cd_del on public.candidaturas for delete to authenticated using (
-  public.meu_papel() = 'bispado' or (status = 'pendente' and mentor_id in (select id from public.mentores where user_id = auth.uid())));
+create policy cd_del on public.candidaturas for delete to authenticated using (public.meu_papel() = 'bispado');
 revoke all on public.candidaturas from anon;
 grant select, delete on public.candidaturas to authenticated;
 
@@ -111,8 +103,7 @@ create table if not exists public.conexoes (
 );
 alter table public.conexoes enable row level security;
 drop policy if exists cx_ver on public.conexoes;
-create policy cx_ver on public.conexoes for select to authenticated using (
-  public.meu_papel() = 'bispado' or mentor_id in (select id from public.mentores where user_id = auth.uid()));
+create policy cx_ver on public.conexoes for select to authenticated using (public.meu_papel() = 'bispado');
 drop policy if exists cx_adm on public.conexoes;
 create policy cx_adm on public.conexoes for update to authenticated using (public.meu_papel() = 'bispado') with check (public.meu_papel() = 'bispado');
 drop policy if exists cx_del on public.conexoes;
@@ -120,26 +111,7 @@ create policy cx_del on public.conexoes for delete to authenticated using (publi
 revoke all on public.conexoes from anon;
 grant select, update, delete on public.conexoes to authenticated;
 
--- Quem vê os pedidos (criada aqui porque depende de conexoes)
-drop policy if exists pm_ver on public.pedidos_mentoria;
-create policy pm_ver on public.pedidos_mentoria for select to authenticated using (
-  public.meu_papel() = 'bispado'
-  or (status = 'aberto' and exists (select 1 from public.mentores m where m.user_id = auth.uid() and m.aprovado))
-  or id in (select x.pedido_id from public.conexoes x join public.mentores m on m.id = x.mentor_id where m.user_id = auth.uid()));
--- Mentor se candidata a um pedido aberto
-create or replace function public.mentor_candidatar(p_pedido uuid) returns void
-language plpgsql security definer set search_path = public as $$
-declare m record; n int;
-begin
-  select * into m from public.mentores where user_id = auth.uid() and aprovado;
-  if not found then raise exception 'mentor não aprovado'; end if;
-  if not exists (select 1 from public.pedidos_mentoria where id = p_pedido and status = 'aberto') then raise exception 'pedido não está mais aberto'; end if;
-  select count(*) into n from public.conexoes where mentor_id = m.id and status = 'ativa';
-  if n >= m.vagas then raise exception 'você já está com todas as vagas ocupadas'; end if;
-  insert into public.candidaturas(pedido_id, mentor_id) values (p_pedido, m.id) on conflict do nothing;
-end $$;
-
--- Bispado aprova uma candidatura: cria a conexão, fecha o pedido e recusa as outras
+-- 5) Bispado aprova uma candidatura: cria a conexão, fecha o pedido e recusa as outras
 create or replace function public.bispado_aprovar(p_candidatura bigint) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare c record; v_id uuid;
@@ -155,30 +127,7 @@ begin
   return v_id;
 end $$;
 
--- Contato liberado ao mentor SÓ depois da aprovação
-create or replace function public.mentor_contato(p_conexao uuid) returns json
-language plpgsql stable security definer set search_path = public as $$
-declare r record;
-begin
-  select p.nome, s.tel into r from public.conexoes x
-    join public.mentores m on m.id = x.mentor_id and m.user_id = auth.uid()
-    join public.pedidos_mentoria p on p.id = x.pedido_id
-    left join public.pedidos_sens s on s.pedido_id = p.id
-    where x.id = p_conexao and x.status = 'ativa';
-  if not found then return json_build_object('ok', false); end if;
-  return json_build_object('ok', true, 'nome', r.nome, 'tel', coalesce(r.tel, ''));
-end $$;
-
--- Mentor registra que falou com o mentorado hoje
-create or replace function public.mentor_registrar_contato(p_conexao uuid) returns void
-language plpgsql security definer set search_path = public as $$
-begin
-  update public.conexoes x set ultimo_contato = current_date
-   where x.id = p_conexao and x.status = 'ativa'
-     and x.mentor_id in (select id from public.mentores where user_id = auth.uid());
-end $$;
-
--- 5) Formulário público (o membro pede mentoria; precisa autorizar que nome e resumo apareçam aos mentores)
+-- 6) Funções públicas — link único: a pessoa escolhe ser Mentor ou pedir Mentoria
 create or replace function public.mentoria_info() returns json
 language plpgsql stable security definer set search_path = public as $$
 declare v_ala text;
@@ -200,17 +149,107 @@ begin
   insert into public.pedidos_sens(pedido_id, detalhes, tel) values (v_id, left(coalesce(p_detalhes,''),2000), left(btrim(p_tel),30));
 end $$;
 
-revoke all on function public.mentor_salvar_perfil(text,text[],int,text,text) from public;
-revoke all on function public.mentor_candidatar(uuid) from public;
+create or replace function public.mentor_inscrever(p_nome text, p_areas text[], p_vagas int, p_tel text, p_obs text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if char_length(btrim(coalesce(p_nome,''))) < 2 then raise exception 'informe o nome'; end if;
+  if char_length(btrim(coalesce(p_tel,''))) < 8 then raise exception 'informe um telefone'; end if;
+  if p_areas is null or array_length(p_areas,1) is null or not (p_areas <@ array['Emprego','Estudos']) then raise exception 'escolha ao menos uma área'; end if;
+  if (select count(*) from public.mentores where criado_em > now() - interval '1 hour') > 30 then raise exception 'muitos envios, tente mais tarde'; end if;
+  insert into public.mentores(nome, areas, vagas, tel, obs)
+  values (left(btrim(p_nome),100), p_areas, greatest(1,least(20,coalesce(p_vagas,2))), left(btrim(p_tel),30), left(coalesce(p_obs,''),500));
+end $$;
+
+-- 7) Área do mentor (link pessoal com token; só funciona depois de aprovado)
+create or replace function public.mentor_acesso(p_token text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare m record;
+begin
+  select * into m from public.mentores where token = p_token;
+  if not found then return json_build_object('ok', false); end if;
+  return json_build_object('ok', true, 'aprovado', m.aprovado, 'nome', m.nome, 'areas', m.areas, 'vagas', m.vagas);
+end $$;
+
+create or replace function public.mentor_mural(p_token text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare m record;
+begin
+  select * into m from public.mentores where token = p_token and aprovado;
+  if not found then return '[]'::json; end if;
+  return coalesce((select json_agg(json_build_object('id', p.id, 'nome', p.nome, 'area', p.area, 'resumo', p.resumo, 'criado_em', p.criado_em,
+            'candidatou', exists (select 1 from public.candidaturas c where c.pedido_id = p.id and c.mentor_id = m.id)) order by p.criado_em desc)
+          from public.pedidos_mentoria p where p.status = 'aberto'), '[]'::json);
+end $$;
+
+create or replace function public.mentor_candidatar(p_token text, p_pedido uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare m record; n int;
+begin
+  select * into m from public.mentores where token = p_token and aprovado;
+  if not found then raise exception 'mentor não aprovado'; end if;
+  if not exists (select 1 from public.pedidos_mentoria where id = p_pedido and status = 'aberto') then raise exception 'pedido não está mais aberto'; end if;
+  select count(*) into n from public.conexoes where mentor_id = m.id and status = 'ativa';
+  if n >= m.vagas then raise exception 'você já está com todas as vagas ocupadas'; end if;
+  insert into public.candidaturas(pedido_id, mentor_id) values (p_pedido, m.id) on conflict do nothing;
+end $$;
+
+create or replace function public.mentor_retirar(p_token text, p_pedido uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.candidaturas c using public.mentores m
+   where m.token = p_token and c.mentor_id = m.id and c.pedido_id = p_pedido and c.status = 'pendente';
+end $$;
+
+create or replace function public.mentor_conexoes(p_token text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare m record;
+begin
+  select * into m from public.mentores where token = p_token and aprovado;
+  if not found then return '[]'::json; end if;
+  return coalesce((select json_agg(json_build_object('id', x.id, 'nome', p.nome, 'area', p.area, 'resumo', p.resumo, 'inicio', x.inicio, 'ultimo_contato', x.ultimo_contato) order by x.inicio desc)
+          from public.conexoes x join public.pedidos_mentoria p on p.id = x.pedido_id where x.mentor_id = m.id and x.status = 'ativa'), '[]'::json);
+end $$;
+
+create or replace function public.mentor_contato(p_token text, p_conexao uuid) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare r record;
+begin
+  select p.nome, s.tel into r from public.conexoes x
+    join public.mentores m on m.id = x.mentor_id and m.token = p_token and m.aprovado
+    join public.pedidos_mentoria p on p.id = x.pedido_id
+    left join public.pedidos_sens s on s.pedido_id = p.id
+    where x.id = p_conexao and x.status = 'ativa';
+  if not found then return json_build_object('ok', false); end if;
+  return json_build_object('ok', true, 'nome', r.nome, 'tel', coalesce(r.tel, ''));
+end $$;
+
+create or replace function public.mentor_registrar_contato(p_token text, p_conexao uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.conexoes x set ultimo_contato = current_date
+   where x.id = p_conexao and x.status = 'ativa'
+     and x.mentor_id in (select id from public.mentores where token = p_token and aprovado);
+end $$;
+
 revoke all on function public.bispado_aprovar(bigint) from public;
-revoke all on function public.mentor_contato(uuid) from public;
-revoke all on function public.mentor_registrar_contato(uuid) from public;
 revoke all on function public.mentoria_info() from public;
 revoke all on function public.mentoria_pedir(text,text,text,text,text,boolean) from public;
-grant execute on function public.mentor_salvar_perfil(text,text[],int,text,text) to authenticated;
-grant execute on function public.mentor_candidatar(uuid) to authenticated;
+revoke all on function public.mentor_inscrever(text,text[],int,text,text) from public;
+revoke all on function public.mentor_acesso(text) from public;
+revoke all on function public.mentor_mural(text) from public;
+revoke all on function public.mentor_candidatar(text,uuid) from public;
+revoke all on function public.mentor_retirar(text,uuid) from public;
+revoke all on function public.mentor_conexoes(text) from public;
+revoke all on function public.mentor_contato(text,uuid) from public;
+revoke all on function public.mentor_registrar_contato(text,uuid) from public;
 grant execute on function public.bispado_aprovar(bigint) to authenticated;
-grant execute on function public.mentor_contato(uuid) to authenticated;
-grant execute on function public.mentor_registrar_contato(uuid) to authenticated;
 grant execute on function public.mentoria_info() to anon, authenticated;
 grant execute on function public.mentoria_pedir(text,text,text,text,text,boolean) to anon, authenticated;
+grant execute on function public.mentor_inscrever(text,text[],int,text,text) to anon, authenticated;
+grant execute on function public.mentor_acesso(text) to anon, authenticated;
+grant execute on function public.mentor_mural(text) to anon, authenticated;
+grant execute on function public.mentor_candidatar(text,uuid) to anon, authenticated;
+grant execute on function public.mentor_retirar(text,uuid) to anon, authenticated;
+grant execute on function public.mentor_conexoes(text) to anon, authenticated;
+grant execute on function public.mentor_contato(text,uuid) to anon, authenticated;
+grant execute on function public.mentor_registrar_contato(text,uuid) to anon, authenticated;

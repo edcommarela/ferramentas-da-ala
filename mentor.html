@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2C3A46">
+<title>Área do mentor</title>
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 18px}.topo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.05}.topo p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{max-width:600px;margin:0 auto;padding:16px 16px 50px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:18px 0 4px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
+.c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:11px}
+.l{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:9px;background:#F2ECDC;color:var(--navy);border:1px solid #D8C48C}.tag.v{background:#E4F0E8;color:var(--ok);border-color:#B7D4C1}
+button{font:inherit;font-weight:600;font-size:14px;padding:9px 15px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer}
+button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:disabled{opacity:.5}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.det{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px}
+select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.ab{display:flex;gap:6px;margin-top:14px;border-bottom:2px solid #D8C48C}.ab button{background:none;color:var(--soft);border-radius:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:9px 12px}.ab button.on{color:var(--navy);border-bottom-color:var(--gold)}
+.vz{color:var(--soft);padding:16px 2px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="topo"><h1>Banco de Mentores</h1><p id="sub"></p></div>
+<main><div id="e" role="status"></div><div id="m"><p class="nota">Carregando…</p></div></main>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',ME=null,ABA='mural',MUR=[],CX=[],AREA='';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dt(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function dias(s){var a=new Date(String(s).slice(0,10)+'T12:00:00'),b=new Date();b.setHours(12,0,0,0);return Math.round((b-a)/864e5)}
+function ha(s){var n=dias(s);return n<=0?'hoje':n===1?'ontem':'há '+n+' dias'}
+function wa(tel,t){var n=String(tel||'').replace(/\D/g,'');if(n.length<=11)n='55'+n;return 'https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'')}
+function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
+async function rpc(n,a){var r=await sb.rpc(n,a);if(r.error){msg(r.error.message||'Erro');return null}msg('');return r}
+async function dados(){var a=await sb.rpc('mentor_mural',{p_token:TK}),b=await sb.rpc('mentor_conexoes',{p_token:TK});MUR=a.data||[];CX=b.data||[]}
+function mural(){
+  var h='<p class="nota">Pessoas que pediram mentoria e autorizaram aparecer aqui. Escolha quem você quer ajudar: o Bispado avalia e libera o contato.</p><select id="fa"><option value="">Todas as áreas</option>'+(ME.areas||[]).map(function(a){return '<option'+(a===AREA?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>';
+  var l=MUR.filter(function(p){return !AREA||p.area===AREA});
+  if(!l.length)h+='<p class="vz">Nenhum pedido aberto no momento.</p>';
+  l.forEach(function(p){
+    h+='<div class="c"><div class="l"><b>'+esc(p.nome)+'</b><span class="tag">'+esc(p.area)+'</span></div><p class="nota" style="margin:4px 0 8px;font-size:14px;color:var(--ink)">'+esc(p.resumo)+'</p><div class="l"><span class="nota">Pedido '+ha(p.criado_em)+'</span>'
+     +(p.candidatou?'<span><span class="tag v">Você se candidatou</span> <button class="cl" data-ret="'+p.id+'">Retirar</button></span>':'<button data-cand="'+p.id+'">Quero ajudar</button>')+'</div>'+(p.candidatou?'<p class="nota">O Bispado vai avaliar e liberar o contato, se aprovar.</p>':'')+'</div>';
+  });
+  return h;
+}
+function conex(){
+  var h='';if(!CX.length)h='<p class="vz">Você ainda não tem mentorados. Quando o Bispado aprovar uma candidatura sua, ela aparece aqui com o contato.</p>';
+  CX.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+esc(x.area)+'</span></div><p class="nota" style="font-size:14px;color:var(--ink)">'+esc(x.resumo)+'</p><p class="nota">Início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato):'ainda não registrado')+'</p><div id="ct_'+x.id+'"></div><div class="ac"><button class="cl" data-ctt="'+x.id+'">Ver contato</button><button data-hoje="'+x.id+'">Falei hoje</button></div></div>'});
+  return h;
+}
+function desenhar(){
+  $('m').innerHTML='<div class="ab"><button class="'+(ABA==='mural'?'on':'')+'" data-aba="mural">Mural</button><button class="'+(ABA==='conex'?'on':'')+'" data-aba="conex">Meus mentorados'+(CX.length?' ('+CX.length+')':'')+'</button></div>'+(ABA==='mural'?mural():conex());
+  var q=function(s,f){[].forEach.call(document.querySelectorAll(s),f)};
+  q('[data-aba]',function(b){b.onclick=function(){ABA=b.getAttribute('data-aba');msg('');desenhar()}});
+  var fa=$('fa');if(fa)fa.onchange=function(){AREA=fa.value;desenhar()};
+  q('[data-cand]',function(b){b.onclick=async function(){b.disabled=true;if(await rpc('mentor_candidatar',{p_token:TK,p_pedido:b.getAttribute('data-cand')})){await dados();desenhar();msg('Candidatura enviada.',true)}else b.disabled=false}});
+  q('[data-ret]',function(b){b.onclick=async function(){if(await rpc('mentor_retirar',{p_token:TK,p_pedido:b.getAttribute('data-ret')})){await dados();desenhar()}}});
+  q('[data-ctt]',function(b){b.onclick=async function(){var id=b.getAttribute('data-ctt'),r=await rpc('mentor_contato',{p_token:TK,p_conexao:id});if(!r)return;var d=r.data||{};
+    $('ct_'+id).innerHTML=d.ok?'<div class="det"><b>'+esc(d.nome)+'</b> · '+esc(d.tel||'sem telefone')+(d.tel?'  <a target="_blank" rel="noopener" href="'+wa(d.tel,'Olá! Sou da ala e vou te acompanhar na mentoria.')+'">Abrir WhatsApp</a>':'')+'</div>':'<div class="det">Contato indisponível.</div>'}});
+  q('[data-hoje]',function(b){b.onclick=async function(){if(await rpc('mentor_registrar_contato',{p_token:TK,p_conexao:b.getAttribute('data-hoje')})){await dados();desenhar();msg('Contato registrado.',true)}}});
+}
+(async function(){
+  TK=new URLSearchParams(location.search).get('t')||'';
+  if(!TK||!cfg.url||!cfg.chave||!window.supabase){$('m').innerHTML='<p class="erro">Link inválido.</p>';return}
+  sb=window.supabase.createClient(cfg.url,cfg.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  var r=await sb.rpc('mentor_acesso',{p_token:TK});
+  if(r.error||!r.data||!r.data.ok){$('m').innerHTML='<p class="erro">Link inválido ou expirado. Peça um novo ao Bispado.</p>';return}
+  ME=r.data;$('sub').textContent='Olá, '+ME.nome;
+  if(!ME.aprovado){$('m').innerHTML='<div class="c"><h2 style="margin-top:0">Cadastro em análise</h2><p class="nota" style="font-size:14px">O Bispado ainda não aprovou seu cadastro. Quando aprovar, esta página mostrará o mural.</p></div>';return}
+  await dados();desenhar();
+})();
+})();
+</script>
+</body>
+</html>
