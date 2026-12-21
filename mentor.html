@@ -48,14 +48,14 @@ function mural(){
   var l=MUR.filter(function(p){return !AREA||p.area===AREA});
   if(!l.length)h+='<p class="vz">Nenhum pedido aberto no momento.</p>';
   l.forEach(function(p){
-    h+='<div class="c"><div class="l"><b>'+esc(p.nome)+'</b><span class="tag">'+esc(p.area)+'</span></div>'+(p.ala?'<p class="nota" style="margin:2px 0 0">'+esc(p.ala)+'</p>':'')+'<p class="nota" style="margin:4px 0 8px;font-size:14px;color:var(--ink)">'+esc(p.resumo)+'</p><div class="l"><span class="nota">Pedido '+ha(p.criado_em)+'</span>'
+    h+='<div class="c"><div class="l"><b>'+esc(p.nome)+'</b><span class="tag">'+esc(p.area)+'</span></div>'+(p.ala?'<p class="nota" style="margin:2px 0 0">'+esc(p.ala)+(p.estaca?' · '+esc(p.estaca):'')+'</p>':'')+'<p class="nota" style="margin:4px 0 8px;font-size:14px;color:var(--ink)">'+esc(p.resumo)+'</p><div class="l"><span class="nota">Pedido '+ha(p.criado_em)+'</span>'
      +(p.candidatou?'<span><span class="tag v">Você se candidatou</span> <button class="cl" data-ret="'+p.id+'">Retirar</button></span>':'<button data-cand="'+p.id+'">Quero ajudar</button>')+'</div>'+(p.candidatou?'<p class="nota">O Bispado vai avaliar e liberar o contato, se aprovar.</p>':'')+'</div>';
   });
   return h;
 }
 function conex(){
   var h='';if(!CX.length)h='<p class="vz">Você ainda não tem mentorados. Quando o Bispado aprovar uma candidatura sua, ela aparece aqui com o contato.</p>';
-  CX.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+esc(x.area)+'</span></div>'+(x.ala?'<p class="nota" style="margin:2px 0 0">'+esc(x.ala)+'</p>':'')+'<p class="nota" style="font-size:14px;color:var(--ink)">'+esc(x.resumo)+'</p><p class="nota">Início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato):'ainda não registrado')+'</p><div id="ct_'+x.id+'"></div><div class="ac"><button class="cl" data-ctt="'+x.id+'">Ver contato</button><button data-hoje="'+x.id+'">Falei hoje</button></div></div>'});
+  CX.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+esc(x.area)+'</span></div>'+(x.ala?'<p class="nota" style="margin:2px 0 0">'+esc(x.ala)+(x.estaca?' · '+esc(x.estaca):'')+'</p>':'')+'<p class="nota" style="font-size:14px;color:var(--ink)">'+esc(x.resumo)+'</p><p class="nota">Início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato):'ainda não registrado')+'</p><div id="ct_'+x.id+'"></div><div class="ac"><button class="cl" data-ctt="'+x.id+'">Ver contato</button><button data-hoje="'+x.id+'">Falei hoje</button></div></div>'});
   return h;
 }
 function desenhar(){
