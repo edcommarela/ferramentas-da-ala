@@ -2583,13 +2583,13 @@ const MODELOS_ATA = {
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   cbt: { pref:'ata_sud_convbat_', titulo:'Convite Batismal', pdf:'CONVITE BATISMAL',
-    def:{ titulo:'Batismo', frase:'Convite para Participar deste Momento Especial', rodape:'A Igreja de Jesus Cristo dos Santos dos Últimos Dias\nAla Sapucaia do Sul', local:'R Manoel Serafim, 965 - Centro, Sapucaia do Sul', escRef:'2 Néfi 31:12', escTxt:'E também veio a mim a voz do Filho, dizendo: Àquele que for batizado em meu nome o Pai dará o Espírito Santo, como a mim; segui-me, pois; e fazei as coisas que me vistes fazer.', hora:'16:00' },
+    def:{ titulo:'Batismo', frase:'Convite para Participar deste Momento Especial', rodape:'A Igreja de Jesus Cristo dos Santos dos Últimos Dias\nAla Sapucaia do Sul', local:'R Manoel Serafim, 965 - Centro, Sapucaia do Sul', escTxt:'E também veio a mim a voz do Filho, dizendo: Àquele que for batizado em meu nome o Pai dará o Espírito Santo, como a mim; segui-me, pois; e fazei as coisas que me vistes fazer. 2 Néfi 31:12', hora:'16:00' },
     itens:[
     { k:'c', id:'titulo', l:'Título do convite' }, { k:'c', id:'nome', l:'Nome(s) de quem será batizado' },
     { k:'c', id:'frase', l:'Frase abaixo dos nomes (opcional)' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Horário', t:'time' },
     { k:'c', id:'local', l:'Endereço do local' },
-    { k:'c', id:'escTxt', l:'Escritura', t:'textarea' }, { k:'c', id:'escRef', l:'Referência da escritura' },
+    { k:'c', id:'escTxt', l:'Escritura (com a referência no final)', t:'textarea' },
     { k:'c', id:'rodape', l:'Rodapé (opcional)', t:'textarea' },
     { k:'i', id:'img', l:'Imagem do convite' } ] },
   con: { pref:'ata_sud_convite_', titulo:'Convite para Reunião', pdf:'CONVITE PARA REUNIÃO', itens:[
@@ -2731,7 +2731,7 @@ function ataBatismalHTML(d){
    +   '<div style="width:1px;height:104px;background:#c9a45c"></div>'
    +   '<div style="flex:1;text-align:center"><svg viewBox="0 0 40 40" width="38" height="38" style="display:block;margin:0 auto 2px"><circle cx="20" cy="20" r="17" fill="none" stroke="#c9a45c" stroke-width="1.6"/><path d="M20 9V20L27 25" fill="none" stroke="#c9a45c" stroke-width="1.8"/></svg><div style="font-size:70px;line-height:1;font-weight:500">'+e(hora)+'</div></div></div>'
    + '<div style="position:absolute;left:84px;right:84px;top:792px;height:58px;border:1.5px solid #d8bd82;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:600;padding:0 16px">'+e(d.local||'[endereço]')+'</div>'
-   + '<div style="position:absolute;left:84px;right:84px;top:866px;height:160px;border:1.5px solid #d8bd82;border-radius:6px;background:#fbf4e1;box-shadow:inset 0 0 0 4px #fbf4e1,inset 0 0 0 5px #e4d0a0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px"><div style="font-size:23px;line-height:1.28;font-weight:500">'+e(((d.escTxt||'')+' '+(d.escRef||'')).trim())+'</div></div>'
+   + '<div style="position:absolute;left:84px;right:84px;top:866px;height:160px;border:1.5px solid #d8bd82;border-radius:6px;background:#fbf4e1;box-shadow:inset 0 0 0 4px #fbf4e1,inset 0 0 0 5px #e4d0a0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px"><div style="font-size:23px;line-height:1.28;font-weight:500">'+e(d.escTxt||'')+'</div></div>'
    + (d.frase ? '<div style="position:absolute;left:60px;right:60px;top:584px;text-align:center;font-size:27px;font-style:italic;color:#a9812e">'+e(d.frase)+'</div>' : '')
    + (d.rodape ? '<div style="position:absolute;left:60px;right:60px;top:1038px;text-align:center;font-size:16px;line-height:1.35;letter-spacing:2.5px;font-weight:600;text-transform:uppercase">'+e(d.rodape).replace(/\n/g,'<br>')+'</div>' : '')
    + '</div>';
