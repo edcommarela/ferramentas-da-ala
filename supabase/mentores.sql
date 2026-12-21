@@ -27,12 +27,14 @@ create table if not exists public.mentores (
   criado_em timestamptz not null default now(),
   token text not null unique default translate(encode(gen_random_bytes(18), 'base64'), '+/=', 'abc'),
   nome text not null check (char_length(nome) between 2 and 100),
+  ala text not null default '' check (char_length(ala) <= 100),
   areas text[] not null default '{}',
   vagas int not null default 2 check (vagas between 1 and 20),
   tel text not null default '' check (char_length(tel) <= 30),
   obs text not null default '' check (char_length(obs) <= 500),
   aprovado boolean not null default false
 );
+alter table public.mentores add column if not exists ala text not null default '';
 alter table public.mentores enable row level security;
 drop policy if exists mt_ver on public.mentores;
 create policy mt_ver on public.mentores for select to authenticated using (public.meu_papel() = 'bispado');
@@ -48,10 +50,12 @@ create table if not exists public.pedidos_mentoria (
   id uuid primary key default gen_random_uuid(),
   criado_em timestamptz not null default now(),
   nome text not null check (char_length(nome) between 2 and 100),
+  ala text not null default '' check (char_length(ala) <= 100),
   area text not null check (area in ('Emprego','Estudos')),
   resumo text not null default '' check (char_length(resumo) <= 300),
   status text not null default 'aberto' check (status in ('aberto','ativo','concluido','cancelado'))
 );
+alter table public.pedidos_mentoria add column if not exists ala text not null default '';
 create index if not exists pedidos_mentoria_status on public.pedidos_mentoria(status);
 alter table public.pedidos_mentoria enable row level security;
 drop policy if exists pm_ver on public.pedidos_mentoria;
@@ -136,28 +140,30 @@ begin
   return json_build_object('ok', true, 'ala', coalesce(v_ala, ''));
 end $$;
 
-create or replace function public.mentoria_pedir(p_nome text, p_area text, p_resumo text, p_detalhes text, p_tel text, p_consent boolean) returns void
+create or replace function public.mentoria_pedir(p_nome text, p_ala text, p_area text, p_resumo text, p_detalhes text, p_tel text, p_consent boolean) returns void
 language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
   if coalesce(p_consent, false) is not true then raise exception 'é preciso autorizar'; end if;
   if char_length(btrim(coalesce(p_nome,''))) < 2 or char_length(btrim(coalesce(p_resumo,''))) < 5 then raise exception 'dados incompletos'; end if;
   if char_length(btrim(coalesce(p_tel,''))) < 8 then raise exception 'informe um telefone'; end if;
+  if char_length(btrim(coalesce(p_ala,''))) < 2 then raise exception 'informe a ala'; end if;
   if p_area not in ('Emprego','Estudos') then raise exception 'área inválida'; end if;
   if (select count(*) from public.pedidos_mentoria where criado_em > now() - interval '1 hour') > 60 then raise exception 'muitos envios, tente mais tarde'; end if;
-  insert into public.pedidos_mentoria(nome, area, resumo) values (left(btrim(p_nome),100), p_area, left(btrim(p_resumo),300)) returning id into v_id;
+  insert into public.pedidos_mentoria(nome, ala, area, resumo) values (left(btrim(p_nome),100), left(btrim(p_ala),100), p_area, left(btrim(p_resumo),300)) returning id into v_id;
   insert into public.pedidos_sens(pedido_id, detalhes, tel) values (v_id, left(coalesce(p_detalhes,''),2000), left(btrim(p_tel),30));
 end $$;
 
-create or replace function public.mentor_inscrever(p_nome text, p_areas text[], p_vagas int, p_tel text, p_obs text) returns void
+create or replace function public.mentor_inscrever(p_nome text, p_ala text, p_areas text[], p_vagas int, p_tel text, p_obs text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if char_length(btrim(coalesce(p_nome,''))) < 2 then raise exception 'informe o nome'; end if;
   if char_length(btrim(coalesce(p_tel,''))) < 8 then raise exception 'informe um telefone'; end if;
+  if char_length(btrim(coalesce(p_ala,''))) < 2 then raise exception 'informe a ala'; end if;
   if p_areas is null or array_length(p_areas,1) is null or not (p_areas <@ array['Emprego','Estudos']) then raise exception 'escolha ao menos uma área'; end if;
   if (select count(*) from public.mentores where criado_em > now() - interval '1 hour') > 30 then raise exception 'muitos envios, tente mais tarde'; end if;
-  insert into public.mentores(nome, areas, vagas, tel, obs)
-  values (left(btrim(p_nome),100), p_areas, greatest(1,least(20,coalesce(p_vagas,2))), left(btrim(p_tel),30), left(coalesce(p_obs,''),500));
+  insert into public.mentores(nome, ala, areas, vagas, tel, obs)
+  values (left(btrim(p_nome),100), left(btrim(p_ala),100), p_areas, greatest(1,least(20,coalesce(p_vagas,2))), left(btrim(p_tel),30), left(coalesce(p_obs,''),500));
 end $$;
 
 -- 7) Área do mentor (link pessoal com token; só funciona depois de aprovado)
@@ -167,7 +173,7 @@ declare m record;
 begin
   select * into m from public.mentores where token = p_token;
   if not found then return json_build_object('ok', false); end if;
-  return json_build_object('ok', true, 'aprovado', m.aprovado, 'nome', m.nome, 'areas', m.areas, 'vagas', m.vagas);
+  return json_build_object('ok', true, 'aprovado', m.aprovado, 'nome', m.nome, 'ala', m.ala, 'areas', m.areas, 'vagas', m.vagas);
 end $$;
 
 create or replace function public.mentor_mural(p_token text) returns json
@@ -176,7 +182,7 @@ declare m record;
 begin
   select * into m from public.mentores where token = p_token and aprovado;
   if not found then return '[]'::json; end if;
-  return coalesce((select json_agg(json_build_object('id', p.id, 'nome', p.nome, 'area', p.area, 'resumo', p.resumo, 'criado_em', p.criado_em,
+  return coalesce((select json_agg(json_build_object('id', p.id, 'nome', p.nome, 'ala', p.ala, 'area', p.area, 'resumo', p.resumo, 'criado_em', p.criado_em,
             'candidatou', exists (select 1 from public.candidaturas c where c.pedido_id = p.id and c.mentor_id = m.id)) order by p.criado_em desc)
           from public.pedidos_mentoria p where p.status = 'aberto'), '[]'::json);
 end $$;
@@ -206,7 +212,7 @@ declare m record;
 begin
   select * into m from public.mentores where token = p_token and aprovado;
   if not found then return '[]'::json; end if;
-  return coalesce((select json_agg(json_build_object('id', x.id, 'nome', p.nome, 'area', p.area, 'resumo', p.resumo, 'inicio', x.inicio, 'ultimo_contato', x.ultimo_contato) order by x.inicio desc)
+  return coalesce((select json_agg(json_build_object('id', x.id, 'nome', p.nome, 'ala', p.ala, 'area', p.area, 'resumo', p.resumo, 'inicio', x.inicio, 'ultimo_contato', x.ultimo_contato) order by x.inicio desc)
           from public.conexoes x join public.pedidos_mentoria p on p.id = x.pedido_id where x.mentor_id = m.id and x.status = 'ativa'), '[]'::json);
 end $$;
 
@@ -233,8 +239,8 @@ end $$;
 
 revoke all on function public.bispado_aprovar(bigint) from public;
 revoke all on function public.mentoria_info() from public;
-revoke all on function public.mentoria_pedir(text,text,text,text,text,boolean) from public;
-revoke all on function public.mentor_inscrever(text,text[],int,text,text) from public;
+revoke all on function public.mentoria_pedir(text,text,text,text,text,text,boolean) from public;
+revoke all on function public.mentor_inscrever(text,text,text[],int,text,text) from public;
 revoke all on function public.mentor_acesso(text) from public;
 revoke all on function public.mentor_mural(text) from public;
 revoke all on function public.mentor_candidatar(text,uuid) from public;
@@ -244,8 +250,8 @@ revoke all on function public.mentor_contato(text,uuid) from public;
 revoke all on function public.mentor_registrar_contato(text,uuid) from public;
 grant execute on function public.bispado_aprovar(bigint) to authenticated;
 grant execute on function public.mentoria_info() to anon, authenticated;
-grant execute on function public.mentoria_pedir(text,text,text,text,text,boolean) to anon, authenticated;
-grant execute on function public.mentor_inscrever(text,text[],int,text,text) to anon, authenticated;
+grant execute on function public.mentoria_pedir(text,text,text,text,text,text,boolean) to anon, authenticated;
+grant execute on function public.mentor_inscrever(text,text,text[],int,text,text) to anon, authenticated;
 grant execute on function public.mentor_acesso(text) to anon, authenticated;
 grant execute on function public.mentor_mural(text) to anon, authenticated;
 grant execute on function public.mentor_candidatar(text,uuid) to anon, authenticated;

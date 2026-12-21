@@ -55,13 +55,14 @@ function wa(tel,txt){var n=String(tel||'').replace(/\D/g,'');if(n.length<=11)n='
 async function chamar(p){try{var r=await p;if(r&&r.error){msg(r.error.message||'Erro');return null}return r||{}}catch(x){msg(x.message||'Erro');return null}}
 
 async function carregar(){
-  var a=await sb.from('pedidos_mentoria').select('id,criado_em,nome,area,resumo,status').order('criado_em',{ascending:false});
+  var a=await sb.from('pedidos_mentoria').select('id,criado_em,nome,ala,area,resumo,status').order('criado_em',{ascending:false});
   var b=await sb.from('candidaturas').select('id,pedido_id,mentor_id,criado_em,status');
   var c=await sb.from('mentores').select('*').order('nome');
   var d=await sb.from('conexoes').select('*');
   D.ped=a.data||[];D.cand=b.data||[];D.men=c.data||[];D.cx=d.data||[];
   var s=await sb.from('pedidos_sens').select('pedido_id,detalhes,tel');D.sens={};(s.data||[]).forEach(function(x){D.sens[x.pedido_id]=x});
 }
+function al(x){return x&&x.ala?' <small class="nota">('+esc(x.ala)+')</small>':''}
 function ped(id){return D.ped.filter(function(p){return p.id===id})[0]||{}}
 function men(id){return D.men.filter(function(m){return m.id===id})[0]||{}}
 
@@ -78,9 +79,9 @@ function painel(){
   if(!ab.length)h+='<p class="vazio">Nenhum pedido aberto.</p>';
   ab.forEach(function(p){
     var cs=D.cand.filter(function(c){return c.pedido_id===p.id&&c.status==='pendente'}),s=D.sens[p.id]||{};
-    h+='<div class="bloco"><div class="lin"><b>'+esc(p.nome)+'</b><span class="tag">'+esc(p.area)+'</span></div><p class="nota" style="margin:4px 0">'+esc(p.resumo)+'</p><p class="nota">Pedido '+ha(p.criado_em)+'</p>'
+    h+='<div class="bloco"><div class="lin"><span><b>'+esc(p.nome)+'</b>'+al(p)+'</span><span class="tag">'+esc(p.area)+'</span></div><p class="nota" style="margin:4px 0">'+esc(p.resumo)+'</p><p class="nota">Pedido '+ha(p.criado_em)+'</p>'
      +'<div class="acoes"><button class="btn claro p" data-ver="'+p.id+'">Ver detalhes e telefone</button></div><div id="dt_'+p.id+'"></div>';
-    if(cs.length){cs.forEach(function(c){var m=men(c.mentor_id);h+='<div class="cand lin"><span><b>'+esc(m.nome)+'</b> quer ajudar <small class="nota">('+esc((m.areas||[]).join(', '))+')</small></span><button class="btn p" data-apr="'+c.id+'">Aprovar</button></div>'})}
+    if(cs.length){cs.forEach(function(c){var m=men(c.mentor_id);h+='<div class="cand lin"><span><b>'+esc(m.nome)+'</b>'+al(m)+' quer ajudar <small class="nota">('+esc((m.areas||[]).join(', '))+')</small></span><button class="btn p" data-apr="'+c.id+'">Aprovar</button></div>'})}
     else h+='<p class="nota">Nenhum mentor se candidatou ainda.</p>';
     h+='</div>';
   });
@@ -136,7 +137,7 @@ function mentoresB(){
   if(!D.men.length)h+='<p class="vazio">Nenhum mentor se cadastrou ainda.</p>';
   D.men.slice().sort(function(a,b){return (a.aprovado?1:0)-(b.aprovado?1:0)}).forEach(function(m){
     var n=D.cx.filter(function(x){return x.mentor_id===m.id&&x.status==='ativa'}).length,u=mlink(m),t='Olá, '+m.nome+'! Seu cadastro no Banco de Mentores foi aprovado. Este é o seu link pessoal para ver quem pediu mentoria e escolher quem quer ajudar (não compartilhe): '+u;
-    h+='<div class="bloco"><div class="lin"><b>'+esc(m.nome)+'</b><span class="tag '+(m.aprovado?'v':'a')+'">'+(m.aprovado?'Aprovado':'Aguardando aprovação')+'</span></div>'
+    h+='<div class="bloco"><div class="lin"><span><b>'+esc(m.nome)+'</b>'+al(m)+'</span><span class="tag '+(m.aprovado?'v':'a')+'">'+(m.aprovado?'Aprovado':'Aguardando aprovação')+'</span></div>'
      +'<p class="nota">Áreas: '+esc((m.areas||[]).join(', ')||'—')+' · vagas: '+n+' de '+m.vagas+' ocupadas'+(m.tel?' · '+esc(m.tel):'')+'</p>'+(m.obs?'<p class="nota">'+esc(m.obs)+'</p>':'')
      +'<div class="acoes">'+(m.aprovado?'<a class="btn p" style="text-decoration:none" target="_blank" rel="noopener" href="'+wa(m.tel,t)+'">Enviar link pelo WhatsApp</a><button class="btn claro p" data-cl="'+esc(u)+'">Copiar link</button><button class="btn claro p" data-susp="'+m.id+'">Suspender</button>':'<button class="btn p" data-apm="'+m.id+'">Aprovar mentor</button>')+'<button class="btn perigo p" data-rmm="'+m.id+'">Remover</button></div></div>';
   });
@@ -147,7 +148,7 @@ function pedidosB(){
   if(!D.ped.length)h+='<p class="vazio">Nenhum pedido recebido.</p>';
   D.ped.forEach(function(p){
     var s=D.sens[p.id]||{},st={aberto:'Aberto',ativo:'Com mentor',concluido:'Concluído',cancelado:'Cancelado'}[p.status]||p.status;
-    h+='<div class="bloco"><div class="lin"><b>'+esc(p.nome)+' · '+esc(p.area)+'</b><span class="tag '+(p.status==='ativo'?'v':'')+'">'+esc(st)+'</span></div><p class="nota" style="margin:4px 0">'+esc(p.resumo)+'</p>'
+    h+='<div class="bloco"><div class="lin"><span><b>'+esc(p.nome)+' · '+esc(p.area)+'</b>'+al(p)+'</span><span class="tag '+(p.status==='ativo'?'v':'')+'">'+esc(st)+'</span></div><p class="nota" style="margin:4px 0">'+esc(p.resumo)+'</p>'
      +'<p class="nota">'+dt(p.criado_em)+(s.tel?' · '+esc(s.tel):'')+'</p>'+(s.detalhes?'<div class="det">'+esc(s.detalhes)+'</div>':'')
      +'<div class="acoes">'+(s.tel?'<a class="btn claro p" style="text-decoration:none" target="_blank" rel="noopener" href="'+wa(s.tel)+'">WhatsApp</a>':'')+'<button class="btn perigo p" data-rmp="'+p.id+'">Excluir pedido</button></div></div>';
   });
