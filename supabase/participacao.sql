@@ -20,6 +20,7 @@ alter table public.atividade_links add column if not exists retorno text not nul
 alter table public.atividade_links add column if not exists valor text not null default '';
 alter table public.atividade_links add column if not exists detalhes text not null default '';
 alter table public.atividade_links add column if not exists cartaz text check (cartaz is null or char_length(cartaz) <= 2500000);
+alter table public.atividade_links add column if not exists onibus_vagas int check (onibus_vagas is null or onibus_vagas between 1 and 500);
 alter table public.atividade_links add column if not exists vagas int check (vagas is null or vagas between 1 and 1000);
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'atividade_links_tipo_chk') then
@@ -42,6 +43,7 @@ create table if not exists public.atividade_confirmacoes (
   menor boolean not null default false,
   tem_aut boolean not null default false
 );
+alter table public.atividade_confirmacoes add column if not exists onibus boolean not null default false;
 create index if not exists atividade_conf_link on public.atividade_confirmacoes(link_id);
 alter table public.atividade_confirmacoes enable row level security;
 drop policy if exists ac_ver on public.atividade_confirmacoes;
@@ -64,13 +66,13 @@ grant select on public.atividade_conf_sens to authenticated;
 
 create or replace function public.atividade_info(p_token text) returns json
 language plpgsql stable security definer set search_path = public as $$
-declare l record; v_ala text; v_tot int;
+declare l record; v_ala text; v_tot int; v_bus int;
 begin
   select * into l from public.atividade_links where token = p_token;
   if not found then return json_build_object('ok', false); end if;
   select valor into v_ala from public.config_ala where chave = 'ala';
-  select count(*) into v_tot from public.atividade_confirmacoes where link_id = l.id;
-  return json_build_object('ok', true, 'ativo', l.ativo, 'nome', l.nome, 'data', l.data, 'hora', l.hora, 'local', l.local, 'org', l.org, 'tipo', l.tipo, 'retorno', l.retorno, 'valor', l.valor, 'detalhes', l.detalhes, 'cartaz', l.cartaz, 'vagas', l.vagas, 'total', v_tot, 'ala', coalesce(v_ala, ''));
+  select count(*), count(*) filter (where onibus) into v_tot, v_bus from public.atividade_confirmacoes where link_id = l.id;
+  return json_build_object('ok', true, 'ativo', l.ativo, 'nome', l.nome, 'data', l.data, 'hora', l.hora, 'local', l.local, 'org', l.org, 'tipo', l.tipo, 'retorno', l.retorno, 'valor', l.valor, 'detalhes', l.detalhes, 'cartaz', l.cartaz, 'vagas', l.vagas, 'total', v_tot, 'onibus_vagas', l.onibus_vagas, 'onibus_usados', v_bus, 'ala', coalesce(v_ala, ''));
 end $$;
 
 -- Lista pública só com os NOMES de quem já confirmou (sem idade, documento ou foto)
@@ -83,7 +85,8 @@ begin
   return coalesce((select json_agg(x.nome order by x.criado_em) from public.atividade_confirmacoes x where x.link_id = l.id), '[]'::json);
 end $$;
 
-create or replace function public.atividade_confirmar(p_token text, p_nome text, p_idade int, p_doc text, p_foto text) returns void
+drop function if exists public.atividade_confirmar(text,text,int,text,text);
+create or replace function public.atividade_confirmar(p_token text, p_nome text, p_idade int, p_doc text, p_foto text, p_onibus boolean default false) returns void
 language plpgsql security definer set search_path = public as $$
 declare l record; v_id uuid; v_menor boolean;
 begin
@@ -93,20 +96,24 @@ begin
   if p_idade is null or p_idade < 0 or p_idade > 120 then raise exception 'informe a idade'; end if;
   if char_length(btrim(coalesce(p_doc,''))) < 4 then raise exception 'informe o número do documento'; end if;
   if l.vagas is not null and (select count(*) from public.atividade_confirmacoes where link_id = l.id) >= l.vagas then raise exception 'lotado'; end if;
+  if coalesce(p_onibus,false) then
+    if l.onibus_vagas is null then raise exception 'sem ônibus'; end if;
+    if (select count(*) from public.atividade_confirmacoes where link_id = l.id and onibus) >= l.onibus_vagas then raise exception 'onibus lotado'; end if;
+  end if;
   if exists (select 1 from public.atividade_confirmacoes where link_id = l.id and lower(btrim(nome)) = lower(btrim(p_nome))) then raise exception 'ja inscrito'; end if;
   v_menor := p_idade < 18;
   if v_menor and (p_foto is null or p_foto not like 'data:image/%') then raise exception 'envie a foto da autorização'; end if;
   if p_foto is not null and char_length(p_foto) > 2500000 then raise exception 'foto muito grande'; end if;
   if (select count(*) from public.atividade_confirmacoes where link_id = l.id and criado_em > now() - interval '1 hour') > 300 then raise exception 'muitos envios, tente mais tarde'; end if;
-  insert into public.atividade_confirmacoes(link_id, nome, idade, menor, tem_aut)
-  values (l.id, left(btrim(p_nome),120), p_idade, v_menor, v_menor and p_foto is not null) returning id into v_id;
+  insert into public.atividade_confirmacoes(link_id, nome, idade, menor, tem_aut, onibus)
+  values (l.id, left(btrim(p_nome),120), p_idade, v_menor, v_menor and p_foto is not null, coalesce(p_onibus,false)) returning id into v_id;
   insert into public.atividade_conf_sens(conf_id, documento, foto_aut)
   values (v_id, left(btrim(p_doc),40), case when v_menor then p_foto else null end);
 end $$;
 
 revoke all on function public.atividade_info(text) from public;
-revoke all on function public.atividade_confirmar(text,text,int,text,text) from public;
+revoke all on function public.atividade_confirmar(text,text,int,text,text,boolean) from public;
 grant execute on function public.atividade_info(text) to anon, authenticated;
 revoke all on function public.atividade_lista(text) from public;
 grant execute on function public.atividade_lista(text) to anon, authenticated;
-grant execute on function public.atividade_confirmar(text,text,int,text,text) to anon, authenticated;
+grant execute on function public.atividade_confirmar(text,text,int,text,text,boolean) to anon, authenticated;

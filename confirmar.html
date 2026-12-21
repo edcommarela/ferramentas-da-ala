@@ -42,13 +42,14 @@ h3{font-size:24px;margin:8px 0 8px}
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null,A=null,NOMES=[],ULT='';
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null,A=null,NOMES=[],ULT='',BUS=false;
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 function dataBR(s){if(!s)return '';var p=String(s).slice(0,10).split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return DIAS[d.getDay()]+', '+p[2]+'/'+p[1]+'/'+p[0]}
 function meus(){try{return JSON.parse(localStorage.getItem('conf_'+TK)||'[]')}catch(e){return []}}
 function guardaMeu(n){var a=meus();a.push(n);try{localStorage.setItem('conf_'+TK,JSON.stringify(a))}catch(e){}}
 function reduzir(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(arq)})}
+function busRest(){return A.onibus_vagas?Math.max(0,A.onibus_vagas-(A.onibus_usados||0)):null}
 function restantes(){return A.vagas?Math.max(0,A.vagas-NOMES.length):null}
 function infoHTML(){
   var car=A.tipo==='caravana',li=[];
@@ -58,8 +59,9 @@ function infoHTML(){
   if(A.retorno)li.push('<li><b>'+(car?'Retorno (término)':'Término')+'</b>'+esc(A.retorno)+'</li>');
   if(A.valor)li.push('<li><b>Valor</b>'+esc(A.valor)+'</li>');
   if(A.detalhes)li.push('<li><b>Avisos</b>'+esc(A.detalhes).replace(/\n/g,'<br>')+'</li>');
+  var b=busRest(),bh=b===null?'':(b>0?' <span class="vagas">🚌 Ônibus: restam '+b+(b===1?' lugar':' lugares')+'</span>':' <span class="vagas cheio">🚌 Lugares no ônibus esgotados</span>');
   var r=restantes(),v=r===null?'':(r>0?'<span class="vagas">Ainda há '+r+(r===1?' vaga':' vagas')+'</span>':'<span class="vagas cheio">Vagas esgotadas</span>');
-  return '<div class="card"><ul class="inf">'+li.join('')+'</ul>'+v+'</div>'
+  return '<div class="card"><ul class="inf">'+li.join('')+'</ul>'+v+bh+'</div>'
 }
 function listaHTML(){
   var m=meus().map(function(x){return x.toLowerCase()});
@@ -74,7 +76,7 @@ function tela(qual){
   ULT=qual;
   if(qual==='form'){form();return}
   var enc=!A.ativo,cheio=restantes()===0,h=cartazHTML()+infoHTML();
-  if(qual==='ok'){h='<div class="ok"><div class="v">✔</div><h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p></div>'+(cheio||enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+listaHTML()+h}
+  if(qual==='ok'){h='<div class="ok"><div class="v">✔</div><h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p>'+(BUS?'<p><b>🚌 Seu lugar no ônibus está reservado.</b></p>':'')+'</div>'+(cheio||enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+listaHTML()+h}
   else{h=(enc?'<div class="card"><b>As confirmações desta atividade foram encerradas.</b></div>':cheio?'<div class="card"><b>As vagas acabaram.</b> Fale com a liderança se quiser ficar na espera.</div>':'<button type="button" class="pri" id="quero" style="margin-bottom:16px">QUERO PARTICIPAR</button>')+h+listaHTML()}
   $('m').innerHTML=h;
   if($('quero'))$('quero').onclick=function(){FOTO=null;tela('form');window.scrollTo(0,0)};
@@ -86,6 +88,7 @@ function form(){
    +'<label class="l" for="n">1. Nome completo</label><p class="aj">Escreva o nome e o sobrenome.</p><input type="text" id="n" autocomplete="name" maxlength="120">'
    +'<label class="l" for="i">2. Idade</label><p class="aj">Só o número. Exemplo: 35</p><input type="number" id="i" inputmode="numeric" min="0" max="120">'
    +'<label class="l" for="d">3. Número do documento</label><p class="aj">Pode ser o RG, o CPF ou a certidão de nascimento.</p><input type="text" id="d" maxlength="40" autocomplete="off">'
+   +(A.onibus_vagas?(busRest()>0?'<label class="l" for="bus" style="display:flex;gap:14px;align-items:center;border:3px solid #BDB291;border-radius:14px;padding:14px;background:#fff;cursor:pointer;margin-top:24px"><input type="checkbox" id="bus" style="width:34px;height:34px;flex:0 0 34px"><span>🚌 Reservar lugar no ônibus<br><span class="aj" style="margin:0;font-weight:400">Restam '+busRest()+(busRest()===1?' lugar':' lugares')+'. Marque se quiser ir de ônibus.</span></span></label>':'<div class="card" style="margin-top:24px;background:#F6D9D4;border-color:#A12F20"><b>🚌 Os lugares no ônibus esgotaram.</b><br>Você ainda pode confirmar sua participação e ir por conta própria.</div>'):'')
    +'<div id="au" class="aut" hidden><b style="font-size:22px">Autorização do responsável</b><p class="aj" style="margin-top:6px;color:#1F1B15">Quem tem menos de 18 anos precisa de uma autorização <b>assinada pelo pai, mãe ou responsável</b>. Tire uma foto do papel assinado.</p><label class="bf" for="f">📷 Tirar foto da autorização<input type="file" id="f" accept="image/*"></label><img id="fi" alt="Foto da autorização"></div>'
    +'<div id="e" class="erro" role="alert"></div>'
    +'<button type="button" class="pri" id="b" style="margin-top:20px">CONFIRMAR</button>'
@@ -103,10 +106,10 @@ async function enviar(){
   if(d.length<4){e.textContent='Digite o número do documento.';$('d').focus();return}
   if(+i<18&&!FOTO){e.textContent='Falta a foto da autorização assinada pelo responsável.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:+i<18?FOTO:null});
+  var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:+i<18?FOTO:null,p_onibus:!!($('bus')&&$('bus').checked)});
   if(x.error){$('b').disabled=false;$('b').textContent='CONFIRMAR';var m=x.error.message||'';
-    e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome já está na lista. Você já confirmou!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
-  guardaMeu(n);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
+    e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome já está na lista. Você já confirmou!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
+  BUS=!!($('bus')&&$('bus').checked);guardaMeu(n);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
 }
 (async function(){
   TK=new URLSearchParams(location.search).get('a')||'';

@@ -19,13 +19,14 @@ function textoLink(m,t){var d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):
 function reduz(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(arq)})}
 function extrasHTML(m){return '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px">'
   +'<div style="flex:1 1 240px"><label style="font-weight:600;font-size:13px">Cartaz para enviar junto (imagem)</label><input type="file" id="pc_'+m+'_cf" accept="image/*" style="width:100%"><img id="pc_'+m+'_cp" alt="Cartaz" style="display:none;max-height:90px;margin-top:6px;border-radius:6px;border:1px solid #DCD2B6"></div>'
-  +'<div style="flex:0 0 130px"><label for="pc_'+m+'_vg" style="font-weight:600;font-size:13px">Vagas (opcional)</label><input type="number" id="pc_'+m+'_vg" min="1" max="1000" inputmode="numeric" placeholder="Ex.: 46" style="width:100%"></div></div>'}
+  +'<div style="flex:0 0 190px"><label for="pc_'+m+'_vg" style="font-weight:600;font-size:13px">Limite total de inscritos (opcional)</label><input type="number" id="pc_'+m+'_vg" min="1" max="1000" inputmode="numeric" placeholder="Ex.: 46" style="width:100%"></div></div>'}
 function ligaExtras(m){
   var f=$('pc_'+m+'_cf'),vg=$('pc_'+m+'_vg');
   function mostra(){var im=$('pc_'+m+'_cp');if(CART[m]){im.src=CART[m];im.style.display='block'}else im.style.display='none'}
   mostra();
   f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;reduz(x).then(async function(d){CART[m]=d;mostra();var k=lerLink(m);if(k){var r=await cli().from('atividade_links').update({cartaz:d}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar o cartaz.':'Cartaz guardado no link.',!!r.error)}else msg(m,'Cartaz pronto. Ele vai junto quando você criar o link.')},function(){msg(m,'Não foi possível ler essa imagem.',1)})};
   vg.onchange=async function(){var k=lerLink(m);if(!k)return;var n=vg.value?Math.max(1,Math.min(1000,+vg.value)):null;var r=await cli().from('atividade_links').update({vagas:n}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar as vagas.':'Vagas atualizadas.',!!r.error)};
+  var ob=$('a_'+m+'_onibus');if(ob&&!ob._pc){ob._pc=1;ob.addEventListener('change',async function(){var k=lerLink(m);if(!k)return;var n=ob.value?Math.max(1,Math.min(500,+ob.value)):null;var r=await cli().from('atividade_links').update({onibus_vagas:n}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar o limite do ônibus.':'Limite de lugares no ônibus atualizado no link.',!!r.error)})}
   var k=lerLink(m);if(k&&cli()){cli().from('atividade_links').select('cartaz,vagas').eq('id',k.id).single().then(function(r){if(r.data){if(r.data.cartaz&&!CART[m]){CART[m]=r.data.cartaz;mostra()}if(r.data.vagas&&!vg.value)vg.value=r.data.vagas}})}
 }
 function montar(m){
@@ -50,7 +51,7 @@ var LISTA={};
 async function criar(m){
   var c=cli();if(!c){msg(m,'Sem conexão com o servidor.',1);return}
   if(!v(m,'nome')||!v(m,'data')){msg(m,'Preencha o nome e a data antes de criar o link.',1);return}
-  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),cartaz:CART[m]||null,vagas:$('pc_'+m+'_vg')&&$('pc_'+m+'_vg').value?Math.max(1,Math.min(1000,+$('pc_'+m+'_vg').value)):null};
+  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),cartaz:CART[m]||null,onibus_vagas:v(m,'onibus')?Math.max(1,Math.min(500,+v(m,'onibus'))):null,vagas:$('pc_'+m+'_vg')&&$('pc_'+m+'_vg').value?Math.max(1,Math.min(1000,+$('pc_'+m+'_vg').value)):null};
   var r=await c.from('atividade_links').insert(o).select('id,token,ativo').single();
   if(r.error||!r.data){msg(m,'Não foi possível criar o link. Verifique se você entrou no sistema e se o Supabase foi atualizado.',1);return}
   gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});ataRascunho(m);if(window.ftaSaida)ftaSaida.marcar();msg(m,'Link criado. Clique em Salvar Formulário para guardar junto com esta ata.');desenhar(m)
@@ -72,23 +73,23 @@ async function enviar(m){
 async function alternar(m){var k=lerLink(m),c=cli(),n=!(k.ativo===false);var r=await c.from('atividade_links').update({ativo:!n}).eq('id',k.id);if(r.error){msg(m,'Não foi possível alterar.',1);return}k.ativo=!n;gravaLink(m,k);ataRascunho(m);msg(m,k.ativo?'Confirmações reabertas.':'Confirmações encerradas.');desenhar(m)}
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;
-  var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut').eq('link_id',k.id).order('criado_em');
+  var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut,onibus').eq('link_id',k.id).order('criado_em');
   if(r.error){msg(m,'Não foi possível ler as confirmações.',1);return}
   var L=r.data||[],sens={};
   var s=await c.from('atividade_conf_sens').select('conf_id,documento').in('conf_id',L.map(function(x){return x.id}));
   if(!s.error&&s.data)s.data.forEach(function(x){sens[x.conf_id]=x.documento});
   L.forEach(function(x){x.documento=sens[x.id]||''});LISTA[m]=L;
   var vis=L.length&&Object.keys(sens).length;
-  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+'</div>'
-   +(L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px"><tr style="text-align:left"><th>Nome</th><th>Idade</th>'+(vis?'<th>Documento</th>':'')+'<th>Autorização</th><th></th></tr>'
-   +L.map(function(x){return '<tr style="border-top:1px solid #DCD2B6"><td>'+esc(x.nome)+'</td><td>'+x.idade+'</td>'+(vis?'<td>'+esc(x.documento)+'</td>':'')+'<td>'+(x.menor?(x.tem_aut?'<button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">Ver foto</button>':'Pendente'):'—')+'</td><td><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></td></tr>'}).join('')+'</table></div>':'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
+  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+'</div>'
+   +(L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px"><tr style="text-align:left"><th>Nome</th><th>Idade</th>'+(vis?'<th>Documento</th>':'')+'<th>Ônibus</th><th>Autorização</th><th></th></tr>'
+   +L.map(function(x){return '<tr style="border-top:1px solid #DCD2B6"><td>'+esc(x.nome)+'</td><td>'+x.idade+'</td>'+(vis?'<td>'+esc(x.documento)+'</td>':'')+'<td>'+(x.onibus?'Sim':'—')+'</td><td>'+(x.menor?(x.tem_aut?'<button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">Ver foto</button>':'Pendente'):'—')+'</td><td><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></td></tr>'}).join('')+'</table></div>':'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta confirmação?'))return;var x=await c.from('atividade_confirmacoes').delete().eq('id',b.getAttribute('data-d'));if(x.error)msg(m,'Não foi possível excluir.',1);else atualizar(m)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-f]'),function(b){b.onclick=async function(){var x=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',b.getAttribute('data-f')).single();if(x.error||!x.data||!x.data.foto_aut){msg(m,'A foto da autorização só aparece para o Bispado.',1);return}var w=window.open('','_blank');if(w){w.document.write('<img src="'+x.data.foto_aut+'" style="max-width:100%">');w.document.close()}}})
 }
 function passar(m){
   var L=LISTA[m]||[];if(!L.length){msg(m,'Ainda não há confirmações.',1);return}
   var w=$('lista_'+m+'_part');w.innerHTML='';
-  L.forEach(function(x){var o={nome:x.nome,idade:String(x.idade),aut:x.menor?(x.tem_aut?'Recebida':'Pendente'):'—'};if(m==='car')o.doc=x.documento||'';ataAddLinha(m,MODELOS_ATA[m].itens.filter(function(i){return i.id==='part'})[0],o)});
+  L.forEach(function(x){var o={nome:x.nome,idade:String(x.idade),onibus:x.onibus?'Sim':'Não',aut:x.menor?(x.tem_aut?'Recebida':'Pendente'):'—'};if(m==='car')o.doc=x.documento||'';ataAddLinha(m,MODELOS_ATA[m].itens.filter(function(i){return i.id==='part'})[0],o)});
   if(m==='ati'&&$('a_ati_membros')&&!$('a_ati_membros').value)$('a_ati_membros').value=L.length;
   ataRascunho(m);msg(m,L.length+' nome(s) passados para a lista.')
 }
