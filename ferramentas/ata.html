@@ -2583,12 +2583,14 @@ const MODELOS_ATA = {
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   cbt: { pref:'ata_sud_convbat_', titulo:'Convite Batismal', pdf:'CONVITE BATISMAL',
-    def:{ titulo:'Convite Batismal', local:'R Manoel Serafim, 965 - Centro, Sapucaia do Sul', escRef:'2 Néfi 31:12 —', escTxt:'E também veio a mim a voz do Filho, dizendo: Àquele que for batizado em meu nome o Pai dará o Espírito Santo, como a mim; segui-me, pois; e fazei as coisas que me vistes fazer.', hora:'16:00' },
+    def:{ titulo:'Batismo', frase:'Convite para Participar deste Momento Especial', rodape:'A Igreja de Jesus Cristo dos Santos dos Últimos Dias\nAla Sapucaia do Sul', local:'R Manoel Serafim, 965 - Centro, Sapucaia do Sul', escRef:'2 Néfi 31:12', escTxt:'E também veio a mim a voz do Filho, dizendo: Àquele que for batizado em meu nome o Pai dará o Espírito Santo, como a mim; segui-me, pois; e fazei as coisas que me vistes fazer.', hora:'16:00' },
     itens:[
     { k:'c', id:'titulo', l:'Título do convite' }, { k:'c', id:'nome', l:'Nome(s) de quem será batizado' },
+    { k:'c', id:'frase', l:'Frase abaixo dos nomes (opcional)' },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Horário', t:'time' },
     { k:'c', id:'local', l:'Endereço do local' },
-    { k:'c', id:'escRef', l:'Escritura (referência)' }, { k:'c', id:'escTxt', l:'Escritura (texto)', t:'textarea' },
+    { k:'c', id:'escTxt', l:'Escritura', t:'textarea' }, { k:'c', id:'escRef', l:'Referência da escritura' },
+    { k:'c', id:'rodape', l:'Rodapé (opcional)', t:'textarea' },
     { k:'i', id:'img', l:'Imagem do convite' } ] },
   con: { pref:'ata_sud_convite_', titulo:'Convite para Reunião', pdf:'CONVITE PARA REUNIÃO', itens:[
     { k:'c', id:'nome', l:'Reunião (título)' }, { k:'c', id:'convidados', l:'Para (nome ou grupo, opcional)' },
@@ -2656,6 +2658,7 @@ function ataMontarForm(m){
   _a$('prev_'+m).onclick = () => ataGerar(m, true);
   _a$('limpar_'+m).onclick = () => { if(confirm('Limpar o formulário? O que não foi salvo será perdido.')){ ataPreencher(m, { data:new Date().toISOString().slice(0,10) }); ataRascunho(m); } };
   _a$('salvar_'+m).onclick = () => ataSalvar(m);
+  if(m==='cbt'){ const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn btn-outline'; bp.textContent = '🖼 Baixar imagem (PNG)'; bp.onclick = async () => { setStatus('Gerando imagem...'); try{ const d = ataLerDados('cbt'), nomePng = 'CONVITE BATISMAL' + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.png', b = await ataConviteBatismalPdf(d, true), sv = await salvarArquivo(nomePng, b); setStatus(sv.ok ? 'Imagem gerada: '+nomePng : 'Falha ao salvar a imagem.'); }catch(err){ setStatus('Falha ao gerar a imagem: '+err.message); } }; sec.querySelector('.actions').appendChild(bp); }
   ataListarSalvos(m);
 }
 function ataSalvos(m){ try{ const a = JSON.parse(localStorage.getItem(MODELOS_ATA[m].pref+'historico') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
@@ -2711,27 +2714,29 @@ function ataBatismalHTML(d){
   let sem = 'DIA DA SEMANA', dia = '[DATA]', ano = '', hora = '[HORÁRIO]';
   if(d.data){ const p = d.data.split('-'), dt = new Date(+p[0], +p[1]-1, +p[2], 12); sem = dt.toLocaleDateString('pt-BR', { weekday:'long' }).toUpperCase() + ','; dia = (+p[2]) + ' DE ' + MESES[+p[1]-1]; ano = 'DE ' + p[0]; }
   if(d.hora){ const q = d.hora.split(':'); hora = (+q[0]) + 'H' + (q[1] && q[1] !== '00' ? q[1] : ''); }
-  const tit = String(d.titulo||'Convite Batismal').trim(), fst = Math.max(48, Math.min(118, Math.floor(640/(Math.max(tit.length,1)*.47)))), nome = String(d.nome||'').trim() || '[nome de quem será batizado]', fs = nome.length <= 30 ? 46 : nome.length <= 50 ? 38 : 30;
+  const tit = String(d.titulo||'Batismo').trim(), fst = Math.max(48, Math.min(92, Math.floor(640/(Math.max(tit.length,1)*.47)))), nome = String(d.nome||'').trim() || '[nome de quem será batizado]', fs = nome.length <= 30 ? 46 : nome.length <= 50 ? 38 : 30;
   const folha = '<path d="M0 0C6-10 6-26 0-38 -6-26 -6-10 0 0Z" fill="#d8b46a" opacity=".9"/>';
-  const ramo = (lado) => '<svg viewBox="0 0 70 260" width="46" height="170" style="position:absolute;top:590px;'+lado+':46px;opacity:.85"><path d="M35 255C34 190 36 90 35 10" stroke="#c9a45c" stroke-width="1.6" fill="none"/>' + [20,55,90,125,160,195].map((y,i) => '<g transform="translate(35 '+(y+30)+') rotate('+(i%2?60:-60)+')">'+folha+'</g>').join('') + '<g transform="translate(35 12)">'+folha+'</g></svg>';
+  const ramo = (lado) => '<svg viewBox="0 0 70 260" width="46" height="170" style="position:absolute;top:520px;'+lado+':46px;opacity:.85"><path d="M35 255C34 190 36 90 35 10" stroke="#c9a45c" stroke-width="1.6" fill="none"/>' + [20,55,90,125,160,195].map((y,i) => '<g transform="translate(35 '+(y+30)+') rotate('+(i%2?60:-60)+')">'+folha+'</g>').join('') + '<g transform="translate(35 12)">'+folha+'</g></svg>';
   const orn = '<svg viewBox="0 0 300 16" width="260" height="14" style="display:block;margin:0 auto"><path d="M0 8H110M190 8H300" stroke="#c9a45c" stroke-width="1"/><path d="M150 1 158 8 150 15 142 8Z" fill="none" stroke="#c9a45c" stroke-width="1.2"/><circle cx="130" cy="8" r="2" fill="#c9a45c"/><circle cx="170" cy="8" r="2" fill="#c9a45c"/></svg>';
   const img = d.img || 'batismo-cena.jpg';
   return '<div id="cbtPg" style="position:relative;width:794px;height:1123px;overflow:hidden;font-family:\'Cormorant Garamond\',Georgia,serif;color:#12376b;background:radial-gradient(ellipse at 0% 45%,rgba(95,140,200,.42),transparent 17%),radial-gradient(ellipse at 100% 62%,rgba(95,140,200,.38),transparent 17%),radial-gradient(ellipse at 0% 100%,rgba(95,140,200,.4),transparent 24%),radial-gradient(ellipse at 100% 0%,rgba(95,140,200,.3),transparent 20%),linear-gradient(180deg,#fbf4e1,#f4e9cc)">'
    + '<div style="position:absolute;inset:26px;border:2px solid #c9a45c"></div><div style="position:absolute;inset:36px;border:1px solid #d8bd82"></div>'
    + ramo('left') + ramo('right')
-   + '<img id="cbtImg" src="'+e(img)+'" alt="" style="position:absolute;left:62px;top:52px;width:670px;height:412px;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%)">'
-   + '<div style="position:absolute;left:0;right:0;top:470px;text-align:center;font-size:'+fst+'px;line-height:1.2;font-weight:500;letter-spacing:-1px;white-space:nowrap">'+e(tit)+'</div>'
-   + '<div style="position:absolute;left:150px;right:150px;top:590px">'+orn+'</div>'
-   + '<div style="position:absolute;left:90px;right:90px;top:612px;min-height:66px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:'+fs+'px;font-weight:700;line-height:1.05;color:#a9812e">'+e(nome)+'</div>'
-   + '<div style="position:absolute;left:108px;right:108px;top:712px;height:150px;border-top:1px solid #dcc995;border-bottom:1px solid #dcc995;display:flex;align-items:center">'
+   + '<img id="cbtImg" src="'+e(img)+'" alt="" style="position:absolute;left:62px;top:50px;width:670px;height:352px;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 58%,transparent 100%)">'
+   + '<div style="position:absolute;left:0;right:0;top:416px;text-align:center;font-size:'+fst+'px;line-height:1.2;font-weight:500;letter-spacing:-1px;white-space:nowrap">'+e(tit)+'</div>'
+   + '<div style="position:absolute;left:150px;right:150px;top:508px">'+orn+'</div>'
+   + '<div style="position:absolute;left:90px;right:90px;top:522px;min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:'+fs+'px;font-weight:700;line-height:1.05;color:#a9812e">'+e(nome)+'</div>'
+   + '<div style="position:absolute;left:108px;right:108px;top:636px;height:138px;border-top:1px solid #dcc995;border-bottom:1px solid #dcc995;display:flex;align-items:center">'
    +   '<div style="flex:1.55;text-align:center"><div style="font-size:26px;letter-spacing:7px;font-weight:600">'+e(sem)+'</div><div style="font-size:46px;line-height:1.05;font-weight:500;letter-spacing:1px">'+e(dia)+'</div><div style="font-size:22px;letter-spacing:9px;font-weight:600">'+e(ano)+'</div></div>'
    +   '<div style="width:1px;height:104px;background:#c9a45c"></div>'
    +   '<div style="flex:1;text-align:center"><svg viewBox="0 0 40 40" width="38" height="38" style="display:block;margin:0 auto 2px"><circle cx="20" cy="20" r="17" fill="none" stroke="#c9a45c" stroke-width="1.6"/><path d="M20 9V20L27 25" fill="none" stroke="#c9a45c" stroke-width="1.8"/></svg><div style="font-size:70px;line-height:1;font-weight:500">'+e(hora)+'</div></div></div>'
-   + '<div style="position:absolute;left:84px;right:84px;top:886px;height:62px;border:1.5px solid #d8bd82;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:600;padding:0 16px">'+e(d.local||'[endereço]')+'</div>'
-   + '<div style="position:absolute;left:84px;right:84px;top:966px;height:128px;border:1.5px solid #d8bd82;border-radius:6px;background:#fbf4e1;box-shadow:inset 0 0 0 4px #fbf4e1,inset 0 0 0 5px #e4d0a0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px"><div style="font-size:25px;font-weight:600">'+e(d.escRef||'')+'</div><div style="font-size:20px;line-height:1.22;font-weight:500;margin-top:2px">'+e(d.escTxt||'')+'</div></div>'
+   + '<div style="position:absolute;left:84px;right:84px;top:792px;height:58px;border:1.5px solid #d8bd82;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:600;padding:0 16px">'+e(d.local||'[endereço]')+'</div>'
+   + '<div style="position:absolute;left:84px;right:84px;top:866px;height:160px;border:1.5px solid #d8bd82;border-radius:6px;background:#fbf4e1;box-shadow:inset 0 0 0 4px #fbf4e1,inset 0 0 0 5px #e4d0a0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px"><div style="font-size:22px;line-height:1.22;font-weight:500">'+e(d.escTxt||'')+'</div><div style="font-size:25px;font-weight:700;margin-top:5px">'+e(d.escRef||'')+'</div></div>'
+   + (d.frase ? '<div style="position:absolute;left:60px;right:60px;top:584px;text-align:center;font-size:27px;font-style:italic;color:#a9812e">'+e(d.frase)+'</div>' : '')
+   + (d.rodape ? '<div style="position:absolute;left:60px;right:60px;top:1038px;text-align:center;font-size:16px;line-height:1.35;letter-spacing:2.5px;font-weight:600;text-transform:uppercase">'+e(d.rodape).replace(/\n/g,'<br>')+'</div>' : '')
    + '</div>';
 }
-async function ataConviteBatismalPdf(d){
+async function ataConviteBatismalPdf(d, png){
   await garantirBibliotecas();
   if(!window.html2canvas) await carregarComAlternativas(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js']);
   if(!window.html2canvas || !window.jspdf) throw new Error('não foi possível carregar a biblioteca de imagem/PDF (verifique a internet)');
@@ -2740,6 +2745,7 @@ async function ataConviteBatismalPdf(d){
   host.innerHTML = ataBatismalHTML(d);
   const im = _a$('cbtImg'); if(im && !im.complete) await new Promise(r => { im.onload = im.onerror = r; });
   const cv = await html2canvas(_a$('cbtPg'), { scale:2.4, backgroundColor:'#fbf4e1', logging:false, width:794, height:1123, windowWidth:794 });
+  if(png){ host.innerHTML = ''; return await new Promise(r => cv.toBlob(r, 'image/png')); }
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
   doc.addImage(cv.toDataURL('image/jpeg', .93), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
   host.innerHTML = '';
