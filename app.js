@@ -31,6 +31,7 @@ function preencherDadosAla(){
 /* Ordem: do acesso mais amplo para o mais restrito */
 var FERR = [
  { id:'planejamento', nome:'Planejamento', curto:'Planejamento', desc:'Planos e Cronogramas', icone:'cal', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/planly.html', prefixo:'planly_' },
+ { id:'atividades', nome:'Caravanas ao Templo e Atividades da Ala', curto:'Atividades', desc:'Ata da atividade, lista de caravana e confirmação por link', icone:'users', papeis:['bispado','secretario','presidente','lider'], arquivo:'ferramentas/atividades.html', prefixo:'ativ_' },
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
  { id:'reuniao', nome:'Atas de Reunião', curto:'Atas', desc:'Batismal, atividade, presidência e convite', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
