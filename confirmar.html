@@ -90,11 +90,13 @@ function tela(qual){
   if($('atu'))$('atu').onclick=async function(){this.disabled=true;await recarrega();tela(ULT)}
 }
 function form(){
-  $('m').innerHTML='<div class="card"><h3 style="margin-top:0">Preencha 3 coisas</h3>'
+  $('m').innerHTML='<div class="card"><h3 style="margin-top:0">Preencha '+(A.onibus_vagas?'4':'3')+' coisas</h3>'
    +'<label class="l" for="n">1. Nome completo</label><p class="aj">Escreva o nome e o sobrenome.</p><input type="text" id="n" autocomplete="name" maxlength="120">'
    +'<label class="l" for="i">2. Idade</label><p class="aj">Só o número. Exemplo: 35</p><input type="number" id="i" inputmode="numeric" min="0" max="120">'
    +'<label class="l" for="d">3. Número do documento</label><p class="aj">Pode ser o RG, o CPF ou a certidão de nascimento.</p><input type="text" id="d" maxlength="40" autocomplete="off">'
-   +(A.onibus_vagas?(busRest()>0?'<label class="l" for="bus" style="display:flex;gap:14px;align-items:center;border:3px solid #BDB291;border-radius:14px;padding:14px;background:#fff;cursor:pointer;margin-top:24px"><input type="checkbox" id="bus" style="width:34px;height:34px;flex:0 0 34px"><span>🚌 Reservar lugar no ônibus<br><span class="aj" style="margin:0;font-weight:400">Restam '+busRest()+(busRest()===1?' lugar':' lugares')+'. Marque se quiser ir de ônibus.</span></span></label>':'<div class="card" style="margin-top:24px;background:#F6D9D4;border-color:#A12F20"><b>🚌 Os lugares no ônibus esgotaram.</b><br>Você ainda pode confirmar sua participação e ir por conta própria.</div>'):'')
+   +(A.onibus_vagas?'<div id="tr" style="margin-top:24px"><b style="font-size:22px;display:block;margin-bottom:4px">4. Como você vai?</b><p class="aj">Escolha uma opção. É obrigatório.</p>'
+     +(busRest()>0?'<label class="op" for="tb"><input type="radio" name="tr" id="tb" value="1"><span><b>🚌 Reservar lugar no ônibus</b><br><span class="aj" style="margin:0">Restam '+busRest()+(busRest()===1?' lugar':' lugares')+'.</span></span></label>':'<div class="card" style="background:#F6D9D4;border-color:#A12F20;margin:0 0 10px"><b>🚌 Os lugares no ônibus esgotaram.</b></div>')
+     +'<label class="op" for="tp"><input type="radio" name="tr" id="tp" value="0"'+(busRest()>0?'':' checked')+'><span><b>🚗 Usar transporte próprio</b><br><span class="aj" style="margin:0">Vou por conta própria.</span></span></label></div>':'')
    +'<div id="au" class="aut" hidden><b style="font-size:22px">Menor de 18 anos</b><p class="aj" style="margin-top:6px;color:#1F1B15">Escolha uma opção:</p>'
    +'<label class="op" for="o1"><input type="radio" name="ac" id="o1" value="1"><span><b>Vou acompanhado(a) de pai, mãe ou responsável</b><br><span class="aj" style="margin:0">Não preciso de autorização.</span></span></label>'
    +'<label class="op" for="o2"><input type="radio" name="ac" id="o2" value="0"><span><b>Vou sem os pais</b><br><span class="aj" style="margin:0">Preciso enviar a autorização assinada.</span></span></label>'
@@ -124,14 +126,15 @@ async function enviar(){
   if(n.split(' ').length<2||n.length<5){e.textContent='Escreva o nome e o sobrenome.';$('n').focus();return}
   if(i===''||+i<0||+i>120){e.textContent='Digite a idade (só o número).';$('i').focus();return}
   if(d.length<4){e.textContent='Digite o número do documento.';$('d').focus();return}
+  if(A.onibus_vagas&&!($('tb')&&$('tb').checked)&&!($('tp')&&$('tp').checked)){e.textContent='Falta escolher como você vai: reservar lugar no ônibus ou usar transporte próprio. É obrigatório.';$('tr').scrollIntoView({behavior:'smooth',block:'center'});return}
   var menor=+i<18,acomp=menor&&$('o1').checked;
   if(menor&&!$('o1').checked&&!$('o2').checked){e.textContent='Escolha: vai com os pais ou sem os pais.';return}
   if(menor&&!acomp&&!FOTO){e.textContent='Falta a foto da autorização assinada pelo responsável.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:!!($('bus')&&$('bus').checked),p_acompanhado:acomp});
+  var x=await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:!!($('tb')&&$('tb').checked),p_acompanhado:acomp});
   if(x.error){$('b').disabled=false;$('b').textContent='CONFIRMAR';var m=x.error.message||'';
     e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome ou este documento já foi confirmado. Você já está na lista!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
-  BUS=!!($('bus')&&$('bus').checked);guardaMeu(n,x.data);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
+  BUS=!!($('tb')&&$('tb').checked);guardaMeu(n,x.data);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
 }
 (async function(){
   TK=new URLSearchParams(location.search).get('a')||'';
