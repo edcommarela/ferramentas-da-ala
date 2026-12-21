@@ -46,14 +46,18 @@ create table if not exists public.atividade_confirmacoes (
 alter table public.atividade_confirmacoes add column if not exists onibus boolean not null default false;
 alter table public.atividade_confirmacoes add column if not exists acompanhado boolean not null default false;
 alter table public.atividade_confirmacoes add column if not exists cancel_token text;
+alter table public.atividade_confirmacoes add column if not exists pago boolean not null default false;
 create index if not exists atividade_conf_link on public.atividade_confirmacoes(link_id);
 alter table public.atividade_confirmacoes enable row level security;
 drop policy if exists ac_ver on public.atividade_confirmacoes;
 create policy ac_ver on public.atividade_confirmacoes for select to authenticated using (public.pode_acessar('planejamento'));
 drop policy if exists ac_del on public.atividade_confirmacoes;
 create policy ac_del on public.atividade_confirmacoes for delete to authenticated using (public.pode_acessar('planejamento'));
+drop policy if exists ac_upd on public.atividade_confirmacoes;
+create policy ac_upd on public.atividade_confirmacoes for update to authenticated using (public.pode_acessar('planejamento')) with check (public.pode_acessar('planejamento'));
 revoke all on public.atividade_confirmacoes from anon;
 grant select, delete on public.atividade_confirmacoes to authenticated;
+grant update (pago) on public.atividade_confirmacoes to authenticated;
 
 create table if not exists public.atividade_conf_sens (
   conf_id uuid primary key references public.atividade_confirmacoes(id) on delete cascade,

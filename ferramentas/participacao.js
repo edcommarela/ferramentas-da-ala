@@ -75,16 +75,21 @@ async function enviar(m){
 async function alternar(m){var k=lerLink(m),c=cli(),n=!(k.ativo===false);var r=await c.from('atividade_links').update({ativo:!n}).eq('id',k.id);if(r.error){msg(m,'Não foi possível alterar.',1);return}k.ativo=!n;gravaLink(m,k);ataRascunho(m);msg(m,k.ativo?'Confirmações reabertas.':'Confirmações encerradas.');desenhar(m)}
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;
-  var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut,onibus,acompanhado').eq('link_id',k.id).order('criado_em');
+  var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut,onibus,acompanhado,pago').eq('link_id',k.id).order('criado_em');
   if(r.error){msg(m,'Não foi possível ler as confirmações.',1);return}
   var L=r.data||[],sens={};
   var s=await c.from('atividade_conf_sens').select('conf_id,documento').in('conf_id',L.map(function(x){return x.id}));
   if(!s.error&&s.data)s.data.forEach(function(x){sens[x.conf_id]=x.documento});
   L.forEach(function(x){x.documento=sens[x.id]||''});LISTA[m]=L;
   var vis=L.length&&Object.keys(sens).length;
-  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+'</div>'
-   +(L.length?'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px"><tr style="text-align:left"><th>Nome</th><th>Idade</th>'+(vis?'<th>Documento</th>':'')+'<th>Ônibus</th><th>Autorização</th><th></th></tr>'
-   +L.map(function(x){return '<tr style="border-top:1px solid #DCD2B6"><td>'+esc(x.nome)+'</td><td>'+x.idade+'</td>'+(vis?'<td>'+esc(x.documento)+'</td>':'')+'<td>'+(x.onibus?'Sim':(v(m,'onibus')?'Próprio':'—'))+'</td><td>'+(x.menor?(x.acompanhado?'Com responsável':x.tem_aut?'<button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">Ver foto</button>':'Pendente'):'—')+'</td><td style="white-space:nowrap"><button type="button" data-e="'+x.id+'" style="font:inherit;font-size:12.5px;margin-right:4px">Editar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></td></tr>'}).join('')+'</table></div>':'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
+  var TR=function(x){return x.onibus?'Ônibus':(v(m,'onibus')?'Próprio':'—')},npg=L.filter(function(x){return x.pago}).length;
+  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+' · '+npg+' pagaram'+(L.length-npg?', '+(L.length-npg)+' faltam':'')+'</div>'
+   +(L.length?L.map(function(x,i){var au=x.menor?(x.acompanhado?'Menor, com responsável':x.tem_aut?'Menor, <button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">ver autorização</button>':'Menor, autorização pendente'):'';
+    return '<div style="border-top:1px solid #DCD2B6;padding:9px 0"><div style="font-weight:700;font-size:15px">'+(i+1)+'. '+esc(x.nome)+'</div>'
+     +'<div style="font-size:13.5px;margin-top:2px">'+x.idade+' anos · '+TR(x)+(vis&&x.documento?' · Doc. '+esc(x.documento):'')+(au?' · '+au:'')+'</div>'
+     +'<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" data-p="'+x.id+'"'+(x.pago?' checked':'')+' style="width:20px;height:20px"> Pagou</label>'
+     +'<button type="button" data-e="'+x.id+'" style="font:inherit;font-size:12.5px">Editar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></div></div>'}).join(''):'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
+  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-p]'),function(b){b.onchange=async function(){var x=await c.from('atividade_confirmacoes').update({pago:b.checked}).eq('id',b.getAttribute('data-p'));if(x.error){msg(m,'Não foi possível marcar o pagamento. Rode o participacao.sql atualizado no Supabase.',1);b.checked=!b.checked;return}atualizar(m)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-e]'),function(b){b.onclick=function(){editar(m,L.filter(function(x){return x.id===b.getAttribute('data-e')})[0],vis)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta confirmação?'))return;var x=await c.from('atividade_confirmacoes').delete().eq('id',b.getAttribute('data-d'));if(x.error)msg(m,'Não foi possível excluir.',1);else atualizar(m)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-f]'),function(b){b.onclick=async function(){var x=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',b.getAttribute('data-f')).single();if(x.error||!x.data||!x.data.foto_aut){msg(m,'A foto da autorização só aparece para o Bispado.',1);return}var w=window.open('','_blank');if(w){w.document.write('<img src="'+x.data.foto_aut+'" style="max-width:100%">');w.document.close()}}})
@@ -100,14 +105,14 @@ async function relatorio(m,tipo){
   var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),ML=18,MR=192,BOT=282,y=20,bus=tipo==='onibus';
   var temDoc=L.some(function(x){return x.documento}),temTr=!!v(m,'onibus');
   var CS=bus?[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome completo',x:ML+12,f:function(x){return String(x.nome).slice(0,52)}},{t:'Idade',x:122,f:function(x){return String(x.idade)}},{t:'Documento',x:142,f:function(x){return String(x.documento||'—').slice(0,24)}}]
-   :[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome',x:ML+10,f:function(x){return String(x.nome).slice(0,temDoc&&temTr?34:temDoc||temTr?44:70)}}].concat(temDoc?[{t:'CPF / Documento',x:temTr?104:130,f:function(x){return String(x.documento||'—').slice(0,22)}}]:[]).concat([{t:'Idade',x:temDoc?(temTr?140:164):(temTr?136:164),f:function(x){return String(x.idade)}}]).concat(temTr?[{t:'Transporte',x:156,f:function(x){return x.onibus?'Ônibus':'Carro próprio'}}]:[]);
+   :[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome',x:ML+10,f:function(x){return String(x.nome).slice(0,temDoc&&temTr?30:temDoc||temTr?40:60)}}].concat(temDoc?[{t:'CPF / Doc.',x:temTr?98:120,f:function(x){return String(x.documento||'—').slice(0,22)}}]:[]).concat([{t:'Idade',x:temDoc?(temTr?124:146):(temTr?118:146),f:function(x){return String(x.idade)}}]).concat(temTr?[{t:'Transporte',x:temDoc?138:132,f:function(x){return x.onibus?'Ônibus':'Próprio'}}]:[]).concat([{t:'Pagou',x:176,f:function(x){return x.pago?'Sim':'Não'}}]);
   var nome=v(m,'nome')||(m==='car'?'Caravana':'Atividade'),d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
   function cab(){y=20;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(150,115,45);doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS',105,y,{align:'center'});y+=7;
     doc.setFontSize(16);doc.setTextColor(44,58,70);doc.text(bus?'RELATÓRIO DO ÔNIBUS':'RELATÓRIO DE PARTICIPANTES',105,y,{align:'center'});y+=7;
     doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(nome,105,y,{align:'center'});y+=6;
     doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,85,72);
     var q=[dt,v(m,'hora')?(v(m,'hora')+(v(m,'fim')?' às '+v(m,'fim'):'')):'',v(m,'local')].filter(Boolean).join(' · ');if(q){doc.text(q,105,y,{align:'center'});y+=5}
-    doc.text(L.length+(bus?(L.length===1?' pessoa':' pessoas')+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':''):(L.length===1?' participante confirmado':' participantes confirmados')+(temTr?' · '+L.filter(function(x){return x.onibus}).length+' de ônibus, '+L.filter(function(x){return !x.onibus}).length+' de carro':'')),105,y,{align:'center'});y+=4;
+    doc.text(L.length+(bus?(L.length===1?' pessoa':' pessoas')+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':''):(L.length===1?' participante confirmado':' participantes confirmados')+(temTr?' · '+L.filter(function(x){return x.onibus}).length+' de ônibus, '+L.filter(function(x){return !x.onibus}).length+' próprio':'')+(bus?'':' · '+L.filter(function(x){return x.pago}).length+' pagaram')),105,y,{align:'center'});y+=4;
     doc.setDrawColor(216,196,140);doc.setLineWidth(.6);doc.line(ML,y,MR,y);y+=7}
   function cols(){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(44,58,70);CS.forEach(function(c){doc.text(c.t,c.x,y)});y+=2;doc.setDrawColor(190,180,150);doc.setLineWidth(.3);doc.line(ML,y,MR,y);y+=5}
   cab();cols();
@@ -154,10 +159,10 @@ function editar(m,x,vis){
     if(r.error){var t=r.error.message||'';msg(m,/ja inscrito/.test(t)?'Já existe outra pessoa com esse nome ou documento.':/onibus lotado/.test(t)?'Os lugares no ônibus já estão todos ocupados.':/sem ônibus/.test(t)?'Defina o limite de lugares no ônibus antes.':/documento/.test(t)?'Informe o número do documento.':'Não foi possível salvar.',1);return}
     box.remove();msg(m,'Confirmação atualizada.');atualizar(m)}
 }
-function passar(m){
-  var L=LISTA[m]||[];if(!L.length){msg(m,'Ainda não há confirmações.',1);return}
+async function passar(m){
+  await atualizar(m);var L=LISTA[m]||[];if(!L.length){msg(m,'Ainda não há confirmações.',1);return}
   var w=$('lista_'+m+'_part');w.innerHTML='';
-  L.forEach(function(x){var o={nome:x.nome,idade:String(x.idade),onibus:x.onibus?'Sim':(v(m,'onibus')?'Próprio':'Não'),aut:x.menor?(x.acompanhado?'Com responsável':x.tem_aut?'Recebida':'Pendente'):'—'};if(m==='car')o.doc=x.documento||'';ataAddLinha(m,MODELOS_ATA[m].itens.filter(function(i){return i.id==='part'})[0],o)});
+  L.forEach(function(x){var o={nome:x.nome,idade:String(x.idade),onibus:x.onibus?'Ônibus':(v(m,'onibus')?'Próprio':'—'),pago:x.pago?'Sim':'Não',aut:x.menor?(x.acompanhado?'Com responsável':x.tem_aut?'Recebida':'Pendente'):'—'};if(m==='car')o.doc=x.documento||'';ataAddLinha(m,MODELOS_ATA[m].itens.filter(function(i){return i.id==='part'})[0],o)});
   if(m==='ati'&&$('a_ati_membros')&&!$('a_ati_membros').value)$('a_ati_membros').value=L.length;
   ataRascunho(m);msg(m,L.length+' nome(s) passados para a lista.')
 }
