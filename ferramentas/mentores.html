@@ -12,9 +12,13 @@
 h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;margin:0 0 4px;color:var(--navy)}
 h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;margin:0 0 6px;color:var(--navy)}
 .nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.ok{color:var(--ok);font-weight:600;font-size:14px}
-.abas{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px;border-bottom:2px solid var(--gold-s)}
-.aba{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;background:none;color:var(--soft);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
-.aba.on{color:var(--navy);border-bottom-color:var(--gold)}
+.abas{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.aba{font:inherit;font-weight:600;font-size:14px;padding:9px 16px;border:1.5px solid var(--gold-s);border-radius:999px;background:var(--card,#fff);color:var(--soft);cursor:pointer}
+.aba.on{color:var(--paper);background:var(--navy);border-color:var(--navy)}
+details.bloco>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+details.bloco>summary::-webkit-details-marker{display:none}
+.tg{font-weight:600;font-size:13px;color:var(--navy);border:1.5px solid var(--gold);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.tg::before{content:'▼  Expandir'}details[open] .tg::before{content:'▲  Recolher'}
 .aba i{font-style:normal;display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:9px;background:var(--gold);color:#fff;font-size:11px;line-height:18px;text-align:center}
 .bloco{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
 .lin{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -162,7 +166,7 @@ function linkB(){
    +'<div class="bloco"><h2>Foto do convite</h2><p class="nota">A imagem do topo do convite que vai junto com o link no WhatsApp. Se você não trocar, vale a foto padrão (pai ensinando o filho a pedalar).</p>'+'<img src="'+(fotoC()||'../icones/convite-mentores.jpg')+'" alt="" style="width:100%;max-width:420px;height:210px;object-fit:cover;border-radius:12px;border:2px solid var(--gold-s)">'
    +'<div class="acoes"><label class="btn" style="cursor:pointer">'+(fotoC()?'Trocar a foto':'Escolher uma foto')+'<input type="file" id="fcv" accept="image/*" hidden></label>'+(fotoC()?'<button class="btn claro" id="fcr">Voltar à foto padrão</button>':'')+'</div></div>'
    +'<div class="bloco"><h2>Como funciona</h2><p class="nota">1. Mentores se cadastram pelo link e você aprova na aba Mentores.<br>2. Você envia a cada mentor aprovado o link pessoal dele.<br>3. Quem precisa de ajuda pede pelo mesmo link. O mentor vê o mural e se candidata.<br>4. Você aprova a conexão no Painel e o contato do membro é liberado ao mentor.</p></div>';
-  return '<div class="acoes" style="margin-top:12px"><button class="btn claro p" id="abAll">Recolher tudo</button><button class="btn claro p" id="abOpen">Expandir tudo</button></div>'+h.split('<div class="bloco"><h2>').map(function(seg,n){if(!n)return seg;var k=seg.lastIndexOf('</div>');seg=seg.slice(0,k)+'</details>'+seg.slice(k+6);var e=seg.indexOf('</h2>');return '<details class="bloco" data-ab="'+n+'"'+(FECH[n]?'':' open')+'><summary style="cursor:pointer;font-weight:700"><h2 style="display:inline;margin:0">'+seg.slice(0,e)+'</h2></summary>'+seg.slice(e+5)}).join('');
+  return '<div class="acoes" style="margin-top:12px"><button class="btn claro p" id="abAll">Recolher tudo</button><button class="btn claro p" id="abOpen">Expandir tudo</button></div>'+h.split('<div class="bloco"><h2>').map(function(seg,n){if(!n)return seg;var k=seg.lastIndexOf('</div>');seg=seg.slice(0,k)+'</details>'+seg.slice(k+6);var e=seg.indexOf('</h2>');return '<details class="bloco" data-ab="'+n+'"'+(FECH[n]?'':' open')+'><summary><h2 style="margin:0">'+seg.slice(0,e)+'</h2><span class="tg"></span></summary>'+seg.slice(e+5)}).join('');
 }
 
 /* ---------- tela ---------- */
