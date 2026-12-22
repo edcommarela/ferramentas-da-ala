@@ -114,11 +114,15 @@ function conviteHTML(){
 }
 var NOME_ALA='';
 function fotoC(){try{return localStorage.getItem('ment_convite_foto')||''}catch(x){return ''}}
-function reduzFoto(f){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var i=new Image();i.onerror=rej;i.onload=function(){var w=1000,k=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};i.src=r.result};r.readAsDataURL(f)})}
+function prontoC(){try{return localStorage.getItem('ment_convite_pronto')||''}catch(x){return ''}}
+async function dataBlob(u){var r=await fetch(u);return r.blob()}
+function reduzFoto(f,w){return reduzFoto0(f,w||1000)}
+function reduzFoto0(f,w){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var i=new Image();i.onerror=rej;i.onload=function(){var k=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};i.src=r.result};r.readAsDataURL(f)})}
 async function enviarConvite(){
   msg('Criando o convite…',true);
   var t='Banco de Mentores da ala: quer ajudar alguém com emprego ou estudos, ou precisa de uma mão? Escolha uma opção neste link: '+link(),blob=null;
-  try{
+  if(prontoC()){try{blob=await dataBlob(prontoC())}catch(x){blob=null}}
+  if(!blob)try{
     await lib(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas});
     try{await document.fonts.load('700 40px "Cormorant Garamond"');await document.fonts.ready}catch(x){}
     var h=$('cvH');if(!h){h=document.createElement('div');h.id='cvH';h.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(h)}
@@ -163,8 +167,12 @@ function linkB(){
   var u=link(),t='Banco de Mentores da ala: quer ajudar alguém com emprego ou estudos, ou precisa de uma mão? Escolha uma opção neste link: '+u;
   var h='<div class="bloco"><h2>Link do Banco de Mentores</h2><p class="nota">Um só link para todos. Quem abre escolhe se quer ser mentor ou pedir um mentor.</p><input class="link" id="lk" readonly value="'+esc(u)+'">'
    +'<div class="acoes"><button class="btn" id="cp">Copiar link</button><button class="btn" id="cvi">Enviar convite (imagem)</button><a class="btn claro" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Só o texto no WhatsApp</a></div><p class="nota">O convite é uma imagem com o link. No celular abre o compartilhamento; no computador baixa a imagem.</p></div>'
-   +'<div class="bloco"><h2>Foto do convite</h2><p class="nota">A imagem do topo do convite que vai junto com o link no WhatsApp. Se você não trocar, vale a foto padrão (pai ensinando o filho a pedalar).</p>'+'<img src="'+(fotoC()||'../icones/convite-mentores.jpg')+'" alt="" style="width:100%;max-width:420px;height:210px;object-fit:cover;border-radius:12px;border:2px solid var(--gold-s)">'
-   +'<div class="acoes"><label class="btn" style="cursor:pointer">'+(fotoC()?'Trocar a foto':'Escolher uma foto')+'<input type="file" id="fcv" accept="image/*" hidden></label>'+(fotoC()?'<button class="btn claro" id="fcr">Voltar à foto padrão</button>':'')+'</div></div>'
+   +'<div class="bloco"><h2>Imagem do convite</h2>'
+   +(prontoC()?'<p class="nota"><b>Está valendo o convite pronto que você enviou.</b> É esta imagem que vai no WhatsApp.</p><img src="'+prontoC()+'" alt="" style="width:100%;max-width:300px;border-radius:12px;border:2px solid var(--gold-s)"><div class="acoes"><label class="btn" style="cursor:pointer">Trocar o convite pronto<input type="file" id="fpr" accept="image/*" hidden></label><button class="btn claro" id="fpx">Voltar ao convite automático</button></div>'
+    :'<p class="nota"><b>Opção 1: convite automático.</b> O app monta o convite e você escolhe só a foto do topo. Sem trocar, vale a foto padrão (pai ensinando o filho a pedalar).</p><img src="'+(fotoC()||'../icones/convite-mentores.jpg')+'" alt="" style="width:100%;max-width:420px;height:210px;object-fit:cover;border-radius:12px;border:2px solid var(--gold-s)">'
+    +'<div class="acoes"><label class="btn claro" style="cursor:pointer">'+(fotoC()?'Trocar a foto do topo':'Escolher a foto do topo')+'<input type="file" id="fcv" accept="image/*" hidden></label>'+(fotoC()?'<button class="btn claro" id="fcr">Voltar à foto padrão</button>':'')+'</div>'
+    +'<p class="nota" style="margin-top:14px"><b>Opção 2: convite pronto.</b> Envie uma imagem de convite que você já tem (como a do pai e do filho de bicicleta). Ela vai no WhatsApp exatamente como está.</p><div class="acoes"><label class="btn" style="cursor:pointer">Enviar um convite pronto<input type="file" id="fpr" accept="image/*" hidden></label></div>')
+   +'</div>'
    +'<div class="bloco"><h2>Como funciona</h2><p class="nota">1. Mentores se cadastram pelo link e você aprova na aba Mentores.<br>2. Você envia a cada mentor aprovado o link pessoal dele.<br>3. Quem precisa de ajuda pede pelo mesmo link. O mentor vê o mural e se candidata.<br>4. Você aprova a conexão no Painel e o contato do membro é liberado ao mentor.</p></div>';
   return '<div class="acoes" style="margin-top:12px"><button class="btn claro p" id="abAll">Recolher tudo</button><button class="btn claro p" id="abOpen">Expandir tudo</button></div>'+h.split('<div class="bloco"><h2>').map(function(seg,n){if(!n)return seg;var k=seg.lastIndexOf('</div>');seg=seg.slice(0,k)+'</details>'+seg.slice(k+6);var e=seg.indexOf('</h2>');return '<details class="bloco" data-ab="'+n+'"'+(FECH[n]?'':' open')+'><summary><h2 style="margin:0">'+seg.slice(0,e)+'</h2><span class="tg"></span></summary>'+seg.slice(e+5)}).join('');
 }
@@ -194,6 +202,8 @@ function ligar(){
   var aa=$('abAll'),ao=$('abOpen');if(aa)aa.onclick=function(){[1,2,3].forEach(function(n){FECH[n]=true});desenhar()};if(ao)ao.onclick=function(){FECH={};desenhar()};
   var cvi=$('cvi');if(cvi)cvi.onclick=enviarConvite;
   var fcv=$('fcv');if(fcv)fcv.onchange=async function(){var f=fcv.files&&fcv.files[0];if(!f)return;try{var d=await reduzFoto(f);localStorage.setItem('ment_convite_foto',d);msg('Foto do convite atualizada.',true);desenhar()}catch(x){msg('Não foi possível usar esta imagem.')}};
+  var fpr=$('fpr');if(fpr)fpr.onchange=async function(){var f=fpr.files&&fpr.files[0];if(!f)return;try{var d=await reduzFoto(f,1300);localStorage.setItem('ment_convite_pronto',d);msg('Convite pronto salvo. Ele vai no WhatsApp como está.',true);desenhar()}catch(x){msg('Não foi possível usar esta imagem.')}};
+  var fpx=$('fpx');if(fpx)fpx.onclick=function(){try{localStorage.removeItem('ment_convite_pronto')}catch(x){}msg('Voltou ao convite automático.',true);desenhar()};
   var fcr=$('fcr');if(fcr)fcr.onclick=function(){try{localStorage.removeItem('ment_convite_foto')}catch(x){}msg('Voltou à foto padrão.',true);desenhar()};
   q('[data-cl]',function(b){b.onclick=function(){var t=b.getAttribute('data-cl');try{navigator.clipboard.writeText(t)}catch(e){}msg('Link do mentor copiado.',true)}});
 }
