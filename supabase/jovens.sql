@@ -75,8 +75,8 @@ language plpgsql security definer set search_path = public as $$
 begin
   if not exists(select 1 from public.metas_link where id=1 and ativo and token=p_token) then raise exception 'link inválido'; end if;
   if (select count(*) from public.metas where enviado_em > now() - interval '1 hour') > 300 then raise exception 'muitos envios, tente mais tarde'; end if;
-  insert into public.metas(organizacao,nome,mes,acreditar,pertencer,tornar_se)
-  values (p_org, btrim(p_nome), p_mes, left(coalesce(p_a,''),400), left(coalesce(p_b,''),400), left(coalesce(p_c,''),400));
+  insert into public.metas(organizacao,nome,mes,convite,como,relato)
+  values (p_org, btrim(p_nome), p_mes, left(coalesce(p_a,''),400), left(coalesce(p_b,''),400), left(coalesce(p_c,''),600));
   return true;
 end $$;
 
@@ -84,3 +84,10 @@ revoke all on function public.metas_info(text) from public;
 revoke all on function public.metas_enviar(text,text,text,text,text,text,text) from public;
 grant execute on function public.metas_info(text) to anon, authenticated;
 grant execute on function public.metas_enviar(text,text,text,text,text,text,text) to anon, authenticated;
+
+-- 4) Novo programa (jan/2027): um convite (jovens) ou uma meta (Primária) por mês
+alter table public.metas add column if not exists convite text not null default '' check (char_length(convite) <= 400);
+alter table public.metas add column if not exists como text not null default '' check (char_length(como) <= 400);
+alter table public.metas add column if not exists relato text not null default '' check (char_length(relato) <= 600);
+alter table public.metas drop constraint if exists metas_organizacao_check;
+alter table public.metas add constraint metas_organizacao_check check (organizacao in ('Moças','Rapazes','Primária'));

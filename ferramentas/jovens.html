@@ -105,29 +105,30 @@ aba('');
 
 /* ---------- Metas ---------- */
 var CFG=window.FTA_CONFIG||{},DEMO=!CFG.url||!CFG.chave,sb=null,DADOS=[],ok=false;
-var PIL=[['acreditar','Crer','#B08A2E'],['pertencer','Pertencer','#8E3A5B'],['tornar_se','Tornar-se','#2F8B8B']];
-var ORGC={'Moças':'#9A3F66','Rapazes':'#2F5F8F'};
+var COLP=['#B08A2E','#8E3A5B','#2F8B8B'];
+function PILF(org){var L=org==='Primária'?[['convite','Meta do mês'],['como','Tema da lição'],['relato','O que aconteceu']]:[['convite','Convite do mês'],['como','Como vai praticar'],['relato','Experiência']];return L.map(function(x,i){return [x[0],x[1],COLP[i]]})}
+var ORGC={'Moças':'#9A3F66','Rapazes':'#2F5F8F','Primária':'#B5702B'};
 var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function mesTxt(m){var p=m.split('-');return MESES[+p[1]-1]+' de '+p[0]}
 function norm(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
 function libJ(urls,teste){return new Promise(function(res,rej){if(teste())return res();var i=0;(function t(){if(i>=urls.length)return rej(new Error('biblioteca indisponível'));var x=document.createElement('script');x.src=urls[i++];x.onload=function(){teste()?res():t()};x.onerror=t;document.head.appendChild(x)})()})}
-var PILC=[['Crer','Crer em Jesus Cristo e aprender o evangelho','#B08A2E','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l4.4 12.6L42 18.5l-10.6 7.8L35 40 24 32l-11 8 3.6-13.7L6 18.5l13.6-.9z"/></svg>'],['Pertencer','Servir e participar das atividades da Igreja','#8E3A5B','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="6"/><circle cx="32" cy="16" r="6"/><path d="M4 40c0-8 5-13 12-13s12 5 12 13M24 40c0-8 5-13 12-13s8 5 8 13"/></svg>'],['Tornar-se','Crescer e ficar mais semelhante a Ele','#2F8B8B','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36M10 40V30h9V22h9V14h10v26"/><path d="M30 8l4-4 4 4"/></svg>']];
+var PILC=[['Convite','Jovens: um convite por mês do guia Força dos Jovens','#B08A2E','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l4.4 12.6L42 18.5l-10.6 7.8L35 40 24 32l-11 8 3.6-13.7L6 18.5l13.6-.9z"/></svg>'],['Meta','Primária, 8 a 11 anos: uma meta simples, com ajuda dos pais','#8E3A5B','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="6"/><circle cx="32" cy="16" r="6"/><path d="M4 40c0-8 5-13 12-13s12 5 12 13M24 40c0-8 5-13 12-13s8 5 8 13"/></svg>'],['Experiência','No fim do mês, conte como foi','#2F8B8B','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36M10 40V30h9V22h9V14h10v26"/><path d="M30 8l4-4 4 4"/></svg>']];
 function metasConviteHTML(){
-  var cards=PILC.map(function(c){return '<div style="flex:1;padding:28px 14px 24px;border-radius:22px;background:#fff;border-top:10px solid '+c[2]+'"><div style="margin:0 auto 14px;width:100px;height:100px;border-radius:50%;background:'+c[2]+';display:flex;align-items:center;justify-content:center">'+c[3]+'</div><div style="font-size:46px;font-weight:700;color:'+c[2]+'">'+c[0]+'</div><div style="font-family:Inter,Arial,sans-serif;font-size:23px;color:#4a4639;margin-top:8px;line-height:1.25">'+c[1]+'</div></div>'}).join('');
+  var cards=PILC.map(function(c){return '<div style="flex:1;padding:28px 14px 24px;border-radius:22px;background:#fff;border-top:10px solid '+c[2]+'"><div style="margin:0 auto 14px;width:100px;height:100px;border-radius:50%;background:'+c[2]+';display:flex;align-items:center;justify-content:center">'+c[3]+'</div><div style="font-size:42px;font-weight:700;color:'+c[2]+'">'+c[0]+'</div><div style="font-family:Inter,Arial,sans-serif;font-size:23px;color:#4a4639;margin-top:8px;line-height:1.25">'+c[1]+'</div></div>'}).join('');
   return '<div id="cvP" style="position:relative;width:1080px;height:1350px;overflow:hidden;text-align:center;font-family:\'Cormorant Garamond\',Georgia,serif;background:#faf3e0">'
    +'<div style="position:absolute;inset:26px;border:2px solid #c9a24b"></div><div style="position:absolute;inset:40px;border:1px solid #d9c48a"></div>'
    +'<div style="position:absolute;top:0;left:0;right:0;height:360px;background:#2f3a47"></div>'
-   +'<div style="position:absolute;top:82px;left:0;right:0"><div style="font-size:30px;letter-spacing:7px;color:#e7cf93">CRIANÇAS E JOVENS · ALA SAPUCAIA DO SUL</div><div style="font-size:72px;line-height:1;font-weight:700;letter-spacing:1px;color:#faf3e0;margin-top:52px;white-space:nowrap">MINHAS METAS DO MÊS</div></div>'
-   +'<div style="position:absolute;top:420px;left:0;right:0;font-size:50px;font-style:italic;color:#2f3a47;padding:0 90px;line-height:1.2">Uma meta em cada área.<br><span style="color:#8a6a1c">Escreva a sua no link!</span></div>'
+   +'<div style="position:absolute;top:82px;left:0;right:0"><div style="font-size:30px;letter-spacing:7px;color:#e7cf93">CRIANÇAS E JOVENS · ALA SAPUCAIA DO SUL</div><div style="font-size:72px;line-height:1;font-weight:700;letter-spacing:1px;color:#faf3e0;margin-top:52px;white-space:nowrap">CONVITE E META DO MÊS</div></div>'
+   +'<div style="position:absolute;top:420px;left:0;right:0;font-size:50px;font-style:italic;color:#2f3a47;padding:0 90px;line-height:1.2">Viva o programa a cada mês.<br><span style="color:#8a6a1c">Conte o seu no link!</span></div>'
    +'<div style="position:absolute;top:660px;left:60px;right:60px;display:flex;gap:20px">'+cards+'</div>'
    +'<div style="position:absolute;left:110px;right:110px;top:1050px;padding:24px 30px;border-radius:60px;background:#2f3a47;color:#faf3e0;font-size:46px;line-height:1.2;font-weight:700">Toque no link e compartilhe<br>com seus líderes</div>'
-   +'<div style="position:absolute;left:0;right:0;top:1230px;font-size:30px;color:#6b6350;font-family:Inter,Arial,sans-serif">Moças e Rapazes</div></div>';
+   +'<div style="position:absolute;left:0;right:0;top:1230px;font-size:30px;color:#6b6350;font-family:Inter,Arial,sans-serif">Moças, Rapazes e Primária</div></div>';
 }
 function prontoJ(){try{return localStorage.getItem('jov_convite_pronto')||''}catch(x){return ''}}
 function reduzJ(f,w){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var i=new Image();i.onerror=rej;i.onload=function(){var k=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};i.src=r.result};r.readAsDataURL(f)})}
 async function enviarConviteMetas(v){
   var e=$('lke');e.style.color='var(--ok)';e.textContent='Criando o convite…';
-  var t='Minhas metas do mês (Crianças e Jovens): escolha uma meta em cada área e escreva neste link: '+v,blob=null;
+  var t='Convite (jovens) e meta (Primária) do mês: conte o seu neste link: '+v,blob=null;
   if(prontoJ()){try{blob=await (await fetch(prontoJ())).blob()}catch(x){blob=null}}
   if(!blob)try{
     await libJ(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas});
@@ -149,7 +150,7 @@ function gerarToken(){var c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(
 
 async function iniMetas(){
   if(ok)return;var M=$('metas');
-  M.innerHTML='<h1>Metas de Crianças e Jovens</h1><p class="nota">Gere um link, envie para as crianças e os jovens e eles informam suas metas do mês nas três áreas. Depois você gera o relatório em PDF.</p><div id="rsv"></div><div id="lk"></div><div id="rl"></div>';
+  M.innerHTML='<h1>Convites e metas do mês</h1><p class="nota">Gere um link, envie para as crianças e os jovens e os jovens informam o convite do mês e a Primária, a meta do mês. Depois você gera o relatório em PDF.</p><div id="rsv"></div><div id="lk"></div><div id="rl"></div>';
   if(DEMO||!window.supabase){$('lk').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
   var s=await sb.auth.getSession();
@@ -169,12 +170,12 @@ async function desenharLink(){
   var g=function(i,f){var b=$(i);if(b)b.onclick=f};
   g('lkc',function(){var v=$('lkv').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){$('lke').style.color='var(--ok)';$('lke').textContent='Link copiado.'},function(){$('lkv').select();$('lke').textContent='Selecione e copie o link acima.'})});
   g('lki',function(){enviarConviteMetas($('lkv').value)});
-  g('lks',function(){var v=$('lkv').value;if(navigator.share)navigator.share({title:'Minhas metas do mês',text:'Escreva suas metas do mês neste link:',url:v}).catch(function(){});else $('lkc').click()});
+  g('lks',function(){var v=$('lkv').value;if(navigator.share)navigator.share({title:'Convite e meta do mês',text:'Conte o seu convite ou a sua meta do mês neste link:',url:v}).catch(function(){});else $('lkc').click()});
   g('lkn',async function(){if(d&&d.ativo&&!confirm('O link antigo vai parar de funcionar. Gerar um novo?'))return;var x=await sb.from('metas_link').upsert({id:1,token:gerarToken(),ativo:true,criado_em:new Date().toISOString()});if(x.error){$('lke').textContent='Não foi possível gerar o link.';return}desenharLink()});
   g('lkd',async function(){if(!confirm('Desativar o link? Ninguém conseguirá enviar metas até você gerar outro.'))return;await sb.from('metas_link').update({ativo:false}).eq('id',1);desenharLink()});
 }
 async function carregar(){
-  var r=await sb.from('metas').select('id,enviado_em,organizacao,nome,mes,acreditar,pertencer,tornar_se').order('mes',{ascending:false}).order('enviado_em',{ascending:false}).limit(3000);
+  var r=await sb.from('metas').select('id,enviado_em,organizacao,nome,mes,convite,como,relato').order('mes',{ascending:false}).order('enviado_em',{ascending:false}).limit(3000);
   var el=$('rl');
   if(r.error){el.innerHTML='';svMetas();return}
   DADOS=r.data||[];desenharRel();svMetas();
@@ -184,8 +185,8 @@ function svMetas(){
   if(!window.ftaSalvos)return;
   if(SVM){SVM.atualizar();return}
   SVM=ftaSalvos.montar($('rsv'),{titulo:'Relatórios salvos',
-    itens:function(){var U=unicos(DADOS),g={};U.forEach(function(x){var o=g[x.mes]||(g[x.mes]={mes:x.mes,Moças:0,Rapazes:0});if(o[x.organizacao]!=null)o[x.organizacao]++});
-      return Object.keys(g).map(function(m){var o=g[m];return {id:m,data:m+'-01',dataTxt:mesTxt(m),titulo:'',sub:(o['Moças']+o['Rapazes'])+' metas · '+o['Moças']+' Moças · '+o['Rapazes']+' Rapazes'}})},
+    itens:function(){var U=unicos(DADOS),g={};U.forEach(function(x){var o=g[x.mes]||(g[x.mes]={mes:x.mes,Moças:0,Rapazes:0,'Primária':0});if(o[x.organizacao]!=null)o[x.organizacao]++});
+      return Object.keys(g).map(function(m){var o=g[m];return {id:m,data:m+'-01',dataTxt:mesTxt(m),titulo:'',sub:(o['Moças']+o['Rapazes']+o['Primária'])+' respostas · '+o['Moças']+' Moças · '+o['Rapazes']+' Rapazes · '+o['Primária']+' Primária'}})},
     abrir:function(it){desenharRel({mes:it.id,org:'todas'});var e=$('rl');if(e)e.scrollIntoView({behavior:'smooth'})},
     excluir:async function(ids){var r=await sb.from('metas').delete().in('mes',ids.map(String));if(r.error){alert('Não foi possível excluir.');return []}await carregar();return []},
     nota:'Cada mês é um relatório. Ao excluir um mês, as metas dele são apagadas e não dá para recuperar.'});
@@ -196,7 +197,7 @@ function desenharRel(sel){
   var el=$('rl'),U=unicos(DADOS),ms=[];U.forEach(function(x){if(ms.indexOf(x.mes)<0)ms.push(x.mes)});ms.sort().reverse();
   if(!ms.length){el.innerHTML='<div class="bloco"><h2>Relatório</h2><p class="nota">Ainda não chegou nenhuma meta. Quando chegarem, o relatório aparece aqui.</p></div>';return}
   sel=sel||{};var mes=sel.mes||ms[0],org=sel.org||'todas';
-  el.innerHTML='<div class="bloco"><h2>Relatório mensal (A4 retrato)</h2><div class="filtros"><label>Mês<select id="fm">'+ms.map(function(m){return '<option value="'+m+'"'+(m===mes?' selected':'')+'>'+mesTxt(m)+'</option>'}).join('')+'<option value="todos"'+(mes==='todos'?' selected':'')+'>Todos os meses</option></select></label><label>Organização<select id="fo"><option value="todas">Moças e Rapazes</option><option value="Moças"'+(org==='Moças'?' selected':'')+'>Só Moças</option><option value="Rapazes"'+(org==='Rapazes'?' selected':'')+'>Só Rapazes</option></select></label></div><div class="acoes"><button class="btn" id="rp">Gerar PDF</button></div><div class="erro" id="rm" role="status"></div><div id="prev"></div></div><div class="bloco"><h2>Respostas recebidas</h2><div id="lr"></div></div>';
+  el.innerHTML='<div class="bloco"><h2>Relatório mensal (A4 retrato)</h2><div class="filtros"><label>Mês<select id="fm">'+ms.map(function(m){return '<option value="'+m+'"'+(m===mes?' selected':'')+'>'+mesTxt(m)+'</option>'}).join('')+'<option value="todos"'+(mes==='todos'?' selected':'')+'>Todos os meses</option></select></label><label>Organização<select id="fo"><option value="todas">Todas</option><option value="Moças"'+(org==='Moças'?' selected':'')+'>Só Moças</option><option value="Rapazes"'+(org==='Rapazes'?' selected':'')+'>Só Rapazes</option></select></label></div><div class="acoes"><button class="btn" id="rp">Gerar PDF</button></div><div class="erro" id="rm" role="status"></div><div id="prev"></div></div><div class="bloco"><h2>Respostas recebidas</h2><div id="lr"></div></div>';
   var re=function(){desenharRel({mes:$('fm').value,org:$('fo').value})};$('fm').onchange=re;$('fo').onchange=re;
   var lista=filtrar(U,mes,org);
   $('lr').innerHTML=lista.length?lista.slice().sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:1}).map(function(x){return '<div class="resp"><span><b>'+esc(x.nome)+'</b> <small>'+esc(x.organizacao)+' · '+mesTxt(x.mes)+'</small></span><span style="display:flex;gap:6px"><button class="btn claro" data-ed="'+x.id+'">Editar</button><button class="btn claro" data-del="'+x.organizacao+'|'+esc(norm(x.nome))+'|'+x.mes+'">Excluir</button></span></div><div class="ed" id="ed'+x.id+'" hidden></div>'}).join(''):'<p class="nota">Nada neste filtro.</p>';
@@ -207,11 +208,11 @@ function desenharRel(sel){
   [].forEach.call(el.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){
     var id=+b.getAttribute('data-ed'),x=lista.filter(function(y){return y.id===id})[0],bx=$('ed'+id);if(!x||!bx)return;
     if(!bx.hidden){bx.hidden=true;return}
-    bx.innerHTML='<label class="nota" style="display:block">Nome<input type="text" id="en'+id+'" maxlength="80" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></label>'+PIL.map(function(p){return '<label class="nota" style="display:block;margin-top:6px"><b style="color:'+p[2]+'">'+p[1]+'</b><textarea id="e'+p[0]+id+'" maxlength="400" rows="2" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea></label>'}).join('')+'<div class="acoes"><button class="btn" id="es'+id+'">Salvar</button><button class="btn claro" id="ec'+id+'">Cancelar</button></div><div class="erro" id="ee'+id+'"></div>';
-    $('en'+id).value=x.nome;PIL.forEach(function(p){$('e'+p[0]+id).value=x[p[0]]||''});bx.hidden=false;
+    bx.innerHTML='<label class="nota" style="display:block">Nome<input type="text" id="en'+id+'" maxlength="80" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></label>'+PILF(x.organizacao).map(function(p){return '<label class="nota" style="display:block;margin-top:6px"><b style="color:'+p[2]+'">'+p[1]+'</b><textarea id="e'+p[0]+id+'" maxlength="400" rows="2" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea></label>'}).join('')+'<div class="acoes"><button class="btn" id="es'+id+'">Salvar</button><button class="btn claro" id="ec'+id+'">Cancelar</button></div><div class="erro" id="ee'+id+'"></div>';
+    $('en'+id).value=x.nome;PILF(x.organizacao).forEach(function(p){$('e'+p[0]+id).value=x[p[0]]||''});bx.hidden=false;
     $('ec'+id).onclick=function(){bx.hidden=true};
     $('es'+id).onclick=async function(){var nm=$('en'+id).value.trim();if(nm.length<2){$('ee'+id).textContent='Escreva o nome.';return}
-      var v={nome:nm};PIL.forEach(function(p){v[p[0]]=$('e'+p[0]+id).value.trim()});
+      var v={nome:nm};PILF(x.organizacao).forEach(function(p){v[p[0]]=$('e'+p[0]+id).value.trim()});
       var r=await sb.from('metas').update(v).eq('id',id);
       if(r.error){$('ee'+id).textContent='Não foi possível salvar. Rode de novo o arquivo supabase/jovens.sql no Supabase.';return}
       await carregar();};
@@ -226,20 +227,20 @@ var LOGO='../icones/logo-classico.png';
 function ls(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function paginaBase(mes,orgs){
   var ala=ls('fta_ala'),est=ls('fta_estaca'),el=document.createElement('div');el.className='pg';
-  el.innerHTML='<div class="topo"><img src="'+LOGO+'" alt=""><div><p class="ig">A Igreja de Jesus Cristo dos Santos dos Últimos Dias</p><h1>Metas de Crianças e Jovens</h1><p class="or">'+esc([ala,est].filter(Boolean).join(' · '))+'</p></div><div class="per"><div class="k">Mês</div><div class="v">'+(mes==='todos'?'—':esc(mesTxt(mes).charAt(0).toUpperCase()+mesTxt(mes).slice(1)))+'</div></div></div><div class="corpo"></div><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span class="n"></span></div>';
+  el.innerHTML='<div class="topo"><img src="'+LOGO+'" alt=""><div><p class="ig">A Igreja de Jesus Cristo dos Santos dos Últimos Dias</p><h1>Convites e metas do mês</h1><p class="or">'+esc([ala,est].filter(Boolean).join(' · '))+'</p></div><div class="per"><div class="k">Mês</div><div class="v">'+(mes==='todos'?'—':esc(mesTxt(mes).charAt(0).toUpperCase()+mesTxt(mes).slice(1)))+'</div></div></div><div class="corpo"></div><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span class="n"></span></div>';
   return el;
 }
 function montar(lista,mes){
   var host=$('host');host.innerHTML='';var pgs=[];
   var meses=mes==='todos'?Array.from(new Set(lista.map(function(x){return x.mes}))).sort():[mes];
   meses.forEach(function(m){
-    ['Moças','Rapazes'].forEach(function(org){
+    ['Moças','Rapazes','Primária'].forEach(function(org){
       var itens=lista.filter(function(x){return x.mes===m&&x.organizacao===org}).sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:norm(a.nome)>norm(b.nome)?1:0});
       if(!itens.length)return;
       var cor=ORGC[org],pg=null,corpo=null,primeira=true;
       function nova(){pg=paginaBase(m,org);corpo=pg.querySelector('.corpo');host.appendChild(pg);pgs.push(pg);
-        var f=document.createElement('div');f.className='faixa';f.style.background=cor;f.innerHTML='<span>'+(org==='Moças'?'Moças':'Rapazes')+(primeira?'':' · continuação')+'</span><span>'+itens.length+' '+(itens.length===1?'jovem':'jovens')+' · '+esc(mesTxt(m))+'</span>';corpo.appendChild(f);
-        var c=document.createElement('div');c.className='cabcol';c.style.setProperty('--c',cor);c.innerHTML='<div>Nome</div>'+PIL.map(function(p){return '<div style="color:'+p[2]+';border-color:'+p[2]+'">'+p[1]+'</div>'}).join('');corpo.appendChild(c);primeira=false}
+        var f=document.createElement('div');f.className='faixa';f.style.background=cor;f.innerHTML='<span>'+org+(primeira?'':' · continuação')+'</span><span>'+itens.length+' '+(org==='Primária'?(itens.length===1?'criança':'crianças'):(itens.length===1?'jovem':'jovens'))+' · '+esc(mesTxt(m))+'</span>';corpo.appendChild(f);
+        var c=document.createElement('div');c.className='cabcol';c.style.setProperty('--c',cor);c.innerHTML='<div>Nome</div>'+PILF(org).map(function(p){return '<div style="color:'+p[2]+';border-color:'+p[2]+'">'+p[1]+'</div>'}).join('');corpo.appendChild(c);primeira=false}
       function cabe(){return corpo.scrollHeight<=corpo.clientHeight+1}
       function por(nos){nos.forEach(function(n){corpo.appendChild(n)});if(!cabe()){nos.forEach(function(n){n.remove()});nova();nos.forEach(function(n){corpo.appendChild(n)})}}
       nova();var letra='';
@@ -247,7 +248,7 @@ function montar(lista,mes){
         var L=(norm(x.nome).charAt(0)||'#').toUpperCase(),nos=[];
         if(L!==letra){letra=L;var h=document.createElement('div');h.className='letra';h.style.setProperty('--c',cor);h.textContent=L;nos.push(h)}
         var r=document.createElement('div');r.className='lin';
-        r.innerHTML='<div>'+esc(x.nome)+'</div>'+PIL.map(function(p){var t=(x[p[0]]||'').trim();return '<div>'+(t?esc(t):'<span class="vaz">—</span>')+'</div>'}).join('');nos.push(r);
+        r.innerHTML='<div>'+esc(x.nome)+'</div>'+PILF(org).map(function(p){var t=(x[p[0]]||'').trim();return '<div>'+(t?esc(t):'<span class="vaz">—</span>')+'</div>'}).join('');nos.push(r);
         por(nos);
       });
     });

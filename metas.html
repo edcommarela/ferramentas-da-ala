@@ -16,7 +16,7 @@ label,.rot{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
 input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold-s,#D8C48C);outline-offset:1px}
 textarea{min-height:92px;resize:vertical}
-.orgs{display:flex;gap:10px}.org{flex:1;position:relative}.org input{position:absolute;opacity:0}.org span{display:block;text-align:center;padding:14px 8px;border:2px solid var(--line);border-radius:12px;font-weight:600;background:#fff}
+.orgs{display:flex;gap:10px}.org{flex:1;position:relative}.org input{position:absolute;opacity:0}.org span{display:block;text-align:center;padding:14px 4px;font-size:15px;border:2px solid var(--line);border-radius:12px;font-weight:600;background:#fff}
 .org input:checked+span{border-color:var(--gold);background:#F2ECDC}.org input:focus-visible+span{outline:2px solid var(--gold)}
 .pilar{border-left:6px solid var(--c);background:#fff;border-radius:10px;padding:2px 14px 14px;margin-top:16px;border:1px solid var(--line);border-left:6px solid var(--c)}
 .pilar b{color:var(--c)}
@@ -27,37 +27,45 @@ button:disabled{opacity:.55}.nota{font-size:13px;color:var(--soft);margin:12px 0
 </style>
 </head>
 <body>
-<div class="topo"><h1>Minhas metas do mês</h1><p id="ala">Crianças e Jovens</p></div>
+<div class="topo"><h1>Convite e meta do mês</h1><p id="ala">Crianças e Jovens</p></div>
 <main id="m"><p>Carregando…</p></main>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script>
 (function(){
 var M=document.getElementById('m'),cfg=window.FTA_CONFIG||{},tok=new URLSearchParams(location.search).get('c')||'',sb=null;
-var PIL=[['a','Crer','#B08A2E','Uma meta para crer em Jesus Cristo e aprender o evangelho'],['b','Pertencer','#8E3A5B','Uma meta de serviço ou atividade para pertencer a Cristo e à Sua Igreja'],['c','Tornar-se','#2F8B8B','Uma meta de desenvolvimento pessoal para se tornar mais semelhante a Ele']];
+var COR=['#B08A2E','#8E3A5B','#2F8B8B'];
+var CAMPOS={
+ jovem:[['a','Meu convite do mês','No domingo de jejum, estudei o capítulo do guia Força dos Jovens e escolhi este convite (ou criei o meu):','Escreva o convite aqui'],['b','Como vou colocar em prática','O que vou fazer ao longo do mês para viver este convite:','Escreva aqui'],['c','Minha experiência (no fim do mês)','Opcional: o que aprendi e senti ao viver o convite:','Escreva aqui depois do mês, se quiser']],
+ pri:[['a','Minha meta do mês','Uma meta simples, escolhida com oração e com a ajuda dos meus pais, a partir da lição do domingo de jejum. Jesus fez isto, e eu também posso!','Escreva a meta aqui'],['b','Tema da lição','Sobre qual tema foi a lição?','Escreva aqui'],['c','O que aconteceu (no fim do mês)','Opcional: como foi cumprir a minha meta:','Escreva aqui depois do mês, se quiser']]
+};
 var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function nomeBonito(n){return n===n.toLowerCase()?n.split(' ').map(function(w){return /^(de|da|do|dos|das|e)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)}).join(' '):n}
 function invalido(){M.innerHTML='<div class="ok"><h2 style="color:var(--danger)">Link inválido</h2><p>Este link não está mais ativo. Peça um link novo à presidência.</p></div>'}
 function meses(){var d=new Date(),o=[];for(var i=0;i<3;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);o.push([x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2),MESES[x.getMonth()]+' de '+x.getFullYear()])}return o}
 function form(){
-  var h='<form id="f" autocomplete="off"><span class="rot">Eu sou…</span><div class="orgs"><label class="org"><input type="radio" name="o" value="Moças"><span>das Moças</span></label><label class="org"><input type="radio" name="o" value="Rapazes"><span>dos Rapazes</span></label></div>'
+  var h='<form id="f" autocomplete="off"><span class="rot">Eu sou…</span><div class="orgs"><label class="org"><input type="radio" name="o" value="Moças"><span>das Moças</span></label><label class="org"><input type="radio" name="o" value="Rapazes"><span>dos Rapazes</span></label><label class="org"><input type="radio" name="o" value="Primária"><span>da Primária</span></label></div>'
    +'<label for="n">Meu nome</label><input type="text" id="n" maxlength="80" placeholder="Nome e sobrenome">'
-   +'<label for="mes">Metas de</label><select id="mes">'+meses().map(function(x,i){return '<option value="'+x[0]+'"'+(i===0?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>';
-  PIL.forEach(function(p){h+='<div class="pilar" style="--c:'+p[2]+'"><label for="t'+p[0]+'"><b>'+p[1]+'</b></label><div class="nota" style="margin:-2px 0 8px">'+p[3]+'</div><textarea id="t'+p[0]+'" maxlength="400" placeholder="Escreva sua meta aqui"></textarea></div>'});
-  h+='<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar minhas metas</button><p class="nota">Suas metas serão vistas pela presidência e pelo bispado da ala. Não escreva telefone, endereço nem senhas.</p></form>';
+   +'<label for="mes">Mês</label><select id="mes">'+meses().map(function(x,i){return '<option value="'+x[0]+'"'+(i===0?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><div id="cp"></div>';
+  h+='<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar</button><p class="nota">O que você escrever será visto pela presidência e pelo bispado da ala. Não escreva telefone, endereço nem senhas.</p></form>';
   M.innerHTML=h;
+  function campos(){var o=(document.querySelector('input[name=o]:checked')||{}).value,L=CAMPOS[o==='Primária'?'pri':'jovem'],t=document.getElementById('cp'),v={};
+    [].forEach.call(t.querySelectorAll('textarea'),function(x){v[x.id]=x.value});
+    t.innerHTML=(o==='Primária'?'<p class="nota">Crianças de 8 a 11 anos escolhem a meta com a ajuda dos pais.</p>':'')+L.map(function(p,i){return '<div class="pilar" style="--c:'+COR[i]+'"><label for="t'+p[0]+'"><b>'+p[1]+'</b></label><div class="nota" style="margin:-2px 0 8px">'+p[2]+'</div><textarea id="t'+p[0]+'" maxlength="'+(p[0]==='c'?600:400)+'" placeholder="'+p[3]+'"></textarea></div>'}).join('');
+    [].forEach.call(t.querySelectorAll('textarea'),function(x){if(v[x.id])x.value=v[x.id]})}
+  [].forEach.call(document.querySelectorAll('input[name=o]'),function(r){r.onchange=campos});campos();
   document.getElementById('f').onsubmit=async function(ev){ev.preventDefault();
     var e=document.getElementById('e'),b=document.getElementById('b'),o=(document.querySelector('input[name=o]:checked')||{}).value,n=nomeBonito(document.getElementById('n').value.trim()),
         a=document.getElementById('ta').value.trim(),p=document.getElementById('tb').value.trim(),c=document.getElementById('tc').value.trim();
     e.textContent='';
-    if(!o){e.textContent='Escolha Moças ou Rapazes.';return}
+    if(!o){e.textContent='Escolha Moças, Rapazes ou Primária.';return}
     if(n.length<2){e.textContent='Escreva seu nome.';return}
-    if(!a&&!p&&!c){e.textContent='Escreva pelo menos uma meta.';return}
+    if(!a){e.textContent=o==='Primária'?'Escreva a sua meta do mês.':'Escreva o seu convite do mês.';return}
     b.disabled=true;b.textContent='Enviando…';
     var r=await sb.rpc('metas_enviar',{p_token:tok,p_org:o,p_nome:n,p_mes:document.getElementById('mes').value,p_a:a,p_b:p,p_c:c});
-    if(r.error){b.disabled=false;b.textContent='Enviar minhas metas';e.textContent=/inválido/.test(r.error.message||'')?'Este link não está mais ativo.':'Não foi possível enviar agora. Tente de novo em instantes.';return}
-    M.innerHTML='<div class="ok"><h2>Metas enviadas!</h2><p>Obrigado, '+esc(n.split(' ')[0])+'. Bom mês!</p><button class="sec" id="o">Enviar outras metas</button></div>';
+    if(r.error){b.disabled=false;b.textContent='Enviar';e.textContent=/inválido/.test(r.error.message||'')?'Este link não está mais ativo.':'Não foi possível enviar agora. Tente de novo em instantes.';return}
+    M.innerHTML='<div class="ok"><h2>Enviado!</h2><p>Obrigado, '+esc(n.split(' ')[0])+'. Bom mês!</p><button class="sec" id="o">Enviar outro</button></div>';
     document.getElementById('o').onclick=form;
   };
 }
