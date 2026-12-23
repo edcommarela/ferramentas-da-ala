@@ -34,7 +34,7 @@ button:disabled{opacity:.55}.nota{font-size:13px;color:var(--soft);margin:12px 0
 <script>
 (function(){
 var M=document.getElementById('m'),cfg=window.FTA_CONFIG||{},tok=new URLSearchParams(location.search).get('c')||'',sb=null;
-var PIL=[['a','Acreditar','#B08A2E','Uma meta para fortalecer sua fé em Jesus Cristo'],['b','Pertencer','#8E3A5B','Uma meta para ajudar alguém a se sentir parte do grupo'],['c','Tornar-se','#2F8B8B','Uma meta para se tornar mais parecido com o Salvador']];
+var PIL=[['a','Crer','#B08A2E','Uma meta para crer em Jesus Cristo e aprender o evangelho'],['b','Pertencer','#8E3A5B','Uma meta de serviço ou atividade para pertencer a Cristo e à Sua Igreja'],['c','Tornar-se','#2F8B8B','Uma meta de desenvolvimento pessoal para se tornar mais semelhante a Ele']];
 var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function nomeBonito(n){return n===n.toLowerCase()?n.split(' ').map(function(w){return /^(de|da|do|dos|das|e)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)}).join(' '):n}
