@@ -113,6 +113,7 @@ create table if not exists public.conexoes (
   status text not null default 'ativa' check (status in ('ativa','concluida')),
   unique (pedido_id, mentor_id)
 );
+alter table public.conexoes add column if not exists fim_pedido_em timestamptz;
 alter table public.conexoes enable row level security;
 drop policy if exists cx_ver on public.conexoes;
 create policy cx_ver on public.conexoes for select to authenticated using (public.meu_papel() = 'bispado');
@@ -222,7 +223,7 @@ declare m record;
 begin
   select * into m from public.mentores where token = p_token and aprovado;
   if not found then return '[]'::json; end if;
-  return coalesce((select json_agg(json_build_object('id', x.id, 'nome', p.nome, 'ala', p.ala, 'estaca', p.estaca, 'area', p.area, 'resumo', p.resumo, 'inicio', x.inicio, 'ultimo_contato', x.ultimo_contato) order by x.inicio desc)
+  return coalesce((select json_agg(json_build_object('id', x.id, 'nome', p.nome, 'ala', p.ala, 'estaca', p.estaca, 'area', p.area, 'resumo', p.resumo, 'inicio', x.inicio, 'ultimo_contato', x.ultimo_contato, 'fim_pedido', x.fim_pedido_em is not null) order by x.inicio desc)
           from public.conexoes x join public.pedidos_mentoria p on p.id = x.pedido_id where x.mentor_id = m.id and x.status = 'ativa'), '[]'::json);
 end $$;
 
@@ -247,6 +248,14 @@ begin
      and x.mentor_id in (select id from public.mentores where token = p_token and aprovado);
 end $$;
 
+create or replace function public.mentor_pedir_fim(p_token text, p_conexao uuid, p_pedir boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.conexoes x set fim_pedido_em = case when p_pedir then now() else null end
+   where x.id = p_conexao and x.status = 'ativa'
+     and x.mentor_id in (select id from public.mentores where token = p_token and aprovado);
+end $$;
+
 revoke all on function public.bispado_aprovar(bigint) from public;
 revoke all on function public.mentoria_info() from public;
 revoke all on function public.mentoria_pedir(text,text,text,text,text,text,text,text,boolean) from public;
@@ -258,6 +267,7 @@ revoke all on function public.mentor_retirar(text,uuid) from public;
 revoke all on function public.mentor_conexoes(text) from public;
 revoke all on function public.mentor_contato(text,uuid) from public;
 revoke all on function public.mentor_registrar_contato(text,uuid) from public;
+revoke all on function public.mentor_pedir_fim(text,uuid,boolean) from public;
 grant execute on function public.bispado_aprovar(bigint) to authenticated;
 grant execute on function public.mentoria_info() to anon, authenticated;
 grant execute on function public.mentoria_pedir(text,text,text,text,text,text,text,text,boolean) to anon, authenticated;
@@ -269,3 +279,4 @@ grant execute on function public.mentor_retirar(text,uuid) to anon, authenticate
 grant execute on function public.mentor_conexoes(text) to anon, authenticated;
 grant execute on function public.mentor_contato(text,uuid) to anon, authenticated;
 grant execute on function public.mentor_registrar_contato(text,uuid) to anon, authenticated;
+grant execute on function public.mentor_pedir_fim(text,uuid,boolean) to anon, authenticated;

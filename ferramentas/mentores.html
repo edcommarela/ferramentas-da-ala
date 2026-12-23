@@ -78,7 +78,7 @@ function abasB(){
 function painel(){
   var ab=D.ped.filter(function(p){return p.status==='aberto'}),pend=D.cand.filter(function(c){return c.status==='pendente'}).length,
       at=D.cx.filter(function(x){return x.status==='ativa'}),par=at.filter(function(x){var n=dias(x.ultimo_contato||x.inicio);return n!=null&&n>=30}).length;
-  var h='<div class="kpis"><div class="kpi"><b>'+ab.length+'</b><span>pedidos abertos</span></div><div class="kpi"><b>'+pend+'</b><span>candidaturas a aprovar</span></div><div class="kpi"><b>'+par+'</b><span>sem contato há 30 dias</span></div></div>';
+  var fp=at.filter(function(x){return x.fim_pedido_em}).length,h=(fp?'<p class="nota"><b>'+fp+(fp===1?' mentor pediu':' mentores pediram')+' para concluir a mentoria.</b> Veja em Mentores ou Pedidos e use "Marcar como concluída".</p>':'')+'<div class="kpis"><div class="kpi"><b>'+ab.length+'</b><span>pedidos abertos</span></div><div class="kpi"><b>'+pend+'</b><span>candidaturas a aprovar</span></div><div class="kpi"><b>'+par+'</b><span>sem contato há 30 dias</span></div></div>';
   h+='<h2 style="margin-top:20px">Pedidos abertos</h2>';
   if(!ab.length)h+='<p class="vazio">Nenhum pedido aberto.</p>';
   ab.forEach(function(p){
@@ -93,7 +93,7 @@ function painel(){
   if(!at.length)h+='<p class="vazio">Nenhuma conexão ativa ainda.</p>';
   at.forEach(function(x){
     var p=ped(x.pedido_id),m=men(x.mentor_id),n=dias(x.ultimo_contato||x.inicio),par=n!=null&&n>=30;
-    h+='<div class="bloco"><div class="lin"><b>'+esc(m.nome)+' ↔ '+esc(p.nome)+'</b><span class="tag '+(par?'a':'v')+'">'+(par?'Parada':'Ativa')+'</span></div><p class="nota">'+esc(p.area)+' · início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato)+' ('+ha(x.ultimo_contato)+')':'ainda não registrado')+'</p>'
+    h+='<div class="bloco"><div class="lin"><b>'+esc(m.nome)+' ↔ '+esc(p.nome)+'</b><span class="tag '+(x.fim_pedido_em||par?'a':'v')+'">'+(x.fim_pedido_em?'Mentor pediu para concluir':par?'Parada':'Ativa')+'</span></div><p class="nota">'+esc(p.area)+' · início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato)+' ('+ha(x.ultimo_contato)+')':'ainda não registrado')+'</p>'
      +'<div class="acoes"><a class="btn p" style="text-decoration:none" href="'+mail(m.email,'Banco de Mentores: conexão aprovada','Olá, '+m.nome+'!\n\nO Bispado aprovou sua conexão com '+p.nome+' ('+p.area+'). Veja o contato no seu link pessoal:\n'+mlink(m)+'\n\nSugestão: faça o primeiro contato nos próximos dias.')+'">Avisar mentor por e-mail</a><a class="btn p" style="text-decoration:none" href="'+mail((D.sens[p.id]||{}).email,'Banco de Mentores: um mentor vai falar com você','Olá, '+p.nome+'!\n\nSeu pedido de mentoria foi aprovado. O mentor '+m.nome+(m.tel?' ('+m.tel+')':'')+' vai entrar em contato com você em breve.\n\nQualquer dúvida, fale com a liderança da ala.')+'">Avisar mentorado por e-mail</a><button class="btn claro p" data-fim="'+x.id+'">Marcar como concluída</button></div></div>';
   });
   return h;

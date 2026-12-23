@@ -55,7 +55,7 @@ function mural(){
 }
 function conex(){
   var h='';if(!CX.length)h='<p class="vz">Você ainda não tem mentorados. Quando o Bispado aprovar uma candidatura sua, ela aparece aqui com o contato.</p>';
-  CX.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+esc(x.area)+'</span></div>'+(x.ala?'<p class="nota" style="margin:2px 0 0">'+esc(x.ala)+(x.estaca?' · '+esc(x.estaca):'')+'</p>':'')+'<p class="nota" style="font-size:14px;color:var(--ink)">'+esc(x.resumo)+'</p><p class="nota">Início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato):'ainda não registrado')+'</p><div id="ct_'+x.id+'"></div><div class="ac"><button class="cl" data-ctt="'+x.id+'">Ver contato</button><button data-hoje="'+x.id+'">Falei hoje</button></div></div>'});
+  CX.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+esc(x.area)+'</span></div>'+(x.ala?'<p class="nota" style="margin:2px 0 0">'+esc(x.ala)+(x.estaca?' · '+esc(x.estaca):'')+'</p>':'')+'<p class="nota" style="font-size:14px;color:var(--ink)">'+esc(x.resumo)+'</p><p class="nota">Início '+dt(x.inicio)+' · último contato '+(x.ultimo_contato?dt(x.ultimo_contato):'ainda não registrado')+'</p><div id="ct_'+x.id+'"></div><div class="ac"><button class="cl" data-ctt="'+x.id+'">Ver contato</button><button data-hoje="'+x.id+'">Falei hoje</button>'+(x.fim_pedido?'<button class="cl" data-fimc="'+x.id+'">Desfazer pedido de conclusão</button>':'<button class="cl" data-fim="'+x.id+'">Concluir mentoria</button>')+'</div>'+(x.fim_pedido?'<p class="nota"><span class="tag v">Conclusão enviada ao Bispado</span> O Bispado vai confirmar.</p>':'')+'</div>'});
   return h;
 }
 function desenhar(){
@@ -67,6 +67,8 @@ function desenhar(){
   q('[data-ret]',function(b){b.onclick=async function(){if(await rpc('mentor_retirar',{p_token:TK,p_pedido:b.getAttribute('data-ret')})){await dados();desenhar()}}});
   q('[data-ctt]',function(b){b.onclick=async function(){var id=b.getAttribute('data-ctt'),r=await rpc('mentor_contato',{p_token:TK,p_conexao:id});if(!r)return;var d=r.data||{};
     $('ct_'+id).innerHTML=d.ok?'<div class="det"><b>'+esc(d.nome)+'</b> · '+esc(d.tel||'sem telefone')+(d.tel?'  <a target="_blank" rel="noopener" href="'+wa(d.tel,'Olá! Sou da ala e vou te acompanhar na mentoria.')+'">Abrir WhatsApp</a>':'')+(d.email?'<br>'+esc(d.email)+'  <a href="mailto:'+encodeURIComponent(d.email)+'">Enviar e-mail</a>':'')+'</div>':'<div class="det">Contato indisponível.</div>'}});
+  q('[data-fim]',function(b){b.onclick=async function(){if(!confirm('Pedir ao Bispado para concluir esta mentoria? O Bispado vai confirmar.'))return;if(await rpc('mentor_pedir_fim',{p_token:TK,p_conexao:b.getAttribute('data-fim'),p_pedir:true})){await dados();desenhar();msg('Pedido enviado ao Bispado.',true)}}});
+  q('[data-fimc]',function(b){b.onclick=async function(){if(await rpc('mentor_pedir_fim',{p_token:TK,p_conexao:b.getAttribute('data-fimc'),p_pedir:false})){await dados();desenhar();msg('Pedido desfeito.',true)}}});
   q('[data-hoje]',function(b){b.onclick=async function(){if(await rpc('mentor_registrar_contato',{p_token:TK,p_conexao:b.getAttribute('data-hoje')})){await dados();desenhar();msg('Contato registrado.',true)}}});
 }
 (async function(){
