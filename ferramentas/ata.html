@@ -2672,6 +2672,27 @@ function ataMontarForm(m){
   _a$('salvar_'+m).onclick = () => ataSalvar(m);
   if(m==='cbt'){ const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn btn-outline'; bp.textContent = '🖼 Baixar imagem (PNG)'; bp.onclick = async () => { setStatus('Gerando imagem...'); try{ const d = ataLerDados('cbt'), nomePng = 'CONVITE BATISMAL' + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.png', b = await ataConviteBatismalPdf(d, true), sv = await salvarArquivo(nomePng, b); setStatus(sv.ok ? 'Imagem gerada: '+nomePng : 'Falha ao salvar a imagem.'); }catch(err){ setStatus('Falha ao gerar a imagem: '+err.message); } }; sec.querySelector('.actions').appendChild(bp); }
   ataListarSalvos(m);
+  if(m==='ati'||m==='car') ataRecolhivel(m);
+}
+/* Atividades e caravanas: recolher o cadastro aberto e começar uma nova sem perder a anterior */
+function ataRecolhivel(m){
+  const sec = _a$('form_'+m), corpo = sec.querySelector('.stage-body'), head = sec.querySelector('.stage-head'), salv = _a$('salvos_'+m), nm = m==='car' ? 'caravana' : 'atividade';
+  const cad = document.createElement('div'); cad.id = 'cad_'+m;
+  Array.from(corpo.children).forEach(c => { if(c!==salv) cad.appendChild(c); }); corpo.appendChild(cad);
+  const resumo = document.createElement('span'); resumo.id = 'res_'+m; resumo.hidden = true; resumo.style.cssText = 'font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 100%;order:5';
+  const novo = document.createElement('button'); novo.type = 'button'; novo.className = 'recolher-btn'; novo.style.cssText = 'width:auto;padding:0 12px;margin-left:auto'; novo.textContent = '+ Nova '+nm;
+  const tog = document.createElement('button'); tog.type = 'button'; tog.className = 'recolher-btn'; tog.style.marginLeft = '8px'; tog.setAttribute('aria-expanded','true'); tog.textContent = '▾ Recolher';
+  head.style.flexWrap = 'wrap'; head.style.rowGap = '8px'; head.appendChild(resumo); head.appendChild(novo); head.appendChild(tog);
+  const rotulo = () => { try{ const d = ataLerDados(m); return [d.nome||d.org||'', d.data ? d.data.split('-').reverse().join('/') : ''].filter(Boolean).join(' · ') || 'Sem título'; }catch(e){ return ''; } };
+  const aplicar = rec => { cad.hidden = rec; resumo.hidden = !rec; resumo.textContent = rec ? '“'+rotulo()+'”' : ''; tog.textContent = rec ? '▸ Expandir' : '▾ Recolher'; tog.setAttribute('aria-expanded', String(!rec)); };
+  tog.onclick = () => aplicar(!cad.hidden);
+  novo.onclick = () => {
+    const d = ataLerDados(m); let aviso = '';
+    if(d.data && String(d.nome||d.org||'').trim()){ if(ataSalvar(m)) aviso = ' A anterior foi salva.'; }
+    ataPreencher(m, { data:new Date().toISOString().slice(0,10) }); ataRascunho(m); aplicar(false);
+    window.scrollTo(0,0); const f = _a$('a_'+m+'_nome'); if(f) f.focus(); setStatus('Formulário limpo para uma nova '+nm+'.'+aviso);
+  };
+  _ataExp[m] = () => { if(cad.hidden) aplicar(false); };
 }
 function ataSalvos(m){ try{ const a = JSON.parse(localStorage.getItem(MODELOS_ATA[m].pref+'historico') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function ataSalvar(m){
@@ -2683,7 +2704,7 @@ function ataSalvar(m){
   ataListarSalvos(m);
   return true;
 }
-const _ataSv = {};
+const _ataSv = {}, _ataExp = {};
 function ataListarSalvos(m){
   const box = _a$('salvos_'+m); if(!box) return;
   if(_ataSv[m] && box.firstChild){ _ataSv[m].atualizar(); return; }
@@ -2691,8 +2712,8 @@ function ataListarSalvos(m){
   _ataSv[m] = ftaSalvos.montar(box, {
     titulo: m==='car' ? 'Caravanas salvas' : m==='ati' ? 'Atividades salvas' : 'Atas salvas',
     itens: () => ataSalvos(m).map(r => ({ id:r.id, data:r.data, titulo:r.titulo || '' })),
-    abrir: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, r.dados); ataRascunho(m); window.scrollTo(0,0); setStatus('Ata aberta.'); },
-    duplicar: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, Object.assign({}, r.dados, { data:new Date().toISOString().slice(0,10) })); ataRascunho(m); window.scrollTo(0,0); setStatus('Cópia aberta. Ajuste a data e os dados e clique em Salvar.'); },
+    abrir: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, r.dados); ataRascunho(m); if(_ataExp[m]) _ataExp[m](); window.scrollTo(0,0); setStatus('Ata aberta.'); },
+    duplicar: it => { const r = ataSalvos(m).find(z => z.id===it.id); if(!r) return; ataPreencher(m, Object.assign({}, r.dados, { data:new Date().toISOString().slice(0,10) })); ataRascunho(m); if(_ataExp[m]) _ataExp[m](); window.scrollTo(0,0); setStatus('Cópia aberta. Ajuste a data e os dados e clique em Salvar.'); },
     excluir: ids => { const todas = ataSalvos(m), rem = todas.filter(z => ids.map(String).includes(String(z.id))); gravar(todas.filter(z => !ids.map(String).includes(String(z.id)))); return rem; },
     restaurar: rem => { gravar([...ataSalvos(m), ...rem]); }
   });
