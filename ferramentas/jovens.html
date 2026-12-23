@@ -123,10 +123,13 @@ function metasConviteHTML(){
    +'<div style="position:absolute;left:110px;right:110px;top:1050px;padding:24px 30px;border-radius:60px;background:#2f3a47;color:#faf3e0;font-size:46px;line-height:1.2;font-weight:700">Toque no link e compartilhe<br>com seus líderes</div>'
    +'<div style="position:absolute;left:0;right:0;top:1230px;font-size:30px;color:#6b6350;font-family:Inter,Arial,sans-serif">Moças e Rapazes</div></div>';
 }
+function prontoJ(){try{return localStorage.getItem('jov_convite_pronto')||''}catch(x){return ''}}
+function reduzJ(f,w){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var i=new Image();i.onerror=rej;i.onload=function(){var k=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};i.src=r.result};r.readAsDataURL(f)})}
 async function enviarConviteMetas(v){
   var e=$('lke');e.style.color='var(--ok)';e.textContent='Criando o convite…';
   var t='Minhas metas do mês (Crianças e Jovens): escolha uma meta em cada área e escreva neste link: '+v,blob=null;
-  try{
+  if(prontoJ()){try{blob=await (await fetch(prontoJ())).blob()}catch(x){blob=null}}
+  if(!blob)try{
     await libJ(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas});
     try{await document.fonts.load('700 40px "Cormorant Garamond"');await document.fonts.ready}catch(x){}
     var h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(h);h.innerHTML=metasConviteHTML();
@@ -134,10 +137,10 @@ async function enviarConviteMetas(v){
     blob=await new Promise(function(r){cv.toBlob(r,'image/png')});document.body.removeChild(h);
   }catch(x){blob=null}
   try{
-    if(blob&&navigator.canShare){var f=new File([blob],'Convite Metas do mes.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});e.textContent='Convite enviado para o compartilhamento.';return}}
+    if(blob&&navigator.canShare){var f=new File([blob],'Convite Metas do mes.'+(blob.type==='image/jpeg'?'jpg':'png'),{type:blob.type||'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});e.textContent='Convite enviado para o compartilhamento.';return}}
     if(navigator.share&&!blob){await navigator.share({text:t});return}
   }catch(x){if(x&&x.name==='AbortError'){e.textContent='';return}}
-  if(blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Convite Metas do mes.png';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+  if(blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Convite Metas do mes.'+(blob.type==='image/jpeg'?'jpg':'png');document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
   try{await navigator.clipboard.writeText(t)}catch(x){}
   e.textContent=blob?'Convite baixado e texto com o link copiado. Cole na conversa e anexe a imagem.':'Texto com o link copiado. Cole na conversa.';
 }
@@ -159,7 +162,10 @@ async function desenharLink(){
   var d=r.data,h='<div class="bloco"><h2>Link do formulário</h2>';
   if(d&&d.ativo){h+='<input class="link" readonly id="lkv" value="'+esc(linkForm(d.token))+'" onfocus="this.select()"><div class="acoes"><button class="btn" id="lkc">Copiar link</button><button class="btn" id="lki">Enviar convite (imagem)</button><button class="btn claro" id="lks">Só o link</button><button class="btn claro" id="lkn">Gerar link novo</button><button class="btn claro" id="lkd">Desativar</button></div><p class="nota">Quem tem o link pode enviar metas. Se o link chegar a quem não deve, clique em "Gerar link novo": o antigo para de funcionar.</p>'}
   else{h+='<p class="nota">'+(d?'O link está desativado.':'Ainda não existe link.')+'</p><div class="acoes"><button class="btn" id="lkn">Gerar link</button></div>'}
+  if(d&&d.ativo)h+='<p class="nota" style="margin-top:12px">'+(prontoJ()?'<b>Está valendo o convite pronto que você enviou.</b> Ele vai junto com o link.':'Quer usar uma imagem sua? Envie um convite pronto e ele vai junto com o link no WhatsApp.')+'</p>'+(prontoJ()?'<img src="'+prontoJ()+'" alt="" style="width:100%;max-width:260px;border-radius:10px;border:2px solid var(--line)">':'')+'<div class="acoes"><label class="btn claro" style="cursor:pointer">'+(prontoJ()?'Trocar o convite pronto':'Enviar um convite pronto')+'<input type="file" id="fpj" accept="image/*" hidden></label>'+(prontoJ()?'<button class="btn claro" id="fpjx">Voltar ao convite automático</button>':'')+'</div>';
   el.innerHTML=h+'<div class="erro" id="lke"></div></div>';
+  var fp=$('fpj');if(fp)fp.onchange=async function(){var f=fp.files&&fp.files[0];if(!f)return;try{localStorage.setItem('jov_convite_pronto',await reduzJ(f,1300));desenharLink()}catch(x){$('lke').textContent='Não foi possível usar esta imagem.'}};
+  var fx=$('fpjx');if(fx)fx.onclick=function(){try{localStorage.removeItem('jov_convite_pronto')}catch(x){}desenharLink()};
   var g=function(i,f){var b=$(i);if(b)b.onclick=f};
   g('lkc',function(){var v=$('lkv').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){$('lke').style.color='var(--ok)';$('lke').textContent='Link copiado.'},function(){$('lkv').select();$('lke').textContent='Selecione e copie o link acima.'})});
   g('lki',function(){enviarConviteMetas($('lkv').value)});
