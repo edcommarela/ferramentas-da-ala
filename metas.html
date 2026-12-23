@@ -41,7 +41,7 @@ function nomeBonito(n){return n===n.toLowerCase()?n.split(' ').map(function(w){r
 function invalido(){M.innerHTML='<div class="ok"><h2 style="color:var(--danger)">Link inválido</h2><p>Este link não está mais ativo. Peça um link novo à presidência.</p></div>'}
 function meses(){var d=new Date(),o=[];for(var i=0;i<3;i++){var x=new Date(d.getFullYear(),d.getMonth()+i,1);o.push([x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2),MESES[x.getMonth()]+' de '+x.getFullYear()])}return o}
 function form(){
-  var h='<form id="f" autocomplete="off"><span class="rot">Eu sou das…</span><div class="orgs"><label class="org"><input type="radio" name="o" value="Moças"><span>Moças</span></label><label class="org"><input type="radio" name="o" value="Rapazes"><span>Rapazes</span></label></div>'
+  var h='<form id="f" autocomplete="off"><span class="rot">Eu sou…</span><div class="orgs"><label class="org"><input type="radio" name="o" value="Moças"><span>das Moças</span></label><label class="org"><input type="radio" name="o" value="Rapazes"><span>dos Rapazes</span></label></div>'
    +'<label for="n">Meu nome</label><input type="text" id="n" maxlength="80" placeholder="Nome e sobrenome">'
    +'<label for="mes">Metas de</label><select id="mes">'+meses().map(function(x,i){return '<option value="'+x[0]+'"'+(i===0?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select>';
   PIL.forEach(function(p){h+='<div class="pilar" style="--c:'+p[2]+'"><label for="t'+p[0]+'"><b>'+p[1]+'</b></label><div class="nota" style="margin:-2px 0 8px">'+p[3]+'</div><textarea id="t'+p[0]+'" maxlength="400" placeholder="Escreva sua meta aqui"></textarea></div>'});
