@@ -42,9 +42,9 @@ function desenhar(m){
   var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="pcb"';
   if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="pcb pri" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
   a.innerHTML=extrasHTML(m)+'<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
-   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_ad">Adicionar pessoa</button><button type="button" '+b+' id="pc_'+m+'_i">Passar para a lista abaixo</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
+   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_ad">Adicionar pessoa</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
   ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
-  $('pc_'+m+'_i').onclick=function(){passar(m)};$('pc_'+m+'_ad').onclick=function(){adicionar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
+  $('pc_'+m+'_ad').onclick=function(){adicionar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
   atualizar(m)
 }
 var LISTA={};
@@ -158,13 +158,6 @@ function editar(m,x,vis){
     var r=await cli().rpc('atividade_editar',{p_id:x.id,p_nome:$(p+'n').value.trim(),p_idade:+idade,p_onibus:$(p+'b').checked,p_acompanhado:$(p+'a').checked,p_doc:vis?$(p+'d').value.trim():null});
     if(r.error){var t=r.error.message||'';msg(m,/ja inscrito/.test(t)?'Já existe outra pessoa com esse nome ou documento.':/onibus lotado/.test(t)?'Os lugares no ônibus já estão todos ocupados.':/sem ônibus/.test(t)?'Defina o limite de lugares no ônibus antes.':/documento/.test(t)?'Informe o número do documento.':'Não foi possível salvar.',1);return}
     box.remove();msg(m,'Confirmação atualizada.');atualizar(m)}
-}
-async function passar(m){
-  await atualizar(m);var L=LISTA[m]||[];if(!L.length){msg(m,'Ainda não há confirmações.',1);return}
-  var w=$('lista_'+m+'_part');w.innerHTML='';
-  L.forEach(function(x){var o={nome:x.nome,idade:String(x.idade),onibus:x.onibus?'Ônibus':(v(m,'onibus')?'Próprio':'—'),pago:x.pago?'Sim':'Não',aut:x.menor?(x.acompanhado?'Com responsável':x.tem_aut?'Recebida':'Pendente'):'—'};if(m==='car')o.doc=x.documento||'';ataAddLinha(m,MODELOS_ATA[m].itens.filter(function(i){return i.id==='part'})[0],o)});
-  if(m==='ati'&&$('a_ati_membros')&&!$('a_ati_membros').value)$('a_ati_membros').value=L.length;
-  ataRascunho(m);msg(m,L.length+' nome(s) passados para a lista.')
 }
 window.ftaPart={montar:montar,redesenhar:function(m){LISTA[m]=[];msg(m,'');desenhar(m)}};
 montar('ati');montar('car');
