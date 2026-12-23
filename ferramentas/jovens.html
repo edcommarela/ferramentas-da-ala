@@ -149,7 +149,7 @@ function gerarToken(){var c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint32Array(
 
 async function iniMetas(){
   if(ok)return;var M=$('metas');
-  M.innerHTML='<h1>Metas de Crianças e Jovens</h1><p class="nota">Gere um link, envie para as crianças e os jovens e eles informam suas metas do mês nas três áreas. Depois você gera o relatório em PDF.</p><div id="lk"></div><div id="rl"></div><div id="rsv"></div>';
+  M.innerHTML='<h1>Metas de Crianças e Jovens</h1><p class="nota">Gere um link, envie para as crianças e os jovens e eles informam suas metas do mês nas três áreas. Depois você gera o relatório em PDF.</p><div id="rsv"></div><div id="lk"></div><div id="rl"></div>';
   if(DEMO||!window.supabase){$('lk').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
   var s=await sb.auth.getSession();
@@ -176,7 +176,7 @@ async function desenharLink(){
 async function carregar(){
   var r=await sb.from('metas').select('id,enviado_em,organizacao,nome,mes,acreditar,pertencer,tornar_se').order('mes',{ascending:false}).order('enviado_em',{ascending:false}).limit(3000);
   var el=$('rl');
-  if(r.error){el.innerHTML='';return}
+  if(r.error){el.innerHTML='';svMetas();return}
   DADOS=r.data||[];desenharRel();svMetas();
 }
 var SVM=null;
