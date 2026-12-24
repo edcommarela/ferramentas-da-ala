@@ -2411,7 +2411,7 @@ $('hiLista').addEventListener('click',async e=>{const c=e.target.closest('[data-
 $('hiLinha').addEventListener('click',e=>{const b=e.target.closest('[data-hil]');if(!b)return;estado.hiLinha=b.dataset.hil;renderHier();alterou()});
 $('hiLay').addEventListener('click',e=>{const b=e.target.closest('[data-hly]');if(!b)return;estado.hiLay=b.dataset.hly;hiRelayout();hiOrient();renderHier();alterou()});
 $('hiAtrib').addEventListener('click',e=>{const a=e.target.closest('[data-haa]'),r=e.target.closest('[data-har]'),q=e.target.closest('[data-hap]');
-  if(q){const k=q.dataset.hap;hiSel.has(k)?hiSel.delete(k):hiSel.add(k);q.setAttribute('aria-pressed',String(hiSel.has(k)));const er=$('hiAtribErro');if(er)er.textContent=''}
+  if(q){const k=q.dataset.hap;hiSel.has(k)?hiSel.delete(k):hiSel.add(k);hiRenderAtrib()}
   else if(a)hiAtribAdd(a.dataset.haa);
   else if(r){estado.hiAtrib=Object.assign({},estado.hiAtrib||{},{[r.dataset.har]:'b'});hiRelayout();renderHier();alterou()}});
 $('hiRecTudo').onclick=()=>{const ord=hpOrdem();ord.forEach(([p])=>{p.fechado=hpDesc(p.id).size>0&&!['b','c1','c2'].includes(p.papel)});renderHier();alterou()};
@@ -2487,7 +2487,7 @@ function hiConstruir(linhas){
   org(/^escola dominical$/,'#7A5A9E',simples);
   /* demais organizações: um grupo por organização, ligado ao Bispo */
   const resto=L.filter(l=>!usado.has(l));const porOrg=new Map();
-  const grupoOutros=l=>{if(hiSemAc(l.org)!=='outros chamados')return hiCap(l.org);const c=hiSemAc(l.cargo);return /musica|coro|regente|pianista|organista/.test(c)?'Música':/recepcion/.test(c)?'Recepção':/seminario|instituto/.test(c)?'Seminário e Instituto':hiCap(l.org)};
+  const grupoOutros=l=>{if(hiSemAc(l.org)!=='outros chamados')return hiCap(l.org);const c=hiSemAc(l.cargo);return /musica|coro|regente|pianista|organista/.test(c)?'Música':/recepcion/.test(c)?'Recepção':/seminario|instituto/.test(c)?'Seminário e Instituto':hiCap(l.cargo)};
   resto.forEach(l=>{const k=grupoOutros(l);(porOrg.get(k)||porOrg.set(k,[]).get(k)).push(l)});
   [...porOrg.keys()].sort((a,c)=>a.localeCompare(c,'pt-BR')).forEach(k=>{const g=P(b,{nome:k,cor:'#6B6452',disp:'pilha',ochave:hiSemAc(k),olabel:k});
     porOrg.get(k).sort((x,y)=>hiSemAc(x.cargo).localeCompare(hiSemAc(y.cargo))||hiSemAc(x.nomeBruto).localeCompare(hiSemAc(y.nomeBruto))).forEach(l=>nd(l,g))});
@@ -2510,10 +2510,10 @@ var hiSel=new Set();
 function hiRenderAtrib(){const box=$('hiAtribBox');if(!box)return;const org=(estado.pess||[]).filter(p=>p.ochave);box.hidden=!org.length;
   $('hiLay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hly===(estado.hiLay||'linha'))));
   const lay=estado.hiLay||'linha';$('hiAtrib').hidden=lay==='linha';$('hiAtribNota').hidden=lay!=='linha';
-  const rot=p=>esc(p.olabel||p.nome||p.cargo),pool=org.filter(p=>hiAtribDe(p.ochave)==='b');[...hiSel].forEach(k=>{if(!pool.some(p=>p.ochave===k))hiSel.delete(k)});
-  const chip=p=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--card);color:var(--ink)">${rot(p)}<button type="button" data-har="${esc(p.ochave)}" aria-label="Tirar ${rot(p)}" style="border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1">×</button></span>`;
+  const rot=p=>esc(p.olabel||p.nome||p.cargo),pool=org.filter(p=>hiAtribDe(p.ochave)==='b');[...hiSel].forEach(k=>{if(!org.some(p=>p.ochave===k))hiSel.delete(k)});
+  const chip=p=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--card);color:var(--ink)"><button type="button" data-hap="${esc(p.ochave)}" aria-pressed="${hiSel.has(p.ochave)}" style="border:0;background:${hiSel.has(p.ochave)?'var(--gold-soft)':'none'};color:inherit;cursor:pointer;font:inherit;border-radius:99px;padding:2px 4px">${rot(p)}</button><button type="button" data-har="${esc(p.ochave)}" aria-label="Tirar ${rot(p)}" style="border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1">×</button></span>`;
   const sec=(k,t)=>{const L=org.filter(p=>hiAtribDe(p.ochave)===k);return `<div style="margin-top:12px"><div class="lbl">${t}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${L.length?L.map(chip).join(''):'<span class="hint-small">Nenhuma organização ainda.</span>'}</div></div>`};
-  $('hiAtrib').innerHTML=`<div><div class="lbl">Organizações disponíveis</div><p class="hint-small" style="margin:2px 0 6px">Toque nas organizações e depois em "Adicionar". Quem for adicionado sai desta lista.</p><div class="dsem" id="hiPool">${pool.length?pool.map(p=>`<button type="button" data-hap="${esc(p.ochave)}" aria-pressed="${hiSel.has(p.ochave)}">${rot(p)}</button>`).join(''):'<span class="hint-small">Todas as organizações já têm conselheiro.</span>'}</div>
+  $('hiAtrib').innerHTML=`<div><div class="lbl">Organizações disponíveis</div><p class="hint-small" style="margin:2px 0 6px">Toque nas organizações e depois em "Adicionar". Para mudar quem já está num conselheiro, toque no nome dele e adicione ao outro.</p><div class="dsem" id="hiPool">${pool.length?pool.map(p=>`<button type="button" data-hap="${esc(p.ochave)}" aria-pressed="${hiSel.has(p.ochave)}">${rot(p)}</button>`).join(''):'<span class="hint-small">Todas as organizações já têm conselheiro.</span>'}</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn btn-primary" data-haa="c1">Adicionar ao 1º Conselheiro</button><button type="button" class="btn btn-primary" data-haa="c2">Adicionar ao 2º Conselheiro</button></div><div class="mn-erro" id="hiAtribErro" role="status" style="margin-top:6px"></div></div>`
    +sec('c1','1º Conselheiro')+sec('c2','2º Conselheiro')}
 function hiAtribAdd(k){const er=$('hiAtribErro');if(!hiSel.size){er.textContent='Toque primeiro em uma ou mais organizações da lista.';return}
