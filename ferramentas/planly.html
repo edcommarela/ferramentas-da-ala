@@ -2790,7 +2790,7 @@ $('btnPdf').onclick=async()=>{
       const fam=[];['elderes','socorro'].forEach(k=>MIN[k]&&MIN[k].distritos.forEach(d=>d.duplas.forEach(x=>x.fam.forEach(f=>(f.mem&&f.mem.length?f.mem.map(m=>m.nome):[f.nome]).forEach(n=>{const t=tok(n);if(t.length)fam.push(t)})))));
       const ministrado=p=>{const t=tok(nomeDe(p));if(!t.length)return false;return fam.some(m=>{const a=t.length<=m.length?t:m,b=t.length<=m.length?m:t;return a.length>=2&&a.every(w=>b.includes(w))})};
       const hace=n=>{if(n<=0)return 'Há menos de 1 mês';if(n<12)return 'Há '+n+(n===1?' mês':' meses');const a=Math.floor(n/12),m=n%12;return 'Há '+a+(a===1?' ano':' anos')+(m?' e '+m+(m===1?' mês':' meses'):'')};
-      const sem=novos.filter(p=>!ministrado(p)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt-BR'));
+      const sem=novos.filter(p=>!ministrado(p)).sort((a,b)=>{const da=/^\d{4}-\d{2}(-\d{2})?/.test(a.batismo||'')?a.batismo:'9999',db=/^\d{4}-\d{2}(-\d{2})?/.test(b.batismo||'')?b.batismo:'9999';return da<db?-1:da>db?1:nomeDe(a).localeCompare(nomeDe(b),'pt-BR')});
       if(!window.jspdf){setStatus('Carregando biblioteca de PDF…');await new Promise(r=>setTimeout(r,1500))}
       if(!window.jspdf){msg.textContent='Não foi possível carregar a biblioteca de PDF. Verifique a internet e tente de novo.';return}
       const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),mL=14,mR=196,ala=$('nomeAla').value.trim(),est=$('nomeEstaca').value.trim();
