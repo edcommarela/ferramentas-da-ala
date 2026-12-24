@@ -623,6 +623,9 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
           <div class="mn-erro" id="hiErro" role="status"></div>
           <p class="hint-small" style="margin:8px 0 0">O PDF é lido aqui, no aparelho. Sexo, idade e data de nascimento são descartados; ficam só nome, chamado e desde quando. Estaca e Sumo Conselho não entram.</p>
           <input type="file" id="hiArq" accept="application/pdf,.pdf" hidden></div>
+        <div class="field" id="hiAtribBox" hidden><div class="lbl">Layout</div><div class="dsem" id="hiLay" role="group" aria-label="Layout"><button type="button" data-hly="linha">Linha única</button><button type="button" data-hly="conselheiro">Por conselheiro</button><button type="button" data-hly="pilha">Por conselheiro, empilhado</button></div>
+          <p class="hint-small" id="hiAtribNota" style="margin:6px 0 0">Linha única: todas as organizações ficam lado a lado, ligadas ao Bispo.</p>
+          <div id="hiAtrib" style="margin-top:8px"></div></div>
         <div class="field"><div class="lbl">Linhas</div><div class="dsem" id="hiLinha" role="group" aria-label="Linhas"><button type="button" data-hil="barra">Compartilhadas</button><button type="button" data-hil="direta">Diretas para cada pessoa</button></div><p class="hint-small" style="margin:6px 0 0">Sempre em ângulo reto. Compartilhadas: uma linha desce de quem está acima e se divide. Diretas: cada pessoa recebe a sua própria linha. Quem está empilhado na vertical usa sempre a linha compartilhada.</p></div>
         <div class="field"><div class="lbl">Ramificações</div><div class="dsem" id="hiFil" role="group" aria-label="Ramificações"><button type="button" data-hfi="uma">Todas lado a lado</button><button type="button" data-hfi="quebrar">Quebrar em fileiras</button></div><p class="hint-small" style="margin:6px 0 0">Todas lado a lado: os quadros diminuem para que todas as ramificações fiquem na mesma fileira, sem linha dando a volta. Quebrar em fileiras: quadros maiores, com algumas ramificações embaixo das outras.</p></div>
         <div class="field"><div class="lbl">Espessura das linhas</div><div class="dsem" id="hiEsp" role="group" aria-label="Espessura das linhas"><button type="button" data-hes="fina"><span style="display:inline-block;width:18px;height:2px;background:currentColor;vertical-align:middle;margin-right:6px"></span>Fina</button><button type="button" data-hes="media"><span style="display:inline-block;width:18px;height:4px;background:currentColor;vertical-align:middle;margin-right:6px"></span>Média</button><button type="button" data-hes="grossa"><span style="display:inline-block;width:18px;height:6px;background:currentColor;vertical-align:middle;margin-right:6px"></span>Grossa</button></div></div>
@@ -907,10 +910,8 @@ function hierParaPessoas(H){const out=[],lid=new Map(),pm=new Map(),ids=new Set(
     out.push(...P)});
   return out}
 /* consultores dos rapazes (quóruns do Sacerdócio Aarônico) do Bispo e dos conselheiros; as consultoras das Moças não entram: juntos numa moldura tracejada na fileira dos conselheiros (só quem ainda não teve a opção marcada ou desmarcada) */
-function hpAutoMoldura(P){const by=new Map(P.map(p=>[p.id,p]));const raiz=P.find(p=>/^bispo\b/i.test(String(p.cargo||'').trim()))||P.find(p=>!p.sup||!by.has(p.sup));if(!raiz)return;
-  const rap=c=>/^consultor(?!a)/i.test(c)&&!/mo[çc]as|jovens mulheres/i.test(c);
-  P.forEach(p=>{if(!rap(String(p.cargo||'').trim()))return;const s=by.get(p.sup);if(!s)return; /* sempre: consultores dos rapazes do Bispo e dos conselheiros ficam juntos na moldura, na fileira dos conselheiros */
-    if(s===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=''}else if(by.get(s.sup)===raiz){p.moldura=true;p.linhaTrac=true;p.fileira=raiz.id}})}
+/* a moldura tracejada foi descontinuada: quem ainda a tinha em cronogramas antigos volta ao desenho normal */
+function hpAutoMoldura(P){P.forEach(p=>{if(p.moldura)p.moldura=false})}
 function normalizar(e){if(e.modelo==='naoministrados')e.modelo='ministracao';if(!Array.isArray(e.jov))e.jov=[];if(!Array.isArray(e.hier))e.hier=[];e.hier.forEach(n=>{if(!Array.isArray(n.membros))n.membros=[]});if(!Array.isArray(e.pess))e.pess=hierParaPessoas(e.hier);hpAutoMoldura(e.pess);if(!Array.isArray(e.aulas))e.aulas=[];e.aulas.forEach(g=>{if(!Array.isArray(g.itens))g.itens=[]});if(!Array.isArray(e.semana))e.semana=[];if(!Array.isArray(e.acoes))e.acoes=[];if(e.ativFormato!=='semanal')e.ativFormato='datas';if(!Array.isArray(e.orgs)){e.orgs=[];if(Array.isArray(e.atividades)&&e.atividades.length||e.modelo==='atividades'){const o=novaOrg(e.organizacao||'');o.atividades=e.atividades||[];e.orgs.push(o)}}delete e.atividades;e.rod=migrarRod(e.rod,(e.itens||[]).length);if(e.areas&&!Array.isArray(e.areas.dias)){const a=e.areas.diaIni??2,b=e.areas.diaFim??6;e.areas.dias=[];for(let d=a;d<=(b<a?b+7:b);d++)e.areas.dias.push(d%7)}if(!e.modelo)e.modelo=(e.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao';if(e.rod&&e.rod.fim==='voltas'){e.rod.fim='qtd';e.rod.qtd=String((parseInt(e.rod.voltas)||1)*Math.max(1,(e.itens||[]).filter(i=>(i.nome||'').trim()||(i.membros||[]).length).length))}if(e.exemplo&&e.titulo==='Revezamento da Limpeza da Capela'||e.titulo==='Rodízio da Limpeza da Capela'&&e.exemplo)e.titulo='Revezamento da Limpeza da Capela';e.tipo='rotation';(e.itens||[]).forEach(i=>{if(i.tipo!=='grupo')i.tipo='pessoa';if(!Array.isArray(i.membros))i.membros=[];if(i.obs==null)i.obs=''});e.rod=Object.assign(rodPadrao(),e.rod||{});e.areas=Object.assign(areasPadrao(),e.areas||{});if(e.areas.orient==null)e.areas.orient=areasPadrao().orient;if(['cartoes','quem','calendario'].includes(e.areas.estilo))e.areas.estilo='classico';if(!Array.isArray(e.areas.lista))e.areas.lista=areasPadrao().lista;e.areas.ativo=true;(e.itens||[]).forEach(i=>{if(e.modelo==='limpeza')i.tipo='grupo';else if(i.tipo==='grupo'){i.tipo='pessoa';if(!i.nome&&(i.membros||[]).length){i.nome=i.membros.join(', ');i.nomeAuto=true}}});if(e.areas.paginas!=='trimestre')e.areas.paginas='todas';if(!Array.isArray(e.rod.pular))e.rod.pular=[];return e}
 normalizar(estado);
 
@@ -2349,12 +2350,12 @@ function renderHier(){
       <div class="full"><div class="lbl">Cor</div><div class="hi-cores"><button type="button" class="her" data-hpcor="" aria-pressed="${!p.cor}" title="Igual à de quem está acima" aria-label="Igual à de quem está acima">↑</button>${HCORES.map(c=>`<button type="button" data-hpcor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${p.cor===c}"></button>`).join('')}</div></div>
       <div class="full"><div class="lbl">Tipo de quadro</div><div class="dsem">${HP_TIPOS.map(([k,t])=>`<button type="button" data-hpq="${k}" aria-pressed="${(p.quadro||'auto')===k}">${t}</button>`).join('')}</div></div>
       ${p.sup?`<div class="full"><label for="hpf_${p.id}">Mostrar abaixo de</label><select id="hpf_${p.id}" data-hpf="fileira"><option value="">Quem está ligado (padrão)</option>${estado.pess.filter(x=>x!==p&&!desc.has(x.id)).map(x=>`<option value="${x.id}" ${x.id===p.fileira?'selected':''}>${esc(rotP(x))}</option>`).join('')}</select><p class="hint-small" style="margin:4px 0 0">Ex.: o consultor fica na fileira do Bispo, e a linha continua saindo do conselheiro.</p></div>
-      <label class="chk-line full" style="margin:0"><input type="checkbox" data-hpm="1" ${p.moldura?'checked':''}><span>Dentro da moldura tracejada<small>Quem estiver lado a lado na mesma fileira e também marcado fica junto numa moldura de linha fina, com quem está abaixo deles.</small></span></label>
       <div class="full"><div class="lbl">Linha até esta pessoa</div><div class="dsem" style="margin-bottom:8px"><button type="button" data-hpl="0" aria-pressed="${!p.linhaTrac}">Contínua</button><button type="button" data-hpl="1" aria-pressed="${!!p.linhaTrac}">Tracejada</button></div>
         <div class="hi-cores"><button type="button" class="her" data-hplc="" aria-pressed="${!p.linhaCor}" title="Cor padrão das linhas" aria-label="Cor padrão das linhas">P</button>${['#9E8A5A','#3A4450',...HCORES.filter(c=>c!=='#2C3A46'&&c!=='#5C6470')].map(c=>`<button type="button" data-hplc="${c}" style="background:${c}" aria-label="Linha ${c}" aria-pressed="${p.linhaCor===c}"></button>`).join('')}</div></div>`:''}
       <div class="full"><div class="lbl">Quem está ligado a esta pessoa</div><div class="dsem"><button type="button" data-hpd="lado" aria-pressed="${p.disp!=='pilha'}">Lado a lado</button><button type="button" data-hpd="pilha" aria-pressed="${p.disp==='pilha'}">Empilhados na vertical</button></div></div>
       <div class="full"><button type="button" class="add-btn" data-hpa="addf" style="margin:0">+ Adicionar pessoa ligada a esta</button></div>
     </div></div>`}).join(''):'<p class="vazio">Nenhuma pessoa ainda. Use o modelo da ala ou adicione uma pessoa.</p>';
+  hiRenderAtrib();
 }
 const hpNo=el=>estado.pess.find(p=>p.id===el.closest('[data-hpid]').dataset.hpid);
 $('hiLista').addEventListener('input',e=>{const t=e.target,f=t.dataset.hpf;if(!f||f==='sup'||f==='fileira')return;const p=hpNo(t);if(!p)return;p[f]=t.value;$('hpt_'+p.id).innerHTML=titP(p);
@@ -2377,6 +2378,8 @@ $('hiLista').addEventListener('click',async e=>{const c=e.target.closest('[data-
   if(ac==='up'||ac==='down'){const irm=estado.pess.filter(x=>(x.sup||'')===(p.sup||''));const ii=irm.indexOf(p),jj=ac==='up'?ii-1:ii+1;if(jj<0||jj>=irm.length)return;
     const a=estado.pess.indexOf(p),bb=estado.pess.indexOf(irm[jj]);estado.pess[a]=irm[jj];estado.pess[bb]=p;renderHier();alterou()}});
 $('hiLinha').addEventListener('click',e=>{const b=e.target.closest('[data-hil]');if(!b)return;estado.hiLinha=b.dataset.hil;renderHier();alterou()});
+$('hiLay').addEventListener('click',e=>{const b=e.target.closest('[data-hly]');if(!b)return;estado.hiLay=b.dataset.hly;hiRelayout();renderHier();alterou()});
+$('hiAtrib').addEventListener('change',e=>{const c=e.target.closest('[data-hat]');if(!c)return;estado.hiAtrib=Object.assign({},estado.hiAtrib||{},{[c.dataset.hat]:c.value});hiRelayout();renderHier();alterou()});
 $('hiFil').addEventListener('click',e=>{const b=e.target.closest('[data-hfi]');if(!b)return;estado.hiFil=b.dataset.hfi;renderHier();alterou()});
 $('hiEsp').addEventListener('click',e=>{const b=e.target.closest('[data-hes]');if(!b)return;estado.hiEsp=b.dataset.hes;renderHier();alterou()});
 $('hiCorLinha').addEventListener('click',e=>{const b=e.target.closest('[data-hcl]');if(!b)return;estado.hiCorLinha=b.dataset.hcl;renderHier();alterou()});
@@ -2403,33 +2406,33 @@ function hiConstruir(linhas){
   const deOrg=re=>L.filter(l=>re.test(hiSemAc(l.org))&&!usado.has(l));
   /* Bispado */
   const bd=deOrg(/^bispado$/);const get=re=>bd.find(l=>re.test(hiSemAc(l.cargo)));
-  const lb=get(/^bispo$/);const b=lb?nd(marca(lb),null,{cor:'#2C3A46',aberta:true}):P(null,{cargo:'Bispo',cor:'#2C3A46',aberta:true});
+  const lb=get(/^bispo$/);const b=lb?nd(marca(lb),null,{cor:'#2C3A46',aberta:true,papel:'b'}):P(null,{cargo:'Bispo',cor:'#2C3A46',aberta:true,papel:'b'});
   bd.forEach(marca);
   const l1=get(/^primeiro conselheiro/),l2=get(/^segundo conselheiro/);
-  const c1=l1?nd(l1,b,{cargo:'1º Conselheiro'}):P(b,{cargo:'1º Conselheiro'});
+  const c1=l1?nd(l1,b,{cargo:'1º Conselheiro',papel:'c1'}):P(b,{cargo:'1º Conselheiro',papel:'c1'});
   /* quórum de sacerdotes: consultores na fileira do Bispo */
   const aaro=deOrg(/aaronico/);const doQ=re=>aaro.filter(l=>re.test(hiSemAc(l.cargo)));
   const quorum=(nome,re,sup,cor,eFileira)=>{
     const lst=doQ(re);if(!lst.length)return;lst.forEach(marca);
     const cons=lst.filter(l=>/^consultor/.test(hiSemAc(l.cargo))),pres=lst.filter(l=>/^presidente/.test(hiSemAc(l.cargo))),rest=ord(lst.filter(l=>!cons.includes(l)&&!pres.includes(l)));
     if(nome==='Sacerdotes'){
-      const cs=cons.map((l,i)=>nd(l,b,{cor,disp:'pilha',moldura:true,linhaTrac:true}));
-      const topo=cs[0]||b;rest.forEach(l=>nd(l,topo,{linhaTrac:!!cs[0]}));return}
-    const ks=cons.map(l=>nd(l,sup,{cor,fileira:eFileira?b.id:'',moldura:true,linhaTrac:true}));
+      const cs=cons.map((l,i)=>nd(l,b,{cor,disp:'pilha'}));
+      const topo=cs[0]||b;rest.forEach(l=>nd(l,topo));return}
+    const ks=cons.map(l=>nd(l,sup,{cor}));
     const alvo=ks[0]||sup;
-    const pr=pres.length?nd(pres[0],alvo,{cor,disp:'pilha',linhaTrac:!!ks[0]}):P(alvo,{cargo:'Presidente do Quórum de '+nome,cor,disp:'pilha',linhaTrac:!!ks[0]});
+    const pr=pres.length?nd(pres[0],alvo,{cor,disp:'pilha'}):P(alvo,{cargo:'Presidente do Quórum de '+nome,cor,disp:'pilha'});
     pres.slice(1).forEach(l=>nd(l,pr));rest.forEach(l=>nd(l,pr));};
   quorum('Mestres',/mestres/,c1,'#3F7B5A',true);
-  const c2=l2?nd(l2,b,{cargo:'2º Conselheiro'}):null;
+  const c2=l2?nd(l2,b,{cargo:'2º Conselheiro',papel:'c2'}):null;
   quorum('Sacerdotes',/sacerdotes/,b,'#4E8B57',false);
   /* secretários do bispado */
   bd.filter(l=>l!==lb&&l!==l1&&l!==l2).forEach(l=>nd(l,b));
-  if(doQ(/diaconos/).length){const c2b=c2||P(b,{cargo:'2º Conselheiro'});quorum('Diáconos',/diaconos/,c2b,'#2E8C8C',true)}
+  if(doQ(/diaconos/).length){const c2b=c2||P(b,{cargo:'2º Conselheiro',papel:'c2'});quorum('Diáconos',/diaconos/,c2b,'#2E8C8C',true)}
   aaro.filter(l=>!usado.has(l)).forEach(l=>nd(marca(l),b));
   /* organizações com presidência */
   const org=(re,cor,filhos)=>{const lst=deOrg(re);if(!lst.length)return;lst.forEach(marca);
     const lp=lst.find(l=>/^presidente/.test(hiSemAc(l.cargo))&&!/classe/.test(hiSemAc(l.cargo)));
-    const pr=lp?nd(lp,b,{cor,disp:'pilha'}):P(b,{cargo:'Presidente',cor,disp:'pilha'});
+    const ok=hiSemAc(lst[0].org),ol=hiCap(lst[0].org),pr=lp?nd(lp,b,{cor,disp:'pilha',ochave:ok,olabel:ol}):P(b,{cargo:'Presidente',cor,disp:'pilha',ochave:ok,olabel:ol});
     filhos(lst.filter(l=>l!==lp),pr,cor);};
   const simples=(rest,pr)=>ord(rest).forEach(l=>nd(l,pr));
   org(/^quorum de elderes$/,'#3D6EA8',simples);
@@ -2448,7 +2451,7 @@ function hiConstruir(linhas){
   /* demais organizações: um grupo por organização, ligado ao Bispo */
   const resto=L.filter(l=>!usado.has(l));const porOrg=new Map();
   resto.forEach(l=>{const k=hiCap(l.org);(porOrg.get(k)||porOrg.set(k,[]).get(k)).push(l)});
-  [...porOrg.keys()].sort((a,c)=>a.localeCompare(c,'pt-BR')).forEach(k=>{const g=P(b,{nome:k,cor:'#6B6452',disp:'pilha'});
+  [...porOrg.keys()].sort((a,c)=>a.localeCompare(c,'pt-BR')).forEach(k=>{const g=P(b,{nome:k,cor:'#6B6452',disp:'pilha',ochave:hiSemAc(k),olabel:k});
     porOrg.get(k).sort((x,y)=>hiSemAc(x.cargo).localeCompare(hiSemAc(y.cargo))||hiSemAc(x.nomeBruto).localeCompare(hiSemAc(y.nomeBruto))).forEach(l=>nd(l,g))});
   return out;
 }
@@ -2459,7 +2462,16 @@ let hiLinhasUlt=null;
 function hiRenderOrgs(linhas){const m=new Map();linhas.forEach(l=>{const o=hiSemAc(l.org),c=hiSemAc(l.cargo);if(!l.cargo||/estaca|sumo conselho/.test(o+' '+c))return;const e=m.get(o)||{nome:hiCap(l.org),n:0};e.n++;m.set(o,e)});
   $('hiOrgs').innerHTML=[...m.entries()].sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')).map(([k,e])=>`<label class="chk" style="display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:13.5px"><input type="checkbox" data-ho="${esc(k)}"${hiExcl.has(k)?'':' checked'}${k==='bispado'?' disabled':''}><span>${esc(e.nome)}</span><small style="margin-left:auto;color:var(--ink-soft)">${e.n}</small></label>`).join('');$('hiOrgsBox').hidden=!m.size}
 $('hiOrgs').addEventListener('change',e=>{const c=e.target.closest('[data-ho]');if(!c||!hiLinhasUlt)return;c.checked?hiExcl.delete(c.dataset.ho):hiExcl.add(c.dataset.ho);hiAplicar(hiLinhasUlt)});
-function hiAplicar(linhas){const P=hiConstruir(linhas);estado.pess=P;estado.papel='a3';estado.orient='land';estado.hiFil='quebrar';$('papel').value='a3';$('orient').value='land';renderHier();alterou();return P.length}
+var HI_PADRAO={c1:['mocas','sociedade de socorro','jovens adultos'],c2:['primaria','quorum de elderes','escola dominical']};
+function hiAtribDe(chave){const a=estado.hiAtrib||{};if(a[chave])return a[chave];return HI_PADRAO.c1.includes(chave)?'c1':HI_PADRAO.c2.includes(chave)?'c2':'b'}
+function hiRelayout(){const P=estado.pess,pap=k=>P.find(p=>p.papel===k),b=pap('b');if(!b)return;const lay=estado.hiLay||'linha';
+  P.filter(p=>p.ochave).forEach(p=>{const k=lay==='linha'?'b':hiAtribDe(p.ochave),alvo=(k==='b'?b:pap(k))||b;p.sup=alvo.id;p.fileira=''});
+  ['c1','c2'].forEach(k=>{const c=pap(k);if(c)c.disp=lay==='pilha'?'pilha':'lado'})}
+function hiRenderAtrib(){const box=$('hiAtribBox');if(!box)return;const org=(estado.pess||[]).filter(p=>p.ochave);box.hidden=!org.length;
+  $('hiLay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hly===(estado.hiLay||'linha'))));
+  const lay=estado.hiLay||'linha';$('hiAtrib').hidden=lay==='linha';$('hiAtribNota').hidden=lay!=='linha';
+  $('hiAtrib').innerHTML='<div class="lbl">Quem cuida de quê</div>'+org.map(p=>{const v=hiAtribDe(p.ochave);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0"><span style="font-size:13.5px">${esc(p.olabel||p.nome||p.cargo)}</span><select data-hat="${esc(p.ochave)}" style="width:160px"><option value="b"${v==='b'?' selected':''}>Direto ao Bispo</option><option value="c1"${v==='c1'?' selected':''}>1º Conselheiro</option><option value="c2"${v==='c2'?' selected':''}>2º Conselheiro</option></select></div>`}).join('')}
+function hiAplicar(linhas){const P=hiConstruir(linhas);estado.pess=P;estado.hiLay=estado.hiLay||'linha';hiRelayout();estado.papel='a3';estado.orient='land';estado.hiFil='quebrar';$('papel').value='a3';$('orient').value='land';renderHier();hiRenderAtrib();alterou();return P.length}
 $('hiEnviar').onclick=()=>{$('hiArq').value='';$('hiArq').click()};
 $('hiArq').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;const er=$('hiErro');er.style.color='';er.textContent='Lendo o PDF…';
