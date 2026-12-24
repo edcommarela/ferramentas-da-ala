@@ -2757,6 +2757,7 @@ $('btnPdf').onclick=async()=>{
       const novos=cad.filter(p=>p&&p.nome&&!p.visitante&&(dentro(p)===null?et(p).includes('MN'):dentro(p)));
       const fam=[];['elderes','socorro'].forEach(k=>MIN[k]&&MIN[k].distritos.forEach(d=>d.duplas.forEach(x=>x.fam.forEach(f=>(f.mem&&f.mem.length?f.mem.map(m=>m.nome):[f.nome]).forEach(n=>{const t=tok(n);if(t.length)fam.push(t)})))));
       const ministrado=p=>{const t=tok(nomeDe(p));if(!t.length)return false;return fam.some(m=>{const a=t.length<=m.length?t:m,b=t.length<=m.length?m:t;return a.length>=2&&a.every(w=>b.includes(w))})};
+      const hace=n=>{if(n<=0)return 'Há menos de 1 mês';if(n<12)return 'Há '+n+(n===1?' mês':' meses');const a=Math.floor(n/12),m=n%12;return 'Há '+a+(a===1?' ano':' anos')+(m?' e '+m+(m===1?' mês':' meses'):'')};
       const sem=novos.filter(p=>!ministrado(p)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt-BR'));
       if(!window.jspdf){setStatus('Carregando biblioteca de PDF…');await new Promise(r=>setTimeout(r,1500))}
       if(!window.jspdf){msg.textContent='Não foi possível carregar a biblioteca de PDF. Verifique a internet e tente de novo.';return}
@@ -2769,13 +2770,13 @@ $('btnPdf').onclick=async()=>{
       const ems=[...new Set(['elderes','socorro'].filter(k=>MIN[k]&&MIN[k].emitido).map(k=>MIN[k].emitido))];
       doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(110,100,85);doc.text('Batizados nos últimos '+meses+' meses · '+new Date().toLocaleDateString('pt-BR')+(ems.length?' · Dados do sistema da Igreja: '+ems.join(' · '):''),105,y,{align:'center'});y+=9;
       doc.setFont('times','bold');doc.setFontSize(14);doc.setTextColor(120,90,40);doc.text(sem.length+' de '+novos.length+' sem dupla de ministração',mL,y);y+=1.5;doc.setDrawColor(200,180,120);doc.setLineWidth(0.3);doc.line(mL,y,mR,y);y+=6;
-      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(90,85,70);doc.text('NOME',mL+3,y);doc.text('BATISMO',mR-90,y);doc.text('TELEFONE',mR-45,y);y+=2;doc.line(mL,y,mR,y);y+=5;
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(90,85,70);doc.text('NOME',mL+3,y);doc.text('BATIZADO',mR-90,y);doc.text('TELEFONE',mR-45,y);y+=2;doc.line(mL,y,mR,y);y+=5;
       if(!sem.length){doc.setFont('helvetica','italic');doc.setFontSize(10.5);doc.setTextColor(120,120,120);doc.text('Todos os membros novos constam como designados.',mL,y)}
       sem.forEach((p,i)=>{if(y+7>272){doc.addPage();pag();y=20}
         if(i%2===0){doc.setFillColor(250,246,236);doc.rect(mL,y-4,mR-mL,6.6,'F')}
         const bt=/^(\d{4})-(\d{2})-(\d{2})/.exec(p.batismo||'');
         doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(40,40,40);doc.text((i+1)+'. '+nomeDe(p),mL+3,y);
-        doc.setFont('helvetica','normal');doc.text(bt?bt[3]+'/'+bt[2]+'/'+bt[1]:'—',mR-90,y);doc.text(p.telefone?String(p.telefone):'—',mR-45,y);y+=6.6});
+        doc.setFont('helvetica','normal');doc.text(bt?hace((hoje.getFullYear()*12+hoje.getMonth())-(+bt[1]*12+(+bt[2]-1))):'—',mR-90,y);doc.text(p.telefone?String(p.telefone):'—',mR-45,y);y+=6.6});
       const nome='PLANLY - Membros novos nao ministrados '+hoje.toISOString().slice(0,10)+'.pdf';
       const r=await salvarArquivo(nome,doc.output('blob'));
       msg.textContent=r.ok?'Relatório pronto: '+sem.length+' de '+novos.length+' membros novos sem dupla.':msgFalha(r,'o PDF');
