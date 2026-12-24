@@ -2488,7 +2488,7 @@ function hiConstruir(linhas){
   /* demais organizações: um grupo por organização, ligado ao Bispo */
   const resto=L.filter(l=>!usado.has(l));const porOrg=new Map();
   const orgTemplo=(L.find(x=>/templo e historia/.test(hiSemAc(x.org)))||{}).org||'Templo e história da família';
-  const grupoOutros=l=>{const o=hiSemAc(l.org);if(/oficiantes/.test(o))return hiCap(orgTemplo);if(o!=='outros chamados')return hiCap(l.org);const c=hiSemAc(l.cargo);return /musica|coro|regente|pianista|organista/.test(c)?'Música':/recepcion/.test(c)?'Recepção':/seminario|instituto/.test(c)?'Seminário':hiCap(l.cargo)};
+  const grupoOutros=l=>{const o=hiSemAc(l.org);if(o!=='outros chamados')return hiCap(l.org);const c=hiSemAc(l.cargo);return /musica|coro|regente|pianista|organista/.test(c)?'Música':/recepcion/.test(c)?'Recepção':/seminario|instituto/.test(c)?'Seminário':hiCap(l.cargo)};
   resto.forEach(l=>{const k=grupoOutros(l);(porOrg.get(k)||porOrg.set(k,[]).get(k)).push(l)});
   [...porOrg.keys()].sort((a,c)=>a.localeCompare(c,'pt-BR')).forEach(k=>{const g=P(b,{nome:k,cor:'#6B6452',disp:'pilha',ochave:hiSemAc(k),olabel:k});
     porOrg.get(k).sort((x,y)=>hiSemAc(x.cargo).localeCompare(hiSemAc(y.cargo))||hiSemAc(x.nomeBruto).localeCompare(hiSemAc(y.nomeBruto))).forEach(l=>nd(l,g))});
