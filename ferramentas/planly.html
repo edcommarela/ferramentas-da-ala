@@ -530,10 +530,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
     </div>
     <div id="painelAta" hidden style="width:100%;flex:1 1 100%"><div style="display:flex;align-items:center;gap:12px;margin:6px 0 10px"><button type="button" class="btn btn-outline" id="voltarAta">← Tipos</button><strong id="tituloAta" style="font-family:var(--f-display);font-size:20px"></strong></div><iframe id="frAta" title="Ata ou lista" style="width:100%;height:calc(100vh - 110px);min-height:520px;border:0"></iframe></div>
     <div id="barraEditor"><button type="button" class="btn btn-outline" id="voltarTipos">← Tipos</button><strong id="tipoAtual"></strong></div>
-    <details class="salvos" id="salvosBox">
-      <summary>📂 Cronogramas salvos (<span id="salvosCount">0</span>)</summary>
-      <div class="salvos-lista" id="salvosLista"></div>
-    </details>
+    <div id="salvosBox"></div>
   </header>
 
   <section class="stage">
@@ -782,6 +779,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
 <datalist id="dl_orgs"></datalist>
 <datalist id="dl_classes"></datalist>
 
+<script src="salvos.js"></script>
 <script src="quem.js"></script>
 <script src="saida.js"></script>
 <script src="nomes.js"></script>
@@ -2828,23 +2826,23 @@ $('btnPdf').onclick=async()=>{
 function historico(){return loadJSON(LS.historico,[])}
 const TIPOS=[['ministracao','Ministração da Ala'],['jmocas','Atividades das Moças'],['jrapazes','Atividades dos Rapazes'],['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
 function modeloDe(c){return c.modelo||((c.itens||[]).some(i=>i.tipo==='grupo')?'limpeza':'integracao')}
+function abrirSalvo(c){
+  mostrarEditor();svAbrir(false);estado=normalizar(JSON.parse(JSON.stringify(c)));if(estado.minDados){MIN.elderes=estado.minDados.elderes||null;MIN.socorro=estado.minDados.socorro||null}delete estado.minDados;if(estado.hiLinhas){hiLinhasUlt=estado.hiLinhas;hiExcl.clear();(estado.hiExcluidas||[]).forEach(k=>hiExcl.add(k));hiNomeModo=estado.hiNomeModo||'curto';$('hiNomes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hin===hiNomeModo)));hiRenderOrgs(hiLinhasUlt)}delete estado.hiLinhas;delete estado.hiExcluidas;delete estado.hiNomeModo;salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
+function svAbrir(v){const d=$('salvosBox').querySelector('details');if(d)d.open=v}
+/* lista de salvos no padrão das outras ferramentas (salvos.js) */
+let SVP=null;
+function itensSalvos(){return historico().filter(c=>!DIRETO||DIRETO.includes(modeloDe(c))).map(c=>{const q=new Date(c.salvoEm||0),m=modeloDe(c),
+    n=m==='ministracao'?['elderes','socorro'].reduce((t,k)=>t+(((c.minDados||{})[k]||{}).distritos||[]).length,0):m==='atividades'?(c.ativFormato==='semanal'?(c.semana||[]).length:(c.orgs||[]).reduce((t,o)=>t+o.atividades.length,0)):m==='w5h2'?(c.acoes||[]).length:m==='hierarquia'?(c.pess||c.hier||[]).length:m==='aulas'?(c.aulas||[]).reduce((t,g)=>t+(g.itens||[]).length,0):(c.itens||[]).length,
+    un=m==='ministracao'?(n===1?'distrito':'distritos'):m==='limpeza'?(n===1?'grupo':'grupos'):m==='atividades'?(n===1?'atividade':'atividades'):(n===1?'responsável':'responsáveis'),
+    rot=(TIPOS.find(t=>t[0]===m)||[0,''])[1];
+    return {id:c.id,data:q.getFullYear()+'-'+dd(q.getMonth()+1)+'-'+dd(q.getDate()),titulo:(c.titulo||'Sem título')+(c.id===estado.id?' (aberto)':''),sub:(DIRETO&&DIRETO.length===1?'':rot+' · ')+n+' '+un}})}
 function renderSalvos(){
-  const h=historico().filter(c=>!DIRETO||DIRETO.includes(modeloDe(c))).sort((a,b)=>(b.salvoEm||0)-(a.salvoEm||0));
-  $('salvosCount').textContent=h.length;
-  if(!h.length){$('salvosLista').innerHTML='<p class="vazio">Nenhum cronograma salvo ainda. Use "Salvar Cronograma" na Etapa IV.</p>';return}
-  const linha=c=>{const q=new Date(c.salvoEm||0),m=modeloDe(c),n=m==='ministracao'?['elderes','socorro'].reduce((t,k)=>t+(((c.minDados||{})[k]||{}).distritos||[]).length,0):m==='atividades'?(c.ativFormato==='semanal'?(c.semana||[]).length:(c.orgs||[]).reduce((t,o)=>t+o.atividades.length,0)):m==='w5h2'?(c.acoes||[]).length:m==='hierarquia'?(c.pess||c.hier||[]).length:m==='aulas'?(c.aulas||[]).reduce((t,g)=>t+(g.itens||[]).length,0):(c.itens||[]).length;
-    const un=m==='ministracao'?(n===1?'distrito':'distritos'):m==='limpeza'?(n===1?'grupo':'grupos'):m==='atividades'?(n===1?'atividade':'atividades'):(n===1?'responsável':'responsáveis');
-    return `<div class="salvo-linha" data-id="${c.id}"><span class="nome">${esc(c.titulo||'Sem título')}${c.id===estado.id?' <small style="color:var(--gold)">(aberto)</small>':''}</span><span class="quando">${n} ${un} · salvo ${dd(q.getDate())}/${dd(q.getMonth()+1)}/${q.getFullYear()}</span><button type="button" data-a="abrir">Abrir</button><button type="button" class="del" data-a="excluir">Excluir</button></div>`};
-  $('salvosLista').innerHTML=TIPOS.filter(t=>!DIRETO||DIRETO.includes(t[0])).map(([k,rot])=>{const l=h.filter(c=>modeloDe(c)===k);
-    return `<div class="salvos-tipo"><div class="salvos-tit">${rot} <small>${l.length}</small></div>${l.length?l.map(linha).join(''):'<p class="vazio" style="margin:2px 0 6px">Nenhum salvo deste tipo.</p>'}</div>`}).join('');
-}
-$('salvosLista').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.salvo-linha').dataset.id;
-  const h=historico();const c=h.find(x=>x.id===id);if(!c)return;
-  if(b.dataset.a==='abrir'){mostrarEditor();if(DIRETO)$('salvosBox').open=false;estado=normalizar(JSON.parse(JSON.stringify(c)));if(estado.minDados){MIN.elderes=estado.minDados.elderes||null;MIN.socorro=estado.minDados.socorro||null}delete estado.minDados;if(estado.hiLinhas){hiLinhasUlt=estado.hiLinhas;hiExcl.clear();(estado.hiExcluidas||[]).forEach(k=>hiExcl.add(k));hiNomeModo=estado.hiNomeModo||'curto';$('hiNomes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hin===hiNomeModo)));hiRenderOrgs(hiLinhasUlt)}delete estado.hiLinhas;delete estado.hiExcluidas;delete estado.hiNomeModo;salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
-  else if(await confirmar('Excluir cronograma',`Excluir "${c.titulo||'Sem título'}" dos cronogramas salvos neste aparelho?`,'Excluir')){
-    saveJSON(LS.historico,h.filter(x=>x.id!==id));if(estado.id===id){estado.id=null;salvarRascunho()}renderSalvos();setStatus('Cronograma excluído.')}
-});
+  if(!window.ftaSalvos)return;
+  if(SVP){SVP.atualizar();return}
+  SVP=ftaSalvos.montar($('salvosBox'),{titulo:'Cronogramas salvos',itens:itensSalvos,
+    abrir:it=>{const c=historico().find(x=>x.id===it.id);if(c)abrirSalvo(c)},
+    excluir:ids=>{const h=historico(),rem=h.filter(x=>ids.indexOf(x.id)>=0);saveJSON(LS.historico,h.filter(x=>ids.indexOf(x.id)<0));if(rem.some(x=>x.id===estado.id)){estado.id=null;salvarRascunho()}setStatus('Cronograma excluído.');return rem},
+    restaurar:rem=>{const h=historico();rem.forEach(r=>{if(!h.some(x=>x.id===r.id))h.push(r)});saveJSON(LS.historico,h);setStatus('Cronograma restaurado.')}})}
 $('btnSalvar').onclick=()=>{
   if(ehMin()&&!MIN.elderes&&!MIN.socorro){setStatus('Envie ao menos um PDF de ministração na Etapa II antes de salvar.');return}
   if(!(estado.titulo||'').trim()){setStatus('Dê um título ao cronograma (Etapa I) antes de salvar.');$('titulo').focus();return}
@@ -2915,7 +2913,7 @@ $('inputPlanilha').addEventListener('change',async e=>{
       if(cfg.NomeAla&&(sub||!$('nomeAla').value.trim())){$('nomeAla').value=cfg.NomeAla;saveJSON(LS.ala,cfg.NomeAla)}
       if(cfg.NomeEstaca&&(sub||!$('nomeEstaca').value.trim())){$('nomeEstaca').value=cfg.NomeEstaca;saveJSON(LS.estaca,cfg.NomeEstaca)}
       try{const m=JSON.parse(cfg.MemoriaNomesJSON);if(m){memoriaNomes=sub?m:(Array.isArray(m)&&Array.isArray(memoriaNomes)?[...new Set([...memoriaNomes,...m])]:Object.assign({},m,memoriaNomes));saveJSON(LS.nomes,memoriaNomes);atualizarDatalist()}}catch(x){}}
-    renderSalvos();atualizarPrevia();$('salvosBox').open=true;
+    renderSalvos();atualizarPrevia();svAbrir(true);
     setStatus(modo==='subst'?`Planilha importada: ${lidos.length} cronograma(s). Abra um deles na lista "Cronogramas salvos".`
       :`Planilha adicionada: ${novos} novo(s)${atual?`, ${atual} atualizado(s)`:''}${mantidos?`, ${mantidos} já estava(m) em dia`:''}. Agora há ${historico().length} cronograma(s) salvo(s).`);
   }catch(x){setStatus('Erro ao importar a planilha: '+(x&&x.message?x.message:x))}
