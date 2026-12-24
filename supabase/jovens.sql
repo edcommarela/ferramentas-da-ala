@@ -13,7 +13,7 @@ begin
 end $$;
 alter table public.dados_app add constraint dados_app_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
 alter table public.permissoes add constraint permissoes_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
-insert into public.permissoes (papel, app) values ('secretario','jovens'),('presidente','jovens') on conflict do nothing;
+insert into public.permissoes (papel, app) select id, 'jovens' from public.papeis where id in ('secretario','presidente') on conflict do nothing;
 
 -- Perfil novo "Jovens Líderes": abre só Crianças e Jovens (o Bispado pode ajustar em Acessos)
 insert into public.papeis (id, nome, ordem, fixo)
