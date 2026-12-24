@@ -195,6 +195,29 @@ function svMetas(){
 }
 /* a mesma pessoa no mesmo mês: vale o último envio */
 function unicos(l){var m={};l.slice().sort(function(a,b){return a.enviado_em<b.enviado_em?-1:1}).forEach(function(x){m[x.organizacao+'|'+norm(x.nome)+'|'+x.mes]=x});return Object.keys(m).map(function(k){return m[k]})}
+/* Quem ainda não respondeu: compara com as pessoas do Lembre de Mim (Moças, Rapazes e Primária de 8 a 11 anos) */
+function rosterLembre(){
+  var a;try{a=JSON.parse(localStorage.getItem('lembrados_ausentes_cadastro')||'[]')}catch(e){a=[]}if(!Array.isArray(a))return null;
+  var R={'Moças':[],'Rapazes':[],'Primária':[]},hoje=new Date();
+  a.forEach(function(p){if(!p||!p.nome)return;var t=[].concat(p.etiquetas||[],p.organizacao?[p.organizacao]:[]),id=null,m=/^(\d{4})-(\d{2})-(\d{2})/.exec(p.dataNascimento||'');
+    if(m){id=hoje.getFullYear()-(+m[1]);if((hoje.getMonth()+1)<+m[2]||((hoje.getMonth()+1)===+m[2]&&hoje.getDate()<+m[3]))id--}
+    var o=t.indexOf('OM')>=0?'Moças':t.indexOf('OR')>=0?'Rapazes':t.indexOf('OP')>=0?'Primária':'';
+    if(!o)return;if(o==='Primária'&&id!==null&&id<8)return;
+    R[o].push((p.nome+' '+(p.sobrenome||'')).replace(/\s+/g,' ').trim())});
+  return (R['Moças'].length+R['Rapazes'].length+R['Primária'].length)?R:null;
+}
+function mesmaPessoa(a,b){a=norm(a).split(' ');b=norm(b).split(' ');if(a.join(' ')===b.join(' '))return true;return a[0]===b[0]&&a[a.length-1]===b[b.length-1]&&a.length>1&&b.length>1}
+function quemFalta(mes){
+  var lr=$('lr');if(!lr)return;var old=$('qf');if(old)old.remove();
+  var R=rosterLembre(),box=document.createElement('div');box.id='qf';box.className='bloco';box.style.margin='0 0 12px';
+  if(mes==='todos'){return}
+  if(!R){box.innerHTML='<p class="nota">Para ver quem ainda não respondeu, cadastre as crianças e os jovens no Lembre de Mim (com data de nascimento e sexo).</p>';lr.parentNode.insertBefore(box,lr);return}
+  var U=unicos(DADOS).filter(function(x){return x.mes===mes}),h='<b>Quem já respondeu em '+mesTxt(mes)+'</b>';
+  ['Moças','Rapazes','Primária'].forEach(function(o){var L=R[o];if(!L.length)return;var resp=U.filter(function(x){return x.organizacao===o}),falta=L.filter(function(n){return !resp.some(function(x){return mesmaPessoa(x.nome,n)})}),ok=L.length-falta.length;
+    h+='<div style="margin-top:8px"><b>'+o+'</b>: responderam '+ok+' de '+L.length+(falta.length?'<details style="margin-top:4px"><summary>Faltam '+falta.length+'</summary><div class="nota" style="margin-top:4px">'+falta.map(esc).join('<br>')+'</div></details>':' ✔')+'</div>'});
+  h+='<p class="nota" style="margin-top:8px">Baseado nas pessoas cadastradas no Lembre de Mim neste aparelho. Se alguém escreveu o nome diferente, pode aparecer como pendente.</p>';
+  box.innerHTML=h;lr.parentNode.insertBefore(box,lr)
+}
 function desenharRel(sel){
   var el=$('rl'),U=unicos(DADOS),ms=[];U.forEach(function(x){if(ms.indexOf(x.mes)<0)ms.push(x.mes)});ms.sort().reverse();
   if(!ms.length){el.innerHTML='<div class="bloco"><h2>Relatório</h2><p class="nota">Ainda não chegou nenhuma meta. Quando chegarem, o relatório aparece aqui.</p></div>';return}
@@ -203,6 +226,7 @@ function desenharRel(sel){
   var re=function(){desenharRel({mes:$('fm').value,org:$('fo').value})};$('fm').onchange=re;$('fo').onchange=re;
   var lista=filtrar(U,mes,org);
   $('lr').innerHTML=lista.length?lista.slice().sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:1}).map(function(x){return '<div class="resp"><span><b>'+esc(x.nome)+'</b> <small>'+esc(x.organizacao)+' · '+mesTxt(x.mes)+'</small></span><span style="display:flex;gap:6px"><button class="btn claro" data-ed="'+x.id+'">Editar</button><button class="btn claro" data-del="'+x.organizacao+'|'+esc(norm(x.nome))+'|'+x.mes+'">Excluir</button></span></div><div class="ed" id="ed'+x.id+'" hidden></div>'}).join(''):'<p class="nota">Nada neste filtro.</p>';
+  quemFalta(mes);
   [].forEach.call(el.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){
     if(!confirm('Excluir as metas desta pessoa neste mês? Não dá para desfazer.'))return;
     var k=b.getAttribute('data-del').split('|'),ids=DADOS.filter(function(x){return x.organizacao===k[0]&&norm(x.nome)===k[1]&&x.mes===k[2]}).map(function(x){return x.id});
