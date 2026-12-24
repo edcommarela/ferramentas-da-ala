@@ -1793,7 +1793,7 @@ async function construirConviteDiscurso(d){
   const r = await window.ConviteModelo.render({ ala: ala || 'Ala', rodape: ENDERECO_CAPELA, blocos: bl });
   const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
   doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
-  return { blob: doc.output('blob'), jpg: r.jpg, nome: `Convite_Discurso_${d.dataReuniao || d.dataCarta || hojeISO()}.pdf` };
+  return { blob: doc.output('blob'), jpg: r.jpg, nome: ftaNomeArq('Comunicação','Convite para Discurso','pdf') };
 }
 async function construirConviteGeral(d){
   const val = (v, rot) => (v && String(v).trim()) ? String(v).trim() : `[${rot}]`;
@@ -1830,7 +1830,7 @@ async function construirConviteGeral(d){
   const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
   doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
   const slug = (d.evento || 'Convite').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Convite';
-  return { blob: doc.output('blob'), jpg: r.jpg, nome: `Convite_${slug}_${d.dataEvento || d.dataCarta || hojeISO()}.pdf` };
+  return { blob: doc.output('blob'), jpg: r.jpg, nome: ftaNomeArq('Comunicação','Convite '+(d.evento||''),'pdf') };
 }
 async function construirPdf(){
   await garantirJsPdf();
@@ -1841,13 +1841,13 @@ async function construirPdf(){
   const carta = montarCarta(d);
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
   desenharCartaPdf(doc, carta, d, logoDataUrl, logoMarcaDagua, await gerarRubricas(carta));
-  if(d.tipoCarta === 'discurso') return { blob: doc.output('blob'), nome: `Convite_Discurso_${d.dataReuniao || d.dataCarta || hojeISO()}.pdf` };
+  if(d.tipoCarta === 'discurso') return { blob: doc.output('blob'), nome: ftaNomeArq('Comunicação','Convite para Discurso','pdf') };
   if(d.tipoCarta === 'geral'){
     const slug = (d.evento || 'Convite').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'Convite';
-    return { blob: doc.output('blob'), nome: `Convite_${slug}_${d.dataEvento || d.dataCarta || hojeISO()}.pdf` };
+    return { blob: doc.output('blob'), nome: ftaNomeArq('Comunicação','Convite '+(d.evento||''),'pdf') };
   }
   const sufixo = { convite:'Convite', decisao:'Decisao', convReadm:'Convite_Restituicao', decReadm:'Decisao_Restituicao' }[d.tipoCarta];
-  return { blob: doc.output('blob'), nome: `Carta_Conselho_${sufixo}_${d.dataCarta || hojeISO()}.pdf` };
+  return { blob: doc.output('blob'), nome: ftaNomeArq('Comunicação','Carta de Conselho '+sufixo.replace(/_/g,' '),'pdf') };
 }
 function relatarSalvamento(r, nome, oque){
   if(r.ok) setStatus(oque + ' gerado: ' + nome);
@@ -2152,7 +2152,7 @@ $('btnExcel').addEventListener('click', async () => {
   const ws = XLSX.utils.json_to_sheet(linhas.length ? linhas : [{ 'Tipo de carta':'', [COL_DADOS]:'' }]);
   ws['!cols'] = [{wch:20},{wch:32},{wch:11},{wch:8},{wch:13},{wch:17},{wch:26},{wch:32},{wch:32},{wch:17},{wch:40}];
   XLSX.utils.book_append_sheet(wb, ws, 'Cartas');
-  const nome = `Cartas_Condicao_Membro_${hojeISO()}.xlsx`;
+  const nome = ftaNomeArq('Comunicação','Planilha de cartas','xlsx');
   const blob = new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   relatarSalvamento(await salvarArquivo(nome, blob), nome, 'Planilha');
 });

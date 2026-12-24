@@ -2107,7 +2107,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
     } else { paragraph('Ainda não há relatórios salvos neste ano para gerar os gráficos.'); desenharLegendaFinal(); }
   }catch(e){ falhasPdf.push('seção IV (gráficos): '+(e&&e.message?e.message:e)); }
 
-  const nomeArq = `LEMBRE DE MIM ${dataRelatorio||'sem data'}.pdf`;
+  const nomeArq = ftaNomeArq('Lembre de Mim','Relatório','pdf');
   { const totalPg = doc.getNumberOfPages(); for(let i=1;i<=totalPg;i++){ doc.setPage(i); doc.setFont('helvetica','italic'); doc.setFontSize(5.5); doc.setTextColor(150,150,150); doc.text('Página '+i+' de '+totalPg, 196, 293, { align:'right' }); } }
   const pdfBlob = doc.output('blob');
   if(window.__previaPdf){ window.__previaPdf = false; await mostrarPreviaFixa(pdfBlob, nomeArq); setStatus('Pré-visualização pronta.' + (falhasPdf.length ? ' Atenção, algumas partes falharam: ' + falhasPdf.join(' | ') : '')); return; }
@@ -2332,7 +2332,7 @@ document.getElementById('btnExcel').addEventListener('click', async () => {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(gruposPersonalizados.map(g => ({ Sigla:g.chave, Nome:g.rotulo, Visitantes: g.visitantes ? 'Sim' : '', 'Pessoas no Cadastro': ausentesCadastro.filter(p => etiquetasDaPessoa(p).includes(g.chave)).length, 'Ausentes Marcados Agora': ausentesCadastro.filter(p => p.marcadoAusente && etiquetasDaPessoa(p).includes(g.chave)).length }))), 'Grupos');
   }
   const excelBlob = new Blob([XLSX.write(wb, {bookType:'xlsx', type:'array'})], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const resultado = await salvarArquivo('LEMBRE DE MIM V2026.10.2.xlsx', excelBlob);
+  const resultado = await salvarArquivo(ftaNomeArq('Lembre de Mim','Planilha','xlsx'), excelBlob);
   if(resultado.ok){ marcarBackupFeito(); setStatus(`Planilha exportada com ${historico.length} relatório(s) do histórico.`); }
   else if(resultado.motivo==='declined'){ setStatus('Download cancelado.'); }
   else{ setStatus('Falha ao exportar ('+(resultado.motivo||'')+'). '+(resultado.mensagem||'')); }
@@ -2919,7 +2919,7 @@ async function gerarPdfLista(f){
       y += h;
     });
   }
-  const nomeArq = `LEMBRE DE MIM LISTA ${hoje}.pdf`;
+  const nomeArq = ftaNomeArq('Lembre de Mim','Lista','pdf');
   const blob = doc.output('blob');
   await mostrarPreviaPdf(blob, nomeArq);
   setStatus(`Lista pronta: ${lista.length} pessoa(s). Use "Baixar PDF" na pré-visualização.`);
@@ -3069,13 +3069,13 @@ async function mostrarPreviaFixa(blob, nomeArq){
       doc.setFont('helvetica','normal'); doc.setFontSize(9.5); const res = doc.splitTextToSize(filResumo() + ' — ' + linhas.length + ' pessoa(s) — ' + hojeBR(), 182); doc.text(res, 14, y); y += res.length * 4.5 + 3;
       const cab = () => { doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Nome', 14, y); doc.text('Grupo', 82, y); doc.text('Idade', 140, y); doc.text('Faltas', 156, y); doc.text('Telefone', 170, y); doc.line(14, y + 1.5, 196, y + 1.5); y += 6; doc.setFont('helvetica','normal'); };
       cab(); linhas.forEach(l => { if(y > 280){ doc.addPage(); y = 18; cab(); } doc.text(cut(l[0], 38), 14, y); doc.text(cut(l[1], 30), 82, y); doc.text(String(l[2]), 140, y); doc.text(String(l[3] || ''), 156, y); doc.text(cut(l[4], 16), 170, y); y += 5.2; });
-      await salvarArquivo('Lista filtrada ' + new Date().toISOString().slice(0,10) + '.pdf', doc.output('blob'));
+      await salvarArquivo(ftaNomeArq('Lembre de Mim','Lista filtrada','pdf'), doc.output('blob'));
     }catch(e){ alert('Não foi possível gerar o PDF: ' + (e && e.message || e)); }
   };
   $('filXls').onclick = async () => {
     const linhas = filLinhas(); if(!linhas.length){ alert('Nenhuma pessoa nesses filtros.'); return; }
     try{ await garantirBibliotecas(); const ws = XLSX.utils.aoa_to_sheet([['Nome','Grupo','Idade','Faltas seguidas','Telefone']].concat(linhas)); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Lista filtrada');
-      await salvarArquivo('Lista filtrada ' + new Date().toISOString().slice(0,10) + '.xlsx', new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:'application/octet-stream' }));
+      await salvarArquivo(ftaNomeArq('Lembre de Mim','Lista filtrada','xlsx'), new Blob([XLSX.write(wb, { bookType:'xlsx', type:'array' })], { type:'application/octet-stream' }));
     }catch(e){ alert('Não foi possível gerar a planilha: ' + (e && e.message || e)); }
   };
 
@@ -3296,7 +3296,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
   }
-  const nomeArq = ext => 'LEMBRE DE MIM ' + NOMES[relAtual] + ' ' + new Date().toISOString().slice(0,10) + '.' + ext;
+  const nomeArq = ext => ftaNomeArq('Lembre de Mim', NOMES[relAtual], ext);
   $('relImagem').addEventListener('click', async () => {
     if(!svgAtual){ setStatus('Não há gráfico para salvar neste período.'); return; }
     try{ const r = await svgParaPng(svgAtual, 2); const res = await salvarArquivo(nomeArq('png'), r.blob);
@@ -3422,7 +3422,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
         });
       });
       if(primeira){ pagina(); y = cabecalho(); doc.setFont('helvetica','italic'); doc.setFontSize(10.5); doc.setTextColor(120,120,120); doc.text('Nenhuma pessoa encontrada nos grupos escolhidos.', mL, y); }
-      const nomeArq = 'LEMBRE DE MIM NAO MINISTRADOS '+hoje+'.pdf';
+      const nomeArq = ftaNomeArq('Lembre de Mim','Não ministrados','pdf');
       await mostrarPreviaPdf(doc.output('blob'), nomeArq); setStatus('Relatório pronto. Use "Baixar PDF" na pré-visualização.');
     }catch(e){ setStatus('Erro ao gerar o PDF: ' + (e && e.message ? e.message : e)); }
   });

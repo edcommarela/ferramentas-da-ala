@@ -109,10 +109,10 @@ async function enviarConvite(e,L){
   var blob=null;
   try{await libPdf();blob=await conviteImg(e,L)}catch(x){blob=null}
   try{
-    if(blob&&navigator.canShare){var f=new File([blob],'Convite '+e.nome+'.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:texto});msg('Convite enviado para o compartilhamento.',1);return}}
+    if(blob&&navigator.canShare){var f=new File([blob],ftaNomeArq('Crianças e Jovens','Convite '+e.nome,'png'),{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:texto});msg('Convite enviado para o compartilhamento.',1);return}}
     if(navigator.share&&!blob){await navigator.share({text:texto});return}
   }catch(x){if(x&&x.name==='AbortError'){msg('');return}}
-  if(blob)baixar(blob,'Convite '+e.nome+'.png');
+  if(blob)baixar(blob,ftaNomeArq('Crianças e Jovens','Convite '+e.nome,'png'));
   try{await navigator.clipboard.writeText(texto)}catch(x){}
   msg(blob?'Convite baixado e texto com o link copiado. Cole na conversa e anexe a imagem.':'Texto com o link copiado. Cole na conversa.',1);
 }
@@ -147,7 +147,7 @@ async function pdfChecklist(){
       d.innerHTML=cabPg('Checklist de documentação')+'<table><thead><tr><th>QTD</th><th style="text-align:left">NOME</th><th>AUTORIZ.</th><th>ASSIN. MÃE</th><th>ASSIN. PAI</th><th>RG PARTIC.</th><th>RG RESPONS.</th><th>INF. MÉDICAS</th><th>PAGO</th></tr></thead><tbody>'
        +INS.slice(p*POR,(p+1)*POR).map(function(x,i){var c=x.ctrl||{};return '<tr><td>'+(p*POR+i+1)+'</td><td class="n" style="text-align:left">'+esc(x.nome)+'</td>'+bo(x.aut_ok)+cel('',c.mae||'nok')+cel('',c.pai||'nok')+bo(x.tem_doc)+bo(x.tem_docresp)+bo(x.tem_med)+cel('',c.pago||'nok')+'</tr>'}).join('')+'</tbody></table><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span>Página '+(p+1)+' de '+tot+'</span></div>';
       h.appendChild(d);pgs.push(d)}
-    await salvarPdf(pgs,'Checklist - '+ATUAL.nome+'.pdf');msg('Checklist gerado.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
+    await salvarPdf(pgs,ftaNomeArq('Crianças e Jovens','Checklist '+ATUAL.nome,'pdf'));msg('Checklist gerado.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
 function linha(r,v){return '<tr><td style="text-align:left;width:34%;color:#5B5548;font-size:10px">'+r+'</td><td style="text-align:left;font-weight:600">'+esc(v||'—')+'</td></tr>'}
 async function pdfAut(){
@@ -167,7 +167,7 @@ async function pdfAut(){
        +'<p style="font-size:9.5px;color:#5B5548;margin-top:8px">Levar cópia do documento do responsável para conferência da assinatura.</p><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span>'+esc(j.nome||'')+'</span></div>';
       h.appendChild(d);pgs.push(d)});
     if(!pgs.length){msg('Sem dados completos para gerar.');return}
-    await salvarPdf(pgs,'Autorizações - '+e.nome+'.pdf');msg('Autorizações geradas ('+pgs.length+').',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
+    await salvarPdf(pgs,ftaNomeArq('Crianças e Jovens','Autorizações '+e.nome,'pdf'));msg('Autorizações geradas ('+pgs.length+').',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
 async function planilha(){
   if(!INS.length){msg('Não há inscritos.');return}
@@ -175,7 +175,7 @@ async function planilha(){
     var rows=[['QTD','NOME','AUTORIZ.','ASSINATURA MÃE','ASSINATURA PAI','RG PARTIC.','RG RESPONS.','INF. MÉDICAS','PAGO','RESPONSÁVEL','TELEFONE']].concat(INS.map(function(x,i){var c=x.ctrl||{};return [i+1,x.nome,ok(x.aut_ok),st(c.mae),st(c.pai),ok(x.tem_doc),ok(x.tem_docresp),ok(x.tem_med),st(c.pago),x.resp_nome,x.resp_tel]}));
     var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:32},{wch:11},{wch:15},{wch:13},{wch:11},{wch:12},{wch:13},{wch:13},{wch:26},{wch:16}];XLSX.utils.book_append_sheet(wb,ws,'Checklist');
     if(BISPO&&Object.keys(SENS).length){var r2=[['NOME','NASCIMENTO','SEXO','CPF','RG','TIPO SANGUÍNEO','ALERGIAS','MEDICAÇÃO','DOENÇA CRÔNICA','DIETA','LIMITAÇÕES']].concat(INS.map(function(x){var j=(SENS[x.id]||{}).jovem||{},m=j.medico||{};return [x.nome,dt(x.nascimento),x.sexo,j.cpf||'',j.rg||'',j.sangue||'',m.alergias||'',m.medicacao||'',m.cronica||'',m.dieta||'',m.limites||'']}));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Dados (Bispado)')}
-    var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(new Blob([out],{type:'application/octet-stream'}),'Inscrições - '+ATUAL.nome+'.xlsx');msg('Planilha gerada.',1)}catch(x){msg('Erro ao gerar a planilha: '+(x&&x.message||x))}
+    var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(new Blob([out],{type:'application/octet-stream'}),ftaNomeArq('Crianças e Jovens','Inscrições '+ATUAL.nome,'xlsx'));msg('Planilha gerada.',1)}catch(x){msg('Erro ao gerar a planilha: '+(x&&x.message||x))}
 }
 window.FTAInsc={ini:ini};
 })();

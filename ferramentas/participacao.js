@@ -164,7 +164,7 @@ async function relatorio(m,tipo){
     doc.setDrawColor(235,228,208);doc.setLineWidth(.2);doc.line(ML,y+2,MR,y+2);y+=7});
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,115,100);doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR')+' às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),ML,290);
   var avisoDoc=(!bus&&!temDoc)?' (sem a coluna de documento, que só o Bispado vê)':'';
-  var arq=(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf',blob=doc.output('blob');
+  var arq=(typeof ftaNomeArq==='function'?ftaNomeArq('Atas de Reunião',(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome,'pdf'):(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf'),blob=doc.output('blob');
   if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?'Relatório gerado: '+arq+avisoDoc:(r&&r.motivo==='declined'?'Download cancelado.':'Falha ao salvar o PDF.'),!(r&&r.ok))}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=arq;document.body.appendChild(a);a.click();a.remove();msg(m,'Relatório gerado: '+arq)}
 }

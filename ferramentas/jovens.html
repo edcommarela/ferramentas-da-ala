@@ -146,7 +146,7 @@ async function enviarConviteMetas(v){
     if(blob&&navigator.canShare){var f=new File([blob],'Convite Metas do mes.'+(blob.type==='image/jpeg'?'jpg':'png'),{type:blob.type||'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});e.textContent='Convite enviado para o compartilhamento.';return}}
     if(navigator.share&&!blob){await navigator.share({text:t});return}
   }catch(x){if(x&&x.name==='AbortError'){e.textContent='';return}}
-  if(blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Convite Metas do mes.'+(blob.type==='image/jpeg'?'jpg':'png');document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+  if(blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ftaNomeArq('Crianças e Jovens','Convite Metas do mês',blob.type==='image/jpeg'?'jpg':'png');document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
   try{await navigator.clipboard.writeText(t)}catch(x){}
   e.textContent=blob?'Convite baixado e texto com o link copiado. Cole na conversa e anexe a imagem.':'Texto com o link copiado. Cole na conversa.';
 }
@@ -305,7 +305,7 @@ async function gerarPdf(lista,mes){
       var cv=await html2canvas(pgs[i],{scale:2.5,backgroundColor:'#ffffff',logging:false,width:794,height:1123,windowWidth:794});
       if(i>0)pdf.addPage('a4','portrait');pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297,undefined,'FAST');
     }
-    var nome='Metas de Crianças e Jovens - '+(mes==='todos'?'todos os meses':mes)+'.pdf',url=URL.createObjectURL(pdf.output('blob')),a=document.createElement('a');
+    var nome=ftaNomeArq('Crianças e Jovens','Metas '+(mes==='todos'?'todos os meses':mes),'pdf'),url=URL.createObjectURL(pdf.output('blob')),a=document.createElement('a');
     a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
     m.style.color='var(--ok)';m.textContent='PDF gerado: '+nome;
   }catch(e){m.style.color='';m.textContent='Erro ao gerar o PDF: '+(e&&e.message?e.message:e)}

@@ -646,7 +646,7 @@ function ligarBackup(){
       var r=await sb.from('dados_app').select('app,dados,versao'); if(r.error) throw r.error;
       var dt=new Date(), dia=dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2);
       var blob=new Blob([JSON.stringify({ tipo:'ferramentas-da-ala', gerado:dt.toISOString(), apps:r.data },null,1)],{type:'application/json'}), a=document.createElement('a');
-      a.href=URL.createObjectURL(blob); a.download='Ferramentas da Ala - Backup '+dia+'.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
+      a.href=URL.createObjectURL(blob); a.download='Ferramentas da Ala - Backup '+dia+' '+('0'+dt.getHours()).slice(-2)+'-'+('0'+dt.getMinutes()).slice(-2)+'.json'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
       ls('fta_bk_json',String(Date.now())); m('Backup baixado ('+r.data.length+' ferramentas). Guarde o arquivo no Google Drive.'); info.textContent=info.textContent.replace(/Último backup.*$|Nenhum backup.*$/,'Último backup baixado neste aparelho: agora.');
     }catch(e){ m('Não foi possível baixar: '+(e&&e.message?e.message:e)); }
   };
@@ -707,7 +707,7 @@ async function exportarCentral(msg){
   }
   if(!n) throw new Error('Não há dados salvos nas ferramentas para exportar.');
   var d=new Date(), dia=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-  var nome='Ferramentas da Ala - Dados '+dia+'.xlsx';
+  var nome='Ferramentas da Ala - Dados '+dia+' '+('0'+d.getHours()).slice(-2)+'-'+('0'+d.getMinutes()).slice(-2)+'.xlsx';
   var out=XLSX.write(U2,{bookType:'xlsx',type:'array'});
   var b=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), a=document.createElement('a');
   a.href=URL.createObjectURL(b); a.download=nome; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);

@@ -1,6 +1,13 @@
 /* Pergunta "Deseja salvar antes de sair?" — módulo compartilhado das ferramentas.
    Cada ferramenta chama ftaSaida.registrar({ salvar:function(){ return true|false|Promise }, ignorar:'seletor' }).
    O app (index) e os botões "← Menu/Voltar" chamam window.ftaGuardar(), que devolve Promise<boolean> (true = pode sair). */
+/* Nome padrão dos arquivos salvos: "Ferramenta - Descrição AAAA-MM-DD HH-MM.ext" */
+window.ftaNomeArq = function(ferr, desc, ext){
+  var n = new Date(), p = function(x){ return String(x).padStart(2,'0'); };
+  var s = n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+'-'+p(n.getMinutes());
+  desc = String(desc||'').replace(/[\\\/:*?"<>|_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,70);
+  return ferr + (desc ? ' - '+desc : '') + ' ' + s + (ext ? '.'+ext : '');
+};
 (function(){
   var cfg = null, sujo = false;
   function filho(){ try{ return (cfg && cfg.filho && cfg.filho()) || null; }catch(e){ return null; } }

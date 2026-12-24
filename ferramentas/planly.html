@@ -2,7 +2,7 @@
 </head><body>
 <title>Planejamento</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="apple-mobile-web-app-title" content="PLANLY">
+<meta name="apple-mobile-web-app-title" content="Planejamento">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2C3A46">
@@ -729,7 +729,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
 </div>
 
 <div id="pinOverlay" hidden>
-  <h2>PLANLY</h2>
+  <h2>Planejamento</h2>
   <p style="margin:0;font-size:13px">Digite o PIN para abrir</p>
   <input type="password" id="pinEntrada" inputmode="numeric" autocomplete="off" aria-label="PIN">
   <div class="erro" id="pinErro"></div>
@@ -1324,7 +1324,7 @@ function montarFolha(r,pag,tot,rotTri,kTri){
     ${(W5||AUL||HI||JV||MN)?'':ehAtiv()?(enfUsados.length?`<div class="p-meta"><span class="k" style="margin-right:0">Enfoque</span><span class="p-leg">${enfUsados.map(([k,r,c])=>`<span><span class="d-dot" style="background:${c};width:9px;height:9px"></span>${r}</span>`).join('')}</span></div>`:''):(estado.rod.tarefa||rg)?`<div class="p-meta">${estado.rod.tarefa?`<span><span class="k">Tarefa</span><b>${esc(estado.rod.tarefa)}</b></span>`:''}${rg&&!tab?`<span><span class="k">Repetição</span><b>${esc(descreverRep(estado.rod))}</b></span>`:''}${tab?`<span><span class="k">Limpeza</span><b>${listaDias(diasLimpeza(),true)}</b></span>`:''}</div>`:''}
     ${tab&&oriL.length?`<div class="p-ori"><span class="k">Orientações</span>${oriL.map((o,i)=>`<span><b>${i+1}</b>${esc(o)}</span>`).join('')}</div>`:''}
     <div class="p-body"></div>
-    <div class="p-foot"><span>PLANLY ${VERSAO} · Desenvolvido por Commarela</span><span>${tot>1?`Página ${pag} de ${tot} · `:''}${JV?`${(window._jv&&window._jv.tot)||qtd} ${((window._jv&&window._jv.tot)||qtd)===1?'atividade':'atividades'}`:HI?`${qtd} ${qtd===1?'pessoa':'pessoas'}`:W5?`${qtd} ${qtd===1?'ação':'ações'}`:AUL?`${qtd} ${qtd===1?'aula':'aulas'} · ${r.length} ${r.length===1?'data':'datas'}`:ehAtiv()?`${qtd} ${qtd===1?'atividade':'atividades'}${SEM?' por semana':''}`:`${qtd} ${qtd===1?(tab?'semana':'data'):(tab?'semanas':'datas')} · ${pessoas} ${pessoas===1?(tab?'grupo':'participante'):(tab?'grupos':'participantes')}`} · emitido em ${dd(hoje.getDate())}/${dd(hoje.getMonth()+1)}/${hoje.getFullYear()}</span></div>
+    <div class="p-foot"><span>Planejamento ${VERSAO} · Desenvolvido por Commarela</span><span>${tot>1?`Página ${pag} de ${tot} · `:''}${JV?`${(window._jv&&window._jv.tot)||qtd} ${((window._jv&&window._jv.tot)||qtd)===1?'atividade':'atividades'}`:HI?`${qtd} ${qtd===1?'pessoa':'pessoas'}`:W5?`${qtd} ${qtd===1?'ação':'ações'}`:AUL?`${qtd} ${qtd===1?'aula':'aulas'} · ${r.length} ${r.length===1?'data':'datas'}`:ehAtiv()?`${qtd} ${qtd===1?'atividade':'atividades'}${SEM?' por semana':''}`:`${qtd} ${qtd===1?(tab?'semana':'data'):(tab?'semanas':'datas')} · ${pessoas} ${pessoas===1?(tab?'grupo':'participante'):(tab?'grupos':'participantes')}`} · emitido em ${dd(hoje.getDate())}/${dd(hoje.getMonth()+1)}/${hoje.getFullYear()}</span></div>
   </div>`;
   const body=el.querySelector('.p-body');
   const innerW=tab?W-42-36:W-80-64;
@@ -2760,7 +2760,7 @@ $('btnPdf').onclick=async()=>{
     const fmt=estado.papel==='a3'?'a3':'a4',mmL=fmt==='a3'?420:297,mmC=fmt==='a3'?297:210;
     const pags=montarFolhas();const host=$('exportHost');
     const pdf=new jspdf.jsPDF({orientation:pags[0].W>pags[0].H?'landscape':'portrait',unit:'mm',format:fmt,compress:true});
-    pdf.setProperties({title:estado.titulo||'Cronograma',creator:'PLANLY '+VERSAO});
+    pdf.setProperties({title:estado.titulo||'Cronograma',creator:'Planejamento '+VERSAO});
     for(let i=0;i<pags.length;i++){
       const {el,W,H}=pags[i];host.innerHTML='';host.appendChild(el);
       await Promise.all([...el.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
@@ -2770,7 +2770,7 @@ $('btnPdf').onclick=async()=>{
       pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,land?mmL:mmC,land?mmC:mmL,undefined,'FAST');
     }
     host.innerHTML='';
-    const nome='PLANLY - '+slug(estado.titulo)+'.pdf';
+    const nome=ftaNomeArq('Planejamento',estado.titulo,'pdf');
     const r=await salvarArquivo(nome,pdf.output('blob'));
     setStatus(r.ok?'PDF gerado: '+nome:msgFalha(r,'o PDF'));
   }catch(e){setStatus('Erro ao gerar o PDF: '+(e&&e.message?e.message:e))}
@@ -2816,7 +2816,7 @@ $('btnPdf').onclick=async()=>{
         const bt=/^(\d{4})-(\d{2})-(\d{2})/.exec(p.batismo||'');
         doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(40,40,40);doc.text((i+1)+'. '+nomeDe(p),mL+3,y);
         doc.setFont('helvetica','normal');doc.text(bt?hace((hoje.getFullYear()*12+hoje.getMonth())-(+bt[1]*12+(+bt[2]-1))):'—',mR-90,y);doc.text(p.telefone?String(p.telefone):'—',mR-45,y);y+=6.6});
-      const nome='PLANLY - Membros novos nao ministrados '+hoje.toISOString().slice(0,10)+'.pdf';
+      const nome=ftaNomeArq('Planejamento','Membros novos não ministrados','pdf');
       const r=await salvarArquivo(nome,doc.output('blob'));
       msg.textContent=r.ok?'Relatório pronto: '+sem.length+' de '+novos.length+' membros novos sem dupla.':msgFalha(r,'o PDF');
     }catch(e){msg.textContent='Erro ao gerar o relatório: '+(e&&e.message?e.message:e)}
@@ -2886,7 +2886,7 @@ $('btnExcel').onclick=async()=>{
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(h.map(c=>({Id:c.id,Titulo:c.titulo,SalvoEm:new Date(c.salvoEm||0).toISOString(),DadosJSON:JSON.stringify(c)}))),'Backup Completo');
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{NomeAla:$('nomeAla').value.trim(),NomeEstaca:$('nomeEstaca').value.trim(),MemoriaNomesJSON:JSON.stringify(memoriaNomes)}]),'Backup Config');
     const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-    const r=await salvarArquivo(`PLANLY ${VERSAO}.xlsx`,blob);
+    const r=await salvarArquivo(ftaNomeArq('Planejamento','Planilha','xlsx'),blob);
     setStatus(r.ok?`Planilha exportada com ${h.length} cronograma(s).`:msgFalha(r,'a planilha'));
   }catch(e){setStatus('Erro ao gerar a planilha: '+(e&&e.message?e.message:e))}
 };

@@ -1720,7 +1720,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
   }
   desenharAta(doc, escalaAta);
 
-  const nomeArq = `Ata_Reuniao_Sacramental_${dados.data || 'sem_data'}.pdf`;
+  const nomeArq = ftaNomeArq('Atas de Reunião','Ata Sacramental','pdf');
   { const totalPg = doc.getNumberOfPages(); for(let i=1;i<=totalPg;i++){ doc.setPage(i); doc.setFont('helvetica','italic'); doc.setFontSize(5.5); doc.setTextColor(150,150,150); doc.text('Página '+i+' de '+totalPg, 196, 293, { align:'right' }); } }
   const pdfBlob = doc.output('blob');
   if(window.__previaPdf){ window.__previaPdf = false; await mostrarPreviaPdf(pdfBlob, nomeArq); setStatus('Pré-visualização pronta.'); return; }
@@ -1899,7 +1899,7 @@ document.getElementById('btnExcel').addEventListener('click', async () => {
   XLSX.utils.book_append_sheet(wb, wsHinos, 'Hinos');
 
   const excelBlob = new Blob([XLSX.write(wb, {bookType:'xlsx', type:'array'})], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const resultado = await salvarArquivo('ATA DA REUNIÃO SACRAMENTAL V2026.10.2.xlsx', excelBlob);
+  const resultado = await salvarArquivo(ftaNomeArq('Atas de Reunião','Planilha Sacramental','xlsx'), excelBlob);
   if(resultado.ok){ marcarBackupFeito(); setStatus(`Planilha exportada com ${historico.length} ata(s) do histórico.`); }
   else if(resultado.motivo === 'declined'){ setStatus('Download cancelado.'); }
   else{ setStatus('Falha ao exportar (' + (resultado.motivo||'') + (resultado.codigo? ' / '+resultado.codigo : '') + '). ' + (resultado.mensagem||'')); }
@@ -2695,7 +2695,7 @@ function ataMontarForm(m){
   _a$('pdf_'+m).onclick = () => ataGerar(m, false);
   _a$('limpar_'+m).onclick = () => { if(confirm('Limpar o formulário? O que não foi salvo será perdido.')){ ataPreencher(m, { data:new Date().toISOString().slice(0,10) }); ataRascunho(m); } };
   _a$('salvar_'+m).onclick = () => ataSalvar(m);
-  if(m==='cbt'){ const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn btn-outline'; bp.textContent = '🖼 Baixar imagem (PNG)'; bp.onclick = async () => { setStatus('Gerando imagem...'); try{ const d = ataLerDados('cbt'), nomePng = 'CONVITE BATISMAL' + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.png', b = await ataConviteBatismalPdf(d, true), sv = await salvarArquivo(nomePng, b); setStatus(sv.ok ? 'Imagem gerada: '+nomePng : 'Falha ao salvar a imagem.'); }catch(err){ setStatus('Falha ao gerar a imagem: '+err.message); } }; sec.querySelector('.actions').appendChild(bp); }
+  if(m==='cbt'){ const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn btn-outline'; bp.textContent = '🖼 Baixar imagem (PNG)'; bp.onclick = async () => { setStatus('Gerando imagem...'); try{ const d = ataLerDados('cbt'), nomePng = ftaNomeArq('Atas de Reunião', 'Convite Batismal' + (d.nome ? ' ' + d.nome : ''), 'png'), b = await ataConviteBatismalPdf(d, true), sv = await salvarArquivo(nomePng, b); setStatus(sv.ok ? 'Imagem gerada: '+nomePng : 'Falha ao salvar a imagem.'); }catch(err){ setStatus('Falha ao gerar a imagem: '+err.message); } }; sec.querySelector('.actions').appendChild(bp); }
   ataListarSalvos(m);
   if(m==='ati'||m==='car') ataRecolhivel(m);
 }
@@ -2819,12 +2819,12 @@ async function ataGerar(m, previa){
     const quebra = (h) => { if(y + h > BOT){ doc.addPage(); y = TOP; } };
     const ala = (_a$('nomeAla')||{}).value || '', estaca = (_a$('nomeEstaca')||{}).value || '';
     if(m==='cbt'){
-      const nomeB = M.pdf + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.pdf', blobB = await ataConviteBatismalPdf(d);
+      const nomeB = ftaNomeArq('Atas de Reunião', M.titulo + (d.nome ? ' ' + d.nome : ''), 'pdf'), blobB = await ataConviteBatismalPdf(d);
       if(previa){ await mostrarPreviaPdf(blobB, nomeB); setStatus('Pré-visualização pronta.'); return; }
       const sv = await salvarArquivo(nomeB, blobB); setStatus(sv.ok ? 'PDF gerado: '+nomeB : sv.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.'); return;
     }
     if(m==='con'){
-      const nomeC = M.pdf + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.pdf', rc = await ataConviteImagem(d, ala);
+      const nomeC = ftaNomeArq('Atas de Reunião', M.titulo + (d.nome ? ' ' + d.nome : ''), 'pdf'), rc = await ataConviteImagem(d, ala);
       if(previa){ await mostrarPreviaPdf(rc.blob, nomeC); setStatus('Pré-visualização pronta.'); return; }
       const sv = await salvarArquivo(nomeC, rc.blob); setStatus(sv.ok ? 'PDF gerado: '+nomeC : sv.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.'); return;
     }
@@ -2850,7 +2850,7 @@ async function ataGerar(m, previa){
     }
     const tot = doc.getNumberOfPages(); const hoje = new Date().toLocaleDateString('pt-BR');
     for(let i=1;i<=tot;i++){ doc.setPage(i); doc.setFont('helvetica','italic'); doc.setFontSize(7); doc.setTextColor(150,150,150); doc.text(M.pdf+' · Desenvolvido por Commarela · emitido em '+hoje, 105, 290, { align:'center' }); doc.text('Página '+i+' de '+tot, 192, 290, { align:'right' }); }
-    const nomeArq = M.pdf + ((m==='ati'||m==='con') && d.nome ? ' ' + d.nome : ((m==='pre'||m==='jov') && d.org ? ' ' + d.org : '')) + ' ' + (d.data || 'sem data') + '.pdf', blob = doc.output('blob');
+    const nomeArq = ftaNomeArq('Atas de Reunião', M.titulo + ((m==='ati'||m==='con') && d.nome ? ' ' + d.nome : ((m==='pre'||m==='jov') && d.org ? ' ' + d.org : '')), 'pdf'), blob = doc.output('blob');
     if(previa){ await mostrarPreviaPdf(blob, nomeArq); setStatus('Pré-visualização pronta.'); return; }
     const r = await salvarArquivo(nomeArq, blob); setStatus(r.ok ? 'PDF gerado: '+nomeArq : r.motivo==='declined' ? 'Download cancelado.' : 'Falha ao salvar o PDF.');
   }catch(e){ setStatus('Erro ao gerar PDF: ' + (e && e.message ? e.message : e)); }

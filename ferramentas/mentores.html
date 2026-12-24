@@ -134,7 +134,7 @@ async function enviarConvite(){
     if(blob&&navigator.canShare){var f=new File([blob],'Convite Banco de Mentores.png',{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:t});msg('Convite enviado para o compartilhamento.',true);return}}
     if(navigator.share&&!blob){await navigator.share({text:t});return}
   }catch(x){if(x&&x.name==='AbortError'){msg('');return}}
-  if(blob)baixar(blob,'Convite Banco de Mentores.png');
+  if(blob)baixar(blob,(function(){var n=new Date(),p=function(x){return String(x).padStart(2,'0')};return 'Banco de Mentores - Convite '+n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+'-'+p(n.getMinutes())+'.png'})());
   try{await navigator.clipboard.writeText(t)}catch(x){}
   msg(blob?'Convite baixado e texto com o link copiado. Cole na conversa e anexe a imagem.':'Texto com o link copiado. Cole na conversa.',true);
 }
