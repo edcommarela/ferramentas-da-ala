@@ -647,7 +647,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
         <div class="field"><div class="lbl">Layout</div><div class="dsem" id="mnLay" role="group" aria-label="Layout da ministração"><button type="button" data-mnl="lado">Distritos lado a lado</button><button type="button" data-mnl="distrito">Um distrito por página</button></div><p class="hint-small" style="margin:6px 0 0">Lado a lado: uma página por organização, com até 3 distritos em colunas (a letra se ajusta para caber). Dica: em A4 a letra fica menor; em A3 fica mais confortável.</p></div>
         <div id="mnLista"></div>
         <input type="file" id="mnArq" accept="application/pdf,.pdf" hidden>
-        <p class="hint-small" style="margin:10px 0 0">Privacidade: os PDFs são lidos aqui, no seu aparelho. A lista de membros não é guardada na nuvem nem no navegador. Ao fechar ou atualizar esta página, envie os PDFs de novo.</p>
+        <p class="hint-small" style="margin:10px 0 0">Os PDFs são lidos aqui, no seu aparelho. Só ficam guardados se você tocar em "Salvar Cronograma" (na Etapa IV); aí a lista, com nomes e telefones, é salva junto com o cronograma e sincronizada com o banco de dados da ala. Sem salvar, ao fechar esta página é preciso enviar os PDFs de novo.</p>
       </div>
       <div id="w5Box" hidden>
         <p class="hint-small" style="margin:0 0 12px">Cada ação do plano responde às 7 perguntas do 5W2H: <b>O quê</b> será feito, <b>Por quê</b>, <b>Onde</b>, <b>Quando</b>, <b>Quem</b> faz, <b>Como</b> e <b>Quanto</b> custa. Use o subtítulo da Etapa I para o objetivo do plano.</p>
@@ -842,7 +842,7 @@ const ehSem=()=>ehAtiv()&&estado.ativFormato==='semanal';
 const eh5w=()=>estado.modelo==='w5h2';
 const ehJov=()=>estado.modelo==='jmocas'||estado.modelo==='jrapazes';
 const ehMin=()=>estado.modelo==='ministracao';
-const MIN={elderes:null,socorro:null};/* dados dos PDFs: só em memória, nunca salvos */
+const MIN={elderes:null,socorro:null};/* dados dos PDFs: ficam no cronograma só quando você usa Salvar Cronograma */
 const ehAula=()=>estado.modelo==='aulas';
 const ehHier=()=>estado.modelo==='hierarquia';
 const HCORES=['#2C3A46','#A9812E','#3D6EA8','#4E8B57','#7A5A9E','#B5483B','#2E8C8C','#B0703A','#9C5B7A','#5C6470'];
@@ -2717,8 +2717,8 @@ function renderSalvos(){
   const h=historico().filter(c=>!DIRETO||DIRETO.includes(modeloDe(c))).sort((a,b)=>(b.salvoEm||0)-(a.salvoEm||0));
   $('salvosCount').textContent=h.length;
   if(!h.length){$('salvosLista').innerHTML='<p class="vazio">Nenhum cronograma salvo ainda. Use "Salvar Cronograma" na Etapa IV.</p>';return}
-  const linha=c=>{const q=new Date(c.salvoEm||0),m=modeloDe(c),n=m==='atividades'?(c.ativFormato==='semanal'?(c.semana||[]).length:(c.orgs||[]).reduce((t,o)=>t+o.atividades.length,0)):m==='w5h2'?(c.acoes||[]).length:m==='hierarquia'?(c.pess||c.hier||[]).length:m==='aulas'?(c.aulas||[]).reduce((t,g)=>t+(g.itens||[]).length,0):(c.itens||[]).length;
-    const un=m==='limpeza'?(n===1?'grupo':'grupos'):m==='atividades'?(n===1?'atividade':'atividades'):(n===1?'responsável':'responsáveis');
+  const linha=c=>{const q=new Date(c.salvoEm||0),m=modeloDe(c),n=m==='ministracao'?['elderes','socorro'].reduce((t,k)=>t+(((c.minDados||{})[k]||{}).distritos||[]).length,0):m==='atividades'?(c.ativFormato==='semanal'?(c.semana||[]).length:(c.orgs||[]).reduce((t,o)=>t+o.atividades.length,0)):m==='w5h2'?(c.acoes||[]).length:m==='hierarquia'?(c.pess||c.hier||[]).length:m==='aulas'?(c.aulas||[]).reduce((t,g)=>t+(g.itens||[]).length,0):(c.itens||[]).length;
+    const un=m==='ministracao'?(n===1?'distrito':'distritos'):m==='limpeza'?(n===1?'grupo':'grupos'):m==='atividades'?(n===1?'atividade':'atividades'):(n===1?'responsável':'responsáveis');
     return `<div class="salvo-linha" data-id="${c.id}"><span class="nome">${esc(c.titulo||'Sem título')}${c.id===estado.id?' <small style="color:var(--gold)">(aberto)</small>':''}</span><span class="quando">${n} ${un} · salvo ${dd(q.getDate())}/${dd(q.getMonth()+1)}/${q.getFullYear()}</span><button type="button" data-a="abrir">Abrir</button><button type="button" class="del" data-a="excluir">Excluir</button></div>`};
   $('salvosLista').innerHTML=TIPOS.filter(t=>!DIRETO||DIRETO.includes(t[0])).map(([k,rot])=>{const l=h.filter(c=>modeloDe(c)===k);
     return `<div class="salvos-tipo"><div class="salvos-tit">${rot} <small>${l.length}</small></div>${l.length?l.map(linha).join(''):'<p class="vazio" style="margin:2px 0 6px">Nenhum salvo deste tipo.</p>'}</div>`}).join('');
@@ -2726,16 +2726,16 @@ function renderSalvos(){
 $('salvosLista').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.salvo-linha').dataset.id;
   const h=historico();const c=h.find(x=>x.id===id);if(!c)return;
-  if(b.dataset.a==='abrir'){mostrarEditor();if(DIRETO)$('salvosBox').open=false;estado=normalizar(JSON.parse(JSON.stringify(c)));salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.a==='abrir'){mostrarEditor();if(DIRETO)$('salvosBox').open=false;estado=normalizar(JSON.parse(JSON.stringify(c)));if(estado.minDados){MIN.elderes=estado.minDados.elderes||null;MIN.socorro=estado.minDados.socorro||null}delete estado.minDados;salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
   else if(await confirmar('Excluir cronograma',`Excluir "${c.titulo||'Sem título'}" dos cronogramas salvos neste aparelho?`,'Excluir')){
     saveJSON(LS.historico,h.filter(x=>x.id!==id));if(estado.id===id){estado.id=null;salvarRascunho()}renderSalvos();setStatus('Cronograma excluído.')}
 });
 $('btnSalvar').onclick=()=>{
-  if(ehMin()){setStatus('Por segurança, a lista de membros não é guardada. Gere o PDF e, quando precisar atualizar, envie os PDFs de novo.');return}
+  if(ehMin()&&!MIN.elderes&&!MIN.socorro){setStatus('Envie ao menos um PDF de ministração na Etapa II antes de salvar.');return}
   if(!(estado.titulo||'').trim()){setStatus('Dê um título ao cronograma (Etapa I) antes de salvar.');$('titulo').focus();return}
   if(!estado.id)estado.id=uid();
   estado.salvoEm=Date.now();estado.exemplo=false;
-  const h=historico().filter(x=>x.id!==estado.id);h.push(JSON.parse(JSON.stringify(estado)));
+  const h=historico().filter(x=>x.id!==estado.id);const cp=JSON.parse(JSON.stringify(estado));if(ehMin())cp.minDados=JSON.parse(JSON.stringify(MIN));h.push(cp);
   if(saveJSON(LS.historico,h)){if(window.ftaSaida)ftaSaida.limpar();salvarRascunho();memorizarNomes();renderSalvos();setStatus(`Cronograma salvo (${h.length} no aparelho). Para backup, use "Exportar Planilha".`)}
 };
 ftaSaida.registrar({somente:'#__nunca',salvar:()=>{$('btnSalvar').onclick();return !ftaSaida.sujo()}});
