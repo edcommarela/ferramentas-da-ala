@@ -206,3 +206,52 @@ grant execute on function public.atividade_info(text) to anon, authenticated;
 revoke all on function public.atividade_lista(text) from public;
 grant execute on function public.atividade_lista(text) to anon, authenticated;
 grant execute on function public.atividade_confirmar(text,text,int,text,text,boolean,boolean) to anon, authenticated;
+
+-- 5) A própria pessoa corrige os dados de quem inscreveu (usa o código guardado no aparelho)
+create or replace function public.atividade_meu(p_token text, p_cancel text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare r record;
+begin
+  if p_cancel is null or char_length(p_cancel) < 20 then return json_build_object('ok', false); end if;
+  select c.nome, c.idade, c.onibus, c.acompanhado, s.documento, (s.foto_aut is not null) as tem_foto into r
+    from public.atividade_confirmacoes c join public.atividade_links l on l.id = c.link_id
+    left join public.atividade_conf_sens s on s.conf_id = c.id
+   where l.token = p_token and c.cancel_token = p_cancel;
+  if not found then return json_build_object('ok', false); end if;
+  return json_build_object('ok', true, 'nome', r.nome, 'idade', r.idade, 'onibus', r.onibus, 'acompanhado', r.acompanhado, 'doc', coalesce(r.documento, ''), 'tem_foto', coalesce(r.tem_foto, false));
+end $$;
+revoke all on function public.atividade_meu(text,text) from public;
+grant execute on function public.atividade_meu(text,text) to anon, authenticated;
+
+create or replace function public.atividade_editar_meu(p_token text, p_cancel text, p_nome text, p_idade int, p_doc text, p_onibus boolean, p_acompanhado boolean, p_foto text default null) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare c record; l record; v_menor boolean; v_foto boolean;
+begin
+  if p_cancel is null or char_length(p_cancel) < 20 then return false; end if;
+  select cc.* into c from public.atividade_confirmacoes cc join public.atividade_links ll on ll.id = cc.link_id where ll.token = p_token and cc.cancel_token = p_cancel;
+  if not found then return false; end if;
+  select * into l from public.atividade_links where id = c.link_id;
+  if not l.ativo then raise exception 'confirmações encerradas'; end if;
+  if char_length(btrim(coalesce(p_nome,''))) < 3 then raise exception 'informe o nome completo'; end if;
+  if p_idade is null or p_idade < 0 or p_idade > 120 then raise exception 'informe a idade'; end if;
+  if char_length(btrim(coalesce(p_doc,''))) < 4 then raise exception 'informe o número do documento'; end if;
+  if exists (select 1 from public.atividade_confirmacoes x where x.link_id = c.link_id and x.id <> c.id and public.atividade_norm(x.nome) = public.atividade_norm(p_nome)) then raise exception 'ja inscrito'; end if;
+  if exists (select 1 from public.atividade_confirmacoes x join public.atividade_conf_sens s on s.conf_id = x.id where x.link_id = c.link_id and x.id <> c.id and public.atividade_norm(s.documento) = public.atividade_norm(p_doc)) then raise exception 'ja inscrito'; end if;
+  if coalesce(p_onibus,false) and not c.onibus then
+    if l.onibus_vagas is null then raise exception 'sem ônibus'; end if;
+    if (select count(*) from public.atividade_confirmacoes where link_id = c.link_id and onibus) >= l.onibus_vagas then raise exception 'onibus lotado'; end if;
+  end if;
+  if p_foto is not null and (p_foto not like 'data:image/%' or char_length(p_foto) > 2500000) then raise exception 'foto inválida'; end if;
+  v_menor := p_idade < 18;
+  v_foto := p_foto is not null or exists (select 1 from public.atividade_conf_sens s where s.conf_id = c.id and s.foto_aut is not null);
+  if v_menor and not coalesce(p_acompanhado,false) and not v_foto then raise exception 'envie a foto da autorização'; end if;
+  update public.atividade_confirmacoes set nome = left(btrim(p_nome),120), idade = p_idade, menor = v_menor, onibus = coalesce(p_onibus,false),
+    acompanhado = v_menor and coalesce(p_acompanhado,false), tem_aut = v_menor and not coalesce(p_acompanhado,false) and v_foto
+   where id = c.id;
+  update public.atividade_conf_sens set documento = left(btrim(p_doc),40),
+    foto_aut = case when v_menor and not coalesce(p_acompanhado,false) then coalesce(p_foto, foto_aut) else null end
+   where conf_id = c.id;
+  return true;
+end $$;
+revoke all on function public.atividade_editar_meu(text,text,text,int,text,boolean,boolean,text) from public;
+grant execute on function public.atividade_editar_meu(text,text,text,int,text,boolean,boolean,text) to anon, authenticated;
