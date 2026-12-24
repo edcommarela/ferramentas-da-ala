@@ -73,6 +73,15 @@ async function enviar(m){
   msg(m,arq?'Cartaz baixado e texto copiado. No WhatsApp, anexe o cartaz e cole o texto.':'Texto copiado. Cole no WhatsApp.')
 }
 async function alternar(m){var k=lerLink(m),c=cli(),n=!(k.ativo===false);var r=await c.from('atividade_links').update({ativo:!n}).eq('id',k.id);if(r.error){msg(m,'Não foi possível alterar.',1);return}k.ativo=!n;gravaLink(m,k);ataRascunho(m);msg(m,k.ativo?'Confirmações reabertas.':'Confirmações encerradas.');desenhar(m)}
+function desfazer(m,x,foto){
+  var e=$('pc_'+m+'_s');if(!e)return;e.style.color='#2F6B4F';e.innerHTML='Excluído: '+esc(x.nome)+'. <button type="button" id="pc_'+m+'_u" style="font:inherit;font-weight:700;margin-left:6px">Desfazer</button>';
+  var t=setTimeout(function(){if(e.querySelector('#pc_'+m+'_u'))e.textContent=''},12000);
+  $('pc_'+m+'_u').onclick=async function(){clearTimeout(t);var k=lerLink(m),c=cli();if(!k||!c)return;
+    var r=await c.rpc('atividade_adicionar',{p_link:k.id,p_nome:x.nome,p_idade:+x.idade,p_doc:x.documento,p_onibus:!!x.onibus,p_acompanhado:!!x.acompanhado,p_foto:foto});
+    if(r.error){msg(m,/lotado/.test(r.error.message||'')?'Não deu para desfazer: as vagas foram ocupadas.':'Não foi possível desfazer.',1);return}
+    if(x.pago){var q=await c.from('atividade_confirmacoes').select('id').eq('link_id',k.id).eq('nome',x.nome).order('criado_em',{ascending:false}).limit(1);if(q.data&&q.data[0])await c.from('atividade_confirmacoes').update({pago:true}).eq('id',q.data[0].id)}
+    msg(m,'Inscrição de '+x.nome+' restaurada.');atualizar(m)}
+}
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;
   var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut,onibus,acompanhado,pago').eq('link_id',k.id).order('criado_em');
@@ -91,7 +100,10 @@ async function atualizar(m){
      +'<button type="button" data-e="'+x.id+'" style="font:inherit;font-size:12.5px">Editar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></div></div>'}).join(''):'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-p]'),function(b){b.onchange=async function(){var x=await c.from('atividade_confirmacoes').update({pago:b.checked}).eq('id',b.getAttribute('data-p'));if(x.error){msg(m,'Não foi possível marcar o pagamento. Rode o participacao.sql atualizado no Supabase.',1);b.checked=!b.checked;return}atualizar(m)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-e]'),function(b){b.onclick=function(){editar(m,L.filter(function(x){return x.id===b.getAttribute('data-e')})[0],vis)}});
-  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta confirmação?'))return;var x=await c.from('atividade_confirmacoes').delete().eq('id',b.getAttribute('data-d'));if(x.error)msg(m,'Não foi possível excluir.',1);else atualizar(m)}});
+  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){var id=b.getAttribute('data-d'),p0=L.filter(function(y){return y.id===id})[0];if(!p0)return;var pode=!!p0.documento;if(!confirm('Excluir esta confirmação?'+(pode?'':' (Não será possível desfazer.)')))return;
+    var foto=null;if(pode&&p0.menor&&!p0.acompanhado){var fs=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',id).single();foto=fs&&fs.data?fs.data.foto_aut:null}
+    var x=await c.from('atividade_confirmacoes').delete().eq('id',id);if(x.error){msg(m,'Não foi possível excluir.',1);return}
+    atualizar(m);if(pode)desfazer(m,p0,foto)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-f]'),function(b){b.onclick=async function(){var x=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',b.getAttribute('data-f')).single();if(x.error||!x.data||!x.data.foto_aut){msg(m,'A foto da autorização só aparece para o Bispado.',1);return}var w=window.open('','_blank');if(w){w.document.write('<img src="'+x.data.foto_aut+'" style="max-width:100%">');w.document.close()}}})
 }
 async function relatorio(m,tipo){
