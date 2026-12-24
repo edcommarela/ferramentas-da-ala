@@ -309,6 +309,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .p-body>.mn-d,.p-body>.mn-t,.p-body>.mn-band{flex:none}
 .mn-band{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;border-radius:6px;padding:8px 12px;margin-bottom:8px}.mn-band b{font-family:var(--f-display);font-size:16px;letter-spacing:.04em;text-transform:uppercase}.mn-band small{font-size:11px;opacity:.92;text-align:right}
 .mn-d{display:grid;grid-template-columns:205px 1fr;border:1px solid #DCD2B6;border-radius:6px;margin-bottom:6px;overflow:hidden;background:#fff}.mn-m{background:#F2ECDC;padding:7px 9px;border-right:1px solid #DCD2B6}.mn-m .t{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--cor);margin-bottom:3px}.mn-m div.p{font-size:11.5px;font-weight:700;line-height:1.25;margin-top:3px}.mn-m div.p small{display:block;font-weight:400;font-size:10px;color:#5B5548}
+.mn-lado{display:grid;gap:10px;align-items:start}.mn-col{min-width:0}.mn-col .mn-band{display:block;padding:6px 8px;margin-bottom:6px}.mn-col .mn-band b{display:block;font-size:calc(13px*var(--mz,1))}.mn-col .mn-band small{display:block;text-align:left;font-size:calc(9.5px*var(--mz,1));line-height:1.3;margin-top:2px}.mn-col .mn-band small b{display:inline;font-family:inherit;font-size:inherit;letter-spacing:0;text-transform:none}.mn-col .mn-t{margin:0 0 calc(6px*var(--mz,1))}.mn-col .mn-t .tt{font-size:calc(11px*var(--mz,1))}.mn-col .mn-t .tt .n{font-size:calc(7.5px*var(--mz,1));margin-right:5px}.mn-col .mn-t .tf{font-size:calc(9.5px*var(--mz,1));padding-left:9px;line-height:1.25}
 .mn-t{margin:0 0 7px;padding:0 2px;break-inside:avoid}.mn-t .tt{font-size:12px;font-weight:700;color:#1E2833;border-bottom:1px solid #E3D9BD;padding:2px 0 2px;margin-bottom:2px}.mn-t .tt .n{display:inline-block;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cor);margin-right:8px}.mn-t .tt i{font-weight:400;font-style:normal;color:#6B6452}.mn-t .tf{display:flex;gap:6px;padding:1px 0 1px 14px;font-size:11px;line-height:1.3;color:#2E2A22}.mn-t .tf .g{color:#B79B52;font-family:monospace;flex:none}.mn-t em{font-weight:400;color:#9A927E}
 .mn-f{display:flex;flex-wrap:wrap;padding:4px 6px}.mn-fam{flex:0 0 50%;box-sizing:border-box;padding:3px 5px;font-size:11px;line-height:1.25}.mn-fam b{display:block}.mn-fam span{display:block;font-size:9.5px;color:#5B5548}.mn-vazio{padding:8px;font-size:10.5px;color:#9A927E;font-style:italic}
 
@@ -643,6 +644,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
       </div>
       <div id="mnBox" hidden>
         <p class="hint-small" style="margin:0 0 12px">Envie os PDFs "Designações de ministração" do sistema da Igreja, um dos homens e um das mulheres. O relatório monta sozinho, com uma página (ou mais) por distrito. Pode enviar só um deles.</p>
+        <div class="field"><div class="lbl">Layout</div><div class="dsem" id="mnLay" role="group" aria-label="Layout da ministração"><button type="button" data-mnl="lado">Distritos lado a lado</button><button type="button" data-mnl="distrito">Um distrito por página</button></div><p class="hint-small" style="margin:6px 0 0">Lado a lado: uma página por organização, com até 3 distritos em colunas (a letra se ajusta para caber). Dica: em A4 a letra fica menor; em A3 fica mais confortável.</p></div>
         <div id="mnLista"></div>
         <input type="file" id="mnArq" accept="application/pdf,.pdf" hidden>
         <p class="hint-small" style="margin:10px 0 0">Privacidade: os PDFs são lidos aqui, no seu aparelho. A lista de membros não é guardada na nuvem nem no navegador. Ao fechar ou atualizar esta página, envie os PDFs de novo.</p>
@@ -1357,7 +1359,10 @@ async function garantirPdfJs(){
 }
 const MESES_EN={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
 function dataEmitido(t){const m=String(t||'').match(/^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/);return m&&MESES_EN[m[2]]?`${('0'+m[1]).slice(-2)}/${MESES_EN[m[2]]}/${m[3]}`:(t||'')}
-function renderMin(){
+function hiMnLay(){return estado.minLay==='distrito'?'distrito':'lado'}
+function renderMinLay(){const e=$('mnLay');if(e)e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mnl===hiMnLay())))}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mnl]');if(!b)return;estado.minLay=b.dataset.mnl;if(b.dataset.mnl==='lado'){estado.orient='land';const o=$('orient');if(o)o.value='land'}renderMinLay();alterou()});
+function renderMin(){renderMinLay();
   const html=Object.keys(MN_ORG).map(k=>{const o=MN_ORG[k],m=MIN[k];
     return `<div class="mn-slot"><div class="mn-slot-t">${o.nome}</div>`+(m
       ?`<div class="mn-ok">✔ ${esc(m.arquivo)}: ${m.distritos.length} ${m.distritos.length===1?'distrito':'distritos'} · ${m.duplas} duplas · ${m.familias} famílias${m.emitido?` · dados de ${dataEmitido(m.emitido)}`:''}</div><div class="mn-acoes"><button type="button" class="btn btn-outline" data-mn="envia" data-k="${k}">Trocar PDF</button><button type="button" class="btn btn-outline" data-mn="rem" data-k="${k}">Remover</button></div>`
@@ -1399,7 +1404,31 @@ function montarFolhasMin(){
     c.innerHTML=`<div class="tt"><span class="n">Dupla ${i}</span>${x.min.map(u=>esc(u.nome)).join(' <i>e</i> ')||'<em>Sem ministrantes</em>'}</div>`+(fams.length?fams.map((t,j)=>`<div class="tf"><span class="g">${j===fams.length-1?'└':'├'}</span><span>${esc(t)}</span></div>`).join(''):'<div class="tf"><span class="g">└</span><em>Nenhuma família designada</em></div>');
     return c;
   };
+  const lado=()=>{
+    const nota=[];
+    orgs.forEach(k=>{const o=MN_ORG[k],ds=MIN[k].distritos;
+      for(let i=0;i<ds.length;i+=3){const grp=ds.slice(i,i+3);
+        const p=montarFolha([],1,1),body=p.el.querySelector('.p-body');
+        const tipo=p.el.querySelector('.p-tipo');if(tipo)tipo.textContent='Ministração · '+o.nome;
+        const em=dataEmitido(MIN[k].emitido);
+        if(em){const top=p.el.querySelector('.p-top');if(top&&!top.querySelector('.p-range')){const r=document.createElement('div');r.className='p-range';r.innerHTML=`<div class="k">Dados do sistema da Igreja</div><div class="v">${esc(em)}</div>`;top.appendChild(r)}}
+        const g=document.createElement('div');g.className='mn-lado';g.style.gridTemplateColumns=`repeat(${grp.length},minmax(0,1fr))`;
+        grp.forEach(d=>{const col=document.createElement('div');col.className='mn-col';
+          const pres=d.pres?`Membro da presidência: <b>${esc(d.pres)}</b>${d.tel?'<br><span style="white-space:nowrap">'+esc(d.tel)+'</span>':''}`:'';
+          const nF=d.duplas.reduce((t,x)=>t+x.fam.length,0);
+          const band=document.createElement('div');band.className='mn-band';band.style.background=o.cor;
+          band.innerHTML=`<b>Distrito ${d.n}</b><small>${pres}<br>${d.duplas.length} ${d.duplas.length===1?'dupla':'duplas'} · ${nF} ${nF===1?'família':'famílias'}</small>`;
+          col.appendChild(band);d.duplas.forEach((x,j)=>col.appendChild(card(x,j+1,o.cor)));g.appendChild(col)});
+        body.appendChild(g);host.appendChild(p.el);pags.push({p,k});
+        let z=1;const cab=()=>body.scrollHeight>body.clientHeight+1;
+        g.style.setProperty('--mz','1');
+        while(cab()&&z>.42){z=Math.round((z-.04)*100)/100;g.style.setProperty('--mz',String(z))}
+        if(cab())nota.push(o.nome+' (distritos '+grp.map(d=>d.n).join(', ')+')');
+      }});
+    if(nota.length)setTimeout(()=>setStatus('Atenção: não coube em uma página, mesmo com a letra pequena: '+nota.join('; ')+'. Experimente o papel A3 ou desmarque o que não precisa.'),0);
+  };
   try{
+    if(hiMnLay()==='lado')lado();else
     orgs.forEach(k=>MIN[k].distritos.forEach(d=>{
       let p=nova(k,d,false);const cor=MN_ORG[k].cor;
       d.duplas.forEach((x,i)=>{
