@@ -10,7 +10,7 @@
 <style>
 :root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
 *{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
-.topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 18px}.topo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;line-height:1.05}.topo p{margin:6px 0 0;opacity:.85;font-size:14px}
+.topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 20px;text-align:center}.topo h1{margin:10px 0 0;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(20px,6.4vw,32px);white-space:nowrap;line-height:1.05;font-weight:700;letter-spacing:1px;text-transform:uppercase}.topo p{margin:0;color:#E7CF93;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700}
 main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
 label,.rot{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
 input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
@@ -27,7 +27,7 @@ button:disabled{opacity:.55}.nota{font-size:13px;color:var(--soft);margin:12px 0
 </style>
 </head>
 <body>
-<div class="topo"><h1>Convite e meta do mês</h1><p id="ala">Crianças e Jovens</p></div>
+<div class="topo"><p id="ala">Crianças e Jovens</p><h1>Convite e meta do mês</h1></div>
 <main id="m"><p>Carregando…</p></main>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
@@ -74,7 +74,7 @@ async function ini(){
   sb=window.supabase.createClient(cfg.url,cfg.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   var r=await sb.rpc('metas_info',{p_token:tok});
   if(r.error||!r.data||!r.data.ok){invalido();return}
-  if(r.data.ala)document.getElementById('ala').textContent='Ala '+r.data.ala.replace(/^ala\s+/i,'')+' · Crianças e Jovens';
+  if(r.data.ala)document.getElementById('ala').textContent='Crianças e Jovens · Ala '+r.data.ala.replace(/^ala\s+/i,'');
   form();
 }
 ini();
