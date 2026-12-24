@@ -543,7 +543,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
         <div class="field"><label for="subtitulo">Subtítulo (opcional)</label><input type="text" id="subtitulo" maxlength="140"></div>
         <div class="field" id="campoOrgI"><label for="organizacao" id="lblOrg">Organização responsável (opcional)</label><input type="text" id="organizacao" autocomplete="off" maxlength="80" placeholder="Ex.: Primária, Moças, Rapazes"></div>
       </div>
-      <div class="row2">
+      <div class="row2" id="rowFolha">
         <div class="field"><label for="orient">Orientação da folha</label>
           <select id="orient"><option value="land">Paisagem (deitada)</option><option value="port">Retrato (em pé)</option></select></div>
         <div class="field"><label for="papel">Tamanho do papel</label>
@@ -1106,6 +1106,7 @@ function aplicarModelo(){
   if(atv){const sem=ehSem();$('ativFmt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fmt===(sem?'semanal':'datas'))));
     $('semLista').hidden=!sem;$('dicaSem').hidden=!sem;$('orgsLista').hidden=sem;$('dicaCal').hidden=sem}
   $('campoOrgI').hidden=atv;
+  $('rowFolha').hidden=ehHier(); /* na hierarquia o layout escolhe: paisagem nos layouts 1 e 2, retrato no 3 */
   $('organizacao').placeholder=atv?'Ex.: Primária, Moças, Rapazes, Sociedade de Socorro':'Ex.: Primária, Moças, Rapazes';
 }
 function trocarModelo(m){
@@ -2378,7 +2379,7 @@ $('hiLista').addEventListener('click',async e=>{const c=e.target.closest('[data-
   if(ac==='up'||ac==='down'){const irm=estado.pess.filter(x=>(x.sup||'')===(p.sup||''));const ii=irm.indexOf(p),jj=ac==='up'?ii-1:ii+1;if(jj<0||jj>=irm.length)return;
     const a=estado.pess.indexOf(p),bb=estado.pess.indexOf(irm[jj]);estado.pess[a]=irm[jj];estado.pess[bb]=p;renderHier();alterou()}});
 $('hiLinha').addEventListener('click',e=>{const b=e.target.closest('[data-hil]');if(!b)return;estado.hiLinha=b.dataset.hil;renderHier();alterou()});
-$('hiLay').addEventListener('click',e=>{const b=e.target.closest('[data-hly]');if(!b)return;estado.hiLay=b.dataset.hly;hiRelayout();renderHier();alterou()});
+$('hiLay').addEventListener('click',e=>{const b=e.target.closest('[data-hly]');if(!b)return;estado.hiLay=b.dataset.hly;hiRelayout();hiOrient();renderHier();alterou()});
 $('hiAtrib').addEventListener('change',e=>{const c=e.target.closest('[data-hat]');if(!c)return;estado.hiAtrib=Object.assign({},estado.hiAtrib||{},{[c.dataset.hat]:c.value});hiRelayout();renderHier();alterou()});
 $('hiFil').addEventListener('click',e=>{const b=e.target.closest('[data-hfi]');if(!b)return;estado.hiFil=b.dataset.hfi;renderHier();alterou()});
 $('hiEsp').addEventListener('click',e=>{const b=e.target.closest('[data-hes]');if(!b)return;estado.hiEsp=b.dataset.hes;renderHier();alterou()});
@@ -2467,11 +2468,12 @@ function hiAtribDe(chave){const a=estado.hiAtrib||{};if(a[chave])return a[chave]
 function hiRelayout(){const P=estado.pess,pap=k=>P.find(p=>p.papel===k),b=pap('b');if(!b)return;const lay=estado.hiLay||'linha';
   P.filter(p=>p.ochave).forEach(p=>{const k=lay==='linha'?'b':hiAtribDe(p.ochave),alvo=(k==='b'?b:pap(k))||b;p.sup=alvo.id;p.fileira=''});
   ['c1','c2'].forEach(k=>{const c=pap(k);if(c)c.disp=lay==='pilha'?'pilha':'lado'})}
+function hiOrient(){const o=(estado.hiLay==='pilha')?'port':'land';estado.orient=o;const e=$('orient');if(e)e.value=o}
 function hiRenderAtrib(){const box=$('hiAtribBox');if(!box)return;const org=(estado.pess||[]).filter(p=>p.ochave);box.hidden=!org.length;
   $('hiLay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hly===(estado.hiLay||'linha'))));
   const lay=estado.hiLay||'linha';$('hiAtrib').hidden=lay==='linha';$('hiAtribNota').hidden=lay!=='linha';
   $('hiAtrib').innerHTML='<div class="lbl">Quem cuida de quê</div>'+org.map(p=>{const v=hiAtribDe(p.ochave);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0"><span style="font-size:13.5px">${esc(p.olabel||p.nome||p.cargo)}</span><select data-hat="${esc(p.ochave)}" style="width:160px"><option value="b"${v==='b'?' selected':''}>Direto ao Bispo</option><option value="c1"${v==='c1'?' selected':''}>1º Conselheiro</option><option value="c2"${v==='c2'?' selected':''}>2º Conselheiro</option></select></div>`}).join('')}
-function hiAplicar(linhas){const P=hiConstruir(linhas);estado.pess=P;estado.hiLay=estado.hiLay||'linha';hiRelayout();estado.papel='a3';estado.orient='land';estado.hiFil='quebrar';$('papel').value='a3';$('orient').value='land';renderHier();hiRenderAtrib();alterou();return P.length}
+function hiAplicar(linhas){const P=hiConstruir(linhas);estado.pess=P;estado.hiLay=estado.hiLay||'linha';hiRelayout();estado.papel='a3';estado.hiFil='quebrar';$('papel').value='a3';hiOrient();renderHier();hiRenderAtrib();alterou();return P.length}
 $('hiEnviar').onclick=()=>{$('hiArq').value='';$('hiArq').click()};
 $('hiArq').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;const er=$('hiErro');er.style.color='';er.textContent='Lendo o PDF…';
