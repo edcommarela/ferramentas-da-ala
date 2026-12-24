@@ -31,7 +31,8 @@
         if(f.k==='ata_sud_historico'){titulo=({A:'Jejum e testemunhos',B:'Discursos',C:'Apresentação da Primária'})[x.tipoReuniao]||f.rot;sub=x.dirigidoPor?'Dirigida por '+x.dirigidoPor:''}
         else if(f.k==='carta_cm_historico'){titulo=x.nomeMembro||f.rot;sub=({convite:'Convite',decisao:'Decisão',convReadm:'Convite — restituição',decReadm:'Decisão — restituição',discurso:'Convite para discursar',geral:'Convite geral'})[x.tipoCarta]||''}
         else if(f.k==='lembrados_historico'){sub=(x.quantidadePresentes!=null?x.quantidadePresentes+' presentes':'')+(x.ausentes&&x.ausentes.length?' · '+x.ausentes.length+' ausentes':'')}
-        out.push({f:f,data:dia(x),titulo:titulo||f.rot,sub:sub,por:x._por||'',em:x._em||'',txt:norm([f.rot,titulo,sub,x._por].join(' '))})
+        var fx=f;if(f.k==='planly_historico'&&x.modelo==='aulas')fx=Object.assign({},f,{rot:'Cronograma de aulas'});
+        out.push({f:fx,data:dia(x),titulo:titulo||f.rot,sub:sub,por:x._por||'',em:x._em||'',txt:norm([f.rot,titulo,sub,x._por].join(' '))})
       });
     });
     return out;
