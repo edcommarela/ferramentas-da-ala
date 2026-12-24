@@ -42,8 +42,8 @@ function desenhar(m){
   var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="pcb"';
   if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="pcb pri" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
   a.innerHTML=extrasHTML(m)+'<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
-   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_ad">Adicionar pessoa</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
-  ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};
+   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_tp">Aviso de transporte</button><button type="button" '+b+' id="pc_'+m+'_ad">Adicionar pessoa</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
+  ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};$('pc_'+m+'_tp').onclick=function(){avisoTransp(m)};
   $('pc_'+m+'_ad').onclick=function(){adicionar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
   atualizar(m)
 }
@@ -81,6 +81,20 @@ function desfazer(m,x,foto){
     if(r.error){msg(m,/lotado/.test(r.error.message||'')?'Não deu para desfazer: as vagas foram ocupadas.':'Não foi possível desfazer.',1);return}
     if(x.pago){var q=await c.from('atividade_confirmacoes').select('id').eq('link_id',k.id).eq('nome',x.nome).order('criado_em',{ascending:false}).limit(1);if(q.data&&q.data[0])await c.from('atividade_confirmacoes').update({pago:true}).eq('id',q.data[0].id)}
     msg(m,'Inscrição de '+x.nome+' restaurada.');atualizar(m)}
+}
+function avisoTransp(m){
+  var k=lerLink(m);if(!k)return;var d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'',L=(LISTA[m]||[]),nb=L.filter(function(x){return x.onibus}).length,lim=v(m,'onibus');
+  var t='🚌 Aviso de transporte — '+(v(m,'nome')||'atividade')+(dt?' ('+dt+')':'')+'\n\n'
+   +(v(m,'hora')?'⏰ Saída/horário: '+v(m,'hora')+'\n':'')+(v(m,'local')?'📍 Local: '+v(m,'local')+'\n':'')+(v(m,'fim')?'🔙 Retorno previsto: '+v(m,'fim')+'\n':'')
+   +(nb?'\n🚌 Quem reservou lugar no ônibus ('+nb+(lim?' de '+lim:'')+'): chegue 15 minutos antes e traga o documento.\n':'')
+   +'🚗 Quem vai com transporte próprio: combine a chegada com a liderança.\n\n👉 Para conferir ou corrigir a sua inscrição:\n'+link(k.token);
+  var box=$('pc_'+m+'_tpb');if(!box){box=document.createElement('div');box.id='pc_'+m+'_tpb';$('pc_'+m+'_l').parentNode.insertBefore(box,$('pc_'+m+'_l'))}
+  box.style.cssText='margin:10px 0;padding:12px;border:2px solid #2C3A46;border-radius:10px;background:#fff';
+  box.innerHTML='<b>Aviso de transporte</b><p style="font-size:13px;margin:4px 0 8px">Edite o texto se quiser e envie ao grupo de quem já se inscreveu.</p><textarea id="pc_'+m+'_tpt" rows="9" style="width:100%;font:inherit;font-size:14px"></textarea><div style="margin-top:8px"><button type="button" class="pcb pri" id="pc_'+m+'_tpe">Enviar</button><button type="button" class="pcb" id="pc_'+m+'_tpc">Copiar</button><button type="button" class="pcb" id="pc_'+m+'_tpx">Fechar</button></div>';
+  $('pc_'+m+'_tpt').value=t;
+  $('pc_'+m+'_tpx').onclick=function(){box.remove()};
+  $('pc_'+m+'_tpc').onclick=async function(){try{await navigator.clipboard.writeText($('pc_'+m+'_tpt').value);msg(m,'Aviso copiado. Cole no WhatsApp.')}catch(e){$('pc_'+m+'_tpt').select();msg(m,'Selecione e copie o texto.')}};
+  $('pc_'+m+'_tpe').onclick=async function(){var x=$('pc_'+m+'_tpt').value;if(navigator.share){try{await navigator.share({text:x});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(x)}catch(e){}msg(m,'Aviso copiado. Cole no WhatsApp.')}
 }
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;
