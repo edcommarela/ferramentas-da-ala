@@ -133,7 +133,7 @@ function prontoJ(){try{return localStorage.getItem('jov_convite_pronto')||''}cat
 function reduzJ(f,w){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var i=new Image();i.onerror=rej;i.onload=function(){var k=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};i.src=r.result};r.readAsDataURL(f)})}
 async function enviarConviteMetas(v){
   var e=$('lke');e.style.color='var(--ok)';e.textContent='Criando o convite…';
-  var t='Convite (jovens) e meta (Primária) do mês: conte o seu neste link: '+v,blob=null;
+  var t='Compartilhe com os líderes a sua meta do mês, clicando no link: '+v,blob=null;
   if(prontoJ()){try{blob=await (await fetch(prontoJ())).blob()}catch(x){blob=null}}
   if(!blob)try{
     await libJ(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas});
