@@ -76,6 +76,7 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 <div class="painel" id="p-insc"><div class="col" id="insc"></div></div>
 <div id="host"></div>
 <script src="quem.js"></script>
+<script src="qr.js"></script>
 <script src="saida.js"></script>
 <script src="nomes.js"></script>
 <script src="salvos.js"></script>
@@ -115,7 +116,8 @@ function mesTxt(m){var p=m.split('-');return MESES[+p[1]-1]+' de '+p[0]}
 function norm(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
 function libJ(urls,teste){return new Promise(function(res,rej){if(teste())return res();var i=0;(function t(){if(i>=urls.length)return rej(new Error('biblioteca indisponível'));var x=document.createElement('script');x.src=urls[i++];x.onload=function(){teste()?res():t()};x.onerror=t;document.head.appendChild(x)})()})}
 var PILC=[['Convite','Jovens: um convite por mês do guia Força dos Jovens','#B08A2E','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l4.4 12.6L42 18.5l-10.6 7.8L35 40 24 32l-11 8 3.6-13.7L6 18.5l13.6-.9z"/></svg>'],['Meta','Primária, 8 a 11 anos: uma meta simples, com ajuda dos pais','#8E3A5B','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="6"/><circle cx="32" cy="16" r="6"/><path d="M4 40c0-8 5-13 12-13s12 5 12 13M24 40c0-8 5-13 12-13s8 5 8 13"/></svg>'],['Experiência','No fim do mês, conte como foi','#2F8B8B','<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36M10 40V30h9V22h9V14h10v26"/><path d="M30 8l4-4 4 4"/></svg>']];
-function metasConviteHTML(){
+function qrSVG(t){try{var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
+function metasConviteHTML(link){
   var cards=PILC.map(function(c){return '<div style="flex:1;padding:28px 14px 24px;border-radius:22px;background:#fff;border-top:10px solid '+c[2]+'"><div style="margin:0 auto 14px;width:100px;height:100px;border-radius:50%;background:'+c[2]+';display:flex;align-items:center;justify-content:center">'+c[3]+'</div><div style="font-size:42px;font-weight:700;color:'+c[2]+'">'+c[0]+'</div><div style="font-family:Inter,Arial,sans-serif;font-size:23px;color:#4a4639;margin-top:8px;line-height:1.25">'+c[1]+'</div></div>'}).join('');
   return '<div id="cvP" style="position:relative;width:1080px;height:1350px;overflow:hidden;text-align:center;font-family:\'Cormorant Garamond\',Georgia,serif;background:#faf3e0">'
    +'<div style="position:absolute;inset:26px;border:2px solid #c9a24b"></div><div style="position:absolute;inset:40px;border:1px solid #d9c48a"></div>'
@@ -123,8 +125,9 @@ function metasConviteHTML(){
    +'<div style="position:absolute;top:82px;left:0;right:0"><div style="font-size:30px;letter-spacing:7px;color:#e7cf93">CRIANÇAS E JOVENS · ALA SAPUCAIA DO SUL</div><div style="font-size:72px;line-height:1;font-weight:700;letter-spacing:1px;color:#faf3e0;margin-top:52px;white-space:nowrap">CONVITE E META DO MÊS</div></div>'
    +'<div style="position:absolute;top:420px;left:0;right:0;font-size:50px;font-style:italic;color:#2f3a47;padding:0 90px;line-height:1.2">Viva o programa a cada mês.<br><span style="color:#8a6a1c">Conte o seu no link!</span></div>'
    +'<div style="position:absolute;top:660px;left:60px;right:60px;display:flex;gap:20px">'+cards+'</div>'
-   +'<div style="position:absolute;left:110px;right:110px;top:1050px;padding:24px 30px;border-radius:60px;background:#2f3a47;color:#faf3e0;font-size:46px;line-height:1.2;font-weight:700">Toque no link e compartilhe<br>com seus líderes</div>'
-   +'<div style="position:absolute;left:0;right:0;top:1230px;font-size:30px;color:#6b6350;font-family:Inter,Arial,sans-serif">Moças, Rapazes e Primária</div></div>';
+   +'<div style="position:absolute;left:110px;right:110px;top:1010px;padding:24px 30px;border-radius:60px;background:#2f3a47;color:#faf3e0;font-size:46px;line-height:1.2;font-weight:700">Toque no link e compartilhe<br>com seus líderes</div>'
+   +'<div style="position:absolute;left:0;right:0;top:1230px;font-size:30px;color:#6b6350;font-family:Inter,Arial,sans-serif">Moças, Rapazes e Primária</div>'
+   +(link&&qrSVG(link)?'<div style="position:absolute;right:78px;top:1184px;width:112px;height:112px;padding:7px;background:#fff;border-radius:10px;box-sizing:border-box;border:1px solid #d9c48a"><div style="width:98px;height:98px">'+qrSVG(link)+'</div></div>':'')+'</div>';
 }
 function prontoJ(){try{return localStorage.getItem('jov_convite_pronto')||''}catch(x){return ''}}
 function reduzJ(f,w){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var i=new Image();i.onerror=rej;i.onload=function(){var k=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};i.src=r.result};r.readAsDataURL(f)})}
@@ -135,7 +138,7 @@ async function enviarConviteMetas(v){
   if(!blob)try{
     await libJ(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas});
     try{await document.fonts.load('700 40px "Cormorant Garamond"');await document.fonts.ready}catch(x){}
-    var h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(h);h.innerHTML=metasConviteHTML();
+    var h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0';document.body.appendChild(h);h.innerHTML=metasConviteHTML(v);
     var cv=await html2canvas(h.querySelector('#cvP'),{scale:1,backgroundColor:'#faf3e0',logging:false,width:1080,height:1350,windowWidth:1080});
     blob=await new Promise(function(r){cv.toBlob(r,'image/png')});document.body.removeChild(h);
   }catch(x){blob=null}
