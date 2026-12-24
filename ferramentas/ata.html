@@ -796,7 +796,8 @@ function criarDatalistsDeCampo(){
 function atualizarDatalistCampo(chave){
   const dl = document.getElementById(idDatalist(chave));
   if(!dl) return;
-  const valores = historicoCampos[chave] || [];
+  let valores = historicoCampos[chave] || [];
+  if(!/(chamado|evento|apresentacaoEspecial)/i.test(chave)) valores = [...new Set([...valores, ...nomesDoLembre()])];
   dl.innerHTML = valores.map(v => `<option value="${escapeHtml(v)}">`).join('');
 }
 function atualizarTodosDatalistsDeCampo(){ CAMPOS_MEMORIA.forEach(atualizarDatalistCampo); }
@@ -2631,9 +2632,34 @@ function ataPreencher(m, d){
     else { const w = _a$('lista_'+m+'_'+it.id); w.innerHTML = ''; (d[it.id] && d[it.id].length ? d[it.id] : [{}]).forEach(o => ataAddLinha(m, it, o)); }
   });
 }
+/* ---------------- Nomes: memória do campo + banco do Lembre de Mim (valem para todas as atas) ---------------- */
+const ATA_NOME_IDS = ['pres','dir','oraAb','oraFim','msgQuem','test1','test2','resp'];
+const ATA_NOME_PH = ['Responsável','Quem batiza','Quem'];
+const LS_NOMES_MEM = 'ata_sud_nomes_mem';
+function nomesDoLembre(){
+  try{
+    const a = JSON.parse(localStorage.getItem('lembrados_ausentes_cadastro') || '[]'); if(!Array.isArray(a)) return [];
+    return [...new Set(a.map(p => [p && p.nome, p && p.sobrenome].filter(Boolean).join(' ').trim()).filter(Boolean))].sort((x,y) => x.localeCompare(y,'pt-BR'));
+  }catch(e){ return []; }
+}
+function nomesOpcoes(chave){
+  let mem = []; try{ mem = (JSON.parse(localStorage.getItem(LS_NOMES_MEM) || '{}')[chave]) || []; }catch(e){}
+  return [...new Set([...mem, ...nomesDoLembre()])];
+}
+function ataLigarNome(el, chave){
+  if(!el || el.dataset.nomeLigado) return; el.dataset.nomeLigado = '1';
+  const dl = document.createElement('datalist'); dl.id = 'dln_'+chave+'_'+Math.random().toString(36).slice(2,7); document.body.appendChild(dl);
+  const atualizar = () => { dl.innerHTML = nomesOpcoes(chave).map(v => '<option value="'+escapeHtml(v)+'">').join(''); };
+  el.setAttribute('list', dl.id); el.setAttribute('autocomplete','off'); atualizar();
+  el.addEventListener('focus', atualizar);
+  el.addEventListener('change', () => {
+    const v = el.value.trim(); if(!v) return;
+    try{ const o = JSON.parse(localStorage.getItem(LS_NOMES_MEM) || '{}'); o[chave] = [v, ...(o[chave]||[]).filter(x => x !== v)].slice(0,8); localStorage.setItem(LS_NOMES_MEM, JSON.stringify(o)); }catch(e){}
+  });
+}
 function ataAddLinha(m, it, o){
   const w = _a$('lista_'+m+'_'+it.id), r = document.createElement('div'); r.className = 'lin'; r.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap';
-  it.cols.forEach(c => { const i = document.createElement('input'); i.type = 'text'; i.placeholder = c.ph; i.setAttribute('data-c', c.id); i.value = (o && o[c.id]) || ''; i.style.cssText = 'flex:1 1 140px;min-width:0'; i.addEventListener('input', () => ataRascunho(m)); r.appendChild(i); });
+  it.cols.forEach(c => { const i = document.createElement('input'); i.type = 'text'; i.placeholder = c.ph; i.setAttribute('data-c', c.id); i.value = (o && o[c.id]) || ''; i.style.cssText = 'flex:1 1 140px;min-width:0'; i.addEventListener('input', () => ataRascunho(m)); if(ATA_NOME_PH.includes(c.ph)) ataLigarNome(i, m+'_'+it.id+'_'+c.id); r.appendChild(i); });
   const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.title = 'Remover'; x.className = 'btn btn-outline'; x.style.cssText = 'padding:6px 10px'; x.onclick = () => { r.remove(); ataRascunho(m); }; r.appendChild(x);
   w.appendChild(r);
 }
@@ -2663,7 +2689,7 @@ function ataMontarForm(m){
     _a$(id+'_f').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100/Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); inp.value = c.toDataURL('image/jpeg', .82); prev.src = inp.value; ataRascunho(m); }; im.onerror = () => setStatus('Não foi possível ler essa imagem.'); im.src = rd.result; }; rd.readAsDataURL(f); e.target.value = ''; });
     _a$(id+'_r').addEventListener('click', () => { inp.value = ''; prev.src = 'batismo-cena.jpg'; ataRascunho(m); }); });
   M.itens.forEach(it => { if(it.k==='c' && it.t==='hino'){ const id = 'a_'+m+'_'+it.id, nE = _a$(id+'_n'), tE = _a$(id+'_t'), hE = _a$(id); ligarHinoNumNome(nE, tE, () => 'hino'); const compor = () => { const n = nE.value.trim(), t = tE.value.trim(); hE.value = n && t ? 'Nº '+n+' — '+t : n ? 'Nº '+n : t; ataRascunho(m); }; nE.addEventListener('input', compor); tE.addEventListener('input', compor); }
-    else if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); } else if(it.k==='l'){ _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
+    else if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); if(ATA_NOME_IDS.includes(it.id) && e.tagName==='INPUT') ataLigarNome(e, m+'_'+it.id); } else if(it.k==='l'){ _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
   let rasc = null; try{ rasc = JSON.parse(localStorage.getItem(M.pref+'rascunho') || 'null'); }catch(e){}
   ataPreencher(m, rasc || { data:new Date().toISOString().slice(0,10) });
   _a$('pdf_'+m).onclick = () => ataGerar(m, false);
