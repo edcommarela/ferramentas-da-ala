@@ -50,6 +50,7 @@ var ICONES = {
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5h0a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',
  dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
  key:'<circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H21M17 12v3M20 12v2"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  out:'<path d="M9 4H5v16h4"/><path d="M15 8l4 4-4 4M19 12H9"/>'
 };
@@ -287,7 +288,7 @@ function paginaConfig(){
   return h+'</div></div>';
 }
 
-function abasMovel(){ if(U&&U.papel==='bispado'&&!DEMO) return [{id:'inicio',rot:'Início',ic:'home'},{id:'acessos',rot:'Acessos',ic:'key'},{id:'atividade',rot:'Atividade',ic:'clock'},{id:'config',rot:'Configurações',ic:'gear'}];
+function abasMovel(){ if(U&&U.papel==='bispado'&&!DEMO) return [{id:'inicio',rot:'Início',ic:'home'},{id:'acessos',rot:'Acessos',ic:'key'},{id:'atividade',rot:'Atividade',ic:'clock'},{id:'historico',rot:'Histórico',ic:'list'},{id:'config',rot:'Configurações',ic:'gear'}];
   var v=visiveis(), a=[{id:'inicio',rot:'Início',ic:'home'}]; v.slice(0,3).forEach(function(f){ a.push({id:f.id,rot:f.curto,ic:f.icone}); }); a.push({id:'mais',rot:'Mais',ic:'dots'}); return a; }
 function desenhar(){ tirarAbertura();
   var v=visiveis(), h='', f=FERR.filter(function(x){return x.id===VISAO;})[0];
@@ -296,7 +297,7 @@ function desenhar(){ tirarAbertura();
   if(U.papel==='bispado'){ side+='<button class="item" data-ir="bispado" '+((VISAO==='bispado'||S.hub)?'aria-current="page"':'')+'>'+ico('shield',20)+'Bispado</button>'; }
   v.forEach(function(x){ side+='<button class="item" data-ir="'+x.id+'" '+(VISAO===x.id&&!S.hub?'aria-current="page"':'')+'>'+ico(x.icone,20)+esc(x.nome)+'</button>'; });
   side+='</nav><div class="rodape"><div class="quem">'+esc(U.nome||U.email)+'<br>'+esc(CHIP[U.papel])+'</div>';
-  if(U.papel==='bispado' && !DEMO){ side+='<button class="item" data-ir="acessos" '+(VISAO==='acessos'?'aria-current="page"':'')+'>'+ico('key',20)+'Acessos</button><button class="item" data-ir="atividade" '+(VISAO==='atividade'?'aria-current="page"':'')+'>'+ico('clock',20)+'Atividade</button>'; }
+  if(U.papel==='bispado' && !DEMO){ side+='<button class="item" data-ir="acessos" '+(VISAO==='acessos'?'aria-current="page"':'')+'>'+ico('key',20)+'Acessos</button><button class="item" data-ir="atividade" '+(VISAO==='atividade'?'aria-current="page"':'')+'>'+ico('clock',20)+'Atividade</button><button class="item" data-ir="historico" '+(VISAO==='historico'?'aria-current="page"':'')+'>'+ico('list',20)+'Histórico</button>'; }
   side+='<button class="item" data-ir="config" '+(VISAO==='config'?'aria-current="page"':'')+'>'+ico('gear',20)+'Configurações</button>';
   side+='<button class="item" id="sair">'+ico('out',20)+'Sair</button></div></aside>';
   var corpo='';
@@ -307,9 +308,10 @@ function desenhar(){ tirarAbertura();
   } else if(VISAO==='bispado' && U.papel==='bispado'){ corpo=paginaBispado();
   } else if(VISAO==='acessos' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina" id="pgAcessos"><div class="cab"><div><h1>Acessos</h1><p>Libere quem entra, defina o perfil de cada pessoa e o que cada perfil pode abrir.</p></div></div><section class="bloco" id="quadroAc"><div class="vazio">Carregando…</div></section><details class="bloco" id="detPessoas"><summary><b>Dados de cada pessoa</b> (perfil, organizações, bloquear, excluir)</summary><div id="listaAc" class="lista"></div></details><section class="bloco" id="novoAcesso"></section></div></div>'; }
   else if(VISAO==='atividade' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Atividade</h1><p>Últimos 300 registros de uso (de todos ou de uma pessoa).</p></div></div><div id="listaAt" class="lista"><div class="vazio">Carregando…</div></div></div></div>'; }
+  else if(VISAO==='historico' && U.papel==='bispado'){ corpo='<div class="conteudo"><div class="pagina"><div class="cab"><div><h1>Histórico</h1><p>Tudo o que foi salvo nas ferramentas, do mais recente ao mais antigo, e quem salvou por último.</p></div></div><div id="listaHs"><div class="vazio">Carregando…</div></div></div></div>'; }
   else if(VISAO==='config'){ corpo=paginaConfig(); }
   else { VISAO='inicio'; corpo=paginaInicio(); }
-  var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','config'].indexOf(VISAO)>=0 ); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
+  var abas='<nav class="abas" aria-label="Principal">'; abasMovel().forEach(function(a){ var on=(a.id===VISAO) || (a.id==='mais' && ['acessos','atividade','historico','config'].indexOf(VISAO)>=0 ); abas+='<button data-aba="'+a.id+'" '+(on?'aria-current="page"':'')+'><span class="barra-ouro"></span>'+ico(a.ic,22)+'<span>'+esc(a.rot)+'</span></button>'; });
   abas+='</nav>';
   var topo='<header class="topo"><div class="marca">FERRAMENTAS DA ALA<small>'+esc(nomeAlaTxt())+'</small></div></header>';
   var voltaBar=(VISAO!=='inicio')?'<div class="voltar-bar"><button type="button" id="btnVoltarApp">\u2190 Voltar</button><span>'+esc(S.hub?'Bispado':'Início')+'</span></div>':'';
@@ -358,6 +360,7 @@ function desenhar(){ tirarAbertura();
     if(f.arquivo){ abrirFerramenta(f); }
   }
   if(VISAO==='acessos') carregarAcessos();
+  if(VISAO==='historico' && window.ftaHist){ var hs=document.getElementById('listaHs'); if(hs) ftaHist.montar(hs,sb,function(fid,q){ ir(fid,q); }); }
   if(VISAO==='atividade') carregarAtividade();
 }
 function paginaBispado(){
@@ -378,7 +381,7 @@ async function abrirFerramenta(f){
   S.ref=null;
   S.f=null; clearTimeout(S.timer);
   var fr=document.getElementById('quadro');
-  try{ sessionStorage.setItem(f.prefixo+'pin_ok','1'); }catch(e){} /* o acesso já é protegido pelo login */
+  try{ sessionStorage.setItem(f.prefixo+'pin_ok','1'); sessionStorage.setItem('fta_quem',(U&&(U.nome||U.email))||''); }catch(e){} /* o acesso já é protegido pelo login */
   await preparar(f);
   S.f=f; auditar(f.id,'abriu'); vigiar(f);
   try{ if(f.id==='lembre' && !DEMO && U && U.papel!=='bispado') sessionStorage.setItem('fta_orgs',JSON.stringify(U.organizacoes||[])); else sessionStorage.removeItem('fta_orgs'); }catch(e){}
@@ -393,7 +396,7 @@ async function ir(id,q){
 function folhaMais(){
   var h='<div class="folha" id="folha"><div class="miolo" role="dialog" aria-label="Mais">';
   if(U.papel==='bispado') h+='<button class="item" data-ir2="bispado">'+ico('shield',22)+'Bispado</button>';
-  if(U.papel==='bispado' && !DEMO) h+='<button class="item" data-ir2="acessos">'+ico('key',22)+'Acessos</button><button class="item" data-ir2="atividade">'+ico('clock',22)+'Atividade</button>';
+  if(U.papel==='bispado' && !DEMO) h+='<button class="item" data-ir2="acessos">'+ico('key',22)+'Acessos</button><button class="item" data-ir2="atividade">'+ico('clock',22)+'Atividade</button><button class="item" data-ir2="historico">'+ico('list',22)+'Histórico</button>';
   h+='<button class="item" data-ir2="config">'+ico('gear',22)+'Configurações</button>';
   h+='<button class="item" id="sair2">'+ico('out',22)+'Sair</button><button class="item" id="fechar2" style="justify-content:center">Fechar</button></div></div>';
   var d=document.createElement('div'); d.innerHTML=h; var el=d.firstChild; document.body.appendChild(el);
