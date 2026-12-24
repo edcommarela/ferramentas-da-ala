@@ -2770,7 +2770,7 @@ $('btnPdf').onclick=async()=>{
       const ems=[...new Set(['elderes','socorro'].filter(k=>MIN[k]&&MIN[k].emitido).map(k=>MIN[k].emitido))];
       doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(110,100,85);doc.text('Batizados nos últimos '+meses+' meses · '+new Date().toLocaleDateString('pt-BR')+(ems.length?' · Dados do sistema da Igreja: '+ems.join(' · '):''),105,y,{align:'center'});y+=9;
       doc.setFont('times','bold');doc.setFontSize(14);doc.setTextColor(120,90,40);doc.text(sem.length+' de '+novos.length+' sem dupla de ministração',mL,y);y+=1.5;doc.setDrawColor(200,180,120);doc.setLineWidth(0.3);doc.line(mL,y,mR,y);y+=6;
-      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(90,85,70);doc.text('NOME',mL+3,y);doc.text('BATIZADO',mR-90,y);doc.text('TELEFONE',mR-45,y);y+=2;doc.line(mL,y,mR,y);y+=5;
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(90,85,70);doc.text('NOME',mL+3,y);doc.text('BATISMO',mR-90,y);doc.text('TELEFONE',mR-45,y);y+=2;doc.line(mL,y,mR,y);y+=5;
       if(!sem.length){doc.setFont('helvetica','italic');doc.setFontSize(10.5);doc.setTextColor(120,120,120);doc.text('Todos os membros novos constam como designados.',mL,y)}
       sem.forEach((p,i)=>{if(y+7>272){doc.addPage();pag();y=20}
         if(i%2===0){doc.setFillColor(250,246,236);doc.rect(mL,y-4,mR-mL,6.6,'F')}
