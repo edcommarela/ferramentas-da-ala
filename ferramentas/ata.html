@@ -549,7 +549,6 @@
     <div class="stage-body">
     <div class="actions">
       <button class="btn btn-primary" id="btnPdf">Gerar PDF da Ata</button>
-      <button class="btn btn-outline" id="btnPrevia">👁 Pré-visualizar PDF</button>
       <button class="btn btn-gold" id="btnExcel">Exportar Planilha</button>
       <button class="btn btn-outline" id="btnCopiarSemana">Copiar da semana anterior</button>
       <button class="btn btn-outline" id="btnLimpar">Limpar Formulário</button>
@@ -2481,7 +2480,7 @@ document.getElementById('btnInstalar').addEventListener('click', async () => {
 
 /* ---------------- Pré-visualização do PDF (etapa final) ---------------- */
 document.getElementById('btnPdf').addEventListener('click', (e) => { window.__previaPdf = !!e.__previa; }, true);
-document.getElementById('btnPrevia').addEventListener('click', () => {
+if(document.getElementById('btnPrevia')) document.getElementById('btnPrevia').addEventListener('click', () => {
   const ev = new MouseEvent('click', { bubbles:true, cancelable:true }); ev.__previa = true;
   document.getElementById('btnPdf').dispatchEvent(ev);
 });
@@ -2505,7 +2504,7 @@ async function garantirPdfJs(){
   const box = document.createElement('section'); box.id = 'previaFixa'; box.setAttribute('aria-label','Pré-visualização do PDF');
   box.innerHTML = '<div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="btn btn-gold" id="pfAtualizar">Atualizar</button><button type="button" class="btn btn-outline" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em <b>Atualizar</b> para ver aqui como o relatório vai ficar em PDF.</div></div>';
   document.body.appendChild(box);
-  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','car','pre','con','jov','cns','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else document.getElementById('btnPrevia').click(); });
+  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','car','pre','con','jov','cns','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else if(document.getElementById('btnPrevia')) document.getElementById('btnPrevia').click(); });
 })();
 async function mostrarPreviaPdf(blob, nomeArq){
   const corpo = document.getElementById('pfCorpo');
@@ -2682,7 +2681,7 @@ function ataMontarForm(m){
       h += '<div class="field" style="grid-column:1/-1"><label>'+_aEsc(it.l)+'</label><div id="lista_'+m+'_'+it.id+'"></div><button type="button" class="add-btn" id="add_'+m+'_'+it.id+'">+ Adicionar</button></div>';
     }
   });
-  h += '</div><div class="actions"><button type="button" class="btn btn-primary" id="pdf_'+m+'">Gerar PDF</button><button type="button" class="btn btn-outline" id="prev_'+m+'">👁 Pré-visualizar PDF</button><button type="button" class="btn btn-outline" id="salvar_'+m+'">Salvar Formulário</button><button type="button" class="btn btn-outline" id="limpar_'+m+'">Limpar</button></div>'
+  h += '</div><div class="actions"><button type="button" class="btn btn-primary" id="pdf_'+m+'">Gerar PDF</button><button type="button" class="btn btn-outline" id="salvar_'+m+'">Salvar Formulário</button><button type="button" class="btn btn-outline" id="limpar_'+m+'">Limpar</button></div>'
     + '</div>';
   sec.innerHTML = h;
   const ref = _a$('previaFixa'); document.body.insertBefore(sec, ref || null);
@@ -2694,7 +2693,6 @@ function ataMontarForm(m){
   let rasc = null; try{ rasc = JSON.parse(localStorage.getItem(M.pref+'rascunho') || 'null'); }catch(e){}
   ataPreencher(m, rasc || { data:new Date().toISOString().slice(0,10) });
   _a$('pdf_'+m).onclick = () => ataGerar(m, false);
-  _a$('prev_'+m).onclick = () => ataGerar(m, true);
   _a$('limpar_'+m).onclick = () => { if(confirm('Limpar o formulário? O que não foi salvo será perdido.')){ ataPreencher(m, { data:new Date().toISOString().slice(0,10) }); ataRascunho(m); } };
   _a$('salvar_'+m).onclick = () => ataSalvar(m);
   if(m==='cbt'){ const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn btn-outline'; bp.textContent = '🖼 Baixar imagem (PNG)'; bp.onclick = async () => { setStatus('Gerando imagem...'); try{ const d = ataLerDados('cbt'), nomePng = 'CONVITE BATISMAL' + (d.nome ? ' ' + d.nome : '') + ' ' + (d.data || 'sem data') + '.png', b = await ataConviteBatismalPdf(d, true), sv = await salvarArquivo(nomePng, b); setStatus(sv.ok ? 'Imagem gerada: '+nomePng : 'Falha ao salvar a imagem.'); }catch(err){ setStatus('Falha ao gerar a imagem: '+err.message); } }; sec.querySelector('.actions').appendChild(bp); }

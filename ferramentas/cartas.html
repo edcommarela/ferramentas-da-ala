@@ -659,7 +659,6 @@
       <div class="actions">
         <button class="btn btn-primary" id="btnPdf" type="button">Gerar PDF da Carta</button>
         <button class="btn btn-gold" id="btnJpg" type="button">📷 Gerar JPG (WhatsApp)</button>
-        <button class="btn btn-outline" id="btnPrevia" type="button">👁 Pré-visualizar PDF</button>
         <button class="btn btn-outline" id="btnExcel" type="button">Exportar Planilha</button>
         <button class="btn btn-outline" id="btnCopiar" type="button">Copiar texto</button>
         <button class="btn btn-outline" id="btnLimpar" type="button">Limpar formulário</button>
@@ -1948,7 +1947,7 @@ async function gerarJpg(pdfPronto){
 $('btnJpg').addEventListener('click', () => comConferencia(() => gerarJpg()));
 $('previaJpg').addEventListener('click', () => { if(previaAtual) gerarJpg(previaAtual).catch(e => setStatus('Erro: ' + e.message)); });
 
-$('btnPrevia').addEventListener('click', () => mostrarPrevia().catch(e => setStatus('Erro: ' + e.message)));
+if($('btnPrevia')) $('btnPrevia').addEventListener('click', () => mostrarPrevia().catch(e => setStatus('Erro: ' + e.message)));
 
 $('btnCopiar').addEventListener('click', async () => {
   const texto = cartaComoTexto(montarCarta(coletar()));
