@@ -133,7 +133,7 @@ function prontoJ(){try{return localStorage.getItem('jov_convite_pronto')||''}cat
 function reduzJ(f,w){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var i=new Image();i.onerror=rej;i.onload=function(){var k=Math.min(1,w/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};i.src=r.result};r.readAsDataURL(f)})}
 async function enviarConviteMetas(v){
   var e=$('lke');e.style.color='var(--ok)';e.textContent='Criando o convite…';
-  var t='Compartilhe com os líderes a sua meta do mês, clicando no link: '+v,blob=null;
+  var t='Convite e meta do mês. Enviar é opcional: você pode conversar só com seus pais ou com um líder. Se quiser compartilhar com a presidência e o bispado, clique no link: '+v,blob=null;
   if(prontoJ()){try{blob=await (await fetch(prontoJ())).blob()}catch(x){blob=null}}
   if(!blob)try{
     await libJ(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas});
@@ -175,7 +175,7 @@ async function desenharLink(){
   var g=function(i,f){var b=$(i);if(b)b.onclick=f};
   g('lkc',function(){var v=$('lkv').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){$('lke').style.color='var(--ok)';$('lke').textContent='Link copiado.'},function(){$('lkv').select();$('lke').textContent='Selecione e copie o link acima.'})});
   g('lki',function(){enviarConviteMetas($('lkv').value)});
-  g('lks',function(){var v=$('lkv').value;if(navigator.share)navigator.share({title:'Convite e meta do mês',text:'Conte o seu convite ou a sua meta do mês neste link:',url:v}).catch(function(){});else $('lkc').click()});
+  g('lks',function(){var v=$('lkv').value;if(navigator.share)navigator.share({title:'Convite e meta do mês',text:'Enviar é opcional. Se quiser compartilhar o seu convite ou a sua meta do mês com a presidência e o bispado, use este link:',url:v}).catch(function(){});else $('lkc').click()});
   g('lkn',async function(){if(d&&d.ativo&&!confirm('O link antigo vai parar de funcionar. Gerar um novo?'))return;var x=await sb.from('metas_link').upsert({id:1,token:gerarToken(),ativo:true,criado_em:new Date().toISOString()});if(x.error){$('lke').textContent='Não foi possível gerar o link.';return}desenharLink()});
   g('lkd',async function(){if(!confirm('Desativar o link? Ninguém conseguirá enviar metas até você gerar outro.'))return;await sb.from('metas_link').update({ativo:false}).eq('id',1);desenharLink()});
 }
