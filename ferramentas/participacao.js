@@ -84,23 +84,25 @@ function desfazer(m,x,foto){
 }
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;
-  var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut,onibus,acompanhado,pago').eq('link_id',k.id).order('criado_em');
+  var r=await c.from('atividade_confirmacoes').select('id,criado_em,nome,idade,menor,tem_aut,onibus,acompanhado,pago,espera').eq('link_id',k.id).order('criado_em');
   if(r.error){msg(m,'Não foi possível ler as confirmações.',1);return}
-  var L=r.data||[],sens={};
-  var s=await c.from('atividade_conf_sens').select('conf_id,documento').in('conf_id',L.map(function(x){return x.id}));
+  var TD=r.data||[],L=TD.filter(function(x){return !x.espera}),W=TD.filter(function(x){return x.espera}),sens={};
+  var s=await c.from('atividade_conf_sens').select('conf_id,documento').in('conf_id',TD.map(function(x){return x.id}));
   if(!s.error&&s.data)s.data.forEach(function(x){sens[x.conf_id]=x.documento});
-  L.forEach(function(x){x.documento=sens[x.id]||''});LISTA[m]=L;
+  TD.forEach(function(x){x.documento=sens[x.id]||''});LISTA[m]=L;
   var vis=L.length&&Object.keys(sens).length;
   var TR=function(x){return x.onibus?'Ônibus':(v(m,'onibus')?'Próprio':'—')},npg=L.filter(function(x){return x.pago}).length;
-  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+' · '+npg+' pagaram'+(L.length-npg?', '+(L.length-npg)+' faltam':'')+'</div>'
+  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+' · '+npg+' pagaram'+(L.length-npg?', '+(L.length-npg)+' faltam':'')+(W.length?' · '+W.length+' na espera':'')+'</div>'
    +(L.length?L.map(function(x,i){var au=x.menor?(x.acompanhado?'Menor, com responsável':x.tem_aut?'Menor, <button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">ver autorização</button>':'Menor, autorização pendente'):'';
     return '<div style="border-top:1px solid #DCD2B6;padding:9px 0"><div style="font-weight:700;font-size:15px">'+(i+1)+'. '+esc(x.nome)+'</div>'
      +'<div style="font-size:13.5px;margin-top:2px">'+x.idade+' anos · '+TR(x)+(vis&&x.documento?' · Doc. '+esc(x.documento):'')+(au?' · '+au:'')+'</div>'
      +'<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" data-p="'+x.id+'"'+(x.pago?' checked':'')+' style="width:20px;height:20px"> Pagou</label>'
-     +'<button type="button" data-e="'+x.id+'" style="font:inherit;font-size:12.5px">Editar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></div></div>'}).join(''):'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>');
+     +'<button type="button" data-e="'+x.id+'" style="font:inherit;font-size:12.5px">Editar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></div></div>'}).join(''):'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>')
+   +(W.length?'<div style="margin-top:14px;font-weight:700">Lista de espera</div>'+W.map(function(x,i){return '<div style="border-top:1px solid #DCD2B6;padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+(i+1)+'º '+esc(x.nome)+' · '+x.idade+' anos'+(vis&&x.documento?' · Doc. '+esc(x.documento):'')+'</span><span style="display:flex;gap:6px"><button type="button" data-w="'+x.id+'" style="font:inherit;font-size:12.5px">Chamar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></span></div>'}).join(''):'');
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-p]'),function(b){b.onchange=async function(){var x=await c.from('atividade_confirmacoes').update({pago:b.checked}).eq('id',b.getAttribute('data-p'));if(x.error){msg(m,'Não foi possível marcar o pagamento. Rode o participacao.sql atualizado no Supabase.',1);b.checked=!b.checked;return}atualizar(m)}});
+  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-w]'),function(b){b.onclick=async function(){var x=await c.rpc('atividade_chamar',{p_id:b.getAttribute('data-w')});if(x.error){msg(m,/lotado/.test(x.error.message||'')?'Sem vaga livre. Exclua alguém ou aumente o limite de vagas antes.':'Não foi possível chamar. Rode o participacao.sql atualizado no Supabase.',1);return}msg(m,'Pessoa chamada para os confirmados.');atualizar(m)}});
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-e]'),function(b){b.onclick=function(){editar(m,L.filter(function(x){return x.id===b.getAttribute('data-e')})[0],vis)}});
-  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){var id=b.getAttribute('data-d'),p0=L.filter(function(y){return y.id===id})[0];if(!p0)return;var pode=!!p0.documento;if(!confirm('Excluir esta confirmação?'+(pode?'':' (Não será possível desfazer.)')))return;
+  [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-d]'),function(b){b.onclick=async function(){var id=b.getAttribute('data-d'),p0=TD.filter(function(y){return y.id===id})[0];if(!p0)return;var pode=!!p0.documento;if(!confirm('Excluir esta confirmação?'+(pode?'':' (Não será possível desfazer.)')))return;
     var foto=null;if(pode&&p0.menor&&!p0.acompanhado){var fs=await c.from('atividade_conf_sens').select('foto_aut').eq('conf_id',id).single();foto=fs&&fs.data?fs.data.foto_aut:null}
     var x=await c.from('atividade_confirmacoes').delete().eq('id',id);if(x.error){msg(m,'Não foi possível excluir.',1);return}
     atualizar(m);if(pode)desfazer(m,p0,foto)}});
