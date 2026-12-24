@@ -2741,7 +2741,7 @@ function renderSalvos(){
 $('salvosLista').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.salvo-linha').dataset.id;
   const h=historico();const c=h.find(x=>x.id===id);if(!c)return;
-  if(b.dataset.a==='abrir'){mostrarEditor();if(DIRETO)$('salvosBox').open=false;estado=normalizar(JSON.parse(JSON.stringify(c)));if(estado.minDados){MIN.elderes=estado.minDados.elderes||null;MIN.socorro=estado.minDados.socorro||null}delete estado.minDados;salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
+  if(b.dataset.a==='abrir'){mostrarEditor();if(DIRETO)$('salvosBox').open=false;estado=normalizar(JSON.parse(JSON.stringify(c)));if(estado.minDados){MIN.elderes=estado.minDados.elderes||null;MIN.socorro=estado.minDados.socorro||null}delete estado.minDados;if(estado.hiLinhas){hiLinhasUlt=estado.hiLinhas;hiExcl.clear();(estado.hiExcluidas||[]).forEach(k=>hiExcl.add(k));hiNomeModo=estado.hiNomeModo||'curto';$('hiNomes').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hin===hiNomeModo)));hiRenderOrgs(hiLinhasUlt)}delete estado.hiLinhas;delete estado.hiExcluidas;delete estado.hiNomeModo;salvarRascunho();renderForm();atualizarPrevia();renderSalvos();setStatus(`Cronograma "${c.titulo||'Sem título'}" aberto.`);window.scrollTo({top:0,behavior:'smooth'})}
   else if(await confirmar('Excluir cronograma',`Excluir "${c.titulo||'Sem título'}" dos cronogramas salvos neste aparelho?`,'Excluir')){
     saveJSON(LS.historico,h.filter(x=>x.id!==id));if(estado.id===id){estado.id=null;salvarRascunho()}renderSalvos();setStatus('Cronograma excluído.')}
 });
@@ -2750,7 +2750,7 @@ $('btnSalvar').onclick=()=>{
   if(!(estado.titulo||'').trim()){setStatus('Dê um título ao cronograma (Etapa I) antes de salvar.');$('titulo').focus();return}
   if(!estado.id)estado.id=uid();
   estado.salvoEm=Date.now();estado.exemplo=false;
-  const h=historico().filter(x=>x.id!==estado.id);const cp=JSON.parse(JSON.stringify(estado));if(ehMin())cp.minDados=JSON.parse(JSON.stringify(MIN));h.push(cp);
+  const h=historico().filter(x=>x.id!==estado.id);const cp=JSON.parse(JSON.stringify(estado));if(ehMin())cp.minDados=JSON.parse(JSON.stringify(MIN));if(ehHier()&&hiLinhasUlt){cp.hiLinhas=JSON.parse(JSON.stringify(hiLinhasUlt));cp.hiExcluidas=[...hiExcl];cp.hiNomeModo=hiNomeModo}h.push(cp);
   if(saveJSON(LS.historico,h)){if(window.ftaSaida)ftaSaida.limpar();salvarRascunho();memorizarNomes();renderSalvos();setStatus(`Cronograma salvo (${h.length} no aparelho). Para backup, use "Exportar Planilha".`)}
 };
 ftaSaida.registrar({somente:'#__nunca',salvar:()=>{$('btnSalvar').onclick();return !ftaSaida.sujo()}});
