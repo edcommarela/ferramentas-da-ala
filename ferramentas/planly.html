@@ -2444,7 +2444,7 @@ function hiConstruir(linhas){
   /* tira estaca/sumo conselho e junta repetidos (mesma pessoa e chamado: vale o apoio mais antigo) */
   const mapa=new Map();
   linhas.forEach(l=>{const o=hiSemAc(l.org),c=hiSemAc(l.cargo);if(!l.cargo||/estaca|sumo conselho/.test(o+' '+c))return;
-    const k=l.nomeBruto+'|'+c;const e=mapa.get(k);if(!e)mapa.set(k,Object.assign({},l));else if(l.desde&&(!e.desde||l.desde<e.desde))e.desde=l.desde});
+    const k=l.nomeBruto+'|'+c.replace(/^(professor|consultor|instrutor|lider|regente|secretari|coordenador|presidente|auxiliar|especialista)(a|o)\b/,'$1');const e=mapa.get(k);if(!e)mapa.set(k,Object.assign({},l));else if(l.desde&&(!e.desde||l.desde<e.desde))e.desde=l.desde});
   const L=[...mapa.values()].filter(l=>!hiExcl.has(hiSemAc(l.org)));
   const out=[];const P=(sup,o)=>{const p=novaPessoa(sup?sup.id:'',Object.assign({aberta:false},o||{}));out.push(p);return p};
   const nd=(l,sup,o)=>P(sup,Object.assign({nome:hiNome(l.nomeBruto),cargo:hiCap(l.cargo),inicio:l.desde||''},o||{}));
@@ -2460,17 +2460,15 @@ function hiConstruir(linhas){
   const c1=l1?nd(l1,b,{cargo:'1º Conselheiro',papel:'c1'}):P(b,{cargo:'1º Conselheiro',papel:'c1'});
   /* quórum de sacerdotes: consultores na fileira do Bispo */
   const aaro=deOrg(/aaronico/);const doQ=re=>aaro.filter(l=>re.test(hiSemAc(l.cargo)));
-  const quorum=(nome,re,sup,cor,eFileira)=>{
+  const quorum=(nome,re,sup,cor)=>{
     const lst=doQ(re);if(!lst.length)return;lst.forEach(marca);
-    const cons=lst.filter(l=>/^consultor/.test(hiSemAc(l.cargo))),pres=lst.filter(l=>/^presidente/.test(hiSemAc(l.cargo))),rest=ord(lst.filter(l=>!cons.includes(l)&&!pres.includes(l)));
-    if(nome==='Sacerdotes'){
-      const cs=cons.map((l,i)=>nd(l,b,{cor,disp:'pilha',ochave:i?undefined:'quorum de sacerdotes',olabel:i?undefined:'Quórum de Sacerdotes'}));
-      const topo=cs[0]||b;rest.forEach(l=>nd(l,topo));return}
     const qk='quorum de '+hiSemAc(nome),ql='Quórum de '+nome;
-    const ks=cons.map((l,i)=>nd(l,sup,i?{cor}:{cor,ochave:qk,olabel:ql}));
-    const alvo=ks[0]||sup;
-    const pr=pres.length?nd(pres[0],alvo,ks.length?{cor,disp:'pilha'}:{cor,disp:'pilha',ochave:qk,olabel:ql}):P(alvo,ks.length?{cargo:'Presidente do Quórum de '+nome,cor,disp:'pilha'}:{cargo:'Presidente do Quórum de '+nome,cor,disp:'pilha',ochave:qk,olabel:ql});
-    pres.slice(1).forEach(l=>nd(l,pr));rest.forEach(l=>nd(l,pr));};
+    const g=P(sup,{nome:ql,cargo:'',cor,disp:'pilha',ochave:qk,olabel:ql});
+    const rk=l=>{const c=hiSemAc(l.cargo);return /^presidente/.test(c)?0:/^primeir/.test(c)?1:/^segund/.test(c)?2:/^secret/.test(c)?3:/^consultor/.test(c)?5:4};
+    const nb=b&&b.nome?hiSemAc(b.nome):'';
+    lst.slice().sort((x,y)=>rk(x)-rk(y)||hiSemAc(x.nomeBruto).localeCompare(hiSemAc(y.nomeBruto))).forEach(l=>{
+      if(nome==='Sacerdotes'&&rk(l)===0&&nb&&hiSemAc(hiNome(l.nomeBruto))===nb)return;/* o Bispo preside o quórum de Sacerdotes */
+      nd(l,g,{cor})})};
   quorum('Mestres',/mestres/,c1,'#3F7B5A',true);
   const c2=l2?nd(l2,b,{cargo:'2º Conselheiro',papel:'c2'}):null;
   quorum('Sacerdotes',/sacerdotes/,b,'#4E8B57',false);
