@@ -48,7 +48,7 @@ function form(){
   var h='<form id="f" autocomplete="off"><span class="rot">Eu sou…</span><div class="orgs"><label class="org"><input type="radio" name="o" value="Moças"><span>das Moças</span></label><label class="org"><input type="radio" name="o" value="Rapazes"><span>dos Rapazes</span></label><label class="org"><input type="radio" name="o" value="Primária"><span>da Primária</span></label></div>'
    +'<label for="n">Meu nome</label><input type="text" id="n" maxlength="80" placeholder="Nome e sobrenome">'
    +'<label for="mes">Mês</label><select id="mes">'+meses().map(function(x,i){return '<option value="'+x[0]+'"'+(i===0?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><div id="cp"></div>';
-  h+='<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar</button><p class="nota">O que você escrever será visto pela presidência e pelo bispado da ala. Não escreva telefone, endereço nem senhas.</p></form>';
+  h+='<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar</button><p class="nota"><b>Enviar é opcional.</b> Você pode conversar só com seus pais ou com um líder e guardar o seu convite num diário ou no aplicativo Biblioteca do Evangelho. Se enviar aqui, o que você escrever será visto pela presidência e pelo bispado da ala. Não escreva telefone, endereço nem senhas.</p></form>';
   M.innerHTML=h;
   function campos(){var o=(document.querySelector('input[name=o]:checked')||{}).value,L=CAMPOS[o==='Primária'?'pri':'jovem'],t=document.getElementById('cp'),v={};
     [].forEach.call(t.querySelectorAll('textarea'),function(x){v[x.id]=x.value});
