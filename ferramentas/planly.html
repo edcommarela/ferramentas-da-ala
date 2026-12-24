@@ -628,6 +628,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
           <p class="hint-small" id="hiAtribNota" style="margin:6px 0 0">Linha única: todas as organizações ficam lado a lado, ligadas ao Bispo.</p>
           <div id="hiAtrib" style="margin-top:8px"></div><div id="hiSub" style="margin-top:6px"></div></div>
         <div class="field"><div class="lbl">Gerar o PDF</div><div class="dsem" id="hiPor" role="group" aria-label="Gerar o PDF"><button type="button" data-hpo="geral">Visão geral</button><button type="button" data-hpo="org">Uma página por organização</button><button type="button" data-hpo="ambos">Geral e por organização</button></div><p class="hint-small" style="margin:6px 0 0">Por organização: cada organização ganha uma página só dela, com o Bispo e o conselheiro responsável no topo. Chamados soltos, com uma pessoa só, não ganham página.</p>
+          <div class="lbl" style="margin-top:10px">No topo da página</div><div class="dsem" id="hiTopo" role="group" aria-label="No topo da página"><button type="button" data-htp="sim">Bispo e conselheiro</button><button type="button" data-htp="nao">Só a organização</button></div><p class="hint-small" style="margin:6px 0 0">Quando só uma organização está na hierarquia, o app já mostra só ela. Você pode mudar aqui.</p>
           <div class="lbl" style="margin-top:10px">Estilo das páginas por organização</div><div class="dsem" id="hiPorEst" role="group" aria-label="Estilo das páginas por organização"><button type="button" data-hpe="arvore">Árvore</button><button type="button" data-hpe="coluna">Coluna</button></div><p class="hint-small" style="margin:6px 0 0">Árvore: a presidência na linha de cima e cada ramo embaixo, em página deitada. Coluna: tudo em fila vertical, em página em pé.</p></div>
         <div class="field"><div class="lbl">Linhas</div><div class="dsem" id="hiLinha" role="group" aria-label="Linhas"><button type="button" data-hil="barra">Compartilhadas</button><button type="button" data-hil="direta">Diretas para cada pessoa</button></div><p class="hint-small" style="margin:6px 0 0">Sempre em ângulo reto. Compartilhadas: uma linha desce de quem está acima e se divide. Diretas: cada pessoa recebe a sua própria linha. Quem está empilhado na vertical usa sempre a linha compartilhada.</p></div>
         <div class="field"><div class="lbl">Ramificações</div><div class="dsem" id="hiFil" role="group" aria-label="Ramificações"><button type="button" data-hfi="uma">Todas lado a lado</button><button type="button" data-hfi="quebrar">Quebrar em fileiras</button></div><p class="hint-small" style="margin:6px 0 0">Todas lado a lado: os quadros diminuem para que todas as ramificações fiquem na mesma fileira, sem linha dando a volta. Quebrar em fileiras: quadros maiores, com algumas ramificações embaixo das outras.</p></div>
@@ -1467,13 +1468,16 @@ const tokNome=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').t
 function montarFolhas(){
   if(ehMin())return montarFolhasMin();
   if(ehSem())return [montarFolha(estado.semana.slice().sort(ordSem),1,1)];
-  if(ehHier()){const r=estado.pess.filter(p=>p.nome||p.cargo),modo=estado.hiPor||'geral',jobs=[];
-    if(modo!=='org')jobs.push({r,t:null});
-    if(modo!=='geral'){const by=new Map(estado.pess.map(x=>[x.id,x]));
-      hpOrdem().map(x=>x[0]).filter(p=>p.ochave).forEach(h=>{const d=hpDesc(h.id);if(!d.size||(!h.cargo&&d.size<2))return;const ids=new Set([h.id,...d]);let q=by.get(h.sup),g=0;while(q&&g<60){ids.add(q.id);q=by.get(q.sup);g++}
-        const sub=estado.pess.filter(x=>ids.has(x.id)&&(x.nome||x.cargo));if(sub.length)jobs.push({r:sub,t:h.olabel||h.nome||h.cargo})})}
+  if(ehHier()){const r=estado.pess.filter(p=>p.nome||p.cargo),modo=estado.hiPor||'geral',jobs=[],by=new Map(estado.pess.map(x=>[x.id,x])),arv=(estado.hiPorEst||'arvore')==='arvore';
+    const heads=hpOrdem().map(x=>x[0]).filter(p=>p.ochave&&(p.nome||p.cargo));
+    const unica=heads.length===1,semTopo=estado.hiTopo?estado.hiTopo==='nao':unica;
+    const sub=(h,topo)=>{const d=hpDesc(h.id),ids=new Set([h.id,...d]);if(topo){let q=by.get(h.sup),g=0;while(q&&g<60){ids.add(q.id);q=by.get(q.sup);g++}}
+      return estado.pess.filter(x=>ids.has(x.id)&&(x.nome||x.cargo)).map(x=>topo?x:Object.assign({},x,x===h?{sup:''}:{}))};
+    const lab=h=>h.olabel||h.nome||h.cargo;
+    if(modo!=='org'){if(unica&&semTopo)jobs.push({r:sub(heads[0],false),t:lab(heads[0]),arv:true});else jobs.push({r,t:null})}
+    if(modo!=='geral'&&!(unica&&semTopo&&modo==='ambos'&&jobs.length)){heads.forEach(h=>{const d=hpDesc(h.id);if(!d.size||(!h.cargo&&d.size<2))return;const rr=sub(h,!semTopo);if(rr.length)jobs.push({r:rr,t:lab(h),arv:true})})}
     if(!jobs.length)jobs.push({r,t:null});
-    const tit=estado.titulo,ori=estado.orient,arv=(estado.hiPorEst||'arvore')==='arvore';try{return jobs.map((j,i)=>{estado.titulo=j.t?(tit||'Hierarquia')+' · '+j.t:tit;estado.orient=j.t?(arv?'land':'port'):ori;return montarFolha(j.t&&arv?j.r.map(x=>Object.assign({},x,{disp:'lado'})):j.r,i+1,jobs.length)})}finally{estado.titulo=tit;estado.orient=ori}}
+    const tit=estado.titulo,ori=estado.orient;try{return jobs.map((j,i)=>{estado.titulo=j.t?(tit||'Hierarquia')+' · '+j.t:tit;const tr=j.t&&arv;estado.orient=j.t?(arv?'land':'port'):ori;return montarFolha(tr?j.r.map(x=>Object.assign({},x,{disp:'lado'})):j.r,i+1,jobs.length)})}finally{estado.titulo=tit;estado.orient=ori}}
   if(ehAula()){
     const gs=estado.aulas.filter(g=>parse(g.data)&&g.itens.some(a=>a.titulo||a.classe||a.prof)).slice().sort((a,b)=>parse(a.data)-parse(b.data)).map(g=>({s:parse(g.data),e:null,data:g.data,itens:g.itens.filter(a=>a.titulo||a.classe||a.prof)}));
     if(!gs.length)return [montarFolha([],1,1)];
@@ -2426,6 +2430,7 @@ $('hiLista').addEventListener('click',async e=>{const c=e.target.closest('[data-
     const a=estado.pess.indexOf(p),bb=estado.pess.indexOf(irm[jj]);estado.pess[a]=irm[jj];estado.pess[bb]=p;renderHier();alterou()}});
 $('hiLinha').addEventListener('click',e=>{const b=e.target.closest('[data-hil]');if(!b)return;estado.hiLinha=b.dataset.hil;renderHier();alterou()});
 $('hiPor').addEventListener('click',e=>{const b=e.target.closest('[data-hpo]');if(!b)return;estado.hiPor=b.dataset.hpo;$('hiPor').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));alterou()});
+$('hiTopo').addEventListener('click',e=>{const b=e.target.closest('[data-htp]');if(!b)return;estado.hiTopo=b.dataset.htp;hiRenderAtrib();alterou()});
 $('hiPorEst').addEventListener('click',e=>{const b=e.target.closest('[data-hpe]');if(!b)return;estado.hiPorEst=b.dataset.hpe;$('hiPorEst').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));alterou()});
 $('hiLay').addEventListener('click',e=>{const b=e.target.closest('[data-hly]');if(!b)return;estado.hiLay=b.dataset.hly;hiRelayout();hiOrient();renderHier();alterou()});
 $('hiAtrib').addEventListener('click',e=>{const a=e.target.closest('[data-haa]'),r=e.target.closest('[data-har]'),q=e.target.closest('[data-hap]');
@@ -2554,6 +2559,7 @@ function hiRenderAtrib(){const box=$('hiAtribBox');if(!box)return;const org=(est
   $('hiLay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hly===(estado.hiLay||'linha'))));
   $('hiPor').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hpo===(estado.hiPor||'geral'))));
   $('hiPorEst').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.hpe===(estado.hiPorEst||'arvore'))));
+  {const hd=(estado.pess||[]).filter(p=>p.ochave&&(p.nome||p.cargo)),ef=estado.hiTopo||(hd.length===1?'nao':'sim');$('hiTopo').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.htp===ef)))}
   const lay=estado.hiLay||'linha';$('hiAtrib').hidden=lay==='linha';$('hiAtribNota').hidden=lay!=='linha';
   const rot=p=>esc(p.olabel||p.nome||p.cargo),pool=org.filter(p=>hiAtribDe(p.ochave)==='b');[...hiSel].forEach(k=>{if(!org.some(p=>p.ochave===k))hiSel.delete(k)});
   const chip=p=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--card);color:var(--ink)"><button type="button" data-hap="${esc(p.ochave)}" aria-pressed="${hiSel.has(p.ochave)}" style="border:0;background:${hiSel.has(p.ochave)?'var(--gold-soft)':'none'};color:inherit;cursor:pointer;font:inherit;border-radius:99px;padding:2px 4px">${rot(p)}</button><button type="button" data-har="${esc(p.ochave)}" aria-label="Tirar ${rot(p)}" style="border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1">×</button></span>`;
