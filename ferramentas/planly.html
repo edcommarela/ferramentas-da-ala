@@ -2414,7 +2414,7 @@ $('hiAtrib').addEventListener('click',e=>{const a=e.target.closest('[data-haa]')
   if(q){const k=q.dataset.hap;hiSel.has(k)?hiSel.delete(k):hiSel.add(k);hiRenderAtrib()}
   else if(a)hiAtribAdd(a.dataset.haa);
   else if(r){estado.hiAtrib=Object.assign({},estado.hiAtrib||{},{[r.dataset.har]:'b'});hiRelayout();renderHier();alterou()}});
-$('hiRecTudo').onclick=()=>{const ord=hpOrdem();ord.forEach(([p])=>{p.fechado=hpDesc(p.id).size>0&&!['b','c1','c2'].includes(p.papel)});renderHier();alterou()};
+$('hiRecTudo').onclick=()=>{estado.pess.forEach(p=>{p.aberta=false;p.fechado=hpDesc(p.id).size>0});renderHier();alterou()};
 $('hiExpTudo').onclick=()=>{estado.pess.forEach(p=>{p.fechado=false});renderHier();alterou()};
 $('hiFil').addEventListener('click',e=>{const b=e.target.closest('[data-hfi]');if(!b)return;estado.hiFil=b.dataset.hfi;renderHier();alterou()});
 $('hiEsp').addEventListener('click',e=>{const b=e.target.closest('[data-hes]');if(!b)return;estado.hiEsp=b.dataset.hes;renderHier();alterou()});
