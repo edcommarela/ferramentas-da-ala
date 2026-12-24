@@ -2500,10 +2500,10 @@ let hiLinhasUlt=null;
 function hiRenderOrgs(linhas){const m=new Map();linhas.forEach(l=>{const o=hiSemAc(l.org),c=hiSemAc(l.cargo);if(!l.cargo||/estaca|sumo conselho/.test(o+' '+c))return;const e=m.get(o)||{nome:hiCap(l.org),n:0};e.n++;m.set(o,e)});
   $('hiOrgs').innerHTML=[...m.entries()].sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt-BR')).map(([k,e])=>`<label class="chk" style="display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:13.5px"><input type="checkbox" data-ho="${esc(k)}"${hiExcl.has(k)?'':' checked'}${k==='bispado'?' disabled':''}><span>${esc(e.nome)}</span><small style="margin-left:auto;color:var(--ink-soft)">${e.n}</small></label>`).join('');$('hiOrgsBox').hidden=!m.size}
 $('hiOrgs').addEventListener('change',e=>{const c=e.target.closest('[data-ho]');if(!c||!hiLinhasUlt)return;c.checked?hiExcl.delete(c.dataset.ho):hiExcl.add(c.dataset.ho);hiAplicar(hiLinhasUlt)});
-var HI_PADRAO={c1:['quorum de mestres'],c2:['quorum de diaconos']};/* sem atribuição inicial: o líder escolhe */
+var HI_PADRAO={c1:[],c2:[]};/* sem atribuição inicial: o líder escolhe */
 function hiAtribDe(chave){const a=estado.hiAtrib||{};if(a[chave])return a[chave];return HI_PADRAO.c1.includes(chave)?'c1':HI_PADRAO.c2.includes(chave)?'c2':'b'}
 function hiRelayout(){const P=estado.pess,pap=k=>P.find(p=>p.papel===k),b=pap('b');if(!b)return;const lay=estado.hiLay||'linha';
-  P.filter(p=>p.ochave).forEach(p=>{const k=(lay==='linha'&&!/^quorum de (mestres|diaconos|sacerdotes)$/.test(p.ochave))?'b':hiAtribDe(p.ochave),alvo=(k==='b'?b:pap(k))||b;p.sup=alvo.id;p.fileira=''});
+  P.filter(p=>p.ochave).forEach(p=>{const k=lay==='linha'?'b':hiAtribDe(p.ochave),alvo=(k==='b'?b:pap(k))||b;p.sup=alvo.id;p.fileira=''});
   ['c1','c2'].forEach(k=>{const c=pap(k);if(c)c.disp=lay==='pilha'?'pilha':'lado'})}
 function hiOrient(){const o=(estado.hiLay==='pilha')?'port':'land';estado.orient=o;const e=$('orient');if(e)e.value=o}
 var hiSel=new Set();
