@@ -11,8 +11,8 @@ begin
              and pg_get_constraintdef(oid) like '%comunicacao%'
   loop execute format('alter table %s drop constraint %I', c.t, c.conname); end loop;
 end $$;
-alter table public.dados_app add constraint dados_app_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens'));
-alter table public.permissoes add constraint permissoes_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens'));
+alter table public.dados_app add constraint dados_app_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
+alter table public.permissoes add constraint permissoes_app_check check (app in ('lembre','reuniao','planejamento','comunicacao','jovens','mentores'));
 insert into public.permissoes (papel, app) values ('secretario','jovens'),('presidente','jovens') on conflict do nothing;
 
 -- Perfil novo "Jovens Líderes": abre só Crianças e Jovens (o Bispado pode ajustar em Acessos)
