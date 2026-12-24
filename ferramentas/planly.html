@@ -2449,7 +2449,7 @@ let hiNomeModo='curto';const hiExcl=new Set();
 const hiSemAc=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function hiNome(bruto){const t=String(bruto||'').replace(/\s+/g,' ').trim();const i=t.indexOf(',');if(i<0)return t;const sob=t.slice(0,i).trim().split(' '),giv=t.slice(i+1).trim().split(' ');
   return hiNomeModo==='curto'?(giv[0]+' '+sob[sob.length-1]).trim():(giv.join(' ')+' '+sob.join(' ')).trim()}
-const hiCap=t=>{t=String(t||'').trim();return t.charAt(0).toUpperCase()+t.slice(1)};
+const hiCap=t=>{t=String(t||'').trim().replace(/\bLider\b/g,'Líder').replace(/\blider\b/g,'líder').replace(/\bActividades\b/g,'Atividades').replace(/\bactividades\b/g,'atividades').replace(/\bActividade\b/g,'Atividade').replace(/\bSociedade Socorro\b/gi,'Sociedade de Socorro');return t.charAt(0).toUpperCase()+t.slice(1)};
 function hiConstruir(linhas){
   /* tira estaca/sumo conselho e junta repetidos (mesma pessoa e chamado: vale o apoio mais antigo) */
   const mapa=new Map();
