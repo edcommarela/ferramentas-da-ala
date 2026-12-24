@@ -647,6 +647,14 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
         <p class="hint-small" style="margin:0 0 12px">Envie os PDFs "Designações de ministração" do sistema da Igreja, um dos homens e um das mulheres. O relatório monta sozinho, com uma página (ou mais) por distrito. Pode enviar só um deles.</p>
         <div class="field"><div class="lbl">Layout</div><div class="dsem" id="mnLay" role="group" aria-label="Layout da ministração"><button type="button" data-mnl="lado">Distritos lado a lado</button><button type="button" data-mnl="distrito">Um distrito por página</button></div><p class="hint-small" style="margin:6px 0 0">Lado a lado: uma página por organização, com até 3 distritos em colunas (a letra se ajusta para caber). Dica: em A4 a letra fica menor; em A3 fica mais confortável.</p></div>
         <div id="mnLista"></div>
+        <div class="bloco" id="mnNovosBox" style="margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
+          <div class="lbl" style="font-weight:700">Relatório de membros novos não ministrados</div>
+          <p class="hint-small" style="margin:4px 0 8px">Pega os membros novos no cadastro do Lembre de Mim e lista quem não consta em nenhuma família dos PDFs acima. Precisa de ao menos um PDF enviado.</p>
+          <div class="dsem" id="mnNovosMes" role="group" aria-label="Batizados nos últimos"><button type="button" data-nm="12">12 meses</button><button type="button" data-nm="24">24 meses</button><button type="button" data-nm="36">36 meses</button></div>
+          <p class="hint-small" style="margin:6px 0 8px">Batizados nos últimos meses. Quem não tem data de batismo entra se tiver a etiqueta MN.</p>
+          <button type="button" class="btn btn-outline" id="mnNovosGerar">Gerar relatório (PDF)</button>
+          <div class="mn-erro" id="mnNovosMsg" role="status" style="margin-top:6px"></div>
+        </div>
         <input type="file" id="mnArq" accept="application/pdf,.pdf" hidden>
         <p class="hint-small" style="margin:10px 0 0">Os PDFs são lidos aqui, no seu aparelho. Só ficam guardados se você tocar em "Salvar Cronograma" (na Etapa IV); aí a lista, com nomes e telefones, é salva junto com o cronograma e sincronizada com o banco de dados da ala. Sem salvar, ao fechar esta página é preciso enviar os PDFs de novo.</p>
       </div>
@@ -2726,6 +2734,50 @@ $('btnPdf').onclick=async()=>{
   finally{b.disabled=false}
 };
 
+
+/* ---------- Ministração: membros novos não ministrados (cadastro do Lembre de Mim) ---------- */
+(function(){
+  const tok=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(w=>w&&!['de','da','do','dos','das','e'].includes(w));
+  let meses=24;try{meses=+localStorage.getItem('fta_mn_meses_min')||24}catch(e){}
+  const marca=()=>document.querySelectorAll('#mnNovosMes button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.nm===meses)));
+  marca();
+  $('mnNovosMes').addEventListener('click',e=>{const b=e.target.closest('[data-nm]');if(!b)return;meses=+b.dataset.nm;try{localStorage.setItem('fta_mn_meses_min',String(meses))}catch(x){}marca()});
+  const nomeDe=p=>{const n=String(p.nome||'').trim();return tok(n).length>=2?n:(n+' '+(p.sobrenome||'')).replace(/\s+/g,' ').trim()};
+  $('mnNovosGerar').onclick=async()=>{const msg=$('mnNovosMsg');msg.textContent='';
+    try{
+      if(!MIN.elderes&&!MIN.socorro){msg.textContent='Envie ao menos um PDF de ministração acima.';return}
+      let cad;try{cad=JSON.parse(localStorage.getItem('lembrados_ausentes_cadastro')||'[]')}catch(e){cad=[]}
+      if(!Array.isArray(cad)||!cad.length){msg.textContent='Não encontrei o cadastro do Lembre de Mim neste aparelho. Abra o Lembre de Mim uma vez para sincronizar e volte aqui.';return}
+      const hoje=new Date(),dentro=p=>{const m=/^(\d{4})-(\d{2})/.exec(p.batismo||'');if(!m)return null;return ((hoje.getFullYear()*12+hoje.getMonth())-(+m[1]*12+(+m[2]-1)))<=meses};
+      const et=p=>Array.isArray(p.etiquetas)?p.etiquetas:(p.organizacao?[p.organizacao]:[]);
+      const novos=cad.filter(p=>p&&p.nome&&!p.visitante&&(dentro(p)===null?et(p).includes('MN'):dentro(p)));
+      const fam=[];['elderes','socorro'].forEach(k=>MIN[k]&&MIN[k].distritos.forEach(d=>d.duplas.forEach(x=>x.fam.forEach(f=>(f.mem&&f.mem.length?f.mem.map(m=>m.nome):[f.nome]).forEach(n=>{const t=tok(n);if(t.length)fam.push(t)})))));
+      const ministrado=p=>{const t=tok(nomeDe(p));if(!t.length)return false;return fam.some(m=>{const a=t.length<=m.length?t:m,b=t.length<=m.length?m:t;return a.length>=2&&a.every(w=>b.includes(w))})};
+      const sem=novos.filter(p=>!ministrado(p)).sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt-BR'));
+      if(!window.jspdf){setStatus('Carregando biblioteca de PDF…');await new Promise(r=>setTimeout(r,1500))}
+      if(!window.jspdf){msg.textContent='Não foi possível carregar a biblioteca de PDF. Verifique a internet e tente de novo.';return}
+      const doc=new jspdf.jsPDF({unit:'mm',format:'a4'}),mL=14,mR=196,ala=$('nomeAla').value.trim(),est=$('nomeEstaca').value.trim();
+      const pag=()=>{doc.setDrawColor(169,129,46);doc.setLineWidth(0.7);doc.rect(8,8,194,281);doc.setLineWidth(0.25);doc.rect(10.5,10.5,189,276)};
+      pag();let y=20;
+      doc.setFont('times','bold');doc.setFontSize(8.5);doc.setTextColor(150,115,45);doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS',105,y,{align:'center'});y+=11;
+      doc.setFontSize(22);doc.setTextColor(30,40,55);doc.text('MEMBROS NOVOS NÃO MINISTRADOS',105,y,{align:'center'});y+=7;
+      const loc=[est,ala].filter(Boolean).join('          ');if(loc){doc.setFontSize(11);doc.setTextColor(60,50,35);doc.text(loc,105,y,{align:'center'});y+=6}
+      const ems=[...new Set(['elderes','socorro'].filter(k=>MIN[k]&&MIN[k].emitido).map(k=>MIN[k].emitido))];
+      doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(110,100,85);doc.text('Batizados nos últimos '+meses+' meses · '+new Date().toLocaleDateString('pt-BR')+(ems.length?' · Dados do sistema da Igreja: '+ems.join(' · '):''),105,y,{align:'center'});y+=9;
+      doc.setFont('times','bold');doc.setFontSize(14);doc.setTextColor(120,90,40);doc.text(sem.length+' de '+novos.length+' sem dupla de ministração',mL,y);y+=1.5;doc.setDrawColor(200,180,120);doc.setLineWidth(0.3);doc.line(mL,y,mR,y);y+=6;
+      doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(90,85,70);doc.text('NOME',mL+3,y);doc.text('BATISMO',mR-90,y);doc.text('TELEFONE',mR-45,y);y+=2;doc.line(mL,y,mR,y);y+=5;
+      if(!sem.length){doc.setFont('helvetica','italic');doc.setFontSize(10.5);doc.setTextColor(120,120,120);doc.text('Todos os membros novos constam como designados.',mL,y)}
+      sem.forEach((p,i)=>{if(y+7>272){doc.addPage();pag();y=20}
+        if(i%2===0){doc.setFillColor(250,246,236);doc.rect(mL,y-4,mR-mL,6.6,'F')}
+        const bt=/^(\d{4})-(\d{2})-(\d{2})/.exec(p.batismo||'');
+        doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(40,40,40);doc.text((i+1)+'. '+nomeDe(p),mL+3,y);
+        doc.setFont('helvetica','normal');doc.text(bt?bt[3]+'/'+bt[2]+'/'+bt[1]:'—',mR-90,y);doc.text(p.telefone?String(p.telefone):'—',mR-45,y);y+=6.6});
+      const nome='PLANLY - Membros novos nao ministrados '+hoje.toISOString().slice(0,10)+'.pdf';
+      const r=await salvarArquivo(nome,doc.output('blob'));
+      msg.textContent=r.ok?'Relatório pronto: '+sem.length+' de '+novos.length+' membros novos sem dupla.':msgFalha(r,'o PDF');
+    }catch(e){msg.textContent='Erro ao gerar o relatório: '+(e&&e.message?e.message:e)}
+  };
+})();
 /* ---------- cronogramas salvos ---------- */
 function historico(){return loadJSON(LS.historico,[])}
 const TIPOS=[['ministracao','Ministração da Ala'],['jmocas','Atividades das Moças'],['jrapazes','Atividades dos Rapazes'],['atividades','Atividades'],['aulas','Aulas'],['hierarquia','Hierarquia de Liderança'],['integracao','Noites de Integração'],['limpeza','Limpeza da Capela'],['w5h2','Planejamento 5W2H']];
