@@ -2504,7 +2504,7 @@ async function garantirPdfJs(){
   const box = document.createElement('section'); box.id = 'previaFixa'; box.setAttribute('aria-label','Pré-visualização do PDF');
   box.innerHTML = '<div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="btn btn-gold" id="pfAtualizar">Atualizar</button><button type="button" class="btn btn-outline" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em <b>Atualizar</b> para ver aqui como o relatório vai ficar em PDF.</div></div>';
   document.body.appendChild(box);
-  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','car','pre','con','jov','cns','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else if(document.getElementById('btnPrevia')) document.getElementById('btnPrevia').click(); });
+  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','car','pre','con','jov','cns','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else { const ev = new MouseEvent('click', { bubbles:true, cancelable:true }); ev.__previa = true; document.getElementById('btnPdf').dispatchEvent(ev); } });
 })();
 async function mostrarPreviaPdf(blob, nomeArq){
   const corpo = document.getElementById('pfCorpo');
