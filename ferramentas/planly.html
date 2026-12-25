@@ -483,11 +483,11 @@ body.menu-tipos .page>section.stage{display:none!important}
 body.menu-tipos #barraEditor{display:none}
 body.ata-aberta .tipo-header,body.ata-aberta #barraEditor,body.ata-aberta #salvosBox,body.ata-aberta .page>section.stage{display:none!important}
 #painelAta[hidden]{display:none}
-body:not(.menu-tipos) .tipo-header,body:not(.menu-tipos) #salvosBox{display:none}
+body:not(.menu-tipos) .tipo-header{display:none}
+body.menu-tipos #salvosBox{display:none}
+#salvosBox{flex:1 1 100%;width:100%;margin-top:10px}
 body.direto #voltarTipos{display:none!important}
 body.direto:not(.menu-tipos) #salvosBox{display:block}
-body.menu-tipos #salvosBox{flex:1 1 100%;width:100%;margin-top:34px;padding-top:22px;border-top:2px solid var(--line,#e3d9bd);position:relative}
-body.menu-tipos #salvosBox:not(:empty)::before{content:'Seus arquivos';display:block;font-family:var(--f-display);font-size:22px;color:var(--ink);margin-bottom:10px}
 #barraEditor{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px}
 #barraEditor strong{font-family:var(--f-display);font-size:20px;color:var(--ink)}
 .radio-opt input[name=modelo],.radio-opt input[name=ferr]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
@@ -2833,11 +2833,11 @@ function abrirSalvo(c){
 function svAbrir(v){const d=$('salvosBox').querySelector('details');if(d)d.open=v}
 /* lista de salvos no padrão das outras ferramentas (salvos.js) */
 let SVP=null;
-function itensSalvos(){return historico().filter(c=>!DIRETO||DIRETO.includes(modeloDe(c))).map(c=>{const q=new Date(c.salvoEm||0),m=modeloDe(c),
+function itensSalvos(){return historico().filter(c=>(DIRETO||[estado.modelo]).includes(modeloDe(c))).map(c=>{const q=new Date(c.salvoEm||0),m=modeloDe(c),
     n=m==='ministracao'?['elderes','socorro'].reduce((t,k)=>t+(((c.minDados||{})[k]||{}).distritos||[]).length,0):m==='atividades'?(c.ativFormato==='semanal'?(c.semana||[]).length:(c.orgs||[]).reduce((t,o)=>t+o.atividades.length,0)):m==='w5h2'?(c.acoes||[]).length:m==='hierarquia'?(c.pess||c.hier||[]).length:m==='aulas'?(c.aulas||[]).reduce((t,g)=>t+(g.itens||[]).length,0):(c.itens||[]).length,
     un=m==='ministracao'?(n===1?'distrito':'distritos'):m==='limpeza'?(n===1?'grupo':'grupos'):m==='atividades'?(n===1?'atividade':'atividades'):(n===1?'responsável':'responsáveis'),
     rot=(TIPOS.find(t=>t[0]===m)||[0,''])[1];
-    return {id:c.id,data:q.getFullYear()+'-'+dd(q.getMonth()+1)+'-'+dd(q.getDate()),titulo:(c.titulo||'Sem título')+(c.id===estado.id?' (aberto)':''),sub:(DIRETO&&DIRETO.length===1?'':rot+' · ')+n+' '+un}})}
+    return {id:c.id,data:q.getFullYear()+'-'+dd(q.getMonth()+1)+'-'+dd(q.getDate()),titulo:(c.titulo||'Sem título')+(c.id===estado.id?' (aberto)':''),sub:(DIRETO&&DIRETO.length>1?rot+' · ':'')+n+' '+un}})}
 function renderSalvos(){
   if(!window.ftaSalvos)return;
   if(SVP){SVP.atualizar();return}
