@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Desenvolva Seu Currículo</title>
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:12px 14px 50px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:4px 0 4px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
+.bloco,.c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.l{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:9px;background:#F2ECDC;color:var(--navy);border:1px solid #D8C48C}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:6px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,a.b{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer;text-decoration:none;display:inline-block}
+button.cl,a.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #D9B4AB}button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="../config.js"></script>
+<script src="../lib/supabase.js"></script>
+<script src="../curriculo-pdf.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],BUSCA='';
+var TP={iniciante:'Iniciante',recolocacao:'Recolocação'};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
+function ha(s){var n=Math.round((Date.now()-new Date(s))/864e5);return n<=0?'hoje':n===1?'ontem':'há '+n+' dias'}
+function pub(){return new URL('../curriculo.html',location.href).href.split('?')[0]}
+function lk(x,adm){return pub()+'?t='+x.token+(adm?'&por=bispado':'')}
+function wa(tel,t){var n=String(tel||'').replace(/\D/g,'');if(n.length&&n.length<=11)n='55'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(t||'')}
+function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
+async function carregar(){var r=await sb.from('curriculos').select('*').order('atualizado_em',{ascending:false});if(r.error){msg(r.error.message||'Erro ao carregar');return}L=r.data||[];desenhar()}
+function desenhar(){
+  var u=pub(),t='Monte seu currículo pelo celular e baixe em PDF, em uma página. Ele fica salvo para você continuar quando quiser e a liderança pode ajudar a melhorar: '+u;
+  var h='<div class="bloco"><h2>Link para os membros</h2><p class="nota">Um só link. O membro escolhe Iniciante ou Recolocação, preenche e baixa o currículo. Ele recebe um link pessoal para continuar, e você pode editar junto.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Enviar no WhatsApp</a></div></div>';
+  h+='<div class="bloco"><h2>Começar um currículo com o membro</h2><p class="nota">Use quando a pessoa estiver com você. Você preenche e depois envia o link dela.</p><div class="g"><div><input id="nn" placeholder="Nome completo" maxlength="100"></div><div><select id="nt"><option value="iniciante">Iniciante</option><option value="recolocacao">Recolocação</option></select></div></div><div class="g"><div><input id="ntel" placeholder="Telefone / WhatsApp" maxlength="30"></div><div><input id="nem" placeholder="E-mail" maxlength="120"></div></div><div class="ac"><button id="nv">Criar e abrir para editar</button></div></div>';
+  h+='<div class="bloco"><div class="l"><h2>Currículos ('+L.length+')</h2></div><input id="bs" placeholder="Buscar por nome" value="'+esc(BUSCA)+'">';
+  var f=L.filter(function(x){return !BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0});
+  if(!f.length)h+='<p class="nota">Nenhum currículo ainda.</p>';
+  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+TP[x.tipo]+'</span></div><p class="nota">Atualizado '+ha(x.atualizado_em)+' por '+(x.atualizado_por==='bispado'?'Bispado':'membro')+(x.tel?' · '+esc(x.tel):'')+'</p>'
+    +'<div class="ac"><a class="b" target="_blank" rel="noopener" href="'+lk(x,true)+'">Editar</a><button class="cl" data-pdf="'+x.id+'">Baixar PDF</button><button class="cl" data-cl="'+x.id+'">Copiar link do membro</button>'+(x.tel?'<a class="b cl" target="_blank" rel="noopener" href="'+wa(x.tel,'Olá, '+x.nome.split(' ')[0]+'! Este é o link do seu currículo, para continuar e editar: '+lk(x))+'">WhatsApp</a>':'')+'<button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
+  h+='</div>';$('c').innerHTML=h;
+  $('cp').onclick=function(){try{navigator.clipboard.writeText(u)}catch(e){$('lk').select()}msg('Link copiado.',1)};
+  $('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;desenhar();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
+  $('nv').onclick=criar;
+  [].forEach.call(document.querySelectorAll('[data-cl]'),function(b){b.onclick=function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-cl')})[0];try{navigator.clipboard.writeText(lk(x))}catch(e){}msg('Link do currículo de '+x.nome+' copiado.',1)}});
+  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!confirm('Excluir o currículo de '+x.nome+'? O membro perde o link e não dá para desfazer.'))return;var r=await sb.from('curriculos').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-pdf]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-pdf')})[0];b.disabled=true;try{
+    if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+    var d=Object.assign({},x.dados);d.nome=d.nome||x.nome;var r=ftaCurriculo.gerar(x.tipo,d);
+    if(!r.cabe){msg('O currículo de '+x.nome+' passou de uma página. Abra em Editar e encurte alguns textos.');b.disabled=false;return}
+    var u2=URL.createObjectURL(r.doc.output('blob')),a=document.createElement('a');a.href=u2;a.download=ftaCurriculo.nomeArq(x.nome);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u2)},4000);msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}});
+}
+async function criar(){
+  var n=$('nn').value.trim();if(n.length<2){msg('Escreva o nome do membro.');return}
+  var d={nome:n,tel:$('ntel').value.trim(),email:$('nem').value.trim()};
+  var r=await sb.from('curriculos').insert({tipo:$('nt').value,nome:n,tel:d.tel,email:d.email,dados:d,atualizado_por:'bispado'}).select('token').single();
+  if(r.error){msg(r.error.message||'Erro ao criar');return}
+  window.open(pub()+'?t='+r.data.token+'&por=bispado','_blank','noopener');msg('Currículo criado. Ele abriu em outra aba.',1);carregar()}
+(async function(){
+  if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  var s=await sb.auth.getSession();if(!s.data||!s.data.session){$('c').innerHTML='<div class="bloco"><p class="erro">Entre de novo no site para usar esta parte.</p></div>';return}
+  var p=await sb.rpc('meu_papel');if(!p||p.data!=='bispado'){$('c').innerHTML='<div class="bloco"><p class="nota">Esta ferramenta é só do Bispado.</p></div>';return}
+  await carregar()})();
+})();
+</script>
+</body>
+</html>
