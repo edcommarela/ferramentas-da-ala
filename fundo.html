@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2C3A46">
+<title>Fundo Perpétuo de Educação</title>
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.topo{background:var(--navy);color:#FAF6EC;padding:22px 20px 18px}.topo h1{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.05}.topo p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{max-width:600px;margin:0 auto;padding:16px 16px 50px}
+label{display:block;font-weight:600;font-size:14.5px;margin:13px 0 5px}
+input[type=text],input[type=tel]{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid #D8C48C;outline-offset:1px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 14px 16px;margin-top:14px}
+.sec h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:12px 0 0;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;margin-top:12px;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:14px 0 4px}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
+button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}
+button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:disabled{opacity:.55}
+</style>
+</head>
+<body>
+<div class="topo"><h1>Fundo Perpétuo de Educação</h1><p id="ala"></p></div>
+<main><div id="m"><p>Carregando…</p></div></main>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="fundo-pdf.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,FAC='';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
+function baixarBlob(bytes,nome){var u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function tela(){
+  $('m').innerHTML='<div class="sec"><h2>Suas cartas</h2><p class="nota">Escreva seu nome completo. Você recebe duas cartas prontas em PDF: a Carta de Conclusão e a Carta da Décima Terceira Lição. Depois é só imprimir, assinar e entregar ao facilitador.</p>'
+   +'<label for="n">Nome completo</label><input id="n" type="text" maxlength="100" autocomplete="name" placeholder="Como está no seu documento">'
+   +'<label for="t">Telefone / WhatsApp <span style="font-weight:400;color:var(--soft)">(opcional)</span></label><input id="t" type="tel" maxlength="30">'
+   +'<label class="chk"><input type="checkbox" id="c" checked><span>Registrar meu nome na lista de solicitantes da ala.</span></label><p class="nota">Se desmarcar, as cartas são geradas do mesmo jeito e nada é guardado.</p>'
+   +'<div id="e" class="erro"></div><button id="ok">Gerar minhas cartas</button></div>';
+  $('n').onblur=function(){var v=ftaFundo.limpa(this.value);if(v&&(v===v.toLowerCase()||v===v.toUpperCase()))this.value=ftaFundo.bonito(v)};
+  $('ok').onclick=gerar;
+}
+async function gerar(){
+  var n=ftaFundo.limpa($('n').value),e=$('e');e.textContent='';
+  if(!ftaFundo.nomeCompleto(n)){e.textContent='Escreva o nome completo, com nome e sobrenome.';return}
+  if(n===n.toLowerCase()||n===n.toUpperCase())n=ftaFundo.bonito(n);
+  var b=$('ok');b.disabled=true;b.textContent='Gerando…';
+  try{
+    if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
+    var A=await ftaFundo.gerar('conclusao',n,FAC),B=await ftaFundo.gerar('licao',n,FAC),reg='';
+    if($('c').checked){var r=await sb.rpc('fpe_enviar',{p_nome:n,p_tel:$('t').value.trim(),p_consent:true});reg=r.error?'<p class="nota">Suas cartas foram geradas, mas não consegui registrar seu nome na lista. Avise o facilitador.</p>':'<p class="nota">Seu nome foi registrado na lista da ala.</p>'}
+    $('m').innerHTML='<div class="sec"><h2>Pronto, '+esc(n.split(' ')[0])+'!</h2><p class="okm">Suas duas cartas foram geradas com o nome <b>'+esc(n)+'</b>.</p>'+reg
+     +'<button id="d1">Baixar Carta de Conclusão</button><button id="d2">Baixar Carta da Décima Terceira Lição</button><button class="cl" id="dn">Gerar para outra pessoa</button><p class="nota" style="margin-top:14px">Imprima, assine e entregue ao facilitador.</p></div>';
+    $('d1').onclick=function(){baixarBlob(A,ftaFundo.nomeArq('conclusao',n))};
+    $('d2').onclick=function(){baixarBlob(B,ftaFundo.nomeArq('licao',n))};
+    $('dn').onclick=tela;
+  }catch(x){b.disabled=false;b.textContent='Gerar minhas cartas';e.textContent='Não foi possível gerar as cartas ('+(x.message||'erro')+'). Tente de novo.'}
+}
+(async function(){
+  if(!cfg.url||!cfg.chave||!window.supabase){$('m').innerHTML='<p class="erro">Este formulário funciona quando o site está ligado ao banco de dados.</p>';return}
+  sb=window.supabase.createClient(cfg.url,cfg.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  var r=await sb.rpc('fpe_info');
+  if(r.error||!r.data||!r.data.ok){$('m').innerHTML='<p class="erro">Formulário indisponível no momento.</p>';return}
+  $('ala').textContent=r.data.ala||'';FAC=r.data.facilitador||'';
+  if(!FAC){$('m').innerHTML='<p class="erro">O facilitador ainda não foi definido. Peça ao Bispado.</p>';return}
+  tela();
+})();
+})();
+</script>
+</body>
+</html>

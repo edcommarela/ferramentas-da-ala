@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Fundo Perpétuo</title>
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:12px 14px 50px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:4px 0 4px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
+.bloco,.c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.l{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:9px;background:#F2ECDC;color:var(--navy);border:1px solid #D8C48C}.tag.v{background:#E4F0E8;color:var(--ok);border-color:#B7D4C1}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:6px}
+textarea{min-height:110px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,a.b{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer;text-decoration:none;display:inline-block}
+button.cl,a.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #D9B4AB}button:disabled{opacity:.5}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}.chk input{width:20px;height:20px;margin:0}
+</style>
+</head>
+<body>
+<main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="../config.js"></script>
+<script src="../lib/supabase.js"></script>
+<script src="../fundo-pdf.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],FAC='',BUSCA='',FIL='todos';
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
+function dt(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function pub(){return new URL('../fundo.html',location.href).href.split('?')[0]}
+function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
+function baixarBlob(bytes,nome){var u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+async function carregar(){
+  var r=await sb.from('fpe_solicitantes').select('*').order('nome');if(r.error){msg(r.error.message||'Erro ao carregar');return}L=r.data||[];
+  var c=await sb.from('fpe_config').select('valor').eq('chave','facilitador').maybeSingle();FAC=(c.data&&c.data.valor)||'';desenhar()}
+function desenhar(){
+  var u=pub(),t='Fundo Perpétuo de Educação: escreva seu nome completo neste link e baixe as suas duas cartas prontas para imprimir e assinar: '+u;
+  var enc=L.filter(function(x){return x.encaminhado}).length;
+  var h='<div class="bloco"><h2>Link para os membros</h2><p class="nota">O membro escreve o nome completo e baixa as duas cartas: Carta de Conclusão e Carta da Décima Terceira Lição.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Enviar no WhatsApp</a></div></div>';
+  h+='<div class="bloco"><h2>Facilitador</h2><p class="nota">Este nome sai impresso nas duas cartas. Use o nome completo.</p><input id="fac" value="'+esc(FAC)+'" maxlength="100"><div class="ac"><button id="sfac">Salvar facilitador</button></div></div>';
+  h+='<div class="bloco"><h2>Adicionar solicitantes</h2><p class="nota">Um nome completo por linha. Pode colar a lista inteira. Se quiser, coloque o telefone depois de uma vírgula.</p><textarea id="lt" placeholder="Maria Aparecida dos Santos, 51999990000&#10;João Pereira Alves"></textarea><label class="chk"><input type="checkbox" id="jaenc" checked> Marcar como documentação já encaminhada</label><div class="ac"><button id="imp">Adicionar à lista</button></div></div>';
+  h+='<div class="bloco"><div class="l"><h2>Solicitantes ('+L.length+')</h2><span class="tag v">'+enc+' com documentação encaminhada</span></div><div class="g"><div><input id="bs" placeholder="Buscar por nome" value="'+esc(BUSCA)+'"></div><div><select id="fl"><option value="todos">Todos</option><option value="pend">Documentação pendente</option><option value="enc">Já encaminhada</option></select></div></div>';
+  var f=L.filter(function(x){return (!BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0)&&(FIL==='todos'||(FIL==='enc'?x.encaminhado:!x.encaminhado))});
+  if(!f.length)h+='<p class="nota">Ninguém por aqui ainda.</p>';
+  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b>'+(x.encaminhado?'<span class="tag v">Encaminhada'+(x.encaminhado_em?' em '+dt(x.encaminhado_em):'')+'</span>':'<span class="tag">Pendente</span>')+'</div><p class="nota">'+(x.origem==='link'?'Pelo link':'Da lista')+(x.docs_gerados_em?' · cartas geradas em '+dt(x.docs_gerados_em):'')+(x.tel?' · '+esc(x.tel):'')+'</p>'
+    +'<div class="ac"><button data-a="conclusao" data-id="'+x.id+'">Carta de Conclusão</button><button data-a="licao" data-id="'+x.id+'">Carta da 13ª Lição</button><button class="cl" data-enc="'+x.id+'">'+(x.encaminhado?'Desmarcar encaminhada':'Marcar como encaminhada')+'</button><button class="cl" data-ed="'+x.id+'">Editar nome</button><button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
+  h+='</div>';$('c').innerHTML=h;$('fl').value=FIL;
+  $('cp').onclick=function(){try{navigator.clipboard.writeText(u)}catch(e){$('lk').select()}msg('Link copiado.',1)};
+  $('sfac').onclick=salvarFac;$('imp').onclick=importar;
+  $('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;desenhar();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
+  $('fl').onchange=function(){FIL=this.value;desenhar()};
+  [].forEach.call(document.querySelectorAll('[data-a]'),function(b){b.onclick=function(){doc(b,b.getAttribute('data-id'),b.getAttribute('data-a'))}});
+  [].forEach.call(document.querySelectorAll('[data-enc]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-enc')),v=!x.encaminhado;var r=await sb.from('fpe_solicitantes').update({encaminhado:v,encaminhado_em:v?new Date().toISOString().slice(0,10):null}).eq('id',x.id);if(r.error){msg(r.error.message);return}carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-ed]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-ed')),n=prompt('Nome completo:',x.nome);if(n==null)return;n=ftaFundo.bonito(n);if(!ftaFundo.nomeCompleto(n)){msg('Escreva o nome completo, com nome e sobrenome.');return}var r=await sb.from('fpe_solicitantes').update({nome:n}).eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Nome atualizado.',1);carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-del'));if(!confirm('Excluir '+x.nome+' da lista? Não dá para desfazer.'))return;var r=await sb.from('fpe_solicitantes').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
+}
+function um(id){return L.filter(function(x){return x.id===id})[0]}
+async function doc(b,id,tipo){var x=um(id);if(!FAC){msg('Defina primeiro o nome do facilitador.');return}b.disabled=true;
+  try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
+    baixarBlob(await ftaFundo.gerar(tipo,x.nome,FAC),ftaFundo.nomeArq(tipo,x.nome));msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}
+async function salvarFac(){var n=ftaFundo.bonito($('fac').value);if(!ftaFundo.nomeCompleto(n)){msg('Escreva o nome completo do facilitador, com nome e sobrenome.');return}
+  var r=await sb.from('fpe_config').upsert({chave:'facilitador',valor:n});if(r.error){msg(r.error.message);return}FAC=n;msg('Facilitador salvo.',1);desenhar()}
+async function importar(){
+  var linhas=$('lt').value.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean),ok=[],ruins=[],jaenc=$('jaenc').checked,hoje=new Date().toISOString().slice(0,10);
+  var ja={};L.forEach(function(x){ja[x.nome.toLowerCase()]=1});
+  linhas.forEach(function(s){var p=s.split(/[,;\t]/),n=ftaFundo.bonito(p[0]),t=(p[1]||'').trim();if(!ftaFundo.nomeCompleto(n)){ruins.push(s);return}if(ja[n.toLowerCase()])return;ja[n.toLowerCase()]=1;ok.push({nome:n,tel:t.slice(0,30),origem:'lista',encaminhado:jaenc,encaminhado_em:jaenc?hoje:null})});
+  if(!ok.length&&!ruins.length){msg('Nenhum nome novo para adicionar.');return}
+  if(ok.length){var r=await sb.from('fpe_solicitantes').insert(ok);if(r.error){msg(r.error.message);return}}
+  $('lt').value=ruins.join('\n');
+  msg(ok.length+' adicionado(s).'+(ruins.length?' '+ruins.length+' linha(s) sem nome completo ficaram na caixa, corrija e adicione de novo.':''),!ruins.length);await carregar();if(ruins.length)$('lt').value=ruins.join('\n')}
+(async function(){
+  if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  var s=await sb.auth.getSession();if(!s.data||!s.data.session){$('c').innerHTML='<div class="bloco"><p class="erro">Entre de novo no site para usar esta parte.</p></div>';return}
+  var p=await sb.rpc('meu_papel');if(!p||p.data!=='bispado'){$('c').innerHTML='<div class="bloco"><p class="nota">Esta ferramenta é só do Bispado.</p></div>';return}
+  await carregar()})();
+})();
+</script>
+</body>
+</html>
