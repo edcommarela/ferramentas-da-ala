@@ -35,7 +35,7 @@ async function lista(){
 }
 function reduz(arq){return new Promise(function(res,rej){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onerror=rej;im.onload=function(){var s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>600000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};im.src=r.result};r.readAsDataURL(arq)})}
 async function formEv(id){
-  var e=id?(await sb.from('eventos_externos').select('*').eq('id',id).single()).data:{},C=$('inC'),cartaz=e.cartaz||null;
+  var e=id?(await sb.from('eventos_externos').select('*').eq('id',id).single()).data:{},C=$('inC'),cartaz=e.cartaz||null,tabImg=e.tabela_img||null;
   function f(i,r,t,v,ph){return '<label class="nota" style="display:block;margin-top:8px"><b>'+r+'</b><input type="'+(t||'text')+'" id="'+i+'" value="'+esc(v||'')+'" placeholder="'+(ph||'')+'" style="width:100%"></label>'}
   C.innerHTML='<div class="bloco"><h2>'+(id?'Editar evento':'Novo evento externo')+'</h2>'
    +'<label class="nota" style="display:block"><b>Tipo</b><select id="evT" style="width:100%">'+['FSY','Conferência','Atividade externa','Outro'].map(function(t){return '<option'+(e.tipo===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></label>'
@@ -49,6 +49,9 @@ async function formEv(id){
    +'<label class="nota" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="evCa"'+(e.carona?' checked':'')+'> Aceitar caronas (opcional: quem tem carro oferece lugares, quem precisa pede)</label>'
    +'<span class="nota" style="display:block;margin-top:10px"><b>Líder responsável</b> (opcional)</span><div id="evLs"></div><div class="acoes"><button type="button" class="btn claro" id="evLm">+ Adicionar líder</button></div>'
    +'<span class="nota" style="display:block;margin-top:10px"><b>Cartaz de divulgação</b></span><img id="evCI" alt="" style="max-width:220px;border-radius:8px;display:'+(cartaz?'block':'none')+';margin:6px 0" src="'+esc(cartaz||'')+'"><input type="file" id="evCF" accept="image/*">'
+   +'<span class="nota" style="display:block;margin-top:14px"><b>Camiseta</b></span><label class="nota" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="evCm"'+(e.camiseta?' checked':'')+'> Pedir o tamanho da camiseta no link</label>'
+   +'<div id="evCmB" style="display:'+(e.camiseta?'block':'none')+'">'+f('evTm','Tamanhos (separados por vírgula)','text',e.tamanhos||'TPP, TP, TM, TG, TGG, TEXG')
+   +'<span class="nota" style="display:block;margin-top:10px"><b>Tabela de medidas</b> (imagem separada do cartaz; aparece no link, junto da escolha do tamanho)</span><img id="evTI" alt="" style="max-width:220px;border-radius:8px;display:'+(tabImg?'block':'none')+';margin:6px 0" src="'+esc(tabImg||'')+'"><input type="file" id="evTF" accept="image/*" aria-label="Tabela de medidas"></div>'
    +'<div class="acoes"><button class="btn" id="evS">'+(id?'Salvar':'Criar evento e gerar link')+'</button><button class="btn claro" id="evX">Cancelar</button></div></div>';
   var LS=(e.lideres&&e.lideres.length?e.lideres:(e.adulto_resp?[{nome:e.adulto_resp,tel:e.adulto_tel||''}]:[])).map(function(x){return {nome:x.nome||'',tel:x.tel||''}});
   function dl(){$('evLs').innerHTML=LS.map(function(l,i){return '<div class="filtros" style="align-items:flex-end;margin-top:6px"><label>Nome<input type="text" data-ln="'+i+'" value="'+esc(l.nome)+'" maxlength="80" placeholder="Nome do líder"></label><label>Telefone<input type="tel" data-lt="'+i+'" value="'+esc(l.tel)+'" maxlength="30"></label><button type="button" class="btn claro" data-lx="'+i+'" style="flex:0 0 auto" aria-label="Remover líder">✕</button></div>'}).join('');
@@ -57,13 +60,21 @@ async function formEv(id){
   $('evLiS').onchange=function(){$('evLi').disabled=this.checked;if(this.checked)$('evLi').value='';else $('evLi').focus()};
   dl();$('evLm').onclick=function(){LS.push({nome:'',tel:''});dl()};
   $('evCF').onchange=async function(){var a=this.files[0];if(!a)return;try{cartaz=await reduz(a);$('evCI').src=cartaz;$('evCI').style.display='block'}catch(x){msg('Não foi possível ler a imagem do cartaz.')}};
+  $('evCm').onchange=function(){$('evCmB').style.display=this.checked?'block':'none'};
+  $('evTF').onchange=async function(){var a=this.files[0];if(!a)return;try{tabImg=await reduz(a);$('evTI').src=tabImg;$('evTI').style.display='block'}catch(x){msg('Não foi possível ler a imagem da tabela de medidas.')}};
   $('evX').onclick=function(){id?abrir(id):lista()};
   $('evS').onclick=async function(){
     var nome=$('evN').value.trim();if(nome.length<2){msg('Escreva o nome do evento.');return}
+    var tms=$('evTm').value.split(',').map(function(t){return t.trim().slice(0,12)}).filter(Boolean).join(', '),querCam=$('evCm').checked;
+    if(querCam&&!tms){msg('Escreva os tamanhos de camiseta, separados por vírgula.');return}
     var v={tipo:$('evT').value,nome:nome,inicio:$('evI').value||null,fim:$('evF').value||null,local:$('evL').value.trim(),cidade_uf:$('evC').value.trim(),valor:$('evV').value.trim(),prazo:$('evP').value||null,detalhes:$('evD').value.trim(),lideres:LS.filter(function(l){return l.nome.trim()}).map(function(l){return {nome:l.nome.trim(),tel:l.tel.trim()}}),adulto_resp:'',adulto_tel:'',cartaz:cartaz,onibus:$('evO').checked,carona:$('evCa').checked,saida:$('evSa').value||null,limite_insc:!$('evLiS').checked&&parseInt($('evLi').value,10)>0?Math.min(5000,parseInt($('evLi').value,10)):null};
-    var x;if(id)x=await sb.from('eventos_externos').update(v).eq('id',id).select('id').single();else{v.token=tok();x=await sb.from('eventos_externos').insert(v).select('id').single()}
+    v.camiseta=querCam;v.tamanhos=tms;v.tabela_img=tabImg;if(!id)v.token=tok();
+    function grava(){return id?sb.from('eventos_externos').update(v).eq('id',id).select('id').single():sb.from('eventos_externos').insert(v).select('id').single()}
+    var x=await grava(),semCam=false;
+    if(x.error&&/camiseta|tamanhos|tabela_img/.test(x.error.message||'')){semCam=querCam;delete v.camiseta;delete v.tamanhos;delete v.tabela_img;x=await grava()}
     if(x.error){msg('Não foi possível salvar.');return}
-    abrir(x.data.id);
+    await abrir(x.data.id);
+    if(semCam)msg('Evento salvo, mas sem a camiseta: falta rodar o arquivo supabase/camiseta.sql no Supabase (uma vez).');
   };
 }
 async function abrir(id){
@@ -93,20 +104,28 @@ async function abrir(id){
 function listaWa(){
   if(!INS.length){msg('Não há inscritos.');return}
   var st=function(v){return v==='ok'||v==='na'},t='*'+ATUAL.nome+'* — inscritos ('+INS.length+')\n';
-  INS.forEach(function(x,i){var c=x.ctrl||{},p=[];if(!x.aut_ok)p.push('autorização');if(!st(c.mae))p.push('assin. mãe');if(!st(c.pai))p.push('assin. pai');if(!st(c.img))p.push('uso de imagem assinado');if(!x.tem_doc)p.push('RG jovem');if(!x.tem_docresp)p.push('RG responsável');if(!x.tem_med)p.push('inf. médicas');if(!st(c.pago))p.push('pagamento');
+  INS.forEach(function(x,i){var c=x.ctrl||{},p=[];if(!x.aut_ok)p.push('autorização');if(!st(c.mae))p.push('assin. mãe');if(!st(c.pai))p.push('assin. pai');if(!st(c.img))p.push('uso de imagem assinado');if(!x.tem_doc)p.push('RG jovem');if(!x.tem_docresp)p.push('RG responsável');if(!x.tem_med)p.push('inf. médicas');if(!st(c.pago))p.push('pagamento');if(temCam()&&!x.camiseta)p.push('tamanho da camiseta');
     t+='\n'+(i+1)+'. '+x.nome+' — '+(p.length?'falta: '+p.join(', '):'✅ tudo certo')});
   t+='\n\nSó nomes e pendências, sem documentos nem dados de saúde.';
   if(navigator.share){navigator.share({text:t}).catch(function(e){if(!e||e.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')});return}
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
+function temCam(){return !!ATUAL.camiseta}
+function tamsEv(){return String(ATUAL.tamanhos||'').split(',').map(function(t){return t.trim()}).filter(Boolean)}
+function resumoCam(){
+  var T=tamsEv(),n={},s=0;INS.forEach(function(x){if(x.camiseta){n[x.camiseta]=(n[x.camiseta]||0)+1;if(T.indexOf(x.camiseta)<0)T.push(x.camiseta)}else s++});
+  return T.filter(function(t){return n[t]}).map(function(t){return t+': '+n[t]}).concat(s?['sem tamanho: '+s]:[]).join(' · ');
+}
+function selCam(x){var T=tamsEv();if(x.camiseta&&T.indexOf(x.camiseta)<0)T.push(x.camiseta);return '<select data-cam="'+x.id+'" style="padding:5px;font-size:13px"><option value="">Escolha</option>'+T.map(function(t){return '<option'+(t===x.camiseta?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select>'}
 var ST=[['nok','NOkay'],['ok','Okay'],['na','Não se aplica']];
 function tabela(){
   var T=$('inT');if(!INS.length){T.innerHTML='<p class="nota">Ainda não chegou nenhuma inscrição.</p>';return}
   function sel(x,k){var v=(x.ctrl||{})[k]||'nok';return '<select data-id="'+x.id+'" data-k="'+k+'" style="padding:5px;font-size:13px">'+ST.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===v?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select>'}
   if(!document.getElementById('ckcss')){var st=document.createElement('style');st.id='ckcss';st.textContent='@media(max-width:640px){table.ckt,table.ckt tbody{display:block;width:100%}table.ckt thead{display:none}table.ckt tr{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}table.ckt td{display:block;padding:0;font-size:14px}table.ckt td[data-l]:before{content:attr(data-l);display:block;font-size:12px;color:#5B5548}table.ckt td.ck-n{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px}table.ckt td.ck-p{grid-column:1/3}table.ckt td.ck-i{display:none}table.ckt td.ck-n{padding-right:84px}table.ckt td.ck-d{position:absolute;top:10px;right:10px}table.ckt select{width:100%}}';document.head.appendChild(st)}
-  T.innerHTML='<div style="overflow:auto"><table class="ckt" style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr style="text-align:left;border-bottom:2px solid var(--gold)"><th>#</th><th>Nome</th><th>Autoriz.</th><th>Assin. mãe</th><th>Assin. pai</th><th>Imagem assin.</th><th>RG partic.</th><th>RG respons.</th><th>Inf. méd.</th><th>Pago</th><th></th></tr></thead><tbody>'
-   +INS.map(function(x,i){var ok=function(b){return b?'Okay':'NOkay'};var del='<button class="btn claro" data-del="'+x.id+'" style="padding:5px 9px;font-size:12px">Excluir</button>';return '<tr style="border-bottom:1px solid var(--line)"><td class="ck-i">'+(i+1)+'</td><td class="ck-n"><span><b>'+esc(x.nome)+'</b><br><small>'+esc(x.resp_nome)+' · '+esc(x.resp_tel)+'</small></span></td><td data-l="Autorização">'+ok(x.aut_ok)+'</td><td data-l="Assin. mãe">'+sel(x,'mae')+'</td><td data-l="Assin. pai">'+sel(x,'pai')+'</td><td data-l="Uso de imagem assinado">'+sel(x,'img')+'</td><td data-l="RG participante">'+ok(x.tem_doc)+'</td><td data-l="RG responsável">'+ok(x.tem_docresp)+'</td><td data-l="Inf. médica">'+ok(x.tem_med)+'</td><td class="ck-p" data-l="Pago">'+sel(x,'pago')+'</td><td class="ck-d">'+del+'</td></tr>'}).join('')+'</tbody></table></div>';
-  [].forEach.call(T.querySelectorAll('select'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-id'),k=s.getAttribute('data-k'),x=INS.filter(function(y){return y.id===id})[0];x.ctrl=x.ctrl||{};x.ctrl[k]=s.value;var r=await sb.from('inscricoes').update({ctrl:x.ctrl}).eq('id',id);if(r.error)msg('Não foi possível salvar a marcação.');else msg('')}});
+  T.innerHTML=(temCam()?'<p class="nota" id="inCamR"><b>Camisetas:</b> '+esc(resumoCam())+'</p>':'')+'<div style="overflow:auto"><table class="ckt" style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr style="text-align:left;border-bottom:2px solid var(--gold)"><th>#</th><th>Nome</th><th>Autoriz.</th><th>Assin. mãe</th><th>Assin. pai</th><th>Imagem assin.</th><th>RG partic.</th><th>RG respons.</th><th>Inf. méd.</th><th>Pago</th>'+(temCam()?'<th>Camiseta</th>':'')+'<th></th></tr></thead><tbody>'
+   +INS.map(function(x,i){var ok=function(b){return b?'Okay':'NOkay'};var del='<button class="btn claro" data-del="'+x.id+'" style="padding:5px 9px;font-size:12px">Excluir</button>';return '<tr style="border-bottom:1px solid var(--line)"><td class="ck-i">'+(i+1)+'</td><td class="ck-n"><span><b>'+esc(x.nome)+'</b><br><small>'+esc(x.resp_nome)+' · '+esc(x.resp_tel)+'</small></span></td><td data-l="Autorização">'+ok(x.aut_ok)+'</td><td data-l="Assin. mãe">'+sel(x,'mae')+'</td><td data-l="Assin. pai">'+sel(x,'pai')+'</td><td data-l="Uso de imagem assinado">'+sel(x,'img')+'</td><td data-l="RG participante">'+ok(x.tem_doc)+'</td><td data-l="RG responsável">'+ok(x.tem_docresp)+'</td><td data-l="Inf. médica">'+ok(x.tem_med)+'</td><td class="ck-p" data-l="Pago">'+sel(x,'pago')+'</td>'+(temCam()?'<td class="ck-p" data-l="Camiseta">'+selCam(x)+'</td>':'')+'<td class="ck-d">'+del+'</td></tr>'}).join('')+'</tbody></table></div>';
+  [].forEach.call(T.querySelectorAll('select[data-k]'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-id'),k=s.getAttribute('data-k'),x=INS.filter(function(y){return y.id===id})[0];x.ctrl=x.ctrl||{};x.ctrl[k]=s.value;var r=await sb.from('inscricoes').update({ctrl:x.ctrl}).eq('id',id);if(r.error)msg('Não foi possível salvar a marcação.');else msg('')}});
+  [].forEach.call(T.querySelectorAll('[data-cam]'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-cam'),x=INS.filter(function(y){return y.id===id})[0],r=await sb.from('inscricoes').update({camiseta:s.value}).eq('id',id);if(r.error){s.value=x.camiseta||'';msg('Não foi possível salvar o tamanho.');return}x.camiseta=s.value;$('inCamR').innerHTML='<b>Camisetas:</b> '+esc(resumoCam());msg('')}});
   [].forEach.call(T.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta inscrição e os dados dela?'))return;await sb.from('inscricoes').delete().eq('id',+b.getAttribute('data-del'));abrir(ATUAL.id)}});
 }
 /* ---------- convite com o cartaz ---------- */
@@ -151,8 +170,8 @@ async function pdfChecklist(){
   msg('Gerando PDF…',1);
   try{await libPdf();var h=hostPg(),pgs=[],POR=32,tot=Math.ceil(INS.length/POR);
     for(var p=0;p<tot;p++){var d=document.createElement('div');d.className='pgx';
-      d.innerHTML=cabPg('Checklist de documentação')+'<table><thead><tr><th>QTD</th><th style="text-align:left">NOME</th><th>AUTORIZ.</th><th>ASSIN. MÃE</th><th>ASSIN. PAI</th><th>IMAGEM ASSIN.</th><th>RG PARTIC.</th><th>RG RESPONS.</th><th>INF. MÉDICAS</th><th>PAGO</th></tr></thead><tbody>'
-       +INS.slice(p*POR,(p+1)*POR).map(function(x,i){var c=x.ctrl||{};return '<tr><td>'+(p*POR+i+1)+'</td><td class="n" style="text-align:left">'+esc(x.nome)+'</td>'+bo(x.aut_ok)+cel('',c.mae||'nok')+cel('',c.pai||'nok')+cel('',c.img||'nok')+bo(x.tem_doc)+bo(x.tem_docresp)+bo(x.tem_med)+cel('',c.pago||'nok')+'</tr>'}).join('')+'</tbody></table><div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span>Página '+(p+1)+' de '+tot+'</span></div>';
+      d.innerHTML=cabPg('Checklist de documentação')+'<table><thead><tr><th>QTD</th><th style="text-align:left">NOME</th><th>AUTORIZ.</th><th>ASSIN. MÃE</th><th>ASSIN. PAI</th><th>IMAGEM ASSIN.</th><th>RG PARTIC.</th><th>RG RESPONS.</th><th>INF. MÉDICAS</th><th>PAGO</th>'+(temCam()?'<th>CAMISETA</th>':'')+'</tr></thead><tbody>'
+       +INS.slice(p*POR,(p+1)*POR).map(function(x,i){var c=x.ctrl||{};return '<tr><td>'+(p*POR+i+1)+'</td><td class="n" style="text-align:left">'+esc(x.nome)+'</td>'+bo(x.aut_ok)+cel('',c.mae||'nok')+cel('',c.pai||'nok')+cel('',c.img||'nok')+bo(x.tem_doc)+bo(x.tem_docresp)+bo(x.tem_med)+cel('',c.pago||'nok')+(temCam()?'<td>'+esc(x.camiseta||'—')+'</td>':'')+'</tr>'}).join('')+'</tbody></table>'+(temCam()&&p===tot-1?'<p style="font-size:12px;margin:10px 0 0"><b>Camisetas:</b> '+esc(resumoCam())+'</p>':'')+'<div class="rod"><span>Ferramentas da Ala · Desenvolvido por Commarela</span><span>Página '+(p+1)+' de '+tot+'</span></div>';
       h.appendChild(d);pgs.push(d)}
     await salvarPdf(pgs,ftaNomeArq('Crianças e Jovens','Checklist '+ATUAL.nome,'pdf'));msg('Checklist gerado.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
@@ -171,8 +190,8 @@ async function pdfAut(){
 async function planilha(){
   if(!INS.length){msg('Não há inscritos.');return}
   try{await libXlsx();var ok=function(b){return b?'Okay':'NOkay'},st=function(v){return v==='ok'?'Okay':v==='na'?'Não se aplica':'NOkay'};
-    var rows=[['QTD','NOME','AUTORIZ.','ASSINATURA MÃE','ASSINATURA PAI','USO DE IMAGEM ASSINADO','RG PARTIC.','RG RESPONS.','INF. MÉDICAS','PAGO','RESPONSÁVEL','TELEFONE','TRANSPORTE']].concat(INS.map(function(x,i){var c=x.ctrl||{};return [i+1,x.nome,ok(x.aut_ok),st(c.mae),st(c.pai),st(c.img),ok(x.tem_doc),ok(x.tem_docresp),ok(x.tem_med),st(c.pago),x.resp_nome,x.resp_tel,({onibus:'Ônibus',preciso:'Precisa de carona',proprio:'Por conta própria',oferece:'Oferece carona ('+x.carona_vagas+' lugares)'}[x.carona]||'')]}));
-    var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:32},{wch:11},{wch:15},{wch:13},{wch:16},{wch:11},{wch:12},{wch:13},{wch:13},{wch:26},{wch:16},{wch:26}];XLSX.utils.book_append_sheet(wb,ws,'Checklist');
+    var rows=[['QTD','NOME','AUTORIZ.','ASSINATURA MÃE','ASSINATURA PAI','USO DE IMAGEM ASSINADO','RG PARTIC.','RG RESPONS.','INF. MÉDICAS','PAGO','RESPONSÁVEL','TELEFONE','TRANSPORTE'].concat(temCam()?['CAMISETA']:[])].concat(INS.map(function(x,i){var c=x.ctrl||{};return [i+1,x.nome,ok(x.aut_ok),st(c.mae),st(c.pai),st(c.img),ok(x.tem_doc),ok(x.tem_docresp),ok(x.tem_med),st(c.pago),x.resp_nome,x.resp_tel,({onibus:'Ônibus',preciso:'Precisa de carona',proprio:'Por conta própria',oferece:'Oferece carona ('+x.carona_vagas+' lugares)'}[x.carona]||'')].concat(temCam()?[x.camiseta||'']:[])}));
+    var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:32},{wch:11},{wch:15},{wch:13},{wch:16},{wch:11},{wch:12},{wch:13},{wch:13},{wch:26},{wch:16},{wch:26},{wch:11}];XLSX.utils.book_append_sheet(wb,ws,'Checklist');
     if(BISPO&&Object.keys(SENS).length){var r2=[['NOME','NASCIMENTO','SEXO','CPF','RG','TIPO SANGUÍNEO','ALERGIAS','MEDICAÇÃO','DOENÇA CRÔNICA','DIETA','LIMITAÇÕES']].concat(INS.map(function(x){var j=(SENS[x.id]||{}).jovem||{},m=j.medico||{};return [x.nome,dt(x.nascimento),x.sexo,j.cpf||'',j.rg||'',j.sangue||'',m.alergias||'',m.medicacao||'',m.cronica||'',m.dieta||'',m.limites||'']}));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Dados (Bispado)')}
     var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(new Blob([out],{type:'application/octet-stream'}),ftaNomeArq('Crianças e Jovens','Inscrições '+ATUAL.nome,'xlsx'));msg('Planilha gerada.',1)}catch(x){msg('Erro ao gerar a planilha: '+(x&&x.message||x))}
 }

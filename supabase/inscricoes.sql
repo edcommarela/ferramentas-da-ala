@@ -30,6 +30,9 @@ alter table public.eventos_externos add column if not exists sessao time;      -
 alter table public.eventos_externos add column if not exists limite_insc int check (limite_insc is null or limite_insc between 1 and 5000);  -- null = sem limite
 alter table public.eventos_externos alter column vagas_bat drop not null;      -- null = sem limite de vagas no Batistério
 alter table public.eventos_externos add column if not exists link_agenda text not null default '' check (char_length(link_agenda) <= 300);  -- site do agendamento (ordenanças além do Batismo)
+alter table public.eventos_externos add column if not exists camiseta boolean not null default false;     -- pede o tamanho da camiseta no link?
+alter table public.eventos_externos add column if not exists tamanhos text not null default '' check (char_length(tamanhos) <= 200);  -- separados por vírgula
+alter table public.eventos_externos add column if not exists tabela_img text check (tabela_img is null or char_length(tabela_img) <= 900000);  -- imagem da tabela de medidas
 alter table public.eventos_externos enable row level security;
 drop policy if exists ee_all on public.eventos_externos;
 create policy ee_all on public.eventos_externos for all to authenticated
@@ -53,6 +56,7 @@ alter table public.inscricoes add column if not exists bat boolean not null defa
 alter table public.inscricoes add column if not exists ordenanca text not null default '';                -- Batismo | Iniciatória | Investidura | Selamento
 alter table public.inscricoes add column if not exists carona text not null default '';                   -- onibus | preciso | proprio | oferece
 alter table public.inscricoes add column if not exists carona_vagas int not null default 0 check (carona_vagas between 0 and 20);
+alter table public.inscricoes add column if not exists camiseta text not null default '' check (char_length(camiseta) <= 12);  -- tamanho escolhido
 create index if not exists inscricoes_evento on public.inscricoes(evento_id);
 alter table public.inscricoes enable row level security;
 drop policy if exists insc_all on public.inscricoes;
@@ -88,7 +92,8 @@ begin
     'adulto_resp', e.adulto_resp, 'adulto_tel', e.adulto_tel, 'lideres', e.lideres, 'cartaz', e.cartaz,
     'saida', e.saida, 'retorno', e.retorno, 'sessao', e.sessao, 'limite_insc', e.limite_insc,
     'lotado', (e.limite_insc is not null and (select count(*) from public.inscricoes i where i.evento_id = e.id) >= e.limite_insc),
-    'link_agenda', e.link_agenda, 'onibus', e.onibus, 'carona', e.carona, 'batisterio', e.batisterio, 'vagas_bat', e.vagas_bat);
+    'link_agenda', e.link_agenda, 'onibus', e.onibus, 'carona', e.carona, 'batisterio', e.batisterio, 'vagas_bat', e.vagas_bat,
+    'camiseta', e.camiseta, 'tamanhos', e.tamanhos, 'tabela_img', e.tabela_img);
 end $$;
 
 drop function if exists public.inscricao_enviar(text,jsonb,jsonb,jsonb);
@@ -108,7 +113,7 @@ begin
   for j in select * from jsonb_array_elements(p_jovens) loop
     if char_length(coalesce(j->>'foto','')) > 450000 or char_length(coalesce(j->>'doc_frente','')) > 450000
        or char_length(coalesce(j->>'doc_verso','')) > 450000 or char_length(coalesce(p_resp->>'doc_resp','')) > 450000 then raise exception 'imagem grande demais'; end if;
-    insert into public.inscricoes(evento_id, nome, nascimento, sexo, resp_nome, resp_tel, aut_ok, img_ok, tem_med, tem_doc, tem_docresp, bat, ordenanca, carona, carona_vagas)
+    insert into public.inscricoes(evento_id, nome, nascimento, sexo, resp_nome, resp_tel, aut_ok, img_ok, tem_med, tem_doc, tem_docresp, bat, ordenanca, carona, carona_vagas, camiseta)
     values (e.id, left(btrim(coalesce(j->>'nome','')),100),
             case when coalesce(j->>'nascimento','') ~ '^\d{4}-\d{2}-\d{2}$' then (j->>'nascimento')::date end,
             left(coalesce(j->>'sexo',''),20), left(coalesce(r1->>'nome',''),100), left(coalesce(r1->>'telefone',''),30),
@@ -116,7 +121,8 @@ begin
             coalesce(j->'medico','null'::jsonb) <> 'null'::jsonb,
             coalesce(j->>'doc_frente','') <> '', coalesce(p_resp->>'doc_resp','') <> '',
             e.batisterio and coalesce(j->>'bat','') = 'true',
-            case when e.batisterio and coalesce(j->>'bat','') = 'true' and (j->>'ordenanca') in ('Batismo','Iniciatória','Investidura','Selamento') then j->>'ordenanca' else '' end, v_car, case when v_first then v_vg else 0 end)
+            case when e.batisterio and coalesce(j->>'bat','') = 'true' and (j->>'ordenanca') in ('Batismo','Iniciatória','Investidura','Selamento') then j->>'ordenanca' else '' end, v_car, case when v_first then v_vg else 0 end,
+            case when e.camiseta and btrim(coalesce(j->>'camiseta','')) = any (select btrim(t) from unnest(string_to_array(e.tamanhos, ',')) t) then btrim(j->>'camiseta') else '' end)
     returning id into v_id;
     insert into public.inscricoes_sens(inscricao_id, dados, foto, doc_frente, doc_verso, doc_resp)
     values (v_id, jsonb_build_object('resp1', r1, 'resp2', coalesce(p_resp->'r2','{}'::jsonb), 'jovem', (j - 'foto' - 'doc_frente' - 'doc_verso'),

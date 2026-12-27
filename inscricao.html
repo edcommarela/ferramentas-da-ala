@@ -23,6 +23,7 @@ textarea{min-height:60px;resize:vertical}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .ev{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}.ev img{width:100%;display:block}.ev div{padding:12px 14px;font-size:14.5px;line-height:1.5}.ev b{font-size:17px}
 .jv{border:2px solid var(--line);border-radius:12px;padding:2px 12px 14px;margin-top:14px;background:#FCFAF3}.jv h3{margin:12px 0 0;color:var(--navy);font-size:17px}
+.tab{width:100%;display:block;border:1px solid var(--line);border-radius:10px;margin:6px 0}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:12px 0}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
 .foto{display:flex;gap:10px;align-items:center;margin-top:6px}.foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:none}.foto img.on{display:block}
 .foto label.bt{margin:0;flex:1;text-align:center;padding:11px;border:2px dashed var(--gold);border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;color:var(--navy)}
@@ -55,6 +56,12 @@ function respBloco(p,tit,obrig){
    +'<div class="g2"><div>'+campo(p+'_exp','Data de expedição','date')+'</div><div>'+campo(p+'_cpf','CPF',0,{max:20})+'</div></div>'
    +campo(p+'_end','Endereço',0,{max:200})+campo(p+'_cid','Cidade/UF',0,{max:80});
 }
+function tams(){return EV.camiseta?String(EV.tamanhos||'').split(',').map(function(t){return t.trim()}).filter(Boolean):[]}
+function camBloco(p){
+  var T=tams();if(!T.length)return '';
+  return '<h3>Camiseta</h3>'+(EV.tabela_img?'<p class="nota">Confira as medidas na tabela e escolha o tamanho.</p><img class="tab" src="'+esc(EV.tabela_img)+'" alt="Tabela de medidas da camiseta">':'')
+   +'<label for="'+p+'cam">Tamanho da camiseta</label><select id="'+p+'cam"><option value="">Escolha</option>'+T.map(function(t){return '<option>'+esc(t)+'</option>'}).join('')+'</select>';
+}
 function jovemBloco(n){
   var p='j'+n+'_';
   var med=[['dieta','Dieta especial'],['alergias','Alergias'],['medicacao','Medicação de uso regular'],['cronica','Doença crônica'],['outros','Outras informações médicas'],['cirurgia','Cirurgia ou doença grave nos últimos 12 meses'],['limites','Problemas físicos com limitações (explique)']];
@@ -67,6 +74,7 @@ function jovemBloco(n){
    +campo(p+'outro','Outro documento com foto (se tiver)',0,{max:60})
    +campo(p+'end','Endereço',0,{max:200})+'<div class="g2"><div>'+campo(p+'cid','Cidade/UF',0,{max:80})+'</div><div>'+campo(p+'sang','Tipo sanguíneo',0,{max:10,ph:'Ex.: O+'})+'</div></div>'
    +'<div class="g2"><div>'+campo(p+'ala','Ala',0,{max:80})+'</div><div>'+campo(p+'estaca','Estaca',0,{max:80})+'</div></div>'
+   +camBloco(p)
    +'<h3>Informações médicas</h3><p class="nota">Preencha todos os campos. Se não houver, escreva "Nenhum(a)".</p>'
    +med.map(function(x){return '<label for="'+p+'m_'+x[0]+'">'+x[1]+'</label><textarea id="'+p+'m_'+x[0]+'" maxlength="400"></textarea>'}).join('')
    +'<h3>Fotos</h3>'+fotoCampo(p+'foto','Foto do jovem (rosto)')+fotoCampo(p+'df','Documento do jovem · frente')+fotoCampo(p+'dv','Documento do jovem · verso')+'</div>';
@@ -126,10 +134,11 @@ async function enviar(ev){
   if(r1.nome.length<3||r1.telefone.length<8||!r1.rg||!r1.cpf){er.textContent='Preencha nome, telefone, RG e CPF do responsável 1.';return}
   var js=[],ok=true;
   [].forEach.call(M.querySelectorAll('.jv'),function(el){if(!ok)return;var n=el.getAttribute('data-n'),p='j'+n+'_';
-    var j={nome:v(p+'nome'),nascimento:v(p+'nasc'),sexo:v(p+'sexo'),naturalidade:v(p+'natural'),telefone:v(p+'tel'),rg:v(p+'rg'),orgao:v(p+'org'),expedicao:v(p+'exp'),cpf:v(p+'cpf'),outro_doc:v(p+'outro'),endereco:v(p+'end'),cidade:v(p+'cid'),sangue:v(p+'sang'),ala:v(p+'ala'),estaca:v(p+'estaca'),
+    var j={nome:v(p+'nome'),nascimento:v(p+'nasc'),sexo:v(p+'sexo'),naturalidade:v(p+'natural'),telefone:v(p+'tel'),rg:v(p+'rg'),orgao:v(p+'org'),expedicao:v(p+'exp'),cpf:v(p+'cpf'),outro_doc:v(p+'outro'),endereco:v(p+'end'),cidade:v(p+'cid'),sangue:v(p+'sang'),ala:v(p+'ala'),estaca:v(p+'estaca'),camiseta:v(p+'cam'),
       medico:{dieta:v(p+'m_dieta'),alergias:v(p+'m_alergias'),medicacao:v(p+'m_medicacao'),cronica:v(p+'m_cronica'),outros:v(p+'m_outros'),cirurgia:v(p+'m_cirurgia'),limites:v(p+'m_limites')},
       foto:($(p+'foto').__d)||'',doc_frente:($(p+'df').__d)||'',doc_verso:($(p+'dv').__d)||''};
     if(j.nome.length<3||!j.nascimento||!j.sexo||!j.rg||!j.cpf){er.textContent='Preencha nome, nascimento, sexo, RG e CPF do jovem'+(M.querySelectorAll('.jv').length>1?' '+n:'')+'.';ok=false;return}
+    if(tams().length&&!j.camiseta){er.textContent='Escolha o tamanho da camiseta de '+j.nome+'.';ok=false;return}
     if(Object.keys(j.medico).some(function(k){return !j.medico[k]})){er.textContent='Preencha todas as informações médicas (escreva "Nenhum(a)" se não houver).';ok=false;return}
     if(!j.foto||!j.doc_frente){er.textContent='Envie a foto do jovem e a foto da frente do documento.';ok=false;return}
     js.push(j)});
