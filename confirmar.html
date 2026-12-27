@@ -44,7 +44,7 @@ h3{font-size:24px;margin:8px 0 8px}
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null,A=null,NOMES=[],ULT='',BUS=false,AVISO='',EDIT=null,ESPERA=false;
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',FOTO=null,A=null,NOMES=[],ULT='',BUS=false,AVISO='',EDIT=null,ESPERA=false,PRECISAAG=false;
 function espOn(){return !!A&&A.ativo&&restantes()===0&&!EDIT}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
@@ -61,7 +61,8 @@ function infoHTML(){
   if(A.data)li.push('<li><b>Dia</b>'+esc(dataBR(A.data))+'</li>');
   if(A.hora)li.push('<li><b>'+(car?'Saída':'Início')+'</b>'+esc(A.hora)+(A.local&&car?' — '+esc(A.local):'')+'</li>');
   if(A.local&&!car)li.push('<li><b>Local</b>'+esc(A.local)+'</li>');
-  if(A.retorno)li.push('<li><b>'+(car?'Retorno (término)':'Término')+'</b>'+esc(A.retorno)+'</li>');
+  if(A.sessao)li.push('<li><b>Horário da sessão</b>'+esc(A.sessao)+'</li>');
+  if(A.retorno)li.push('<li><b>'+(car?'Retorno (estimado)':'Término')+'</b>'+esc(A.retorno)+'</li>');
   if(A.valor)li.push('<li><b>Valor</b>'+esc(A.valor)+'</li>');
   if(A.detalhes)li.push('<li><b>Observações</b>'+esc(A.detalhes).replace(/\n/g,'<br>')+'</li>');
   var b=busRest(),bh=b===null?'':(b>0?' <span class="vagas">🚌 Ônibus: restam '+b+(b===1?' lugar':' lugares')+'</span>':' <span class="vagas cheio">🚌 Lugares no ônibus esgotados</span>');
@@ -81,7 +82,7 @@ function tela(qual){
   ULT=qual;
   if(qual==='form'){form();return}
   var enc=!A.ativo,cheio=restantes()===0,h=cartazHTML()+infoHTML();
-  if(qual==='ok'){h='<div class="ok"><div class="v">✔</div>'+(ESPERA?'<h2>Você está na lista de espera.</h2><p>Você é o '+(A.espera||1)+'º da espera. Se abrir uma vaga, a liderança chama você.</p>':'<h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p>')+(BUS?'<p><b>🚌 Seu lugar no ônibus está reservado.</b></p>':'')+'</div>'+(enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+h+listaHTML()}
+  if(qual==='ok'){h='<div class="ok"><div class="v">✔</div>'+(PRECISAAG&&!ESPERA?'<p style="background:#FFF1C9;border-radius:12px;padding:12px;font-weight:700">Inscrição realizada! Não esqueça de realizar o agendamento pelo site.'+(A.link_agenda&&/^https?:\/\//i.test(A.link_agenda)?'<br><a href="'+esc(A.link_agenda)+'" target="_blank" rel="noopener">Abrir o site de agendamento</a>':'')+'</p>':'')+(ESPERA?'<h2>Você está na lista de espera.</h2><p>Você é o '+(A.espera||1)+'º da espera. Se abrir uma vaga, a liderança chama você.</p>':'<h2>Pronto! Sua participação está confirmada.</h2><p>Seu nome já está na lista abaixo.</p>')+(BUS?'<p><b>🚌 Seu lugar no ônibus está reservado.</b></p>':'')+'</div>'+(enc?'':'<button type="button" class="sec" id="outra" style="margin:0 0 16px">Inscrever outra pessoa da família</button>')+h+listaHTML()}
   else{h=(enc?'<div class="card"><b>As confirmações desta atividade foram encerradas.</b></div>':cheio?'<div class="card"><b>As vagas acabaram.</b> Você pode entrar na lista de espera. Se alguém desistir, a liderança chama você.</div><button type="button" class="pri" id="quero" style="margin-bottom:16px">ENTRAR NA LISTA DE ESPERA</button>':'<button type="button" class="pri" id="quero" style="margin-bottom:16px">QUERO PARTICIPAR</button>')+h+listaHTML()}
   if(AVISO){h='<div class="ok" style="padding:14px;margin-bottom:16px"><h2 style="font-size:22px;margin:0">'+esc(AVISO)+'</h2></div>'+h;AVISO=''}
   $('m').innerHTML=h;
@@ -90,14 +91,25 @@ function tela(qual){
   [].forEach.call(document.querySelectorAll('.canc'),function(b){b.onclick=function(){if(b.getAttribute('data-e'))editar(b.getAttribute('data-e'));else cancelar(b.getAttribute('data-c'))}});
   if($('atu'))$('atu').onclick=async function(){this.disabled=true;await recarrega();tela(ULT)}
 }
+function temTransp(){return !!(A.onibus_vagas||(A.carona&&!EDIT))&&!espOn()}
+function opT(id,v,tit,sub,chk){return '<label class="op" for="'+id+'"><input type="radio" name="tr" id="'+id+'" value="'+v+'"'+(chk?' checked':'')+'><span><b>'+tit+'</b>'+(sub?'<br><span class="aj" style="margin:0">'+sub+'</span>':'')+'</span></label>'}
+function transpHTML(){
+  var n=A.onibus_vagas||A.carona?'4':'',h='<div id="tr" style="margin-top:24px"><b style="font-size:22px;display:block;margin-bottom:4px">4. Como você vai?</b><p class="aj">Escolha uma opção. É obrigatório.</p>';
+  if(A.onibus_vagas)h+=(busRest()>0||(EDIT&&EDIT.d.onibus)?opT('tb','bus','🚌 Reservar lugar no ônibus','Restam '+busRest()+(busRest()===1?' lugar':' lugares')+'.'):'<div class="card" style="background:#F6D9D4;border-color:#A12F20;margin:0 0 10px"><b>🚌 Os lugares no ônibus esgotaram.</b></div>');
+  if(A.carona&&!EDIT){h+=opT('tcp','preciso','🙋 Preciso de carona','Alguém da ala vai levar você.')+opT('tp','proprio','🚗 Já tenho como ir','Carro próprio ou carona combinada.')+opT('tco','oferece','🚙 Posso oferecer carona','Tenho lugares sobrando no meu carro.')
+    +'<div id="cv" hidden><label class="l" for="cvg" style="font-size:20px">Quantos lugares livres? <span class="aj" style="font-size:16px">(sem contar você)</span></label><input type="number" id="cvg" inputmode="numeric" min="1" max="20"></div>'}
+  else h+=opT('tp','proprio','🚗 Usar transporte próprio','Vou por conta própria.',!(busRest()>0));
+  return h+'</div>'}
+function batHTML(){return '<div style="margin-top:24px"><b style="font-size:22px;display:block;margin-bottom:4px">Batistério</b><label class="op" for="bt"><input type="checkbox" id="bt"><span><b>Quero participar do Batistério</b></span></label>'
+  +'<div id="bto" hidden><label class="l" for="bo" style="font-size:20px">Qual ordenança vai fazer?</label><select id="bo" style="width:100%;font:inherit;font-size:22px;padding:12px;border:3px solid #BDB291;border-radius:14px;background:#fff"><option value="">Escolha</option><option>Batismo</option><option>Iniciatória</option><option>Investidura</option><option>Selamento</option></select>'
+  +'<p id="bag" hidden style="background:#FFF1C9;border-radius:12px;padding:12px;font-weight:700;margin-top:10px">Atenção: esta ordenança precisa de agendamento pelo site. Faça o agendamento e confirme com a liderança.'+(A.link_agenda&&/^https?:\/\//i.test(A.link_agenda)?' <a href="'+esc(A.link_agenda)+'" target="_blank" rel="noopener">Abrir o site de agendamento</a>':'')+'</p></div></div>'}
 function form(){
   $('m').innerHTML='<div class="card"><h3 style="margin-top:0">'+(EDIT?'Corrigir os dados de '+esc(EDIT.d.nome):(espOn()?'Lista de espera: preencha ':'Preencha ')+(A.onibus_vagas&&!espOn()?'4':'3')+' coisas')+'</h3>'
    +'<label class="l" for="n">1. Nome completo</label><p class="aj">Escreva o nome e o sobrenome.</p><input type="text" id="n" autocomplete="name" maxlength="120">'
    +'<label class="l" for="i">2. Idade</label><p class="aj">Só o número. Exemplo: 35</p><input type="number" id="i" inputmode="numeric" min="0" max="120">'
    +'<label class="l" for="d">3. Número do documento</label><p class="aj">Pode ser o RG, o CPF ou a certidão de nascimento.</p><input type="text" id="d" maxlength="40" autocomplete="off">'
-   +(A.onibus_vagas&&!espOn()?'<div id="tr" style="margin-top:24px"><b style="font-size:22px;display:block;margin-bottom:4px">4. Como você vai?</b><p class="aj">Escolha uma opção. É obrigatório.</p>'
-     +(busRest()>0||(EDIT&&EDIT.d.onibus)?'<label class="op" for="tb"><input type="radio" name="tr" id="tb" value="1"><span><b>🚌 Reservar lugar no ônibus</b><br><span class="aj" style="margin:0">Restam '+busRest()+(busRest()===1?' lugar':' lugares')+'.</span></span></label>':'<div class="card" style="background:#F6D9D4;border-color:#A12F20;margin:0 0 10px"><b>🚌 Os lugares no ônibus esgotaram.</b></div>')
-     +'<label class="op" for="tp"><input type="radio" name="tr" id="tp" value="0"'+(busRest()>0?'':' checked')+'><span><b>🚗 Usar transporte próprio</b><br><span class="aj" style="margin:0">Vou por conta própria.</span></span></label></div>':'')
+   +(temTransp()?transpHTML():'')
+   +(A.batisterio&&!espOn()&&!EDIT?batHTML():'')
    +'<div id="au" class="aut" hidden><b style="font-size:22px">Menor de 18 anos</b><p class="aj" style="margin-top:6px;color:#1F1B15">Escolha uma opção:</p>'
    +'<label class="op" for="o1"><input type="radio" name="ac" id="o1" value="1"><span><b>Vou acompanhado(a) de pai, mãe ou responsável</b><br><span class="aj" style="margin:0">Não preciso de autorização.</span></span></label>'
    +'<label class="op" for="o2"><input type="radio" name="ac" id="o2" value="0"><span><b>Vou sem os pais</b><br><span class="aj" style="margin:0">Preciso enviar a autorização assinada.</span></span></label>'
@@ -112,6 +124,8 @@ function form(){
   if(EDIT){var d=EDIT.d;$('n').value=d.nome;$('i').value=d.idade;$('d').value=d.doc;$('au').hidden=!(+d.idade<18);
     if($('tb')&&d.onibus)$('tb').checked=true;else if($('tp'))$('tp').checked=true;
     if(+d.idade<18){if(d.acompanhado)$('o1').checked=true;else{$('o2').checked=true;$('fau').hidden=false;if(d.tem_foto)$('fau').insertAdjacentHTML('afterbegin','<p class="aj" style="color:#1F1B15"><b>A autorização já enviada será mantida.</b> Só tire outra foto se quiser trocar.</p>')}}}
+  [].forEach.call(document.querySelectorAll('input[name=tr]'),function(r){r.onchange=function(){if($('cv'))$('cv').hidden=!($('tco')&&$('tco').checked)}});
+  if($('bt')){var ag=function(){$('bto').hidden=!$('bt').checked;$('bag').hidden=!($('bt').checked&&$('bo').value&&$('bo').value!=='Batismo')};$('bt').onchange=ag;$('bo').onchange=ag}
   $('b').onclick=enviar;$('vt').onclick=function(){EDIT=null;tela(meus().length?'ok':'ini')}
 }
 async function editar(nl){
@@ -137,18 +151,21 @@ async function enviar(){
   if(n.split(' ').length<2||n.length<5){e.textContent='Escreva o nome e o sobrenome.';$('n').focus();return}
   if(i===''||+i<0||+i>120){e.textContent='Digite a idade (só o número).';$('i').focus();return}
   if(d.length<4){e.textContent='Digite o número do documento.';$('d').focus();return}
-  if(A.onibus_vagas&&!espOn()&&!($('tb')&&$('tb').checked)&&!($('tp')&&$('tp').checked)){e.textContent='Falta escolher como você vai: reservar lugar no ônibus ou usar transporte próprio. É obrigatório.';$('tr').scrollIntoView({behavior:'smooth',block:'center'});return}
+  var trs=document.querySelector('input[name=tr]:checked'),trv=trs?trs.value:'';
+  if(temTransp()&&!trv){e.textContent='Falta escolher como você vai. É obrigatório.';$('tr').scrollIntoView({behavior:'smooth',block:'center'});return}
+  var cvg=0;if(trv==='oferece'){cvg=parseInt($('cvg').value,10);if(!(cvg>=1&&cvg<=20)){e.textContent='Digite quantos lugares livres você tem no carro (de 1 a 20).';$('cvg').focus();return}}
+  var bat=!!($('bt')&&$('bt').checked),ord=bat?$('bo').value:'';if(bat&&!ord){e.textContent='Escolha a ordenança que vai fazer no Batistério.';$('bo').focus();return}
   var menor=+i<18,acomp=menor&&$('o1').checked;
   if(menor&&!$('o1').checked&&!$('o2').checked){e.textContent='Escolha: vai com os pais ou sem os pais.';return}
   if(menor&&!acomp&&!FOTO&&!(EDIT&&EDIT.d.tem_foto)){e.textContent='Falta a foto da autorização assinada pelo responsável.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=EDIT?await sb.rpc('atividade_editar_meu',{p_token:TK,p_cancel:EDIT.cod,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:!!($('tb')&&$('tb').checked),p_acompanhado:acomp})
-   :await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:!!($('tb')&&$('tb').checked),p_acompanhado:acomp});
+  var x=EDIT?await sb.rpc('atividade_editar_meu',{p_token:TK,p_cancel:EDIT.cod,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:trv==='bus',p_acompanhado:acomp})
+   :await sb.rpc('atividade_confirmar',{p_token:TK,p_nome:n,p_idade:+i,p_doc:d,p_foto:(menor&&!acomp)?FOTO:null,p_onibus:trv==='bus',p_acompanhado:acomp,p_carona:(trv==='bus'||!A.carona?'':trv),p_carona_vagas:cvg,p_bat:bat,p_ordenanca:ord});
   if(x.error){$('b').disabled=false;$('b').textContent=EDIT?'SALVAR':'CONFIRMAR';var m=x.error.message||'';
-    e.textContent=/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome ou este documento já foi confirmado. Você já está na lista!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
+    e.textContent=/ordenança/.test(m)?'Escolha a ordenança do Batistério.':/lugares do carro/.test(m)?'Informe quantos lugares livres você tem no carro.':/encerradas/.test(m)?'As confirmações desta atividade foram encerradas.':/onibus lotado/.test(m)?'Os lugares no ônibus acabaram agora há pouco. Desmarque a reserva do ônibus e confirme de novo.':/lotado/.test(m)?'As vagas acabaram.':/ja inscrito/.test(m)?'Este nome ou este documento já foi confirmado. Você já está na lista!':/muitos envios/.test(m)?'Muita gente enviando agora. Tente de novo daqui a pouco.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
   if(EDIT){if(x.data!==true){$('b').disabled=false;$('b').textContent='SALVAR';e.textContent='Não encontrei esta inscrição para corrigir.';return}
     var cod=EDIT.cod;tiraMeu(EDIT.nl);guardaMeu(n,cod);EDIT=null;FOTO=null;AVISO='Dados atualizados.';await recarrega();tela('ok');window.scrollTo(0,0);return}
-  var ct=String(x.data||''),esp=ct.indexOf('E:')===0;if(esp)ct=ct.slice(2);ESPERA=esp;BUS=!esp&&!!($('tb')&&$('tb').checked);guardaMeu(n,ct);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
+  var ct=String(x.data||''),esp=ct.indexOf('E:')===0;if(esp)ct=ct.slice(2);ESPERA=esp;BUS=!esp&&trv==='bus';PRECISAAG=bat&&ord&&ord!=='Batismo';guardaMeu(n,ct);FOTO=null;await recarrega();tela('ok');window.scrollTo(0,0)
 }
 (async function(){
   TK=new URLSearchParams(location.search).get('a')||'';
