@@ -66,6 +66,7 @@
     return y;
   }
   function gerar(tipo,d){
+    if(tipo==='avancado') return window.ftaCurriculoAvancado(window.jspdf.jsPDF,d,limpa);
     var J=window.jspdf.jsPDF, limite=297-14, fs=10.5, y;
     for(;fs>=7.25;fs-=0.25){ var t=new J({unit:'mm',format:'a4'}); y=desenhar(t,tipo,d,fs); if(y<=limite) break; }
     var cabe=y<=limite; if(!cabe) fs=7.25;

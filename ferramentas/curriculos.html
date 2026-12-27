@@ -26,11 +26,12 @@ button.cl,a.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}bu
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../curriculo-pdf.js"></script>
+<script src="../curriculo-avancado.js"></script>
 <script>
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],BUSCA='';
-var TP={iniciante:'Iniciante',recolocacao:'Recolocação'};
+var TP={iniciante:'Iniciante',recolocacao:'Recolocação',avancado:'Avançado'};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
 function ha(s){var n=Math.round((Date.now()-new Date(s))/864e5);return n<=0?'hoje':n===1?'ontem':'há '+n+' dias'}
@@ -40,9 +41,9 @@ function wa(tel,t){var n=String(tel||'').replace(/\D/g,'');if(n.length&&n.length
 function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
 async function carregar(){var r=await sb.from('curriculos').select('*').order('atualizado_em',{ascending:false});if(r.error){msg(r.error.message||'Erro ao carregar');return}L=r.data||[];desenhar()}
 function desenhar(){
-  var u=pub(),t='Monte seu currículo pelo celular e baixe em PDF, em uma página. Ele fica salvo para você continuar quando quiser e a liderança pode ajudar a melhorar: '+u;
-  var h='<div class="bloco"><h2>Link para os membros</h2><p class="nota">Um só link. O membro escolhe Iniciante ou Recolocação, preenche e baixa o currículo. Ele recebe um link pessoal para continuar, e você pode editar junto.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Enviar no WhatsApp</a></div></div>';
-  h+='<div class="bloco"><h2>Começar um currículo com o membro</h2><p class="nota">Use quando a pessoa estiver com você. Você preenche e depois envia o link dela.</p><div class="g"><div><input id="nn" placeholder="Nome completo" maxlength="100"></div><div><select id="nt"><option value="iniciante">Iniciante</option><option value="recolocacao">Recolocação</option></select></div></div><div class="g"><div><input id="ntel" placeholder="Telefone / WhatsApp" maxlength="30"></div><div><input id="nem" placeholder="E-mail" maxlength="120"></div></div><div class="ac"><button id="nv">Criar e abrir para editar</button></div></div>';
+  var u=pub(),t='Monte seu currículo pelo celular e baixe em PDF. Ele fica salvo para você continuar quando quiser e a liderança pode ajudar a melhorar: '+u;
+  var h='<div class="bloco"><h2>Link para os membros</h2><p class="nota">Um só link. O membro escolhe Iniciante, Recolocação ou Avançado, preenche e baixa o currículo. Ele recebe um link pessoal para continuar, e você pode editar junto.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Enviar no WhatsApp</a></div></div>';
+  h+='<div class="bloco"><h2>Começar um currículo com o membro</h2><p class="nota">Use quando a pessoa estiver com você. Você preenche e depois envia o link dela.</p><div class="g"><div><input id="nn" placeholder="Nome completo" maxlength="100"></div><div><select id="nt"><option value="iniciante">Iniciante</option><option value="recolocacao">Recolocação</option><option value="avancado">Avançado</option></select></div></div><div class="g"><div><input id="ntel" placeholder="Telefone / WhatsApp" maxlength="30"></div><div><input id="nem" placeholder="E-mail" maxlength="120"></div></div><div class="ac"><button id="nv">Criar e abrir para editar</button></div></div>';
   h+='<div class="bloco"><div class="l"><h2>Currículos ('+L.length+')</h2></div><input id="bs" placeholder="Buscar por nome" value="'+esc(BUSCA)+'">';
   var f=L.filter(function(x){return !BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0});
   if(!f.length)h+='<p class="nota">Nenhum currículo ainda.</p>';

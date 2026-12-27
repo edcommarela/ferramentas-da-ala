@@ -29,6 +29,7 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="fundo-pdf.js"></script>
+<script src="fundo-cert.js"></script>
 <script>
 (function(){
 'use strict';
@@ -39,10 +40,17 @@ function baixarBlob(bytes,nome){var u=URL.createObjectURL(new Blob([bytes],{type
 function tela(){
   $('m').innerHTML='<div class="sec"><h2>Suas cartas</h2><p class="nota">Escreva seu nome completo. Você recebe duas cartas prontas em PDF: a Carta de Conclusão e a Carta da Décima Terceira Lição. Depois é só imprimir, assinar e entregar ao facilitador.</p>'
    +'<label for="n">Nome completo</label><input id="n" type="text" maxlength="100" autocomplete="name" placeholder="Como está no seu documento">'
+   +'<label for="cert">Ou envie o certificado de um curso (PDF) para preencher o nome <span style="font-weight:400;color:var(--soft)">(opcional)</span></label><input id="cert" type="file" accept="application/pdf,.pdf"><p class="nota" id="cmsg">O arquivo é lido só no seu aparelho e não é enviado a ninguém.</p>'
    +'<label for="t">Telefone / WhatsApp <span style="font-weight:400;color:var(--soft)">(opcional)</span></label><input id="t" type="tel" maxlength="30">'
    +'<label class="chk"><input type="checkbox" id="c" checked><span>Registrar meu nome na lista de solicitantes da ala.</span></label><p class="nota">Se desmarcar, as cartas são geradas do mesmo jeito e nada é guardado.</p>'
    +'<div id="e" class="erro"></div><button id="ok">Gerar minhas cartas</button></div>';
   $('n').onblur=function(){var v=ftaFundo.limpa(this.value);if(v&&(v===v.toLowerCase()||v===v.toUpperCase()))this.value=ftaFundo.bonito(v)};
+  $('cert').onchange=async function(){var m=$('cmsg'),f=this.files&&this.files[0];if(!f)return;m.className='nota';m.textContent='Lendo o certificado…';
+    try{var r=await ftaCert.ler(f);
+      if(!r.length){m.className='nota erro';m.textContent='Não encontrei um nome neste PDF. Use o certificado original do curso, ou escreva o nome acima.';return}
+      if(r.length>1){m.className='nota erro';m.textContent='Este arquivo tem '+r.length+' certificados. Envie só o seu.';return}
+      $('n').value=r[0].nome;m.className='nota';m.textContent='Nome lido do certificado. Confira se está correto e, se precisar, corrija acima.'}
+    catch(e){m.className='nota erro';m.textContent='Não foi possível ler: '+(e.message||e)}};
   $('ok').onclick=gerar;
 }
 async function gerar(){

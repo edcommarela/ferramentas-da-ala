@@ -13,7 +13,7 @@ create table if not exists public.curriculos (
   atualizado_em timestamptz not null default now(),
   atualizado_por text not null default 'membro' check (atualizado_por in ('membro','bispado')),
   token text not null unique default translate(encode(gen_random_bytes(18), 'base64'), '+/=', 'abc'),
-  tipo text not null check (tipo in ('iniciante','recolocacao')),
+  tipo text not null check (tipo in ('iniciante','recolocacao','avancado')),
   nome text not null check (char_length(nome) between 2 and 100),
   ala text not null default '' check (char_length(ala) <= 100),
   tel text not null default '' check (char_length(tel) <= 30),
@@ -37,7 +37,7 @@ language plpgsql security definer set search_path = public as $$
 declare v_ala text; v_tok text;
 begin
   if coalesce(p_consent, false) is not true then raise exception 'é preciso autorizar'; end if;
-  if p_tipo not in ('iniciante','recolocacao') then raise exception 'tipo inválido'; end if;
+  if p_tipo not in ('iniciante','recolocacao','avancado') then raise exception 'tipo inválido'; end if;
   if char_length(btrim(coalesce(p_nome,''))) < 2 then raise exception 'informe o nome'; end if;
   if char_length(btrim(coalesce(p_tel,''))) < 8 and btrim(coalesce(p_email,'')) !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'informe um telefone ou e-mail'; end if;
   if (select count(*) from public.curriculos where criado_em > now() - interval '1 hour') > 60 then raise exception 'muitos envios, tente mais tarde'; end if;
@@ -66,7 +66,7 @@ declare r public.curriculos; v_novo timestamptz := clock_timestamp();
 begin
   select * into r from public.curriculos where token = p_token for update;
   if not found then raise exception 'link inválido'; end if;
-  if p_tipo not in ('iniciante','recolocacao') then raise exception 'tipo inválido'; end if;
+  if p_tipo not in ('iniciante','recolocacao','avancado') then raise exception 'tipo inválido'; end if;
   if p_por not in ('membro','bispado') then raise exception 'origem inválida'; end if;
   if char_length(btrim(coalesce(p_nome,''))) < 2 then raise exception 'informe o nome'; end if;
   if p_dados is null or jsonb_typeof(p_dados) <> 'object' or octet_length(p_dados::text) > 12000 then raise exception 'dados inválidos'; end if;
@@ -81,3 +81,7 @@ end $$;
 grant execute on function public.curriculo_iniciar(text,text,text,text,boolean) to anon, authenticated;
 grant execute on function public.curriculo_abrir(text) to anon, authenticated;
 grant execute on function public.curriculo_salvar(text,text,text,text,text,jsonb,text,timestamptz) to anon, authenticated;
+
+-- Se a tabela já existia (versão sem o tipo Avançado), atualiza a regra do tipo:
+alter table public.curriculos drop constraint if exists curriculos_tipo_check;
+alter table public.curriculos add constraint curriculos_tipo_check check (tipo in ('iniciante','recolocacao','avancado'));

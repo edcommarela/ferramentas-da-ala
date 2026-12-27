@@ -28,10 +28,11 @@ button.cl,a.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}bu
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../fundo-pdf.js"></script>
+<script src="../fundo-cert.js"></script>
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],FAC='',BUSCA='',FIL='todos';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],FAC='',BUSCA='',FIL='todos',PREV=[];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
 function dt(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
@@ -47,14 +48,16 @@ function desenhar(){
   var h='<div class="bloco"><h2>Link para os membros</h2><p class="nota">O membro escreve o nome completo e baixa as duas cartas: Carta de Conclusão e Carta da Décima Terceira Lição.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Enviar no WhatsApp</a></div></div>';
   h+='<div class="bloco"><h2>Facilitador</h2><p class="nota">Este nome sai impresso nas duas cartas. Use o nome completo.</p><input id="fac" value="'+esc(FAC)+'" maxlength="100"><div class="ac"><button id="sfac">Salvar facilitador</button></div></div>';
   h+='<div class="bloco"><h2>Adicionar solicitantes</h2><p class="nota">Um nome completo por linha. Pode colar a lista inteira. Se quiser, coloque o telefone depois de uma vírgula.</p><textarea id="lt" placeholder="Maria Aparecida dos Santos, 51999990000&#10;João Pereira Alves"></textarea><label class="chk"><input type="checkbox" id="jaenc" checked> Marcar como documentação já encaminhada</label><div class="ac"><button id="imp">Adicionar à lista</button></div></div>';
+  h+='<div class="bloco"><h2>Importar de certificados (PDF)</h2><p class="nota">Envie o PDF dos certificados de um dos cursos. Pode ter vários certificados no mesmo arquivo. Os nomes são lidos aqui no navegador (o arquivo não é enviado a nenhum servidor) e você confere antes de adicionar.</p><input type="file" id="cert" accept="application/pdf,.pdf" multiple>'+prevHtml()+'</div>';
   h+='<div class="bloco"><div class="l"><h2>Solicitantes ('+L.length+')</h2><span class="tag v">'+enc+' com documentação encaminhada</span></div><div class="g"><div><input id="bs" placeholder="Buscar por nome" value="'+esc(BUSCA)+'"></div><div><select id="fl"><option value="todos">Todos</option><option value="pend">Documentação pendente</option><option value="enc">Já encaminhada</option></select></div></div>';
   var f=L.filter(function(x){return (!BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0)&&(FIL==='todos'||(FIL==='enc'?x.encaminhado:!x.encaminhado))});
   if(!f.length)h+='<p class="nota">Ninguém por aqui ainda.</p>';
-  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b>'+(x.encaminhado?'<span class="tag v">Encaminhada'+(x.encaminhado_em?' em '+dt(x.encaminhado_em):'')+'</span>':'<span class="tag">Pendente</span>')+'</div><p class="nota">'+(x.origem==='link'?'Pelo link':'Da lista')+(x.docs_gerados_em?' · cartas geradas em '+dt(x.docs_gerados_em):'')+(x.tel?' · '+esc(x.tel):'')+'</p>'
+  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b>'+(x.encaminhado?'<span class="tag v">Encaminhada'+(x.encaminhado_em?' em '+dt(x.encaminhado_em):'')+'</span>':'<span class="tag">Pendente</span>')+'</div><p class="nota">'+(x.origem==='link'?'Pelo link':'Da lista')+(x.docs_gerados_em?' · cartas geradas em '+dt(x.docs_gerados_em):'')+(x.tel?' · '+esc(x.tel):'')+(x.curso?' · Certificado: '+esc(x.curso)+(x.concluido_em?' ('+dt(x.concluido_em)+')':''):'')+'</p>'
     +'<div class="ac"><button data-a="conclusao" data-id="'+x.id+'">Carta de Conclusão</button><button data-a="licao" data-id="'+x.id+'">Carta da 13ª Lição</button><button class="cl" data-enc="'+x.id+'">'+(x.encaminhado?'Desmarcar encaminhada':'Marcar como encaminhada')+'</button><button class="cl" data-ed="'+x.id+'">Editar nome</button><button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
   h+='</div>';$('c').innerHTML=h;$('fl').value=FIL;
   $('cp').onclick=function(){try{navigator.clipboard.writeText(u)}catch(e){$('lk').select()}msg('Link copiado.',1)};
-  $('sfac').onclick=salvarFac;$('imp').onclick=importar;
+  $('sfac').onclick=salvarFac;$('imp').onclick=importar;$('cert').onchange=lerCerts;if($('impc'))$('impc').onclick=importarCerts;
+  [].forEach.call(document.querySelectorAll('[data-pi]'),function(c){c.onchange=function(){PREV[+c.getAttribute('data-pi')].sel=c.checked}});
   $('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;desenhar();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
   $('fl').onchange=function(){FIL=this.value;desenhar()};
   [].forEach.call(document.querySelectorAll('[data-a]'),function(b){b.onclick=function(){doc(b,b.getAttribute('data-id'),b.getAttribute('data-a'))}});
@@ -62,6 +65,24 @@ function desenhar(){
   [].forEach.call(document.querySelectorAll('[data-ed]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-ed')),n=prompt('Nome completo:',x.nome);if(n==null)return;n=ftaFundo.bonito(n);if(!ftaFundo.nomeCompleto(n)){msg('Escreva o nome completo, com nome e sobrenome.');return}var r=await sb.from('fpe_solicitantes').update({nome:n}).eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Nome atualizado.',1);carregar()}});
   [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-del'));if(!confirm('Excluir '+x.nome+' da lista? Não dá para desfazer.'))return;var r=await sb.from('fpe_solicitantes').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
 }
+function prevHtml(){
+  if(!PREV.length)return '';
+  var h='<div style="margin-top:10px">';
+  PREV.forEach(function(x,i){h+='<label class="chk"><input type="checkbox" data-pi="'+i+'"'+(x.sel?' checked':'')+(x.ja?' disabled':'')+'><span><b>'+esc(x.nome)+'</b>'+(x.ja?' <span class="tag">já está na lista</span>':'')+'<br><small>'+esc(x.curso||x.treinamento||'')+(x.data?' · '+dt(x.data):'')+'</small></span></label>'});
+  return h+'<label class="chk"><input type="checkbox" id="jaenc2"> Marcar como documentação já encaminhada</label><div class="ac"><button id="impc">Adicionar selecionados</button></div></div>'}
+async function lerCerts(){
+  var fs=[].slice.call(this.files||[]);if(!fs.length)return;msg('Lendo os certificados…',1);
+  try{var ja={};L.forEach(function(x){ja[x.nome.toLowerCase()]=1});var vis={},out=[];
+    for(var i=0;i<fs.length;i++){var r=await ftaCert.ler(fs[i]);r.forEach(function(c){var k=c.nome.toLowerCase();if(vis[k])return;vis[k]=1;c.ja=!!ja[k];c.sel=!c.ja;out.push(c)})}
+    PREV=out;msg(out.length?out.length+' certificado(s) lido(s). Confira os nomes abaixo.':'Não encontrei certificados nesse PDF. Ele precisa ser o certificado original, em PDF.',!!out.length);desenhar()}
+  catch(e){msg('Não foi possível ler: '+(e.message||e))}}
+async function importarCerts(){
+  var sel=PREV.filter(function(x){return x.sel&&!x.ja});if(!sel.length){msg('Nenhum nome selecionado.');return}
+  var enc=$('jaenc2').checked,hoje=new Date().toISOString().slice(0,10);
+  var rows=sel.map(function(x){return {nome:x.nome,tel:'',origem:'lista',encaminhado:enc,encaminhado_em:enc?hoje:null,curso:(x.curso||x.treinamento||'').slice(0,150),concluido_em:x.data||null}});
+  var r=await sb.from('fpe_solicitantes').insert(rows);
+  if(r.error){msg(/curso|concluido/.test(r.error.message||'')?'Rode primeiro o SQL "fundo perpetuo lista inicial" no Supabase.':(r.error.message||'Erro ao adicionar'));return}
+  PREV=[];msg(rows.length+' adicionado(s) à lista.',1);await carregar()}
 function um(id){return L.filter(function(x){return x.id===id})[0]}
 async function doc(b,id,tipo){var x=um(id);if(!FAC){msg('Defina primeiro o nome do facilitador.');return}b.disabled=true;
   try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
