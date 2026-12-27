@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Concluintes dos Cursos</title>
+<title>Concluintes e Fundo Perpétuo</title>
 <style>
 :root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
 *{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
@@ -29,10 +29,15 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../fundo-cert.js"></script>
+<script src="../fundo-pdf.js"></script>
 <script>
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],FAC='',BUSCA='',FC='',FA='',FF='',PREV=[],ED=null;
+function pub(){return new URL('../fundo.html',location.href).href.split('?')[0]}
+function um(id){return L.filter(function(x){return x.id===id})[0]}
+function situ(x){return x.usa_fpe?'usando':x.encaminhado?'aguardando':'pendente'}
+function baixarBytes(bytes,nome){baixar(new Blob([bytes],{type:'application/pdf'}),nome)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
 function dt(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
@@ -43,7 +48,7 @@ function baixar(blob,nome){var u=URL.createObjectURL(blob),a=document.createElem
 function agora(){var d=new Date(),p=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+'-'+p(d.getMinutes())}
 function sem(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function uniq(k){var o={};L.forEach(function(x){if(x[k])o[x[k]]=1});return Object.keys(o).sort()}
-function filtrado(){var b=sem(BUSCA);return L.filter(function(x){return(!FC||x.curso===FC)&&(!FA||String(x.concluido_em||'').slice(0,4)===FA)&&(!FF||(FF==='sim')===!!x.usa_fpe)&&(!b||sem(x.nome).indexOf(b)>=0)})}
+function filtrado(){var b=sem(BUSCA);return L.filter(function(x){return(!FC||x.curso===FC)&&(!FA||String(x.concluido_em||'').slice(0,4)===FA)&&(!FF||situ(x)===FF)&&(!b||sem(x.nome).indexOf(b)>=0)})}
 async function carregar(){
   var r=await sb.from('autossuf_concluintes').select('*').order('nome');if(r.error){msg(/autossuf_concluintes/.test(r.error.message||'')?'Rode primeiro o SQL "concluintes dos cursos" no Supabase.':(r.error.message||'Erro ao carregar'));$('c').innerHTML='';return}
   L=r.data||[];var c=await sb.from('fpe_config').select('valor').eq('chave','facilitador').maybeSingle();FAC=(c&&c.data&&c.data.valor)||'';desenhar()}
@@ -52,17 +57,20 @@ function prevHtml(){
   if(!PREV.length)return '';
   var h='<div style="margin-top:10px">';
   PREV.forEach(function(x,i){h+='<label class="chk"><input type="checkbox" data-pi="'+i+'"'+(x.sel?' checked':'')+(x.ja?' disabled':'')+'><span><b>'+esc(x.nome)+'</b>'+(x.ja?' <span class="tag">já está no banco</span>':'')+'<br><small>'+esc(x.curso||'')+(x.data?' · '+dt(x.data):'')+'</small></span></label>'});
-  return h+'<label>Facilitador (líder patrocinador)<input id="pfac" value="'+esc(FAC)+'" list="dfac"></label><div class="ac"><button id="impc">Adicionar selecionados</button></div></div>'}
+  return h+'<label>Facilitador (líder patrocinador)<input id="pfac" value="'+esc(FAC)+'" list="dfac"></label><label class="chk"><input type="checkbox" id="jaenc2"> Marcar como documentação já encaminhada</label><div class="ac"><button id="impc">Adicionar selecionados</button></div></div>'}
 function desenhar(){
   var anos=uniq('concluido_em').map(function(x){return x.slice(0,4)}).filter(function(v,i,a){return a.indexOf(v)===i}),cursos=uniq('curso'),F=filtrado();
   var por={};F.forEach(function(x){var k=x.curso||'Sem certificado informado';por[k]=(por[k]||0)+1});
   var dl='<datalist id="dc">'+cursos.concat(['Educação para um Emprego Melhor','Iniciando e Fortalecendo Meu Negócio','Finanças Pessoais','Encontrando Meu Caminho']).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist><datalist id="dn">'+uniq('nome').map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist><datalist id="dfac">'+uniq('facilitador').concat(FAC?[FAC]:[]).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist>';
   var e=ED||{};
-  var h=dl+'<div class="bloco"><div class="l"><h2>Concluintes dos cursos</h2><span class="tag v">'+L.length+' no banco</span></div><p class="nota">Banco compartilhado do Bispado: quem concluiu os cursos de autossuficiência. Todos do Bispado veem e editam a mesma lista.</p>'
+  var h=dl+'<div class="bloco"><div class="l"><h2>Concluintes e Fundo Perpétuo</h2><span class="tag v">'+L.length+' no banco</span></div><p class="nota">Do certificado até o Fundo Perpétuo: quem concluiu o curso, a documentação encaminhada e quem já usa o FPE. Todos do Bispado veem e editam a mesma lista.</p>'
    +'<div class="g"><label>Buscar nome<input id="bq" value="'+esc(BUSCA)+'" placeholder="Digite parte do nome"></label><label>Curso<select id="fc">'+opts(cursos,FC,'Todos os cursos')+'</select></label></div>'
-   +'<div class="g"><label>Ano da conclusão<select id="fa">'+opts(anos,FA,'Todos os anos')+'</select></label><label>Fundo Perpétuo (FPE)<select id="ffp"><option value="">Todos</option><option value="sim"'+(FF==='sim'?' selected':'')+'>Usando o FPE</option><option value="nao"'+(FF==='nao'?' selected':'')+'>Não usando o FPE</option></select></label></div>'
-   +'<div class="res"><span class="tag v">'+F.length+' na lista'+(F.length!==L.length?' (filtrada)':'')+'</span><span class="tag v">'+F.filter(function(x){return x.usa_fpe}).length+' usando o FPE</span>'+Object.keys(por).map(function(k){return '<span class="tag">'+esc(k)+': '+por[k]+'</span>'}).join('')+'</div>'
-   +'<div class="ac"><button id="rp"'+(F.length?'':' disabled')+'>Relatório em PDF</button><button class="cl" id="rx"'+(F.length?'':' disabled')+'>Baixar planilha (Excel/Sheets)</button></div><p class="nota">O relatório e a planilha seguem os filtros acima.</p></div>';
+   +'<div class="g"><label>Ano da conclusão<select id="fa">'+opts(anos,FA,'Todos os anos')+'</select></label><label>Situação no Fundo Perpétuo<select id="ffp"><option value="">Todas</option><option value="pendente"'+(FF==='pendente'?' selected':'')+'>Documentação pendente</option><option value="aguardando"'+(FF==='aguardando'?' selected':'')+'>Documentação encaminhada, aguardando o FPE</option><option value="usando"'+(FF==='usando'?' selected':'')+'>Usando o FPE</option></select></label></div>'
+   +'<div class="res"><span class="tag v">'+F.length+' na lista'+(F.length!==L.length?' (filtrada)':'')+'</span><span class="tag">'+F.filter(function(x){return situ(x)==='pendente'}).length+' sem documentação</span><span class="tag">'+F.filter(function(x){return situ(x)==='aguardando'}).length+' aguardando o FPE</span><span class="tag v">'+F.filter(function(x){return x.usa_fpe}).length+' usando o FPE</span>'+Object.keys(por).map(function(k){return '<span class="tag">'+esc(k)+': '+por[k]+'</span>'}).join('')+'</div>'
+   +'<div class="ac"><button id="rp"'+(F.length?'':' disabled')+'>Relatório: concluintes (PDF)</button><button id="rf"'+(L.some(function(x){return x.usa_fpe})?'':' disabled')+'>Relatório: quem usa o FPE (PDF)</button><button class="cl" id="rx"'+(F.length?'':' disabled')+'>Baixar planilha (Excel/Sheets)</button></div><p class="nota">O relatório de concluintes e a planilha seguem os filtros acima. O relatório do FPE lista todos que usam o FPE.</p></div>';
+  var u=pub(),tw='Fundo Perpétuo de Educação: escreva seu nome completo neste link e baixe as suas duas cartas prontas para imprimir e assinar: '+u;
+  h+='<div class="bloco"><h2>Documentação do Fundo Perpétuo</h2><p class="nota">Link para o membro escrever o nome completo e baixar as duas cartas (Conclusão e 13ª Lição). O nome do facilitador sai impresso nas cartas.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(tw)+'">Enviar no WhatsApp</a></div><label>Facilitador (líder patrocinador)<input id="fac" value="'+esc(FAC)+'" maxlength="100" list="dfac"></label><div class="ac"><button class="cl" id="sfac">Salvar facilitador</button></div></div>';
+  h+='<div class="bloco"><h2>Adicionar vários nomes</h2><p class="nota">Um nome completo por linha. Pode colar a lista inteira. Se quiser, coloque o telefone depois de uma vírgula.</p><textarea id="lt" placeholder="Maria Aparecida dos Santos, 51999990000&#10;João Pereira Alves"></textarea><label class="chk"><input type="checkbox" id="jaenc"> Marcar como documentação já encaminhada</label><div class="ac"><button id="imp">Adicionar à lista</button></div></div>';
   h+='<div class="bloco"><h2>Importar de certificados (PDF)</h2><p class="nota">Envie o PDF dos certificados. Pode ter vários. Os nomes e o curso são lidos aqui no navegador (o arquivo não é enviado a nenhum servidor) e você confere antes de adicionar. Quem já está no banco para o mesmo curso não é duplicado.</p><input type="file" id="cert" accept="application/pdf,.pdf" multiple>'+prevHtml()+'</div>';
   h+='<div class="bloco"><h2>'+(ED?'Editar concluinte':'Adicionar manualmente')+'</h2>'
    +'<label>Nome completo<input id="fn" list="dn" maxlength="120" value="'+esc(e.nome||'')+'"></label>'
@@ -70,26 +78,50 @@ function desenhar(){
    +'<div class="g"><label>Data de conclusão<input type="date" id="fd" value="'+esc(String(e.concluido_em||'').slice(0,10))+'"></label><label>Unidade<input id="fu" maxlength="120" value="'+esc(ED?e.unidade||'':'Ala Sapucaia do Sul')+'"></label></div>'
    +'<label>Facilitador (líder patrocinador)<input id="ff" list="dfac" maxlength="120" value="'+esc(ED?e.facilitador||'':FAC)+'"></label>'
    +'<label class="chk"><input type="checkbox" id="fp"'+(e.usa_fpe?' checked':'')+'><span>Está usando o Fundo Perpétuo de Educação (FPE)</span></label><label>Curso que faz com o FPE<input id="fcf" list="dcf" maxlength="120" value="'+esc(e.curso_fpe||'')+'" placeholder="Ex.: Nutrição"></label><datalist id="dcf">'+uniq('curso_fpe').map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist>'
+   +'<label class="chk"><input type="checkbox" id="fe"'+(e.encaminhado?' checked':'')+'><span>Documentação do FPE já encaminhada</span></label><label>Telefone<input id="ftel" maxlength="30" value="'+esc(e.tel||'')+'"></label>'
    +'<label>Observação<input id="fo" maxlength="500" value="'+esc(e.obs||'')+'"></label>'
    +'<div class="ac"><button id="sv">'+(ED?'Salvar alterações':'Adicionar ao banco')+'</button>'+(ED?'<button class="cl" id="cn">Cancelar</button>':'')+'</div></div>';
   h+='<div class="bloco"><h2>Lista ('+F.length+')</h2>'+(F.length?'':'<p class="nota">Ninguém encontrado com esses filtros.</p>')+'</div>';
-  F.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b>'+(x.usa_fpe?'<span class="tag v">Usando o FPE'+(x.curso_fpe?': '+esc(x.curso_fpe):'')+'</span>':'')+'</div><p class="nota">'+esc(x.curso||'Sem certificado informado')+(x.concluido_em?' · concluído em '+dt(x.concluido_em):'')+(x.facilitador?' · Facilitador: '+esc(x.facilitador):'')+(x.unidade?' · '+esc(x.unidade):'')+(x.obs?'<br>'+esc(x.obs):'')+'</p><div class="ac"><button class="cl" data-fp="'+x.id+'">'+(x.usa_fpe?'Tirar marca do FPE':'Marcar: usando o FPE')+'</button><button class="cl" data-ed="'+x.id+'">Editar</button><button class="pe" data-ex="'+x.id+'">Excluir</button></div></div>'});
+  F.forEach(function(x){var st=situ(x);
+    h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b></div><div class="res" style="margin-top:6px"><span class="tag v">&#10003; Concluiu</span>'
+      +(x.encaminhado||x.usa_fpe?'<span class="tag v">&#10003; Documentação encaminhada'+(x.encaminhado_em?' em '+dt(x.encaminhado_em):'')+'</span>':'<span class="tag">Documentação pendente</span>')
+      +(x.usa_fpe?'<span class="tag v">&#10003; Usando o FPE'+(x.curso_fpe?': '+esc(x.curso_fpe):'')+'</span>':(st==='aguardando'?'<span class="tag">Aguardando o FPE</span>':''))+'</div>'
+      +'<p class="nota">'+esc(x.curso||'Sem certificado informado')+(x.concluido_em?' · concluído em '+dt(x.concluido_em):'')+(x.facilitador?' · Facilitador: '+esc(x.facilitador):'')+(x.tel?' · '+esc(x.tel):'')+(x.docs_gerados_em?' · cartas geradas em '+dt(x.docs_gerados_em):'')+(x.obs?'<br>'+esc(x.obs):'')+'</p>'
+      +'<div class="ac">'+(st==='pendente'?'<button data-a="conclusao" data-id="'+x.id+'">Gerar cartas: Conclusão</button><button data-a="licao" data-id="'+x.id+'">13ª Lição</button>':'<button class="cl" data-a="conclusao" data-id="'+x.id+'">Carta de Conclusão</button><button class="cl" data-a="licao" data-id="'+x.id+'">Carta da 13ª Lição</button>')
+      +'<button class="cl" data-enc="'+x.id+'">'+(x.encaminhado?'Desmarcar encaminhada':'Marcar encaminhada')+'</button><button class="cl" data-fp="'+x.id+'">'+(x.usa_fpe?'Tirar marca do FPE':'Marcar: usando o FPE')+'</button><button class="cl" data-ed="'+x.id+'">Editar</button><button class="pe" data-ex="'+x.id+'">Excluir</button></div></div>'});
   $('c').innerHTML=h;
   $('bq').oninput=function(){BUSCA=this.value;var p=this.selectionStart;desenhar();var b=$('bq');b.focus();try{b.setSelectionRange(p,p)}catch(_){}};
   $('fc').onchange=function(){FC=this.value;desenhar()};$('fa').onchange=function(){FA=this.value;desenhar()};$('ffp').onchange=function(){FF=this.value;desenhar()};
-  $('rp').onclick=relPdf;$('rx').onclick=relCsv;$('cert').onchange=lerCerts;$('sv').onclick=salvar;if($('cn'))$('cn').onclick=function(){ED=null;desenhar()};if($('impc'))$('impc').onclick=importar;
+  $('cp').onclick=function(){try{navigator.clipboard.writeText(u)}catch(e){$('lk').select()}msg('Link copiado.',1)};$('sfac').onclick=salvarFac;$('imp').onclick=importarLista;
+  $('rp').onclick=function(){relPdf(false)};$('rf').onclick=function(){relPdf(true)};$('rx').onclick=relCsv;$('cert').onchange=lerCerts;$('sv').onclick=salvar;if($('cn'))$('cn').onclick=function(){ED=null;desenhar()};if($('impc'))$('impc').onclick=importar;
   $('fn').onblur=function(){var v=limpa(this.value);if(v&&(v===v.toLowerCase()||v===v.toUpperCase()))this.value=bonito(v)};
   [].forEach.call(document.querySelectorAll('[data-pi]'),function(c){c.onchange=function(){PREV[+c.getAttribute('data-pi')].sel=c.checked}});
   [].forEach.call(document.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){ED=L.filter(function(x){return x.id===b.getAttribute('data-ed')})[0];desenhar();window.scrollTo(0,$('fn').getBoundingClientRect().top+scrollY-80)}});
-  [].forEach.call(document.querySelectorAll('[data-fp]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-fp')})[0];var r=await sb.from('autossuf_concluintes').update({usa_fpe:!x.usa_fpe}).eq('id',x.id);if(r.error){msg(/usa_fpe/.test(r.error.message||'')?'Rode de novo o SQL "concluintes dos cursos" no Supabase.':r.error.message);return}msg('');await carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-fp]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-fp')})[0];var v=!x.usa_fpe,upd={usa_fpe:v};if(v&&!x.encaminhado){upd.encaminhado=true;upd.encaminhado_em=new Date().toISOString().slice(0,10)}var r=await sb.from('autossuf_concluintes').update(upd).eq('id',x.id);if(r.error){msg(/usa_fpe/.test(r.error.message||'')?'Rode de novo o SQL "concluintes dos cursos" no Supabase.':r.error.message);return}msg('');await carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-enc]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-enc')),v=!x.encaminhado;var r=await sb.from('autossuf_concluintes').update({encaminhado:v,encaminhado_em:v?new Date().toISOString().slice(0,10):null}).eq('id',x.id);if(r.error){msg(r.error.message);return}msg('');carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-a]'),function(b){b.onclick=function(){doc(b,b.getAttribute('data-id'),b.getAttribute('data-a'))}});
   [].forEach.call(document.querySelectorAll('[data-ex]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-ex')})[0];if(!x||!confirm('Excluir '+x.nome+' do banco? Não dá para desfazer.'))return;var r=await sb.from('autossuf_concluintes').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);await carregar()}});
 }
 async function salvar(){
   var n=limpa($('fn').value);if(n.split(' ').length<2){msg('Escreva o nome completo, com nome e sobrenome.');return}
-  var row={nome:n,curso:limpa($('fcu').value),concluido_em:$('fd').value||null,unidade:limpa($('fu').value),facilitador:limpa($('ff').value),obs:limpa($('fo').value),usa_fpe:$('fp').checked,curso_fpe:limpa($('fcf').value)};
+  var row={nome:n,curso:limpa($('fcu').value),concluido_em:$('fd').value||null,unidade:limpa($('fu').value),facilitador:limpa($('ff').value),obs:limpa($('fo').value),usa_fpe:$('fp').checked,curso_fpe:limpa($('fcf').value),tel:limpa($('ftel').value),encaminhado:$('fe').checked||$('fp').checked};
+  if(row.encaminhado&&!(ED&&ED.encaminhado))row.encaminhado_em=new Date().toISOString().slice(0,10);if(!row.encaminhado)row.encaminhado_em=null;
   var r=ED?await sb.from('autossuf_concluintes').update(row).eq('id',ED.id):await sb.from('autossuf_concluintes').insert(row);
   if(r.error){msg(/duplicate|unique|autossuf_conc_unico/i.test(r.error.message||'')?'Essa pessoa já está no banco para esse curso.':(r.error.message||'Erro ao salvar'));return}
   msg(ED?'Alterações salvas.':'Adicionado ao banco.',1);ED=null;await carregar()}
+async function doc(b,id,tipo){var x=um(id);if(!FAC){msg('Defina primeiro o nome do facilitador.');return}b.disabled=true;
+  try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
+    baixarBytes(await ftaFundo.gerar(tipo,x.nome,FAC),ftaFundo.nomeArq(tipo,x.nome));msg('PDF gerado.',1);
+    if(!x.docs_gerados_em)await sb.from('autossuf_concluintes').update({docs_gerados_em:new Date().toISOString()}).eq('id',x.id)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}
+async function salvarFac(){var n=ftaFundo.bonito($('fac').value);if(!ftaFundo.nomeCompleto(n)){msg('Escreva o nome completo do facilitador, com nome e sobrenome.');return}
+  var r=await sb.from('fpe_config').upsert({chave:'facilitador',valor:n});if(r.error){msg(r.error.message);return}FAC=n;msg('Facilitador salvo.',1);desenhar()}
+async function importarLista(){
+  var linhas=$('lt').value.split(/\n+/).map(function(t){return t.trim()}).filter(Boolean),ok=[],ruins=[],jaenc=$('jaenc').checked,hoje=new Date().toISOString().slice(0,10),ja={};
+  L.forEach(function(x){ja[sem(x.nome)]=1});
+  linhas.forEach(function(t){var p=t.split(/[,;\t]/),n=ftaFundo.bonito(p[0]),tl=(p[1]||'').trim();if(!ftaFundo.nomeCompleto(n)){ruins.push(t);return}if(ja[sem(n)])return;ja[sem(n)]=1;ok.push({nome:n,tel:tl.slice(0,30),origem:'lista',unidade:'Ala Sapucaia do Sul',encaminhado:jaenc,encaminhado_em:jaenc?hoje:null})});
+  if(!ok.length&&!ruins.length){msg('Nenhum nome novo para adicionar.');return}
+  if(ok.length){var r=await sb.from('autossuf_concluintes').insert(ok);if(r.error){msg(/encaminhado|origem|tel/.test(r.error.message||'')?'Rode o SQL "concluintes e fundo perpetuo" no Supabase.':r.error.message);return}}
+  msg(ok.length+' adicionado(s).'+(ruins.length?' '+ruins.length+' linha(s) sem nome completo ficaram na caixa.':''),!ruins.length);await carregar();if(ruins.length)$('lt').value=ruins.join('\n')}
 async function lerCerts(){
   var fs=[].slice.call(this.files||[]);if(!fs.length)return;msg('Lendo os certificados…',1);
   try{var ja={};L.forEach(function(x){ja[sem(x.nome)+'|'+sem(x.curso)]=1});var vis={},out=[];
@@ -98,21 +130,21 @@ async function lerCerts(){
   catch(e){msg('Não foi possível ler: '+(e.message||e))}}
 async function importar(){
   var sel=PREV.filter(function(x){return x.sel&&!x.ja});if(!sel.length){msg('Nenhum nome selecionado.');return}
-  var fac=limpa($('pfac').value);
-  var rows=sel.map(function(x){return {nome:x.nome,curso:(x.curso||'').slice(0,150),concluido_em:x.data||null,facilitador:fac,unidade:'Ala Sapucaia do Sul'}});
+  var fac=limpa($('pfac').value),enc=$('jaenc2').checked,hoje=new Date().toISOString().slice(0,10);
+  var rows=sel.map(function(x){return {nome:x.nome,curso:(x.curso||'').slice(0,150),concluido_em:x.data||null,facilitador:fac,unidade:'Ala Sapucaia do Sul',encaminhado:enc,encaminhado_em:enc?hoje:null}});
   var r=await sb.from('autossuf_concluintes').insert(rows);
   if(r.error){msg(/duplicate|unique/i.test(r.error.message||'')?'Alguém da lista já está no banco. Envie o PDF de novo para atualizar a prévia.':(r.error.message||'Erro ao adicionar'));return}
   PREV=[];msg(rows.length+' adicionado(s) ao banco.',1);await carregar()}
 function relCsv(){
   var F=filtrado(),q=function(t){return '"'+String(t==null?'':t).replace(/"/g,'""')+'"'};
-  var s='Nome;Curso;Data de conclusão;Facilitador;Unidade;Usando o FPE;Curso no FPE;Observação\r\n'+F.map(function(x){return [x.nome,x.curso,dt(x.concluido_em),x.facilitador,x.unidade,x.usa_fpe?'Sim':'Não',x.curso_fpe,x.obs].map(q).join(';')}).join('\r\n');
+  var s='Nome;Curso;Data de conclusão;Facilitador;Unidade;Usando o FPE;Curso no FPE;Telefone;Documentação encaminhada;Observação\r\n'+F.map(function(x){return [x.nome,x.curso,dt(x.concluido_em),x.facilitador,x.unidade,x.usa_fpe?'Sim':'Não',x.curso_fpe,x.tel,(x.encaminhado||x.usa_fpe)?'Sim':'Não',x.obs].map(q).join(';')}).join('\r\n');
   baixar(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}),'Concluintes dos Cursos '+agora()+'.csv');msg('Planilha baixada. Abra no Excel ou envie ao Google Drive (Abrir com Planilhas).',1)}
-async function relPdf(){
+async function relPdf(soFpe){
   msg('Gerando o relatório…',1);
   try{if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
-    var F=filtrado(),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=16,y=0,temFac=F.some(function(x){return x.facilitador});
+    var F=soFpe?L.filter(function(x){return x.usa_fpe}):filtrado(),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=16,y=0,temFac=F.some(function(x){return x.facilitador});
     var grupos={};F.forEach(function(x){var k=x.curso||'Sem certificado informado';(grupos[k]=grupos[k]||[]).push(x)});
-    function cab(){doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(44,58,70);doc.text('Concluintes dos Cursos de Autossuficiência',M,18);
+    function cab(){doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(44,58,70);doc.text(soFpe?'Fundo Perpétuo de Educação: membros usando o FPE':'Concluintes dos Cursos de Autossuficiência',M,18);
       doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(91,85,72);doc.text('Ala Sapucaia do Sul · emitido em '+dt(new Date().toISOString())+' · '+F.length+' concluinte(s) · '+F.filter(function(x){return x.usa_fpe}).length+' usando o FPE'+(FC?' · Curso: '+FC:'')+(FA?' · Ano: '+FA:''),M,24);
       doc.setDrawColor(169,129,46);doc.line(M,27,W-M,27);y=35}
     cab();
@@ -125,7 +157,7 @@ async function relPdf(){
         doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(36,32,25);doc.text(String(i+1),M,y);doc.text(doc.splitTextToSize(x.nome,temFac?76:92)[0],M+10,y);if(x.usa_fpe&&x.curso_fpe){doc.setFontSize(8);doc.setTextColor(47,107,79);doc.text('FPE: '+x.curso_fpe,M+10,y+3.8);doc.setFontSize(10);doc.setTextColor(36,32,25)}doc.text(dt(x.concluido_em),temFac?M+88:M+105,y);if(x.usa_fpe){doc.setFont('helvetica','bold');doc.setTextColor(47,107,79);doc.text('Usando',temFac?M+112:M+130,y);doc.setFont('helvetica','normal');doc.setTextColor(36,32,25)}if(temFac)doc.text(doc.splitTextToSize(x.facilitador||'',W-M-(M+128))[0],M+128,y);y+=(x.usa_fpe&&x.curso_fpe)?9:6});
       y+=6});
     var n=doc.getNumberOfPages();for(var p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120,110,95);doc.text('Página '+p+' de '+n,W/2,290,{align:'center'})}
-    baixar(doc.output('blob'),'Autossuficiência - Concluintes dos Cursos '+agora()+'.pdf');msg('Relatório gerado.',1)}
+    baixar(doc.output('blob'),'Autossuficiência - '+(soFpe?'Fundo Perpétuo':'Concluintes dos Cursos')+' '+agora()+'.pdf');msg('Relatório gerado.',1)}
   catch(e){msg('Não foi possível gerar: '+(e.message||e))}}
 (async function(){
   if(!CFG.url||!window.supabase){$('c').innerHTML='<p class="erro">Configuração ausente.</p>';return}
