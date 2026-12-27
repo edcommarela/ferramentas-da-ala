@@ -69,9 +69,10 @@ function jovemBloco(n){
    +'<div class="g2"><div>'+campo(p+'ala','Ala',0,{max:80})+'</div><div>'+campo(p+'estaca','Estaca',0,{max:80})+'</div></div>'
    +'<h3>Informações médicas</h3><p class="nota">Preencha todos os campos. Se não houver, escreva "Nenhum(a)".</p>'
    +med.map(function(x){return '<label for="'+p+'m_'+x[0]+'">'+x[1]+'</label><textarea id="'+p+'m_'+x[0]+'" maxlength="400"></textarea>'}).join('')
-   +'<h3>Fotos</h3>'+fotoCampo(p+'foto','Foto do jovem (rosto)')+fotoCampo(p+'df','Documento do jovem · frente')+fotoCampo(p+'dv','Documento do jovem · verso')+'</div>';
+   +(EV&&EV.batisterio?'<h3>Batistério</h3>'+batCampo(p):'')+'<h3>Fotos</h3>'+fotoCampo(p+'foto','Foto do jovem (rosto)')+fotoCampo(p+'df','Documento do jovem · frente')+fotoCampo(p+'dv','Documento do jovem · verso')+'</div>';
 }
 function numerar(){var js=M.querySelectorAll('.jv');[].forEach.call(js,function(j,i){j.querySelector('.num').textContent=js.length>1?(i+1):'';j.querySelector('.rm').hidden=js.length<2})}
+function ligarBat(raiz){[].forEach.call(raiz.querySelectorAll('input[id$="bat"]'),function(c){var w=document.getElementById(c.id.replace(/bat$/,'ordw')),o=document.getElementById(c.id+'x'),s=document.getElementById(c.id.replace(/bat$/,'ord')),a=document.getElementById(c.id.replace(/bat$/,'agw'));function at(){if(a)a.style.display=(c.checked&&s&&s.value&&s.value!=='Batismo')?'block':'none'}c.onchange=function(){if(w)w.style.display=c.checked?'block':'none';at()};if(s)s.onchange=at})}
 function ligarFotos(raiz){[].forEach.call(raiz.querySelectorAll('input[type=file]'),function(f){f.onchange=function(){
   var arq=f.files&&f.files[0];if(!arq)return;
   reduzir(arq).then(function(d){f.__d=d;var im=$(f.id+'_i');im.src=d;im.className='on';f.previousElementSibling.textContent='Trocar foto'},function(){f.value='';alert('Não foi possível ler essa imagem. Tire uma foto ou escolha um arquivo JPG ou PNG.')})}})}
@@ -81,16 +82,28 @@ function reduzir(arq){return new Promise(function(res,rej){
     var m=1100,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};im.src=r.result};r.readAsDataURL(arq)})}
 function v(id){var e=$(id);return e?e.value.trim():''}
+function batCampo(p){return EV&&EV.batisterio?'<label class="chk"><input type="checkbox" id="'+p+'bat"><span>Quero participar do <b>Batistério</b></span></label><div id="'+p+'ordw" style="display:none"><label for="'+p+'ord">Qual ordenança vai fazer?</label><select id="'+p+'ord"><option value="">Escolha</option><option>Batismo</option><option>Iniciatória</option><option>Investidura</option><option>Selamento</option></select><p class="nota" id="'+p+'agw" style="display:none;background:#FFF6DD;border:1px solid var(--gold);border-radius:8px;padding:8px 10px"><b>Atenção:</b> esta ordenança precisa de <b>agendamento pelo site</b>. Faça o agendamento e confirme com os líderes.'+(EV.link_agenda&&/^https?:\/\//i.test(EV.link_agenda)?' <a href="'+esc(EV.link_agenda)+'" target="_blank" rel="noopener">Abrir o site de agendamento</a>':'')+'</p></div>':''}
 function pegaResp(p){return {parentesco:v(p+'_par'),nome:v(p+'_nome'),telefone:v(p+'_tel'),rg:v(p+'_rg'),orgao:v(p+'_org'),expedicao:v(p+'_exp'),cpf:v(p+'_cpf'),endereco:v(p+'_end'),cidade:v(p+'_cid')}}
+function temTransp(){return !!(EV.onibus||EV.carona)}
+function transpBloco(){
+  if(!temTransp())return '';
+  var o=[];
+  if(EV.onibus)o.push(['onibus','Vou de ônibus com o grupo']);
+  if(EV.carona){o.push(['preciso','Preciso de carona']);o.push(['proprio','Já tenho como ir (carro próprio ou carona combinada)']);o.push(['oferece','Posso oferecer carona (tenho lugares sobrando)'])}
+  return '<div class="sec"><h2><i>4</i>Transporte</h2><p class="nota">Vale para todos os jovens desta inscrição.</p>'
+   +o.map(function(x,i){return '<label class="chk"><input type="radio" name="trn" value="'+x[0]+'"><span>'+x[1]+'</span></label>'}).join('')
+   +'<div id="trnV" style="display:none">'+campo('trn_vagas','Quantos lugares livres você tem no carro? (sem contar os jovens desta inscrição)',0,{max:2,ph:'Ex.: 3'})+'</div></div>';
+}
 function form(){
   var e=EV,h='<div class="ev">'+(e.cartaz?'<img src="'+esc(e.cartaz)+'" alt="Cartaz do evento">':'')+'<div><b>'+esc(e.nome)+'</b><br>'
-   +(e.inicio?'📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):'')+'<br>':'')+(e.local||e.cidade_uf?'📍 '+esc([e.local,e.cidade_uf].filter(Boolean).join(' · '))+'<br>':'')
+   +(e.inicio?'📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):'')+'<br>':'')+(e.saida?'🚌 Saída da capela: '+e.saida.slice(0,5)+'<br>':'')+(e.sessao?'⛪ Horário da sessão: '+e.sessao.slice(0,5)+'<br>':'')+(e.retorno?'🕒 Retorno (estimado): '+e.retorno.slice(0,5)+'<br>':'')+(e.local||e.cidade_uf?'📍 '+esc([e.local,e.cidade_uf].filter(Boolean).join(' · '))+'<br>':'')
    +(e.valor?'💰 Valor: '+esc(e.valor)+'<br>':'')+(e.prazo?'⏰ Inscrições até '+dt(e.prazo)+'<br>':'')+(function(){var L=(e.lideres&&e.lideres.length?e.lideres:(e.adulto_resp?[{nome:e.adulto_resp,tel:e.adulto_tel}]:[]));return L.map(function(l){return '👤 Líder responsável: '+esc(l.nome)+(l.tel?' · '+esc(l.tel):'')+'<br>'}).join('')})()
    +(e.detalhes?'<div style="padding:8px 0 0;white-space:pre-wrap;color:var(--soft)">'+esc(e.detalhes)+'</div>':'')+'</div></div>'
    +'<form id="f" autocomplete="off"><div class="sec">'+respBloco('r1','Responsável 1')+'<h3 style="margin:16px 0 0;font-size:16px;color:var(--navy)">Documento do responsável</h3><p class="nota">Foto do RG ou outro documento, para conferir a assinatura.</p>'+fotoCampo('rdoc','Documento do responsável')+'</div>'
    +'<div class="sec">'+respBloco('r2','Responsável 2')+'</div>'
    +'<div class="sec"><h2><i>3</i>Jovem(ns)</h2><div id="jvs"></div><button type="button" class="sec2" id="mais">+ Adicionar outro jovem (irmão ou irmã)</button></div>'
-   +'<div class="sec"><h2><i>4</i>Autorizações</h2>'
+   +transpBloco()
+   +'<div class="sec"><h2><i>'+(temTransp()?'5':'4')+'</i>Autorizações</h2>'
    +'<label class="chk"><input type="checkbox" id="a_med"><span>Autorizo o tratamento médico de emergência do(s) jovem(ns) acima, caso necessário.</span></label>'
    +'<label class="chk"><input type="checkbox" id="a_via"><span>Autorizo a viagem nacional do(s) jovem(ns) para a atividade <b>'+esc(e.nome)+'</b>.</span></label>'
    +'<label class="chk"><input type="checkbox" id="a_hos"><span>Autorizo a hospedagem nacional do(s) jovem(ns), como menor desacompanhado dos pais.</span></label>'
@@ -99,6 +112,7 @@ function form(){
    +'<label class="chk"><input type="checkbox" id="a_ok"><span>Declaro que as informações são verdadeiras e que sou o responsável legal. Entendo que os líderes vão me pedir a autorização impressa e assinada.</span></label></div>'
    +'<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar inscrição</button><p class="nota">Os dados e as fotos são vistos somente pelo bispado da ala, para organizar a atividade, e são apagados depois do evento.</p></form>';
   M.innerHTML=h;NJ=0;addJ();ligarFotos(M);
+  [].forEach.call(M.querySelectorAll('input[name=trn]'),function(r){r.onchange=function(){var x=$('trnV');if(x)x.style.display=r.value==='oferece'&&r.checked?'block':'none'}});
   var ala=EV.ala_nome||'';
   $('mais').onclick=addJ;
   $('f').onsubmit=enviar;
@@ -106,7 +120,7 @@ function form(){
 function addJ(){
   var n=++NJ,d=document.createElement('div');d.innerHTML=jovemBloco(n);var j=d.firstChild;$('jvs').appendChild(j);
   if(EV.ala){var a=$('j'+n+'_ala');if(a)a.value=EV.ala.replace(/^ala\s+/i,'')}
-  ligarFotos(j);j.querySelector('.rm').onclick=function(){j.remove();numerar()};numerar();
+  ligarFotos(j);ligarBat(j);j.querySelector('.rm').onclick=function(){j.remove();numerar()};numerar();
 }
 async function enviar(ev){
   ev.preventDefault();var er=$('e'),b=$('b');er.textContent='';
@@ -116,19 +130,24 @@ async function enviar(ev){
   [].forEach.call(M.querySelectorAll('.jv'),function(el){if(!ok)return;var n=el.getAttribute('data-n'),p='j'+n+'_';
     var j={nome:v(p+'nome'),nascimento:v(p+'nasc'),sexo:v(p+'sexo'),naturalidade:v(p+'natural'),telefone:v(p+'tel'),rg:v(p+'rg'),orgao:v(p+'org'),expedicao:v(p+'exp'),cpf:v(p+'cpf'),outro_doc:v(p+'outro'),endereco:v(p+'end'),cidade:v(p+'cid'),sangue:v(p+'sang'),ala:v(p+'ala'),estaca:v(p+'estaca'),
       medico:{dieta:v(p+'m_dieta'),alergias:v(p+'m_alergias'),medicacao:v(p+'m_medicacao'),cronica:v(p+'m_cronica'),outros:v(p+'m_outros'),cirurgia:v(p+'m_cirurgia'),limites:v(p+'m_limites')},
-      foto:($(p+'foto').__d)||'',doc_frente:($(p+'df').__d)||'',doc_verso:($(p+'dv').__d)||''};
+      bat:!!($(p+'bat')&&$(p+'bat').checked),ordenanca:($(p+'bat')&&$(p+'bat').checked)?v(p+'ord'):'',foto:($(p+'foto').__d)||'',doc_frente:($(p+'df').__d)||'',doc_verso:($(p+'dv').__d)||''};
+    if(j.bat&&!j.ordenanca){er.textContent='Escolha a ordenança que o jovem'+(M.querySelectorAll('.jv').length>1?' '+n:'')+' vai fazer no Batistério.';ok=false;return}
     if(j.nome.length<3||!j.nascimento||!j.sexo||!j.rg||!j.cpf){er.textContent='Preencha nome, nascimento, sexo, RG e CPF do jovem'+(M.querySelectorAll('.jv').length>1?' '+n:'')+'.';ok=false;return}
     if(Object.keys(j.medico).some(function(k){return !j.medico[k]})){er.textContent='Preencha todas as informações médicas (escreva "Nenhum(a)" se não houver).';ok=false;return}
     if(!j.foto||!j.doc_frente){er.textContent='Envie a foto do jovem e a foto da frente do documento.';ok=false;return}
     js.push(j)});
   if(!ok)return;
   if(!$('a_med').checked||!$('a_via').checked||!$('a_hos').checked){er.textContent='Marque as autorizações de tratamento médico, viagem e hospedagem.';return}
+  var tr=M.querySelector('input[name=trn]:checked'),extra={};
+  if(temTransp()){if(!tr){er.textContent='Escolha como o(s) jovem(ns) vai(vão) ao evento.';return}extra.carona=tr.value;
+    if(tr.value==='oferece'){var vg=parseInt(v('trn_vagas'),10);if(!(vg>=1&&vg<=20)){er.textContent='Informe quantos lugares livres você tem (de 1 a 20).';return}extra.vagas=vg}}
   if(v('a_nome').length<3){er.textContent='Escreva o nome de quem autoriza.';return}
   if(!$('a_ok').checked){er.textContent='Confirme a declaração no fim do formulário.';return}
   b.disabled=true;b.textContent='Enviando…';
-  var res=await sb.rpc('inscricao_enviar',{p_token:tok,p_resp:{r1:r1,r2:r2.nome?r2:{},doc_resp:($('rdoc').__d)||''},p_jovens:js,p_aut:{medico:true,viagem:true,hospedagem:true,imagem:$('a_img').checked,assinante:v('a_nome')}});
-  if(res.error){b.disabled=false;b.textContent='Enviar inscrição';er.textContent=/inválido/.test(res.error.message||'')?'Este link não está mais ativo.':'Não foi possível enviar agora. Confira a internet e tente de novo.';return}
-  M.innerHTML='<div class="okx"><h2>Inscrição enviada!</h2><p>Obrigado. Os líderes vão entregar a autorização impressa para você assinar e entregar no dia combinado'+(EV.valor?', junto com o pagamento':'')+'.</p></div>';
+  var res=await sb.rpc('inscricao_enviar',{p_token:tok,p_resp:{r1:r1,r2:r2.nome?r2:{},doc_resp:($('rdoc').__d)||''},p_jovens:js,p_aut:{medico:true,viagem:true,hospedagem:true,imagem:$('a_img').checked,assinante:v('a_nome')},p_extra:extra});
+  if(res.error){b.disabled=false;b.textContent='Enviar inscrição';er.textContent=/esgotad/.test(res.error.message||'')?'As inscrições deste evento estão esgotadas ou não há vagas para todos os jovens desta inscrição. Fale com os líderes.':/inválido/.test(res.error.message||'')?'Este link não está mais ativo.':'Não foi possível enviar agora. Confira a internet e tente de novo.';return}
+  var ag=js.some(function(j){return j.ordenanca&&j.ordenanca!=='Batismo'});
+  M.innerHTML='<div class="okx"><h2>Inscrição enviada!</h2>'+(ag?'<p style="background:#FFF6DD;border:1px solid var(--gold);border-radius:10px;padding:10px;font-weight:600">Inscrição realizada! Não esqueça de realizar o agendamento pelo site.'+(EV.link_agenda&&/^https?:\/\//i.test(EV.link_agenda)?'<br><a href="'+esc(EV.link_agenda)+'" target="_blank" rel="noopener">Abrir o site de agendamento</a>':'')+'</p>':'')+'<p>Obrigado. Os líderes vão entregar a autorização impressa para você assinar e entregar no dia combinado'+(EV.valor?', junto com o pagamento':'')+'.</p></div>';
   window.scrollTo(0,0);
 }
 async function ini(){
@@ -138,6 +157,7 @@ async function ini(){
   if(r.error||!r.data||!r.data.ok){invalido();return}
   EV=r.data;document.title='Inscrição · '+EV.nome;$('t').textContent=EV.tipo+' · inscrição';
   $('ala').textContent=EV.ala?'Ala '+EV.ala.replace(/^ala\s+/i,'')+' · Crianças e Jovens':'Crianças e Jovens';
+  if(EV.lotado){M.innerHTML='<div class="okx"><h2 style="color:var(--danger)">Inscrições esgotadas</h2><p>O limite de inscritos deste evento foi atingido. Fale com os líderes.</p></div>';return}
   form();
 }
 ini();
