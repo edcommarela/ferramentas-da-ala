@@ -12,6 +12,7 @@ function link(t){return new URL('../confirmar.html?a='+encodeURIComponent(t),loc
 function chave(m){return MODELOS_ATA[m].pref+'link'}
 function lerLink(m){try{return JSON.parse(localStorage.getItem(chave(m))||'null')}catch(e){return null}}
 function gravaLink(m,o){try{if(o)localStorage.setItem(chave(m),JSON.stringify(o));else localStorage.removeItem(chave(m))}catch(e){}}
+function busVal(m){var n=parseInt(v(m,'onibus'),10);return n>0?Math.min(500,n):null}
 function v(m,k){var e=$('a_'+m+'_'+k);return e?e.value.trim():''}
 function msg(m,t,erro){var e=$('pc_'+m+'_s');if(e){e.textContent=t||'';e.style.color=erro?'#9B4436':'#2F6B4F'}}
 function textoLink(m,t){var d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
@@ -24,6 +25,7 @@ function extrasCar(m){if(m!=='car')return '';
   return '<div style="margin:0 0 12px;padding:10px;border:1px dashed #D8C48C;border-radius:8px;background:#fff">'
   +'<label style="font-weight:600;font-size:13px">Horário da sessão</label><input type="time" id="pc_car_ses" style="width:100%">'
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="pc_car_cr" style="width:20px;height:20px"> Aceitar caronas (quem tem carro oferece lugares, quem precisa pede)</label>'
+  +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="pc_car_sb" style="width:20px;height:20px"> Sem ônibus alugado (só carros)</label>'
   +'<p style="font-size:12px;margin:2px 0 0">Ônibus é opcional: deixe "Lugares no ônibus" vazio se não houver ônibus alugado. Pode ter ônibus e caronas juntos.</p>'
   +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:600"><input type="checkbox" id="pc_car_bt" style="width:20px;height:20px"> Tem Batistério (o membro marca e escolhe a ordenança)</label>'
   +'<div id="pc_car_btx" style="display:none"><label style="font-weight:600;font-size:13px">Vagas no Batistério</label><label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:600"><input type="checkbox" id="pc_car_bvs" style="width:20px;height:20px"> Sem limite de vagas</label><input type="number" id="pc_car_bv" value="15" min="1" max="500" inputmode="numeric" placeholder="Ex.: 15" style="width:100%">'
@@ -32,6 +34,11 @@ function lerExtrasCar(){var g=function(i){var e=$(i);return e?e:null};
   var bv=(g('pc_car_bvs')&&g('pc_car_bvs').checked)||!(g('pc_car_bv')&&g('pc_car_bv').value)?null:Math.max(1,Math.min(500,+g('pc_car_bv').value));
   return {sessao:g('pc_car_ses')?g('pc_car_ses').value:'',carona:!!(g('pc_car_cr')&&g('pc_car_cr').checked),batisterio:!!(g('pc_car_bt')&&g('pc_car_bt').checked),bat_vagas:bv,link_agenda:g('pc_car_ag')?g('pc_car_ag').value.trim():''}}
 function ligaExtrasCar(m){if(m!=='car')return;
+  var sb0=$('pc_car_sb'),ob0=$('a_car_onibus');
+  if(sb0&&ob0){var sync=function(){ob0.disabled=sb0.checked};
+    sb0.checked=!(parseInt(ob0.value,10)>0);sync();
+    sb0.onchange=function(){if(sb0.checked){ob0.value='';ob0.dispatchEvent(new Event('input',{bubbles:true}))}sync();ob0.dispatchEvent(new Event('change',{bubbles:true}))};
+    ob0.addEventListener('input',function(){if(parseInt(ob0.value,10)>0&&sb0.checked){sb0.checked=false;sync()}})}
   var bt=$('pc_car_bt'),x=$('pc_car_btx');function mostra(){x.style.display=bt.checked?'block':'none';$('pc_car_bv').disabled=$('pc_car_bvs').checked}
   ['pc_car_ses','pc_car_cr','pc_car_bt','pc_car_bvs','pc_car_bv','pc_car_ag'].forEach(function(id){$(id).onchange=async function(){mostra();var k=lerLink(m);if(!k)return;var r=await cli().from('atividade_links').update(lerExtrasCar()).eq('id',k.id);msg(m,r.error?'Não foi possível guardar. Rode o SQL "caravana carona e batisterio" no Supabase.':'Atualizado no link.',!!r.error)}});
   mostra();var k=lerLink(m);if(k&&cli()){cli().from('atividade_links').select('sessao,carona,batisterio,bat_vagas,link_agenda').eq('id',k.id).single().then(function(r){if(r.data){$('pc_car_ses').value=r.data.sessao||'';$('pc_car_cr').checked=!!r.data.carona;$('pc_car_bt').checked=!!r.data.batisterio;$('pc_car_bvs').checked=!r.data.bat_vagas;$('pc_car_bv').value=r.data.bat_vagas||'15';$('pc_car_ag').value=r.data.link_agenda||'';mostra()}})}}
@@ -43,8 +50,8 @@ function ligaExtras(m){ligaExtrasCar(m);
   var vs=$('pc_'+m+'_vs');function vagasVal(){return (vs.checked||!vg.value)?null:Math.max(1,Math.min(1000,+vg.value))}
   vs.onchange=function(){vg.disabled=vs.checked;if(vs.checked)vg.value='';else vg.focus();vg.onchange()};
   vg.onchange=async function(){var k=lerLink(m);if(!k)return;var n=vagasVal();var r=await cli().from('atividade_links').update({vagas:n}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar as vagas.':'Vagas atualizadas.',!!r.error)};
-  var ob=$('a_'+m+'_onibus');if(ob&&!ob._pc){ob._pc=1;ob.addEventListener('change',async function(){var k=lerLink(m);if(!k)return;var n=ob.value?Math.max(1,Math.min(500,+ob.value)):null;var r=await cli().from('atividade_links').update({onibus_vagas:n}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar o limite do ônibus.':'Limite de lugares no ônibus atualizado no link.',!!r.error)})}
-  var k=lerLink(m);if(k&&cli()){cli().from('atividade_links').select('cartaz,vagas').eq('id',k.id).single().then(function(r){if(r.data){if(r.data.cartaz&&!CART[m]){CART[m]=r.data.cartaz;mostra()}if(r.data.vagas&&!vg.value){vg.value=r.data.vagas;vs.checked=false;vg.disabled=false}}})}
+  var ob=$('a_'+m+'_onibus');if(ob&&!ob._pc){ob._pc=1;ob.addEventListener('change',async function(){var k=lerLink(m);if(!k)return;var n=busVal(m);var r=await cli().from('atividade_links').update({onibus_vagas:n}).eq('id',k.id);msg(m,r.error?'Não foi possível guardar o limite do ônibus.':'Limite de lugares no ônibus atualizado no link.',!!r.error)})}
+  var k=lerLink(m);if(k&&cli()){cli().from('atividade_links').select('cartaz,vagas,onibus_vagas').eq('id',k.id).single().then(function(r){if(r.data){if(r.data.onibus_vagas&&!busVal(m)&&$('a_'+m+'_onibus')){cli().from('atividade_links').update({onibus_vagas:null}).eq('id',k.id).then(function(){msg(m,'Ônibus desligado no link (sem lugares no ônibus).')})}if(r.data.cartaz&&!CART[m]){CART[m]=r.data.cartaz;mostra()}if(r.data.vagas&&!vg.value){vg.value=r.data.vagas;vs.checked=false;vg.disabled=false}}})}
 }
 function montar(m){
   var sec=$('form_'+m);if(!sec||$('pc_'+m))return;
@@ -68,14 +75,14 @@ var LISTA={},ESPL={};
 async function criar(m){
   var c=cli();if(!c){msg(m,'Sem conexão com o servidor.',1);return}
   if(!v(m,'nome')||!v(m,'data')){msg(m,'Preencha o nome e a data antes de criar o link.',1);return}
-  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),cartaz:CART[m]||null,onibus_vagas:v(m,'onibus')?Math.max(1,Math.min(500,+v(m,'onibus'))):null,vagas:($('pc_'+m+'_vs')&&$('pc_'+m+'_vs').checked)||!($('pc_'+m+'_vg')&&$('pc_'+m+'_vg').value)?null:Math.max(1,Math.min(1000,+$('pc_'+m+'_vg').value))};
+  var o={token:tok(),tipo:TIPO[m],nome:v(m,'nome'),data:v(m,'data'),hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),cartaz:CART[m]||null,onibus_vagas:busVal(m),vagas:($('pc_'+m+'_vs')&&$('pc_'+m+'_vs').checked)||!($('pc_'+m+'_vg')&&$('pc_'+m+'_vg').value)?null:Math.max(1,Math.min(1000,+$('pc_'+m+'_vg').value))};
   if(m==='car')Object.assign(o,lerExtrasCar());
   var r=await c.from('atividade_links').insert(o).select('id,token,ativo').single();
   if(r.error||!r.data){msg(m,'Não foi possível criar o link. Verifique se você entrou no sistema e se o Supabase foi atualizado.',1);return}
   gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});ataRascunho(m);if(window.ftaSaida)ftaSaida.marcar();msg(m,'Link criado. Clique em Salvar Formulário para guardar junto com esta ata.');desenhar(m)
 }
 async function sincroniza(m){var k=lerLink(m),c=cli();if(!k||!c)return;
-  await c.from('atividade_links').update({nome:v(m,'nome'),data:v(m,'data')||null,hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),onibus_vagas:v(m,'onibus')?Math.max(1,Math.min(500,+v(m,'onibus'))):null}).eq('id',k.id)}
+  await c.from('atividade_links').update({nome:v(m,'nome'),data:v(m,'data')||null,hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),onibus_vagas:busVal(m)}).eq('id',k.id)}
 async function copiar(m){await sincroniza(m);var k=lerLink(m),t=textoLink(m,k.token);try{await navigator.clipboard.writeText(t);msg(m,'Texto com o link copiado.')}catch(e){var u=$('pc_'+m+'_u');u.select();msg(m,'Selecione e copie o link acima.')}}
 async function enviar(m){
   await sincroniza(m);var k=lerLink(m),t=textoLink(m,k.token),arq=null;
