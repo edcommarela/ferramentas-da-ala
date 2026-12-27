@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Plano de Autossuficiência</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:4px 0 4px;color:var(--navy)}
+h3{font-size:15px;margin:14px 0 2px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:4px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
+.bloco,.c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.l{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:9px;background:#F2ECDC;color:var(--navy);border:1px solid #D8C48C}
+label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-top:10px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:4px}
+textarea{min-height:90px}textarea.g{min-height:110px}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.tres{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
+.vl{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:end}
+.ch{font-size:12px;font-weight:600;color:var(--ok);min-height:16px;margin-top:2px}.ch.t{color:var(--soft);font-weight:500}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer}
+button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #D9B4AB}button:disabled{opacity:.5}
+.tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--navy);background:#E7F4F7;border-radius:8px;padding:9px 12px;margin-top:10px}
+.sticky{position:sticky;bottom:0;background:var(--navy);color:#FAF6EC;border-radius:12px 12px 0 0;padding:8px 14px;margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+.sticky b{display:block;font-size:15px}.sticky .neg{color:#FFC9BF}
+.rd{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:6px}.rd label{display:flex;gap:6px;align-items:center;font-weight:400;color:var(--ink);margin:0}.rd input{width:18px;height:18px;margin:0}
+@media(max-width:480px){.dois{grid-template-columns:1fr}.vl{grid-template-columns:1fr 128px}.tres{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="plano-pdf.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,TOK='',VER=null,PARADO=false,TM=null,D=novo();
+var IDEIAS='==> Frequência às Reuniões Dominicais e outras Reuniões e Atividades da Igreja (Seminário e Instituto).\n==> Participar de um dos grupos de limpeza da capela.\n==> Participar do curso Educação para um Emprego Melhor (Ver sugestões Passo 4):\n==> Preparar-se para Servir na Igreja ao Término dos Cursos de Autossuficiência.';
+var DESIG='==> Informar os domingos que estiver ausente. (Aplica-se a Seminário e Instituto).\n==> Informar as datas de limpeza em que estiver ausente.\n==> Informar data de matrícula e conclusão em um ou mais Cursos de Autossuficiência.\n==> Apresentar os Certificados Curso Educação para um Emprego Melhor e o Currículo Atualizado.';
+var CURSOS=['Busca Acelerada para Emprego','Iniciar e Melhorar Meu Negócio','Educação para um Emprego Melhor','Encontrar Forças no Senhor'];
+var ROT={diz:'Dízimos e ofertas',ali:'Alimento',mor:'Moradia',agu:'Água',med:'Assistência médica',tra:'Transporte',edu:'Educação',div:'Pagamento de dívidas',rou:'Roupas',ele:'Eletricidade, combustível'};
+function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],desp:{},extras:[{l:'',v:''},{l:'',v:''},{l:'',v:''},{l:'',v:''}],divobs:'',red:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{},{},{},{},{},{}],ideias:IDEIAS,designado:DESIG,dataM:'',dataC:''}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':'';if(t)window.scrollTo(0,0)}
+function dt(s){if(!s)return '';var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('pt-BR')}
+function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
+function baixar(bytes,nome){var u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]});n.desp=n.desp||{};while(n.renda.length<3)n.renda.push({d:'',v:''});while(n.red.length<3)n.red.push({d:'',v:''});while(n.plano.length<6)n.plano.push({});
+  if(!x||!x.extras){n.extras=[1,2,3,4].map(function(i){return {l:n.desp['o'+i+'l']||'',v:n.desp['o'+i]||''}})}
+  return n}
+
+/* campo de valor: input com chip da soma */
+function vc(id,rot,v,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><label for="'+id+'">'+esc(rot)+'</label><input id="'+id+'" data-v="1" inputmode="text" autocomplete="off" placeholder="ex.: 260 + 160" value="'+esc(v)+'"><div class="ch" id="ch_'+id+'"></div></div>'}
+function chip(id){var el=$(id),c=$('ch_'+id);if(!el||!c)return;var a=ftaPlano.analisa(el.value);
+  if(a.tipo==='num'){c.className='ch';c.textContent='= '+ftaPlano.fmt(a.total)}else if(a.tipo==='txt'){c.className='ch t';c.textContent='texto: sai como escrito, não entra na soma'}else{c.className='ch';c.textContent=''}}
+
+function tela(){
+  var h='';
+  h+='<div class="bloco"><h2>Plano de Autossuficiência</h2><p class="nota">Preencha com calma. Tudo é salvo sozinho e você pode voltar neste mesmo link quando quiser. Guarde o link só para você: ele dá acesso ao seu plano. Ao terminar, toque em Baixar PDF e leve para conversar com o bispo.</p></div>';
+
+  /* formulário */
+  h+='<div class="bloco"><h2>Meu plano</h2><p class="nota">Os totais são somados sozinhos. Nos valores você pode escrever contas com +, como 260 + 160.</p>';
+  h+='<h3>Informações sobre o membro</h3><label for="nome">Nome completo</label><input id="nome" value="'+esc(D.nome)+'" maxlength="100">';
+  h+='<h3>Passo 1: Quais são minhas necessidades?</h3><textarea id="nec" class="g" placeholder="Necessidades imediatas e a longo prazo, e o valor solicitado">'+esc(D.nec)+'</textarea>';
+  h+='<div class="dois"><div><label for="ini">Previsão de início</label><input type="date" id="ini" value="'+esc(D.ini)+'"></div><div><label for="ter">Previsão de término</label><input type="date" id="ter" value="'+esc(D.ter)+'"></div></div>';
+
+  h+='<h3>Passo 2: Renda mensal</h3>';
+  var RN=['Renda de todos os membros da família','Outras fontes de renda (família, outras)','Assistência do governo (financeira, alimentação, moradia, etc.)'];
+  RN.forEach(function(n,i){h+='<div class="vl"><div>'+(i<2?'<label for="rd'+i+'">'+esc(n)+' (anotação ao lado, opcional)</label><input id="rd'+i+'" maxlength="60" placeholder="ex.: Fábio R$ 1700,00 Camila R$ 1318,00" value="'+esc(D.renda[i].d)+'">':'<label>'+esc(n)+'</label>')+'</div>'+vc('rv'+i,'Valor',D.renda[i].v)+'</div>'});
+  h+='<div class="tot"><span>Total da renda</span><span id="tR"></span></div>';
+
+  h+='<h3>Despesas mensais</h3><div class="dois">';
+  ['diz','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){h+=vc('d_'+k,ROT[k],D.desp[k])});
+  h+='</div><label for="divobs">Anotação sobre o pagamento de dívidas (opcional, sai pequena acima da linha)</label><input id="divobs" maxlength="40" placeholder="ex.: Emprest. 48x +2x" value="'+esc(D.divobs)+'">';
+  h+='<p class="nota" style="margin-top:12px">Outras despesas (escreva o que é e o valor). O PDF tem 4 linhas. Se houver mais de 4, a última linha vira "Outras (ver página 3)" com a soma, e uma página extra traz a lista completa.</p>';
+  D.extras.forEach(function(e,i){h+='<div class="vl"><div><label for="xl'+i+'">Outra '+(i+1)+' (especifique)</label><input id="xl'+i+'" maxlength="40" placeholder="ex.: Internet" value="'+esc(e.l)+'"></div>'+vc('xv'+i,'Valor',e.v)+'</div><div class="ac" style="margin-top:2px"><button class="pe" data-rx="'+i+'" style="padding:4px 10px;font-size:12px">Remover</button></div>'});
+  h+='<div class="ac"><button class="cl" id="addx">+ Adicionar outra despesa</button></div>';
+  h+='<div class="tot"><span>Total das despesas</span><span id="tD"></span></div>';
+
+  h+='<h3>Despesas que podem ser reduzidas ou eliminadas</h3>';
+  [0,1,2].forEach(function(i){h+='<div class="vl"><div><label for="red'+i+'">Despesa '+(i+1)+'</label><input id="red'+i+'" maxlength="90" value="'+esc(D.red[i].d)+'"></div>'+vc('rdv'+i,'Valor',D.red[i].v)+'</div>'});
+  h+='<p class="nota" style="margin-top:10px">O que sai no Total desta parte?</p><div class="rd"><label><input type="radio" name="rm" value="soma"'+(D.redModo!=='depois'?' checked':'')+'> Soma das reduções</label><label><input type="radio" name="rm" value="depois"'+(D.redModo==='depois'?' checked':'')+'> Despesas depois de reduzir</label></div>';
+  h+='<div class="tot"><span>Total (como no PDF)</span><span id="tX"></span></div><p class="nota" id="sd"></p>';
+
+  h+='<h3>Passo 3: Que outros recursos estão disponíveis?</h3>';
+  h+='<label for="rec1">Recursos e habilidades pessoais</label><textarea id="rec1">'+esc(D.rec1)+'</textarea>';
+  h+='<label for="rec2">Ajuda e recursos disponíveis de membros da família (pais, filhos, irmãos e outras pessoas)</label><textarea id="rec2">'+esc(D.rec2)+'</textarea>';
+  h+='<label for="rec3">Recursos importantes da comunidade</label><textarea id="rec3">'+esc(D.rec3)+'</textarea>';
+
+  h+='<h3>Passo 4: Qual é meu plano pessoal ou familiar?</h3><p class="nota">Pense na possibilidade de participar de um grupo de autossuficiência.</p><datalist id="cursos">'+CURSOS.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist><datalist id="acoes"><option value="Iniciar o Curso"></datalist>';
+  for(var i=0;i<6;i++){var p=D.plano[i]||{};h+='<div class="tres"><div><label for="pr'+i+'">Recurso/habilidade '+(i+1)+'</label><input id="pr'+i+'" list="cursos" maxlength="70" value="'+esc(p.r)+'"></div><div><label for="pa'+i+'">Ação</label><input id="pa'+i+'" list="acoes" maxlength="40" value="'+esc(p.a)+'"></div><div><label for="pq'+i+'">Quando?</label><input id="pq'+i+'" maxlength="40" value="'+esc(p.q)+'"></div></div>'}
+
+  h+='<h3>Passo 5: Que trabalho ou serviço farei em troca da ajuda?</h3>';
+  h+='<label for="ideias">Ideias para compartilhar com o bispo ou com o presidente do ramo</label><textarea id="ideias" class="g">'+esc(D.ideias)+'</textarea>';
+  h+='<label for="desig">Depois de conversar com o bispo, descreva o trabalho ou o serviço que lhe foi designado (preenchido junto com o bispo)</label><textarea id="desig" class="g">'+esc(D.designado)+'</textarea>';
+  h+='<h3>Compromisso</h3><p class="nota">As assinaturas ficam em branco para assinar à mão. A data é opcional.</p><div class="dois"><div><label for="dM">Data (membro)</label><input type="date" id="dM" value="'+esc(D.dataM)+'"></div><div><label for="dC">Data (cônjuge)</label><input type="date" id="dC" value="'+esc(D.dataC)+'"></div></div>';
+  h+='<div class="ac"><button id="salvar">Salvar agora</button><button class="cl" id="pdf">Baixar PDF</button></div><p class="nota" id="st"></p></div>';
+  h+='<div class="sticky"><div>Renda<b id="sR"></b></div><div>Despesas<b id="sD"></b></div><div>Sobra por mês<b id="sS"></b></div></div>';
+  $('c').innerHTML=h;
+  /* eventos */
+  [].forEach.call(document.querySelectorAll('[data-v]'),function(el){el.oninput=function(){chip(el.id);somas()};chip(el.id)});
+  $('addx').onclick=function(){ler();D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('[data-rx]'),function(b){b.onclick=function(){ler();D.extras.splice(+b.getAttribute('data-rx'),1);if(!D.extras.length)D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)}});
+  [].forEach.call(document.querySelectorAll('input[name=rm]'),function(r){r.onchange=somas});
+  $('salvar').onclick=salvar;$('pdf').onclick=async function(){this.disabled=true;ler();if(D.nome.trim()&&!PARADO)await gravar(true);await gerarPdf(D);this.disabled=false};
+  somas()}
+
+var MIN={de:1,da:1,do:1,dos:1,das:1,e:1};
+function bonito(t){t=String(t||'').replace(/\s+/g,' ').trim();if(t!==t.toLowerCase()&&t!==t.toUpperCase())return t;return t.toLowerCase().split(' ').map(function(p,i){return (i>0&&MIN[p])?p:p.charAt(0).toUpperCase()+p.slice(1)}).join(' ')}
+function ler(){
+  var g=function(i){var e=$(i);return e?e.value:''};
+  D.nome=bonito(g('nome'));D.nec=g('nec');D.ini=g('ini');D.ter=g('ter');
+  [0,1,2].forEach(function(i){D.renda[i]={d:i<2?g('rd'+i):'',v:g('rv'+i)}});
+  D.desp={};['diz','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){D.desp[k]=g('d_'+k)});
+  var nx=document.querySelectorAll('[id^=xl]').length;D.extras=[];for(var i=0;i<nx;i++)D.extras.push({l:g('xl'+i),v:g('xv'+i)});
+  D.divobs=g('divobs');[0,1,2].forEach(function(i){D.red[i]={d:g('red'+i),v:g('rdv'+i)}});
+  var rm=document.querySelector('input[name=rm]:checked');D.redModo=rm?rm.value:'soma';
+  D.rec1=g('rec1');D.rec2=g('rec2');D.rec3=g('rec3');
+  D.plano=[0,1,2,3,4,5].map(function(i){return {r:g('pr'+i),a:g('pa'+i),q:g('pq'+i)}});
+  D.ideias=g('ideias');D.designado=g('desig');D.dataM=g('dM');D.dataC=g('dC')}
+function somas(){
+  ler();var t=ftaPlano.totais(D),f=ftaPlano.fmt;
+  $('tR').textContent=f(t.renda);$('tD').textContent=f(t.desp);$('tX').textContent=f(D.redModo==='depois'?t.depois:t.red);
+  $('sR').textContent=f(t.renda);$('sD').textContent=f(t.desp);$('sS').textContent=f(t.saldo);$('sS').className=t.saldo<0?'neg':'';
+  $('sd').textContent=t.red?'Só para você ver (não vai no PDF): se as reduções forem feitas, as despesas caem para '+f(t.depois)+' e a sobra mensal fica em '+f(t.saldoDepois)+'.':''}
+function hora(){var d=new Date(),p=function(n){return ('0'+n).slice(-2)};return p(d.getHours())+':'+p(d.getMinutes())}
+function stat(t,ok){var e=$('st');if(e){e.className=ok?'okm':'nota';e.textContent=t}}
+async function gravar(quieto){
+  if(PARADO)return false;ler();if(!D.nome.trim()){stat('Escreva seu nome para salvar.');return false}
+  stat('Salvando…');
+  var r=await sb.rpc('plano_salvar',{p_token:TOK,p_nome:D.nome,p_dados:D,p_por:'membro',p_versao:VER});
+  if(r.error){stat('Não foi possível salvar agora. Confira a internet e toque em Salvar agora.');return false}
+  if(r.data&&r.data.conflito){PARADO=true;msg('Seu plano foi alterado por outra pessoa (provavelmente o bispado). Para não perder nada, nada foi sobrescrito. Atualize a página para ver a versão mais nova.');stat('');return false}
+  VER=r.data.atualizado_em;stat('Salvo às '+hora()+'.',1);return true}
+async function salvar(){var ok=await gravar(false);if(ok)msg('Plano salvo.',1)}
+function agenda(){if(PARADO)return;clearTimeout(TM);stat('Alterações ainda não salvas…');TM=setTimeout(function(){gravar(true)},1800)}
+async function gerarPdf(d){
+  if(!(d.nome||'').trim()){msg('Escreva o nome do membro.');return}
+  try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
+    baixar(await ftaPlano.gerar(d),ftaPlano.nomeArq(d.nome));msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}}
+
+(async function(){
+  TOK=new URLSearchParams(location.search).get('t')||'';
+  if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta página funciona quando o site está ligado ao banco de dados.</p></div>';return}
+  if(TOK.length<16){$('c').innerHTML='<div class="bloco"><p class="erro">Link inválido. Peça um novo link ao bispado.</p></div>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  var r=await sb.rpc('plano_abrir',{p_token:TOK});
+  if(r.error||!r.data||!r.data.ok){$('c').innerHTML='<div class="bloco"><p class="erro">Este link não existe mais. Peça um novo link ao bispado.</p></div>';return}
+  D=mescla(r.data.dados);if(!D.nome)D.nome=r.data.nome||'';VER=r.data.atualizado_em;tela();
+  document.addEventListener('input',function(ev){if(ev.target&&ev.target.id!=='st')agenda()});
+  document.addEventListener('change',function(ev){if(ev.target&&ev.target.name==='rm')agenda()})})();
+})();
+</script>
+</body>
+</html>

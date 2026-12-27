@@ -39,7 +39,7 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,LISTA=[],ID=null,D=novo(),BUSCA='';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,LISTA=[],ID=null,D=novo(),BUSCA='',VER=null;
 var IDEIAS='==> Frequência às Reuniões Dominicais e outras Reuniões e Atividades da Igreja (Seminário e Instituto).\n==> Participar de um dos grupos de limpeza da capela.\n==> Participar do curso Educação para um Emprego Melhor (Ver sugestões Passo 4):\n==> Preparar-se para Servir na Igreja ao Término dos Cursos de Autossuficiência.';
 var DESIG='==> Informar os domingos que estiver ausente. (Aplica-se a Seminário e Instituto).\n==> Informar as datas de limpeza em que estiver ausente.\n==> Informar data de matrícula e conclusão em um ou mais Cursos de Autossuficiência.\n==> Apresentar os Certificados Curso Educação para um Emprego Melhor e o Currículo Atualizado.';
 var CURSOS=['Busca Acelerada para Emprego','Iniciar e Melhorar Meu Negócio','Educação para um Emprego Melhor','Encontrar Forças no Senhor'];
@@ -47,6 +47,9 @@ var ROT={diz:'Dízimos e ofertas',ali:'Alimento',mor:'Moradia',agu:'Água',med:'
 function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],desp:{},extras:[{l:'',v:''},{l:'',v:''},{l:'',v:''},{l:'',v:''}],divobs:'',red:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{},{},{},{},{},{}],ideias:IDEIAS,designado:DESIG,dataM:'',dataC:''}}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':'';if(t)window.scrollTo(0,0)}
+function pub(){return new URL('../plano.html',location.href).href.split('?')[0]}
+function lk(x){return pub()+'?t='+x.token}
+function copia(t){try{navigator.clipboard.writeText(t);return true}catch(e){return false}}
 function dt(s){if(!s)return '';var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('pt-BR')}
 function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
 function baixar(bytes,nome){var u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
@@ -55,7 +58,7 @@ function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]
   return n}
 
 async function carregar(){
-  var r=await sb.from('planos_autossuf').select('id,nome,atualizado_em').order('atualizado_em',{ascending:false});
+  var r=await sb.from('planos_autossuf').select('id,nome,atualizado_em,atualizado_por,token').order('atualizado_em',{ascending:false});
   if(r.error){msg(r.error.message||'Erro ao carregar os planos');LISTA=[]}else LISTA=r.data||[];
   tela()}
 
@@ -67,11 +70,12 @@ function chip(id){var el=$(id),c=$('ch_'+id);if(!el||!c)return;var a=ftaPlano.an
 function tela(){
   var h='';
   /* salvos (no topo) */
+  h+='<div class="bloco"><h2>Link individual para o membro</h2><p class="nota">Digite o nome, crie o link e envie só para a própria pessoa. Ela preenche pelo celular, o plano é salvo sozinho e aparece aqui na lista. Você também pode abrir e editar o mesmo plano.</p><div class="vl"><div><label for="ln">Nome do membro</label><input id="ln" maxlength="100" placeholder="Nome completo"></div><div><label>&nbsp;</label><button id="lc" style="width:100%">Criar link</button></div></div><div id="lr"></div></div>';
   h+='<div class="bloco"><div class="l"><h2>Planos salvos ('+LISTA.length+')</h2><button class="cl" id="novo">Novo plano</button></div>';
   if(LISTA.length>5)h+='<input id="bs" placeholder="Buscar por nome" value="'+esc(BUSCA)+'">';
   var f=LISTA.filter(function(x){return !BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0});
   if(!f.length)h+='<p class="nota">'+(LISTA.length?'Ninguém com esse nome.':'Nenhum plano salvo ainda. Preencha abaixo e toque em Salvar.')+'</p>';
-  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome||'(sem nome)')+(x.id===ID?' <span class="tag">aberto</span>':'')+'</b><span class="nota">Atualizado em '+dt(x.atualizado_em)+'</span></div><div class="ac"><button data-ab="'+x.id+'">Abrir</button><button class="cl" data-pdf="'+x.id+'">Baixar PDF</button><button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
+  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome||'(sem nome)')+(x.id===ID?' <span class="tag">aberto</span>':'')+'</b><span class="nota">Atualizado em '+dt(x.atualizado_em)+(x.atualizado_por==='membro'?' pelo membro':'')+'</span></div><div class="ac"><button data-ab="'+x.id+'">Abrir</button><button class="cl" data-lk="'+x.id+'">Link do membro</button><button class="cl" data-pdf="'+x.id+'">Baixar PDF</button><button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
   h+='</div>';
 
   /* formulário */
@@ -114,11 +118,13 @@ function tela(){
   h+='<div class="sticky"><div>Renda<b id="sR"></b></div><div>Despesas<b id="sD"></b></div><div>Sobra por mês<b id="sS"></b></div></div>';
   $('c').innerHTML=h;
   /* eventos */
-  $('novo').onclick=function(){ID=null;D=novo();msg('');tela();window.scrollTo(0,0)};
+  $('novo').onclick=function(){ID=null;VER=null;D=novo();msg('');tela();window.scrollTo(0,0)};
+  $('lc').onclick=criarLink;
+  [].forEach.call(document.querySelectorAll('[data-lk]'),function(b){b.onclick=function(){var x=LISTA.filter(function(y){return y.id===b.getAttribute('data-lk')})[0];mostraLink(x)}});
   if($('bs'))$('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;tela();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('[data-ab]'),function(b){b.onclick=function(){abrir(b.getAttribute('data-ab'))}});
   [].forEach.call(document.querySelectorAll('[data-pdf]'),function(b){b.onclick=async function(){b.disabled=true;var r=await sb.from('planos_autossuf').select('dados,nome').eq('id',b.getAttribute('data-pdf')).single();if(r.error){msg(r.error.message)}else await gerarPdf(mescla(r.data.dados));b.disabled=false}});
-  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=LISTA.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!confirm('Excluir o plano de '+(x.nome||'(sem nome)')+'? Não dá para desfazer.'))return;var r=await sb.from('planos_autossuf').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}if(ID===x.id){ID=null;D=novo()}msg('Plano excluído.',1);await carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=LISTA.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!confirm('Excluir o plano de '+(x.nome||'(sem nome)')+'? Não dá para desfazer.'))return;var r=await sb.from('planos_autossuf').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}if(ID===x.id){ID=null;VER=null;D=novo()}msg('Plano excluído.',1);await carregar()}});
   [].forEach.call(document.querySelectorAll('[data-v]'),function(el){el.oninput=function(){chip(el.id);somas()};chip(el.id)});
   $('addx').onclick=function(){ler();D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-rx]'),function(b){b.onclick=function(){ler();D.extras.splice(+b.getAttribute('data-rx'),1);if(!D.extras.length)D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)}});
@@ -145,12 +151,25 @@ function somas(){
   $('sR').textContent=f(t.renda);$('sD').textContent=f(t.desp);$('sS').textContent=f(t.saldo);$('sS').className=t.saldo<0?'neg':'';
   $('sd').textContent=t.red?'Só para você ver (não vai no PDF): se as reduções forem feitas, as despesas caem para '+f(t.depois)+' e a sobra mensal fica em '+f(t.saldoDepois)+'.':''}
 async function gravar(quieto){
-  var reg={nome:D.nome,dados:D,atualizado_em:new Date().toISOString()},r;
-  if(ID)r=await sb.from('planos_autossuf').update(reg).eq('id',ID).select('id').single();else r=await sb.from('planos_autossuf').insert(reg).select('id').single();
+  var reg={nome:D.nome,dados:D,atualizado_em:new Date().toISOString(),atualizado_por:'bispado'},r;
+  if(ID){var q=sb.from('planos_autossuf').update(reg).eq('id',ID);if(VER)q=q.eq('atualizado_em',VER);r=await q.select('id,atualizado_em')}
+  else r=await sb.from('planos_autossuf').insert(reg).select('id,atualizado_em');
   if(r.error){msg('Não foi possível salvar: '+(r.error.message||'erro'));return false}
-  ID=r.data.id;if(!quieto)msg('Plano salvo.',1);await carregar();return true}
+  if(!r.data||!r.data.length){msg('Este plano foi alterado por outra pessoa (provavelmente o membro, pelo link). Nada foi sobrescrito. Abra o plano de novo na lista para ver a versão mais nova.');return false}
+  ID=r.data[0].id;VER=r.data[0].atualizado_em;if(!quieto)msg('Plano salvo.',1);await carregar();return true}
+async function criarLink(){
+  var n=bonito($('ln').value);if(n.length<2){msg('Escreva o nome do membro.');return}
+  var d=novo();d.nome=n;var r=await sb.from('planos_autossuf').insert({nome:n,dados:d,atualizado_por:'bispado'}).select('id,nome,token').single();
+  if(r.error){msg(r.error.message||'Erro ao criar o link');return}
+  await carregar();mostraLink(r.data)}
+function mostraLink(x){
+  var u=lk(x),t='Olá! Segue o link para você preencher o seu Plano de Autossuficiência. Ele é só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+u;
+  var el=$('lr');if(!el)return;el.innerHTML='<div class="c"><b>Link de '+esc(x.nome)+'</b><input id="lk" readonly value="'+esc(u)+'" onfocus="this.select()"><div class="ac"><button id="lcp">Copiar link</button><button class="cl" id="lwa">Enviar (WhatsApp)</button></div></div>';
+  $('lcp').onclick=function(){if(!copia(u))$('lk').select();msg('Link de '+x.nome+' copiado.',1)};
+  $('lwa').onclick=function(){if(navigator.share){navigator.share({text:t}).catch(function(e){if(!e||e.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')})}else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+  el.scrollIntoView({block:'center'})}
 async function salvar(){ler();if(!D.nome){msg('Escreva o nome do membro para salvar.');return}await gravar(false)}
-async function abrir(id){var r=await sb.from('planos_autossuf').select('dados').eq('id',id).single();if(r.error){msg(r.error.message);return}ID=id;D=mescla(r.data.dados);msg('');tela();window.scrollTo(0,0)}
+async function abrir(id){var r=await sb.from('planos_autossuf').select('dados,atualizado_em').eq('id',id).single();if(r.error){msg(r.error.message);return}ID=id;VER=r.data.atualizado_em;D=mescla(r.data.dados);msg('');tela();window.scrollTo(0,0)}
 async function gerarPdf(d){
   if(!(d.nome||'').trim()){msg('Escreva o nome do membro.');return}
   try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
