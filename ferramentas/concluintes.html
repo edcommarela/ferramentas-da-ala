@@ -162,7 +162,7 @@ async function relPdf(soFpe){
 (async function(){
   if(!CFG.url||!window.supabase){$('c').innerHTML='<p class="erro">Configuração ausente.</p>';return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
-  var p=await sb.rpc('meu_papel');if(!p||p.data!=='bispado'){$('c').innerHTML='<div class="bloco"><p class="nota">Esta ferramenta é só do Bispado.</p></div>';return}
+  var p=await sb.rpc('pode_acessar',{p_app:'mentores'});if(!p||p.data!==true){$('c').innerHTML='<div class="bloco"><p class="nota">Você não tem acesso a esta ferramenta.</p></div>';return}
   await carregar()})();
 })();
 </script>

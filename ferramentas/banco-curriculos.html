@@ -82,7 +82,7 @@ function desenhar(){
   if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
   var s=await sb.auth.getSession();if(!s.data||!s.data.session){$('c').innerHTML='<div class="bloco"><p class="erro">Entre de novo no site para usar esta parte.</p></div>';return}
-  var p=await sb.rpc('meu_papel');if(!p||p.data!=='bispado'){$('c').innerHTML='<div class="bloco"><p class="nota">Esta ferramenta é só do Bispado.</p></div>';return}
+  var p=await sb.rpc('pode_acessar',{p_app:'mentores'});if(!p||p.data!==true){$('c').innerHTML='<div class="bloco"><p class="nota">Você não tem acesso a esta ferramenta.</p></div>';return}
   await carregar()})();
 })();
 </script>
