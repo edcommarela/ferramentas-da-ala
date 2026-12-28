@@ -54,15 +54,16 @@ function getv(p){var a=p.split('.'),o=S.d;for(var i=0;i<a.length;i++){if(o==null
 function setv(p,v){var a=p.split('.'),o=S.d;for(var i=0;i<a.length-1;i++){var k=a[i];if(o[k]==null)o[k]=/^\d+$/.test(a[i+1])?[]:{};o=o[k]}o[a[a.length-1]]=v}
 var TIPOS={iniciante:['Iniciante','Quem está começando a vida profissional'],recolocacao:['Recolocação','Quem já trabalhou e quer voltar ao mercado'],avancado:['Avançado','Profissional com muita experiência: currículo completo, com linha do tempo (várias páginas)']};
 /* ---------- campos ---------- */
+function dica(t){t=String(t||'');return /linha/.test(t)?t.replace(/\.?\s*Ex\..*$/,''):''}
 function inp(p,rot,o){o=o||{};var v=esc(getv(p)),id='f_'+p.replace(/\W/g,'_');
-  return '<label for="'+id+'">'+rot+(o.opc?' <span style="font-weight:400;color:var(--soft)">(opcional)</span>':'')+'</label>'+(o.ta?'<textarea id="'+id+'" data-p="'+p+'" placeholder="'+esc(o.ph||'')+'">'+v+'</textarea>':'<input id="'+id+'" type="'+(o.t||'text')+'" data-p="'+p+'" value="'+v+'" placeholder="'+esc(o.ph||'')+'" maxlength="'+(o.max||120)+'">')+(o.nota?'<p class="nota">'+o.nota+'</p>':'')}
+  return '<label for="'+id+'">'+rot+(o.opc?' <span style="font-weight:400;color:var(--soft)">(opcional)</span>':'')+'</label>'+(o.ta?'<textarea id="'+id+'" data-p="'+p+'" placeholder="'+esc(dica(o.ph))+'">'+v+'</textarea>':'<input id="'+id+'" type="'+(o.t||'text')+'" data-p="'+p+'" value="'+v+'" placeholder="'+esc(dica(o.ph))+'" maxlength="'+(o.max||120)+'">')+(o.nota?'<p class="nota">'+o.nota+'</p>':'')}
 function lst(k,tit,campos,add,max){var a=S.d[k]||[];if(!a.length&&['experiencias','formacao','voluntariado','exps','academica','trein','sociais'].indexOf(k)>=0){S.d[k]=a=[{}]}
   var h='<h2>'+tit+'</h2>';
   a.forEach(function(it,i){h+='<div class="it">'+campos.map(function(c){var o={ta:c[2]==='ta',max:c[2]==='ta'?600:80,ph:c[3]||'',nota:c[4],t:c[5]};return c[2]==='2'?'':inp(k+'.'+i+'.'+c[0],c[1],o)}).join('')
     +'<div style="margin-top:10px"><button class="pq pr" data-rm="'+k+'.'+i+'">Remover</button></div></div>'});
   if(a.length<(max||6))h+='<div style="margin-top:12px"><button class="cl pq" data-add="'+k+'">+ '+add+'</button></div>';
   return h}
-function dados(){return '<div class="sec"><h2>Seus dados</h2>'+inp('nome','Nome completo')+inp('cidade','Cidade e estado',{ph:'Sapucaia do Sul, RS'})+'<div class="g2"><div>'+inp('tel','Telefone / WhatsApp',{t:'tel',max:30})+'</div><div>'+inp('email','E-mail',{t:'email'})+'</div></div>'+inp('link','LinkedIn ou site',{opc:1})+(S.tipo==='avancado'?'<div class="g2"><div>'+inp('idade','Idade',{opc:1,max:3})+'</div><div>'+inp('estadoCivil','Estado civil',{opc:1,max:30})+'</div></div>':'')+'<p class="nota">Não coloque CPF, RG nem foto. Não é necessário e protege você.</p></div>'}
+function dados(){return '<div class="sec"><h2>Seus dados</h2>'+inp('nome','Nome completo')+inp('cidade','Cidade e estado')+'<div class="mem"><div class="rot" style="margin-top:14px">Você é membro da Igreja?</div><div class="g2"><div>'+inp('alaMembro','Ala',{max:80})+'</div><div>'+inp('estaca','Estaca',{max:80})+'</div></div><label class="chk"><input type="checkbox" id="f_nm"'+(S.d.naoMembro?' checked':'')+'><span>Não sou membro</span></label></div>'+'<div class="g2"><div>'+inp('tel','Telefone / WhatsApp',{t:'tel',max:30})+'</div><div>'+inp('email','E-mail',{t:'email'})+'</div></div>'+inp('link','LinkedIn ou site',{opc:1})+(S.tipo==='avancado'?'<div class="g2"><div>'+inp('idade','Idade',{opc:1,max:3})+'</div><div>'+inp('estadoCivil','Estado civil',{opc:1,max:30})+'</div></div>':'')+'<label class="chk" style="margin-top:14px"><input type="checkbox" id="f_banco"'+(S.d.banco?' checked':'')+'><span>Aceito que a liderança use meu currículo para me indicar a vagas de emprego (banco de indicações). Posso desmarcar quando quiser.</span></label><p class="nota">Não coloque CPF, RG nem foto. Não é necessário e protege você.</p></div>'}
 var FORM=[['curso','Curso ou escolaridade',0,'Ensino médio completo'],['inst','Escola ou instituição'],['ano','Ano de conclusão',0,'2025']];
 var CURSO=[['nome','Nome do curso',0,'Informática básica'],['inst','Instituição'],['ano','Ano']];
 var IDI=[['nome','Idioma'],['nivel','Nível',0,'básico, intermediário, fluente']];
@@ -112,6 +113,8 @@ function desenhar(){
 function ligar(){
   var m=$('m');
   [].forEach.call(m.querySelectorAll('[data-p]'),function(e){e.oninput=function(){setv(e.getAttribute('data-p'),e.value);marcar()}});
+  var nm=m.querySelector('#f_nm');if(nm){var tg=function(){[].forEach.call(m.querySelectorAll('.mem [data-p]'),function(e){e.disabled=nm.checked;if(nm.checked)e.value=''})};tg();nm.onchange=function(){S.d.naoMembro=nm.checked;if(nm.checked){S.d.alaMembro='';S.d.estaca=''}tg();marcar()}}
+  var bc=m.querySelector('#f_banco');if(bc)bc.onchange=function(){S.d.banco=bc.checked;marcar()};
   [].forEach.call(m.querySelectorAll('[data-add]'),function(b){b.onclick=function(){var k=b.getAttribute('data-add');(S.d[k]=S.d[k]||[]).push({});marcar();desenhar()}});
   [].forEach.call(m.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){var p=b.getAttribute('data-rm').split('.');S.d[p[0]].splice(+p[1],1);marcar();desenhar()}});
   [].forEach.call(m.querySelectorAll('input[name=smodo]'),function(r){r.onchange=function(){S.d.sumarioModo=r.value;marcar()}});
@@ -163,6 +166,7 @@ function inicio(){
    +'<label for="in">Seu nome completo</label><input id="in" type="text" maxlength="100" value="'+esc(S.d.nome||'')+'">'
    +'<div class="g2"><div><label for="it">Telefone / WhatsApp</label><input id="it" type="tel" maxlength="30" value="'+esc(S.d.tel||'')+'"></div><div><label for="ie">E-mail</label><input id="ie" type="email" maxlength="120" value="'+esc(S.d.email||'')+'"></div></div>'
    +'<label class="chk"><input type="checkbox" id="sal" checked><span>Salvar meu currículo online. Assim posso continuar depois pelo meu link pessoal e o Bispado pode me ajudar a melhorá-lo.</span></label>'
+   +'<label class="chk"><input type="checkbox" id="bco"><span>Aceito que a liderança use meu currículo para me indicar a vagas de emprego (banco de indicações). Posso desmarcar quando quiser.</span></label>'
    +'<p class="nota">Se desmarcar, nada é guardado: você preenche e baixa o PDF na hora.</p><div id="ei" class="erro"></div>'
    +'<div class="linha"><button id="ok">Começar</button></div></div>'
    +(tk?'<div class="linha"><button class="cl" id="cont">Continuar meu currículo salvo</button></div>':'');
@@ -182,6 +186,7 @@ function inicio(){
     if(r.error||!r.data){$('ok').disabled=false;er.textContent=/muitos envios/.test((r.error||{}).message||'')?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível salvar agora. Tente de novo ou desmarque "Salvar online".';return}
     S.tok=r.data;try{localStorage.setItem('curr_token',S.tok)}catch(x){}
     var o=await sb.rpc('curriculo_abrir',{p_token:S.tok});if(o.data&&o.data.ok)aplicar(o.data);
+    if($('bco').checked){S.d.banco=true;S.sujo=true;salvar()}
     history.replaceState(null,'','?t='+encodeURIComponent(S.tok));S.passo=0;desenhar();
   };
 }
