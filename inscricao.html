@@ -205,7 +205,7 @@ async function enviar(ev){
   var res=await sb.rpc('inscricao_enviar',{p_token:tok,p_resp:{r1:r1,r2:r2.nome?r2:{},doc_resp:($('rdoc').__d)||'',doc_resp2:d2},p_jovens:js,p_aut:{medico:true,viagem:true,hospedagem:true,imagem:$('a_img').checked,assinante:v('a_nome')},p_extra:extra});
   if(res.error){b.disabled=false;b.textContent='Enviar inscrição';er.textContent=/esgotad/.test(res.error.message||'')?'As inscrições deste evento estão esgotadas ou não há vagas para todos os jovens desta inscrição. Fale com os líderes.':/faixa etária/.test(res.error.message||'')?'Inscrição não aceita: esta atividade é '+(faixa()||'para outra faixa etária')+'.':/inválido/.test(res.error.message||'')?'Este link não está mais ativo.':'Não foi possível enviar agora. Confira a internet e tente de novo.';return}
   RON=false;rApaga();
-  M.innerHTML='<div class="okx"><h2>Inscrição enviada!</h2>'+'<p>Obrigado. Os líderes vão entregar a autorização impressa para você assinar e entregar no dia combinado'+(EV.valor?', junto com o pagamento':'')+'.</p></div>';
+  M.innerHTML='<div class="okx"><h2>Inscrição enviada!</h2>'+'<p>Obrigado. Os líderes vão entregar a autorização impressa para você assinar e entregar no dia combinado.</p>'+(EV.valor?'<p><b>Atenção com o pagamento.</b></p>':'')+'</div>';
   window.scrollTo(0,0);
 }
 async function ini(){
