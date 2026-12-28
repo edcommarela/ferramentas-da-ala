@@ -37,13 +37,13 @@ iframe{width:100%;height:calc(100vh - 130px);min-height:520px;border:0;backgroun
 <button class="card" data-abrir="plano.html" data-t="Plano de Autossuficiência"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></div><h2>Plano de Autossuficiência</h2><p>Formulário com somas automáticas e PDF igual ao da Igreja</p></button>
 <button class="card" data-abrir="concluintes.html" data-t="Concluintes e Fundo Perpétuo"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7l8-3 8 3-8 3z"/><path d="M7 9.5V14c0 1.4 2.2 3 5 3s5-1.600 5-3V9.500"/><path d="M20 7v6"/></svg></div><h2>Concluintes e Fundo Perpétuo</h2><p>Do certificado ao FPE: concluintes, cartas, documentação encaminhada e relatórios.</p></button>
 </div></div>
-<div id="pn" hidden><div class="top"><button id="vl">← Autossuficiência</button><strong id="tt"></strong></div><iframe id="fr" title="Ferramenta"></iframe></div>
+<div id="pn" hidden><div class="top"><strong id="tt"></strong></div><iframe id="fr" title="Ferramenta"></iframe></div>
 </main>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
 [].forEach.call(document.querySelectorAll('[data-abrir]'),function(b){b.onclick=function(){$('fr').setAttribute('src',b.getAttribute('data-abrir'));$('tt').textContent=b.getAttribute('data-t');$('menu').hidden=true;$('pn').hidden=false;window.scrollTo(0,0)}});
-$('vl').onclick=function(){$('pn').hidden=true;$('menu').hidden=false;$('fr').removeAttribute('src');window.scrollTo(0,0)};
+window.ftaVoltar=function(){if($('pn').hidden)return false;$('pn').hidden=true;$('menu').hidden=false;$('fr').removeAttribute('src');window.scrollTo(0,0);return true};
 })();
 </script>
 </body>

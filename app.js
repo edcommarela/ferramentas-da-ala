@@ -317,7 +317,7 @@ function desenhar(){ tirarAbertura();
   var topo='<header class="topo"><div class="marca">FERRAMENTAS DA ALA<small>'+esc(nomeAlaTxt())+'</small></div></header>';
   var voltaBar=(VISAO!=='inicio')?'<div class="voltar-bar"><button type="button" id="btnVoltarApp">\u2190 Voltar</button><span>'+esc(S.hub?'Bispado':'Início')+'</span></div>':'';
   raiz.innerHTML='<div class="app'+(f?' ferr-ativa':'')+'">'+side+'<div class="principal">'+topo+voltaBar+corpo+abas+'</div></div>';
-  var bv=document.getElementById('btnVoltarApp'); if(bv) bv.onclick=function(){ ir(S.hub&&U.papel==='bispado'?'bispado':'inicio'); };
+  var bv=document.getElementById('btnVoltarApp'); if(bv) bv.onclick=function(){ try{ var q=document.getElementById('quadro'); if(q&&q.contentWindow&&q.contentWindow.ftaVoltar&&q.contentWindow.ftaVoltar()) return; }catch(e){} ir(S.hub&&U.papel==='bispado'?'bispado':'inicio'); };
   [].forEach.call(raiz.querySelectorAll('[data-ir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-ir')); }; });
   [].forEach.call(raiz.querySelectorAll('[data-abrir]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-abrir')); }; });
   [].forEach.call(raiz.querySelectorAll('[data-hub]'),function(b){ b.onclick=function(){ ir(b.getAttribute('data-hub'),b.getAttribute('data-q')||''); }; });
