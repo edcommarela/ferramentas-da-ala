@@ -24,6 +24,7 @@ textarea{min-height:60px;resize:vertical}
 .ev{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}.ev img{width:100%;display:block}.ev div{padding:12px 14px;font-size:14.5px;line-height:1.5}.ev b{font-size:17px}
 .jv{border:2px solid var(--line);border-radius:12px;padding:2px 12px 14px;margin-top:14px;background:#FCFAF3}.jv h3{margin:12px 0 0;color:var(--navy);font-size:17px}
 .tab{width:100%;display:block;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.rbar{position:sticky;bottom:0;z-index:5;margin:16px -16px 0;padding:9px 16px calc(9px + env(safe-area-inset-bottom));background:var(--navy);color:#FAF6EC;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;line-height:1.3}.rbar[hidden]{display:none}.rbar button{width:auto;margin:0;padding:12px 14px;font-size:14px;border-radius:9px;background:#FAF6EC;color:var(--navy);flex:none}#f input,#f select,#f textarea{scroll-margin-bottom:80px}dialog{border:0;border-radius:14px;padding:20px;max-width:340px;background:var(--paper);color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:27px;color:var(--navy)}dialog p{line-height:1.5;margin:8px 0 0}
 .rasc{background:#F2ECDC;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.45}.rasc[hidden]{display:none}.rasc button{width:auto;margin:4px 0 0;padding:8px 0;background:none;color:var(--danger);font-size:14px;text-decoration:underline;display:block}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:12px 0}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
 .foto{display:flex;gap:10px;align-items:center;margin-top:6px}.foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:none}.foto img.on{display:block}
@@ -64,11 +65,19 @@ function rApaga(){clearTimeout(RT);RT=null;try{localStorage.removeItem(RK+tok)}c
 function rLe(){try{return JSON.parse(localStorage.getItem(RK+tok))}catch(e){return null}}
 function rCampos(raiz){return [].filter.call(raiz.querySelectorAll('input[id],select[id],textarea[id]'),function(x){return x.type!=='file'&&x.type!=='checkbox'&&x.type!=='radio'})}
 function rSalva(){
-  clearTimeout(RT);RT=null;if(!RON||!$('f'))return;
+  clearTimeout(RT);RT=null;if(!RON||!$('f'))return false;
   var d={t:Date.now(),v:{},j:[],trn:(M.querySelector('input[name=trn]:checked')||{}).value||''};
   rCampos($('f')).forEach(function(x){if(!x.closest('.jv'))d.v[x.id]=x.value});
   [].forEach.call(M.querySelectorAll('.jv'),function(el){var o={},n=('j'+el.getAttribute('data-n')+'_').length;rCampos(el).forEach(function(x){o[x.id.slice(n)]=x.value});d.j.push(o)});
-  try{localStorage.setItem(RK+tok,JSON.stringify(d));$('rasc').hidden=false}catch(e){}
+  try{localStorage.setItem(RK+tok,JSON.stringify(d));$('rasc').hidden=false;$('rbar').hidden=false;
+    var h=new Date();$('rbarT').textContent='✓ Salvo neste aparelho às '+('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);return true}
+  catch(e){$('rbar').hidden=false;$('rbarT').textContent='Não foi possível salvar neste aparelho';return false}
+}
+function rDepois(){
+  var ok=rSalva(),d=new Date(Date.now()+R7),q=$('rdlg');
+  $('rdlgT').textContent=ok?'Rascunho salvo!':'Não foi possível salvar';
+  $('rdlgP').textContent=ok?'Pode fechar a página. Para continuar, abra este mesmo link neste mesmo aparelho e navegador até '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'. As fotos e as autorizações você preenche no final. A inscrição só vale depois de tocar em "Enviar inscrição".':'Este navegador não deixa guardar o rascunho (pode ser a navegação anônima). Termine e envie a inscrição sem fechar a página.';
+  if(q.showModal)q.showModal();else alert($('rdlgT').textContent+' '+$('rdlgP').textContent);
 }
 function rMarca(){clearTimeout(RT);RT=setTimeout(rSalva,400)}
 function rVolta(){
@@ -76,7 +85,7 @@ function rVolta(){
   Object.keys(d.v).forEach(function(k){var x=$(k);if(x)x.value=d.v[k]});
   d.j.slice(0,8).forEach(function(o,i){if(i)addJ();var p='j'+NJ+'_';Object.keys(o).forEach(function(k){var x=$(p+k);if(x)x.value=o[k]});$(p+'nasc').onchange()});
   [].forEach.call(M.querySelectorAll('input[name=trn]'),function(r){if(r.value===d.trn){r.checked=true;r.onchange()}});
-  $('rascT').innerHTML='<b>Continue de onde parou.</b> Recuperamos o que você já tinha digitado neste aparelho. Escolha as fotos e marque as autorizações de novo.';$('rasc').hidden=false;
+  $('rascT').innerHTML='<b>Continue de onde parou.</b> Recuperamos o que você já tinha digitado neste aparelho. Escolha as fotos e marque as autorizações de novo.';$('rasc').hidden=false;$('rbar').hidden=false;$('rbarT').textContent='✓ Rascunho recuperado';
 }
 window.addEventListener('pagehide',function(){if(RT)rSalva()});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&RT)rSalva()});
@@ -150,12 +159,15 @@ function form(){
    +'<label class="chk"><input type="checkbox" id="a_img"><span>Autorizo o uso de imagem (fotos e vídeos) do(s) jovem(ns) pela Igreja nesta atividade. <small style="color:var(--soft)">(opcional)</small></span></label>'
    +campo('a_nome','Nome completo de quem autoriza (responsável legal)')
    +'<label class="chk"><input type="checkbox" id="a_ok"><span>Declaro que as informações são verdadeiras e que sou o responsável legal. Entendo que os líderes vão me pedir a autorização impressa e assinada.</span></label></div>'
-   +'<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar inscrição</button><p class="nota">Os dados e as fotos são vistos somente pelo bispado da ala, para organizar a atividade, e são apagados depois do evento.</p></form>';
+   +'<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar inscrição</button><p class="nota">Os dados e as fotos são vistos somente pelo bispado da ala, para organizar a atividade, e são apagados depois do evento.</p></form>'
+   +'<div class="rbar" id="rbar" hidden><span id="rbarT" role="status"></span><button type="button" id="rbarB">Salvar e continuar depois</button></div>'
+   +'<dialog id="rdlg" aria-labelledby="rdlgT"><h2 id="rdlgT"></h2><p id="rdlgP"></p><button type="button" id="rdlgB">Entendi</button></dialog>';
   M.innerHTML=h;NJ=0;addJ();ligarFotos(M);
   [].forEach.call(M.querySelectorAll('input[name=trn]'),function(r){r.onchange=function(){var x=$('trnV');if(x)x.style.display=r.value==='oferece'&&r.checked?'block':'none'}});
   var ala=EV.ala_nome||'';
   $('mais').onclick=function(){addJ();rMarca()};
   $('f').onsubmit=enviar;
+  $('rbarB').onclick=rDepois;$('rdlgB').onclick=function(){$('rdlg').close()};
   $('rascX').onclick=function(){if(!confirm('Apagar tudo o que foi digitado neste formulário?'))return;RON=false;rApaga();form();window.scrollTo(0,0)};
   RON=true;rVolta();$('f').addEventListener('input',rMarca);$('f').addEventListener('change',rMarca);
 }
