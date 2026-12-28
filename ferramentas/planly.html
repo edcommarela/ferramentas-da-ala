@@ -2008,8 +2008,8 @@ function montarMapa(body,h,w){
   s+=R(662,668,727,820,W)+T('Pia Batismal',700,750,19);
   s+=P('735,668 840,668 868,695 868,820 735,820',cor(3))+T('Sala',752,715,19)+N(3,820,760,64);
   s+=R(877,705,958,820,cor(2))+T('Sala',893,740,19)+R(968,705,1050,820,cor(2))+T('Sala',985,740,19);
-  const legH=70;
-  body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="78 108 1148 726" font-family="Arial, Helvetica, sans-serif" style="display:block;margin:0 auto;height:${Math.max(200,h-legH)}px;width:auto;max-width:100%">${s}</svg>
+  const legH=70;const sc=Math.min(Math.max(200,h-legH)/726,w/1148);
+  body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="78 108 1148 726" font-family="Arial, Helvetica, sans-serif" width="${Math.round(1148*sc)}" height="${Math.round(726*sc)}" style="display:block;margin:0 auto">${s}</svg>
   <div class="t-leg" style="margin-top:10px">${L.map((a,k)=>`<span><span class="t-chip" style="width:${estado.papel==='a3'?24:20}px;height:${estado.papel==='a3'?24:20}px;font-size:${estado.papel==='a3'?13:11}px;background:${a.cor};color:${corTxt(a.cor)};border-radius:3px;box-shadow:inset 0 0 0 1px #0003">${k+1}</span>${esc(a.nome||'Área '+(k+1))}</span>`).join('')}</div>`;
 }
 function montarGrupos2(body,r,gs,h,w){
