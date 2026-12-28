@@ -96,7 +96,7 @@ async function abrir(id){
    +'<div class="bloco"><h2>'+esc(e.nome)+'</h2><p class="nota">'+esc(e.tipo)+(e.inicio?' · '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+(e.valor?' · '+esc(e.valor):'')+(e.prazo?' · até '+dt(e.prazo):'')+'</p><p class="nota">'+[e.saida?'Saída da capela '+e.saida.slice(0,5):''].filter(Boolean).join(' · ')+'</p>'+(e.limite_insc?'<p class="nota"><b>'+INS.length+'</b> de '+e.limite_insc+' inscritos</p>':'<p class="nota">Sem limite de inscritos</p>')
    +'<input class="link" readonly id="inL" value="'+esc(L)+'" onfocus="this.select()"><div class="acoes"><button class="btn" id="inEnv">Enviar link com convite</button><button class="btn claro" id="inCp">Copiar link</button><button class="btn claro" id="inEd">Editar</button><button class="btn claro" id="inAt">'+(e.ativo?'Fechar inscrições':'Reabrir inscrições')+'</button></div>'
    +'<p class="nota">"Enviar link com convite" cria a imagem do convite com o cartaz e o link e abre o compartilhamento (WhatsApp, por exemplo).</p></div>'
-   +'<div class="bloco"><h2>Relatórios</h2><div class="acoes"><button class="btn" id="rCk">Checklist (PDF)</button><button class="btn claro" id="rAu">Autorizações para assinar (PDF)</button><button class="btn claro" id="rXl">Planilha</button></div>'
+   +'<div class="bloco"><h2>Relatórios</h2><div class="acoes"><button class="btn" id="rCk">Checklist (PDF)</button><button class="btn claro" id="rAu">Autorizações para assinar (PDF)</button><button class="btn claro" id="rIm">Uso de imagem de todos (PDF único)</button><button class="btn claro" id="rXl">Planilha</button></div>'
    +(BISPO?'':'<p class="nota">As autorizações preenchidas, as fotos e os dados de saúde só aparecem para o Bispado.</p>')+'</div>'
    +'<div class="bloco"><h2>Inscritos ('+INS.length+')</h2><div class="acoes" style="margin:0 0 8px"><button class="btn claro" id="inWa">Compartilhar lista no WhatsApp</button></div><div id="inT"></div></div>'
    +'<div id="inCar"></div>'
@@ -105,7 +105,7 @@ async function abrir(id){
   $('inCp').onclick=function(){var v=$('inL').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){msg('Link copiado.',1)},function(){$('inL').select();msg('Selecione e copie o link acima.')})};
   $('inAt').onclick=async function(){await sb.from('eventos_externos').update({ativo:!e.ativo}).eq('id',id);abrir(id)};
   $('inEnv').onclick=function(){enviarConvite(e,L)};
-  $('rCk').onclick=function(){pdfChecklist()};$('rAu').onclick=function(){pdfAut()};$('rXl').onclick=function(){planilha()};
+  $('rCk').onclick=function(){pdfChecklist()};$('rAu').onclick=function(){pdfAut()};$('rIm').onclick=function(){pdfImagem()};$('rXl').onclick=function(){planilha()};
   $('inAp').onclick=async function(){if(!INS.length){msg('Não há inscrições.');return}if(!confirm('Apagar TODAS as inscrições deste evento (inclusive documentos e fotos)? Não dá para desfazer. Gere os relatórios antes.'))return;var x=await sb.from('inscricoes').delete().eq('evento_id',id);if(x.error){msg('Não foi possível apagar.');return}abrir(id)};
   $('inEx').onclick=async function(){if(!confirm('Excluir o evento e todas as inscrições? Não dá para desfazer.'))return;var x=await sb.from('eventos_externos').delete().eq('id',id);if(x.error){msg('Não foi possível excluir.');return}lista()};
   $('inWa').onclick=listaWa;tabela();blocoCar();
@@ -196,6 +196,17 @@ async function pdfAut(){
     var bytes=await ftaAutorizacao.gerar({evento:ATUAL,itens:itens});
     baixar(new Blob([bytes],{type:'application/pdf'}),ftaNomeArq('Crianças e Jovens','Autorizações '+ATUAL.nome,'pdf'));
     msg('Autorizações geradas ('+itens.length+'): autorização V.2 e uso de imagem de cada jovem, prontas para imprimir e assinar.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
+}
+async function pdfImagem(){
+  if(!BISPO){msg('O termo de uso de imagem só pode ser gerado pelo Bispado.');return}
+  if(!INS.length){msg('Não há inscritos.');return}
+  msg('Gerando o termo de uso de imagem…',1);
+  try{await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'],function(){return window.PDFLib});
+    var its=[],fora=[];INS.forEach(function(x){var s=SENS[x.id]||{};if(s.jovem&&s.aut&&s.aut.imagem)its.push({jovem:s.jovem,resp1:s.resp1,resp2:s.resp2,aut:s.aut});else fora.push(x.nome)});
+    if(!its.length){msg('Nenhum responsável autorizou o uso de imagem neste evento.');return}
+    var bytes=await ftaAutorizacao.gerar({evento:ATUAL,itens:its,imagemUnica:true});
+    baixar(new Blob([bytes],{type:'application/pdf'}),ftaNomeArq('Crianças e Jovens','Uso de imagem '+ATUAL.nome,'pdf'));
+    msg('Termo único gerado com '+its.length+(its.length>1?' jovens':' jovem')+'.'+(fora.length?' Fora do termo, sem autorização de imagem: '+fora.join(', ')+'.':''),1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
 async function planilha(){
   if(!INS.length){msg('Não há inscritos.');return}

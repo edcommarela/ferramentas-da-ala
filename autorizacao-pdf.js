@@ -60,6 +60,27 @@
     var lideres=(e.lideres&&e.lideres.length?e.lideres:(e.adulto_resp?[{nome:e.adulto_resp,tel:e.adulto_tel}]:[]));
     var periodo=e.inicio?dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'';
     var itens=d.itens||[], n=0;
+    if(d.imagemUnica){ await imagemUnica(itens); return out.save(); }
+    /* ---- termo único de uso de imagem: 1º jovem nas págs. 1 e 2, os demais em "Cedentes Adicionais" (6 na pág. 2 e 8 em cada continuação) ---- */
+    async function imagemUnica(its){
+      its=its.filter(function(it){return it.jovem&&it.jovem.nome&&it.aut&&it.aut.imagem});
+      if(!its.length) throw new Error('nenhum responsável autorizou o uso de imagem');
+      function rs(it){ return (it.resp1&&it.resp1.nome)?it.resp1:(it.resp2||{}); }
+      function par(r){ return limpa(r.nome)+(r.parentesco?' ('+limpa(r.parentesco).toLowerCase()+')':''); }
+      var resto=its.slice(1), tot=2+Math.max(0,Math.ceil((resto.length-6)/8)), ini=[0,1]; for(var i=2;i<tot;i++) ini.push(2);
+      var pgs=(await out.copyPages(I,ini)).map(function(p){return out.addPage(p)}), j=its[0].jovem, r=rs(its[0]);
+      esc(pgs[0],530,65.6,String(tot),16,8.5,fb);
+      esc(pgs[0],36,169,j.nome,205,9); esc(pgs[0],259,169,j.cpf,85,9); esc(pgs[0],353,169,limpa(j.telefone)||r.telefone,100,9); esc(pgs[0],36,193,junta([j.endereco,j.cidade]),215,9);
+      var ds=quebra('Fotos e vídeos - '+limpa(e.nome),142,8,f).slice(0,2); ds.forEach(function(l,k){ esc(pgs[0],259,ds.length===1?193:189+k*9,l,145,ds.length===1?8.5:7.5); });
+      esc(pgs[1],36,72,j.nome,370,9); esc(pgs[1],36,172,par(r),205,9); esc(pgs[1],36,192,junta([r.endereco,r.cidade]),400,9); esc(pgs[1],458,192,r.telefone,115,9);
+      for(i=2;i<tot;i++){ esc(pgs[i],36,73,j.nome,370,9); esc(pgs[i],556,40,String(i+1),20,9,fb); }
+      resto.forEach(function(it,k){
+        var p=k<6?1:2+Math.floor((k-6)/8), y=p===1?259.1+72*k:168.8+72*((k-6)%8), pg=pgs[p], q=it.jovem, g=rs(it), eq=junta([q.endereco,q.cidade]), eg=junta([g.endereco,g.cidade]), tq=limpa(q.telefone), tg=limpa(g.telefone);
+        esc(pg,36,y+21,q.nome,188,9); esc(pg,231,y+21,q.cpf,100,9); esc(pg,337,y+21,par(g),154,9);
+        esc(pg,36,y+45,eq,188,8.5); esc(pg,231,y+45,tq||tg,100,9); if(eg&&eg.toLowerCase()!==eq.toLowerCase()) esc(pg,337,y+45,eg,154,8.5);
+        if(tg&&tq&&tg.replace(/\D/g,'')!==tq.replace(/\D/g,'')) esc(pg,497,y+43,tg,77,9);
+      });
+    }
     for(var k=0;k<itens.length;k++){
       var it=itens[k], j=it.jovem||{}, r1=it.resp1||{}, r2=it.resp2||{}, m=j.medico||{}, a=it.aut||{}; if(!j.nome) continue;
       /* ---- autorização (V.2) ---- */
