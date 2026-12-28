@@ -24,6 +24,7 @@ textarea{min-height:60px;resize:vertical}
 .ev{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}.ev img{width:100%;display:block}.ev div{padding:12px 14px;font-size:14.5px;line-height:1.5}.ev b{font-size:17px}
 .jv{border:2px solid var(--line);border-radius:12px;padding:2px 12px 14px;margin-top:14px;background:#FCFAF3}.jv h3{margin:12px 0 0;color:var(--navy);font-size:17px}
 .tab{width:100%;display:block;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.rasc{background:#F2ECDC;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.45}.rasc[hidden]{display:none}.rasc button{width:auto;margin:4px 0 0;padding:8px 0;background:none;color:var(--danger);font-size:14px;text-decoration:underline;display:block}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:12px 0}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
 .foto{display:flex;gap:10px;align-items:center;margin-top:6px}.foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:none}.foto img.on{display:block}
 .foto label.bt{margin:0;flex:1;text-align:center;padding:11px;border:2px dashed var(--gold);border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;color:var(--navy)}
@@ -56,6 +57,29 @@ function respBloco(p,tit,obrig){
    +'<div class="g2"><div>'+campo(p+'_exp','Data de expedição','date')+'</div><div>'+campo(p+'_cpf','CPF',0,{max:20})+'</div></div>'
    +campo(p+'_end','Endereço',0,{max:200})+campo(p+'_cid','Cidade/UF',0,{max:80});
 }
+/* ---------- rascunho: só neste aparelho, sem fotos e sem as autorizações, por 7 dias ---------- */
+var RK='fta_rasc_',RT=null,RON=false,R7=7*864e5;
+function rLimpa(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf(RK)!==0)return;var t=0;try{t=JSON.parse(localStorage.getItem(k)).t}catch(e){}if(!(Date.now()-t<R7))localStorage.removeItem(k)})}catch(e){}}
+function rApaga(){clearTimeout(RT);RT=null;try{localStorage.removeItem(RK+tok)}catch(e){}}
+function rLe(){try{return JSON.parse(localStorage.getItem(RK+tok))}catch(e){return null}}
+function rCampos(raiz){return [].filter.call(raiz.querySelectorAll('input[id],select[id],textarea[id]'),function(x){return x.type!=='file'&&x.type!=='checkbox'&&x.type!=='radio'})}
+function rSalva(){
+  clearTimeout(RT);RT=null;if(!RON||!$('f'))return;
+  var d={t:Date.now(),v:{},j:[],trn:(M.querySelector('input[name=trn]:checked')||{}).value||''};
+  rCampos($('f')).forEach(function(x){if(!x.closest('.jv'))d.v[x.id]=x.value});
+  [].forEach.call(M.querySelectorAll('.jv'),function(el){var o={},n=('j'+el.getAttribute('data-n')+'_').length;rCampos(el).forEach(function(x){o[x.id.slice(n)]=x.value});d.j.push(o)});
+  try{localStorage.setItem(RK+tok,JSON.stringify(d));$('rasc').hidden=false}catch(e){}
+}
+function rMarca(){clearTimeout(RT);RT=setTimeout(rSalva,400)}
+function rVolta(){
+  var d=rLe();if(!d||!d.v||!d.j)return;
+  Object.keys(d.v).forEach(function(k){var x=$(k);if(x)x.value=d.v[k]});
+  d.j.slice(0,8).forEach(function(o,i){if(i)addJ();var p='j'+NJ+'_';Object.keys(o).forEach(function(k){var x=$(p+k);if(x)x.value=o[k]});$(p+'nasc').onchange()});
+  [].forEach.call(M.querySelectorAll('input[name=trn]'),function(r){if(r.value===d.trn){r.checked=true;r.onchange()}});
+  $('rascT').innerHTML='<b>Continue de onde parou.</b> Recuperamos o que você já tinha digitado neste aparelho. Escolha as fotos e marque as autorizações de novo.';$('rasc').hidden=false;
+}
+window.addEventListener('pagehide',function(){if(RT)rSalva()});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&RT)rSalva()});
 function anoEv(){return EV.inicio?+String(EV.inicio).slice(0,4):new Date().getFullYear()}
 function faixa(){var a=EV.idade_min,b=EV.idade_max,x=' anos em '+anoEv();if(!a&&!b)return '';
   return a&&b?(a===b?'para quem faz '+a+x:'para quem faz '+(b-a===1?a+' ou '+b:'de '+a+' a '+b)+x):a?'para quem faz '+a+' anos ou mais em '+anoEv():'para quem faz até '+b+x}
@@ -114,6 +138,7 @@ function form(){
    +(e.inicio?'📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):'')+'<br>':'')+(e.saida?'🚌 Saída da capela: '+e.saida.slice(0,5)+'<br>':'')+(e.local||e.cidade_uf?'📍 '+esc([e.local,e.cidade_uf].filter(Boolean).join(' · '))+'<br>':'')
    +(faixa()?'🎂 Atividade '+faixa()+'<br>':'')+(e.valor?'💰 Valor: '+esc(e.valor)+'<br>':'')+(e.prazo?'⏰ Inscrições até '+dt(e.prazo)+'<br>':'')+(function(){var L=(e.lideres&&e.lideres.length?e.lideres:(e.adulto_resp?[{nome:e.adulto_resp,tel:e.adulto_tel}]:[]));return L.map(function(l){return '👤 Líder responsável: '+esc(l.nome)+(l.tel?' · '+esc(l.tel):'')+'<br>'}).join('')})()
    +(e.detalhes?'<div style="padding:8px 0 0;white-space:pre-wrap;color:var(--soft)">'+esc(e.detalhes)+'</div>':'')+'</div></div>'
+   +'<div class="rasc" id="rasc" role="status" hidden><span id="rascT">O que você digita fica guardado só neste aparelho, por até 7 dias, até você enviar. As fotos não ficam guardadas.</span> <button type="button" id="rascX">Apagar rascunho</button></div>'
    +'<form id="f" autocomplete="off"><div class="sec">'+respBloco('r1','Responsável 1')+'<h3 style="margin:16px 0 0;font-size:16px;color:var(--navy)">Documento do responsável</h3><p class="nota">Foto do RG ou outro documento, para conferir a assinatura.</p>'+fotoCampo('rdoc','Documento do responsável')+'</div>'
    +'<div class="sec">'+respBloco('r2','Responsável 2')+'</div>'
    +'<div class="sec"><h2><i>3</i>Jovem(ns)</h2><div id="jvs"></div><button type="button" class="sec2" id="mais">+ Adicionar outro jovem (irmão ou irmã)</button></div>'
@@ -129,14 +154,16 @@ function form(){
   M.innerHTML=h;NJ=0;addJ();ligarFotos(M);
   [].forEach.call(M.querySelectorAll('input[name=trn]'),function(r){r.onchange=function(){var x=$('trnV');if(x)x.style.display=r.value==='oferece'&&r.checked?'block':'none'}});
   var ala=EV.ala_nome||'';
-  $('mais').onclick=addJ;
+  $('mais').onclick=function(){addJ();rMarca()};
   $('f').onsubmit=enviar;
+  $('rascX').onclick=function(){if(!confirm('Apagar tudo o que foi digitado neste formulário?'))return;RON=false;rApaga();form();window.scrollTo(0,0)};
+  RON=true;rVolta();$('f').addEventListener('input',rMarca);$('f').addEventListener('change',rMarca);
 }
 function addJ(){
   var n=++NJ,d=document.createElement('div');d.innerHTML=jovemBloco(n);var j=d.firstChild;$('jvs').appendChild(j);
   if(EV.ala){var a=$('j'+n+'_ala');if(a)a.value=EV.ala.replace(/^ala\s+/i,'')}
   var ns=$('j'+n+'_nasc'),vid=function(){$('j'+n+'_idade').textContent=foraIdade(ns.value,v('j'+n+'_nome').split(' ')[0])};ns.onchange=vid;ns.onblur=vid;
-  ligarFotos(j);j.querySelector('.rm').onclick=function(){j.remove();numerar()};numerar();
+  ligarFotos(j);j.querySelector('.rm').onclick=function(){j.remove();numerar();rMarca()};numerar();
 }
 async function enviar(ev){
   ev.preventDefault();var er=$('e'),b=$('b');er.textContent='';
@@ -163,14 +190,16 @@ async function enviar(ev){
   b.disabled=true;b.textContent='Enviando…';
   var res=await sb.rpc('inscricao_enviar',{p_token:tok,p_resp:{r1:r1,r2:r2.nome?r2:{},doc_resp:($('rdoc').__d)||''},p_jovens:js,p_aut:{medico:true,viagem:true,hospedagem:true,imagem:$('a_img').checked,assinante:v('a_nome')},p_extra:extra});
   if(res.error){b.disabled=false;b.textContent='Enviar inscrição';er.textContent=/esgotad/.test(res.error.message||'')?'As inscrições deste evento estão esgotadas ou não há vagas para todos os jovens desta inscrição. Fale com os líderes.':/faixa etária/.test(res.error.message||'')?'Inscrição não aceita: esta atividade é '+(faixa()||'para outra faixa etária')+'.':/inválido/.test(res.error.message||'')?'Este link não está mais ativo.':'Não foi possível enviar agora. Confira a internet e tente de novo.';return}
+  RON=false;rApaga();
   M.innerHTML='<div class="okx"><h2>Inscrição enviada!</h2>'+'<p>Obrigado. Os líderes vão entregar a autorização impressa para você assinar e entregar no dia combinado'+(EV.valor?', junto com o pagamento':'')+'.</p></div>';
   window.scrollTo(0,0);
 }
 async function ini(){
+  rLimpa();
   if(!cfg.url||!cfg.chave||!window.supabase||!tok){invalido();return}
   sb=window.supabase.createClient(cfg.url,cfg.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   var r=await sb.rpc('inscricao_info',{p_token:tok});
-  if(r.error||!r.data||!r.data.ok){invalido();return}
+  if(r.error||!r.data||!r.data.ok){if(!r.error&&r.data)rApaga();invalido();return}
   EV=r.data;document.title='Inscrição · '+EV.nome;$('t').textContent=EV.tipo+' · inscrição';
   $('ala').textContent=EV.ala?'Ala '+EV.ala.replace(/^ala\s+/i,'')+' · Crianças e Jovens':'Crianças e Jovens';
   if(EV.lotado){M.innerHTML='<div class="okx"><h2 style="color:var(--danger)">Inscrições esgotadas</h2><p>O limite de inscritos deste evento foi atingido. Fale com os líderes.</p></div>';return}
