@@ -33,6 +33,8 @@ alter table public.eventos_externos add column if not exists link_agenda text no
 alter table public.eventos_externos add column if not exists camiseta boolean not null default false;     -- pede o tamanho da camiseta no link?
 alter table public.eventos_externos add column if not exists tamanhos text not null default '' check (char_length(tamanhos) <= 200);  -- separados por vírgula
 alter table public.eventos_externos add column if not exists tabela_img text check (tabela_img is null or char_length(tabela_img) <= 900000);  -- imagem da tabela de medidas
+alter table public.eventos_externos add column if not exists idade_min int check (idade_min is null or idade_min between 1 and 99);  -- idade que completa no ano do evento; null = sem restrição
+alter table public.eventos_externos add column if not exists idade_max int check (idade_max is null or idade_max between 1 and 99);
 alter table public.eventos_externos enable row level security;
 drop policy if exists ee_all on public.eventos_externos;
 create policy ee_all on public.eventos_externos for all to authenticated
@@ -79,6 +81,21 @@ create policy sens_del on public.inscricoes_sens for delete to authenticated usi
 revoke all on public.inscricoes_sens from anon;
 grant select, delete on public.inscricoes_sens to authenticated;
 
+-- Faixa etária: recusa quem completa, no ano do evento, idade fora do limite (só em inscrições novas)
+create or replace function public.inscricao_confere_idade() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare e record; v_idade int;
+begin
+  select inicio, idade_min, idade_max into e from public.eventos_externos where id = new.evento_id;
+  if e.idade_min is null and e.idade_max is null then return new; end if;
+  v_idade := extract(year from coalesce(e.inicio, current_date))::int - extract(year from new.nascimento)::int;
+  if v_idade is null or v_idade < coalesce(e.idade_min, 0) or v_idade > coalesce(e.idade_max, 200) then raise exception 'fora da faixa etária'; end if;
+  return new;
+end $$;
+revoke all on function public.inscricao_confere_idade() from public;
+drop trigger if exists inscricao_idade on public.inscricoes;
+create trigger inscricao_idade before insert on public.inscricoes for each row execute function public.inscricao_confere_idade();
+
 -- Funções públicas (o formulário usa estas; o link do evento precisa estar ativo)
 create or replace function public.inscricao_info(p_token text) returns json
 language plpgsql stable security definer set search_path = public as $$
@@ -93,7 +110,7 @@ begin
     'saida', e.saida, 'retorno', e.retorno, 'sessao', e.sessao, 'limite_insc', e.limite_insc,
     'lotado', (e.limite_insc is not null and (select count(*) from public.inscricoes i where i.evento_id = e.id) >= e.limite_insc),
     'link_agenda', e.link_agenda, 'onibus', e.onibus, 'carona', e.carona, 'batisterio', e.batisterio, 'vagas_bat', e.vagas_bat,
-    'camiseta', e.camiseta, 'tamanhos', e.tamanhos, 'tabela_img', e.tabela_img);
+    'camiseta', e.camiseta, 'tamanhos', e.tamanhos, 'tabela_img', e.tabela_img, 'idade_min', e.idade_min, 'idade_max', e.idade_max);
 end $$;
 
 drop function if exists public.inscricao_enviar(text,jsonb,jsonb,jsonb);

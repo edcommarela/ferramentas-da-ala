@@ -43,6 +43,7 @@ async function formEv(id){
    +'<div class="filtros">'+f('evSa','Saída da capela','time',e.saida&&e.saida.slice(0,5))+'</div>'
    +f('evL','Local','text',e.local,'Ex.: Acampamento Esperança')+f('evC','Cidade/UF','text',e.cidade_uf)+'<div class="filtros">'+f('evV','Valor','text',e.valor,'Ex.: R$ 450,00')+f('evP','Inscrições até','date',e.prazo)+'</div>'
    +'<div style="margin-top:8px"><b class="nota">Limite de inscritos</b><label class="nota" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="evLiS"'+(e.limite_insc?'':' checked')+'> Sem limite de inscritos</label><input type="number" id="evLi" min="1" max="5000" value="'+(e.limite_insc||'')+'" placeholder="Ex.: 46" style="width:100%"'+(e.limite_insc?'':' disabled')+'></div><span class="nota">Quando chegar no limite, o link avisa que esgotou.</span>'
+   +'<div style="margin-top:10px"><b class="nota">Faixa etária</b> <span class="nota">(idade que o jovem completa no ano do evento; vazio = sem restrição)</span><div class="filtros">'+f('evI1','De','number',e.idade_min,'Ex.: 12')+f('evI2','Até','number',e.idade_max,'Ex.: 13')+'</div><span class="nota">Quem estiver fora da faixa não consegue se inscrever pelo link.</span></div>'
    +'<label class="nota" style="display:block;margin-top:8px"><b>Detalhes</b> (saída, o que levar, pagamento/PIX)<textarea id="evD" maxlength="3000" rows="5" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">'+esc(e.detalhes||'')+'</textarea></label>'
    +'<span class="nota" style="display:block;margin-top:10px"><b>Transporte</b></span>'
    +'<label class="nota" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="evO"'+(e.onibus?' checked':'')+'> Tem ônibus alugado</label>'
@@ -60,6 +61,9 @@ async function formEv(id){
   $('evLiS').onchange=function(){$('evLi').disabled=this.checked;if(this.checked)$('evLi').value='';else $('evLi').focus()};
   dl();$('evLm').onclick=function(){LS.push({nome:'',tel:''});dl()};
   $('evCF').onchange=async function(){var a=this.files[0];if(!a)return;try{cartaz=await reduz(a);$('evCI').src=cartaz;$('evCI').style.display='block'}catch(x){msg('Não foi possível ler a imagem do cartaz.')}};
+  /* FSY: já sugere 14 a 17 anos (o líder pode mudar) */
+  function idFsy(){var a=$('evI1'),b=$('evI2'),y=$('evT').value==='FSY';if(y&&!a.value&&!b.value){a.value=14;b.value=17}else if(!y&&a.value==='14'&&b.value==='17'){a.value='';b.value=''}}
+  $('evT').onchange=idFsy;if(!id)idFsy();
   $('evCm').onchange=function(){$('evCmB').style.display=this.checked?'block':'none'};
   $('evTF').onchange=async function(){var a=this.files[0];if(!a)return;try{tabImg=await reduz(a);$('evTI').src=tabImg;$('evTI').style.display='block'}catch(x){msg('Não foi possível ler a imagem da tabela de medidas.')}};
   $('evX').onclick=function(){id?abrir(id):lista()};
@@ -68,13 +72,18 @@ async function formEv(id){
     var tms=$('evTm').value.split(',').map(function(t){return t.trim().slice(0,12)}).filter(Boolean).join(', '),querCam=$('evCm').checked;
     if(querCam&&!tms){msg('Escreva os tamanhos de camiseta, separados por vírgula.');return}
     var v={tipo:$('evT').value,nome:nome,inicio:$('evI').value||null,fim:$('evF').value||null,local:$('evL').value.trim(),cidade_uf:$('evC').value.trim(),valor:$('evV').value.trim(),prazo:$('evP').value||null,detalhes:$('evD').value.trim(),lideres:LS.filter(function(l){return l.nome.trim()}).map(function(l){return {nome:l.nome.trim(),tel:l.tel.trim()}}),adulto_resp:'',adulto_tel:'',cartaz:cartaz,onibus:$('evO').checked,carona:$('evCa').checked,saida:$('evSa').value||null,limite_insc:!$('evLiS').checked&&parseInt($('evLi').value,10)>0?Math.min(5000,parseInt($('evLi').value,10)):null};
-    v.camiseta=querCam;v.tamanhos=tms;v.tabela_img=tabImg;if(!id)v.token=tok();
+    var i1=parseInt($('evI1').value,10)||null,i2=parseInt($('evI2').value,10)||null;
+    if((i1&&(i1<1||i1>99))||(i2&&(i2<1||i2>99))||(i1&&i2&&i1>i2)){msg('Confira a faixa etária: a idade "De" não pode ser maior que a "Até".');return}
+    if((i1||i2)&&!v.inicio){msg('Preencha a data de início: a faixa etária é calculada pelo ano do evento.');return}
+    v.idade_min=i1;v.idade_max=i2;v.camiseta=querCam;v.tamanhos=tms;v.tabela_img=tabImg;if(!id)v.token=tok();
     function grava(){return id?sb.from('eventos_externos').update(v).eq('id',id).select('id').single():sb.from('eventos_externos').insert(v).select('id').single()}
-    var x=await grava(),semCam=false;
+    var x=await grava(),semCam=false,semId=false;
+    if(x.error&&/idade_m/.test(x.error.message||'')){semId=!!(i1||i2);delete v.idade_min;delete v.idade_max;x=await grava()}
     if(x.error&&/camiseta|tamanhos|tabela_img/.test(x.error.message||'')){semCam=querCam;delete v.camiseta;delete v.tamanhos;delete v.tabela_img;x=await grava()}
     if(x.error){msg('Não foi possível salvar.');return}
     await abrir(x.data.id);
-    if(semCam)msg('Evento salvo, mas sem a camiseta: falta rodar o arquivo supabase/camiseta.sql no Supabase (uma vez).');
+    if(semId)msg('Evento salvo, mas sem a faixa etária: falta rodar o arquivo supabase/faixa etaria.sql no Supabase (uma vez).');
+    else if(semCam)msg('Evento salvo, mas sem a camiseta: falta rodar o arquivo supabase/camiseta.sql no Supabase (uma vez).');
   };
 }
 async function abrir(id){
@@ -110,6 +119,7 @@ function listaWa(){
   if(navigator.share){navigator.share({text:t}).catch(function(e){if(!e||e.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')});return}
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
+function foraFaixa(x){if(!x.nascimento||!ATUAL.inicio||(!ATUAL.idade_min&&!ATUAL.idade_max))return '';var i=+ATUAL.inicio.slice(0,4)-+x.nascimento.slice(0,4);return (ATUAL.idade_min&&i<ATUAL.idade_min)||(ATUAL.idade_max&&i>ATUAL.idade_max)?'Fora da faixa etária: faz '+i+' anos em '+ATUAL.inicio.slice(0,4):''}
 function temCam(){return !!ATUAL.camiseta}
 function tamsEv(){return String(ATUAL.tamanhos||'').split(',').map(function(t){return t.trim()}).filter(Boolean)}
 function resumoCam(){
@@ -123,7 +133,7 @@ function tabela(){
   function sel(x,k){var v=(x.ctrl||{})[k]||'nok';return '<select data-id="'+x.id+'" data-k="'+k+'" style="padding:5px;font-size:13px">'+ST.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===v?' selected':'')+'>'+s[1]+'</option>'}).join('')+'</select>'}
   if(!document.getElementById('ckcss')){var st=document.createElement('style');st.id='ckcss';st.textContent='@media(max-width:640px){table.ckt,table.ckt tbody{display:block;width:100%}table.ckt thead{display:none}table.ckt tr{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fff}table.ckt td{display:block;padding:0;font-size:14px}table.ckt td[data-l]:before{content:attr(data-l);display:block;font-size:12px;color:#5B5548}table.ckt td.ck-n{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:15px}table.ckt td.ck-p{grid-column:1/3}table.ckt td.ck-i{display:none}table.ckt td.ck-n{padding-right:84px}table.ckt td.ck-d{position:absolute;top:10px;right:10px}table.ckt select{width:100%}}';document.head.appendChild(st)}
   T.innerHTML=(temCam()?'<p class="nota" id="inCamR"><b>Camisetas:</b> '+esc(resumoCam())+'</p>':'')+'<div style="overflow:auto"><table class="ckt" style="border-collapse:collapse;font-size:13px;width:100%"><thead><tr style="text-align:left;border-bottom:2px solid var(--gold)"><th>#</th><th>Nome</th><th>Autoriz.</th><th>Assin. mãe</th><th>Assin. pai</th><th>Imagem assin.</th><th>RG partic.</th><th>RG respons.</th><th>Inf. méd.</th><th>Pago</th>'+(temCam()?'<th>Camiseta</th>':'')+'<th></th></tr></thead><tbody>'
-   +INS.map(function(x,i){var ok=function(b){return b?'Okay':'NOkay'};var del='<button class="btn claro" data-del="'+x.id+'" style="padding:5px 9px;font-size:12px">Excluir</button>';return '<tr style="border-bottom:1px solid var(--line)"><td class="ck-i">'+(i+1)+'</td><td class="ck-n"><span><b>'+esc(x.nome)+'</b><br><small>'+esc(x.resp_nome)+' · '+esc(x.resp_tel)+'</small></span></td><td data-l="Autorização">'+ok(x.aut_ok)+'</td><td data-l="Assin. mãe">'+sel(x,'mae')+'</td><td data-l="Assin. pai">'+sel(x,'pai')+'</td><td data-l="Uso de imagem assinado">'+sel(x,'img')+'</td><td data-l="RG participante">'+ok(x.tem_doc)+'</td><td data-l="RG responsável">'+ok(x.tem_docresp)+'</td><td data-l="Inf. médica">'+ok(x.tem_med)+'</td><td class="ck-p" data-l="Pago">'+sel(x,'pago')+'</td>'+(temCam()?'<td class="ck-p" data-l="Camiseta">'+selCam(x)+'</td>':'')+'<td class="ck-d">'+del+'</td></tr>'}).join('')+'</tbody></table></div>';
+   +INS.map(function(x,i){var ok=function(b){return b?'Okay':'NOkay'};var del='<button class="btn claro" data-del="'+x.id+'" style="padding:5px 9px;font-size:12px">Excluir</button>';return '<tr style="border-bottom:1px solid var(--line)"><td class="ck-i">'+(i+1)+'</td><td class="ck-n"><span><b>'+esc(x.nome)+'</b><br><small>'+esc(x.resp_nome)+' · '+esc(x.resp_tel)+'</small>'+(foraFaixa(x)?'<br><small style="color:var(--danger,#9B4436);font-weight:700">'+foraFaixa(x)+'</small>':'')+'</span></td><td data-l="Autorização">'+ok(x.aut_ok)+'</td><td data-l="Assin. mãe">'+sel(x,'mae')+'</td><td data-l="Assin. pai">'+sel(x,'pai')+'</td><td data-l="Uso de imagem assinado">'+sel(x,'img')+'</td><td data-l="RG participante">'+ok(x.tem_doc)+'</td><td data-l="RG responsável">'+ok(x.tem_docresp)+'</td><td data-l="Inf. médica">'+ok(x.tem_med)+'</td><td class="ck-p" data-l="Pago">'+sel(x,'pago')+'</td>'+(temCam()?'<td class="ck-p" data-l="Camiseta">'+selCam(x)+'</td>':'')+'<td class="ck-d">'+del+'</td></tr>'}).join('')+'</tbody></table></div>';
   [].forEach.call(T.querySelectorAll('select[data-k]'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-id'),k=s.getAttribute('data-k'),x=INS.filter(function(y){return y.id===id})[0];x.ctrl=x.ctrl||{};x.ctrl[k]=s.value;var r=await sb.from('inscricoes').update({ctrl:x.ctrl}).eq('id',id);if(r.error)msg('Não foi possível salvar a marcação.');else msg('')}});
   [].forEach.call(T.querySelectorAll('[data-cam]'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-cam'),x=INS.filter(function(y){return y.id===id})[0],r=await sb.from('inscricoes').update({camiseta:s.value}).eq('id',id);if(r.error){s.value=x.camiseta||'';msg('Não foi possível salvar o tamanho.');return}x.camiseta=s.value;$('inCamR').innerHTML='<b>Camisetas:</b> '+esc(resumoCam());msg('')}});
   [].forEach.call(T.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta inscrição e os dados dela?'))return;await sb.from('inscricoes').delete().eq('id',+b.getAttribute('data-del'));abrir(ATUAL.id)}});
