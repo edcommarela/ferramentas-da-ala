@@ -2007,7 +2007,7 @@ function montarMapa(body,h,w){
   s+=R(586,710,682,820,cor(4))+T('Ban. Feminino',604,765,15.5)+N(4,641,768,42);
   s+=R(662,668,727,820,W)+T('Pia Batismal',700,750,19);
   s+=P('735,668 840,668 868,695 868,820 735,820',cor(3))+T('Sala',752,715,19)+N(3,820,760,64);
-  s+=R(877,705,958,820,cor(2))+T('Sala',893,740,19)+R(968,705,1050,820,cor(2))+T('Sala',985,740,19);
+  s+=R(877,705,958,820,cor(4))+T('Ban. Família',900,765,15.5)+R(968,705,1050,820,cor(2))+T('Sala',985,740,19);
   const legH=70;const sc=Math.min(Math.max(200,h-legH)/726,w/1148);
   const svgTxt=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="78 108 1148 726" width="${Math.round(1148*sc)}" height="${Math.round(726*sc)}" font-family="Arial, Helvetica, sans-serif">${s}</svg>`;
   body.innerHTML=`<img alt="Mapa da capela" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgTxt)}" width="${Math.round(1148*sc)}" height="${Math.round(726*sc)}" style="display:block;margin:0 auto;max-width:none">
