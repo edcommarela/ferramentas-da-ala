@@ -156,7 +156,7 @@ function form(){
    +'<label class="chk"><input type="checkbox" id="a_med"><span>Autorizo o tratamento médico de emergência do(s) jovem(ns) acima, caso necessário.</span></label>'
    +'<label class="chk"><input type="checkbox" id="a_via"><span>Autorizo a viagem nacional do(s) jovem(ns) para a atividade <b>'+esc(e.nome)+'</b>.</span></label>'
    +'<label class="chk"><input type="checkbox" id="a_hos"><span>Autorizo a hospedagem nacional do(s) jovem(ns), como menor desacompanhado dos pais.</span></label>'
-   +'<label class="chk"><input type="checkbox" id="a_img"><span>Autorizo o uso de imagem (fotos e vídeos) do(s) jovem(ns) pela Igreja nesta atividade. <small style="color:var(--soft)">(opcional)</small></span></label>'
+   +'<label class="chk"><input type="checkbox" id="a_img"><span>Autorizo o uso de imagem (fotos e vídeos) do(s) jovem(ns) pela Igreja nesta atividade.</span></label>'
    +campo('a_nome','Nome completo de quem autoriza (responsável legal)')
    +'<label class="chk"><input type="checkbox" id="a_ok"><span>Declaro que as informações são verdadeiras e que sou o responsável legal. Entendo que os líderes vão me pedir a autorização impressa e assinada.</span></label></div>'
    +'<div class="erro" id="e" role="alert"></div><button type="submit" id="b">Enviar inscrição</button><p class="nota">Os dados e as fotos são vistos somente pelo bispado da ala, para organizar a atividade, e são apagados depois do evento.</p></form>'
@@ -195,7 +195,7 @@ async function enviar(ev){
     if(!j.foto||!j.doc_frente){er.textContent='Envie a foto do jovem e a foto da frente do documento.';ok=false;return}
     js.push(j)});
   if(!ok)return;
-  if(!$('a_med').checked||!$('a_via').checked||!$('a_hos').checked){er.textContent='Marque as autorizações de tratamento médico, viagem e hospedagem.';return}
+  if(!$('a_med').checked||!$('a_via').checked||!$('a_hos').checked||!$('a_img').checked){er.textContent='Marque as autorizações de tratamento médico, viagem, hospedagem e uso de imagem.';return}
   var tr=M.querySelector('input[name=trn]:checked'),extra={};
   if(temTransp()){if(!tr){er.textContent='Escolha como o(s) jovem(ns) vai(vão) ao evento.';return}extra.carona=tr.value;
     if(tr.value==='oferece'){var vg=parseInt(v('trn_vagas'),10);if(!(vg>=1&&vg<=20)){er.textContent='Informe quantos lugares livres você tem (de 1 a 20).';return}extra.vagas=vg}}
