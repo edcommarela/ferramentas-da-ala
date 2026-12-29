@@ -367,7 +367,7 @@ function desenhar(){ tirarAbertura();
   if(VISAO==='atividade') carregarAtividade();
 }
 function paginaBispado(){
-  var c=[['reuniao','vista=bispado&aba=sac','doc','Ata da Reunião Sacramental','Jejum, discursos e Primária'],['reuniao','vista=bispado&aba=cns','doc','Ata da Reunião de Conselho','Assuntos, decisões e tarefas'],['planejamento','vista=bispado&aba=ministracao','users','Ministração da Ala','Designações de ministração em PDF'],['planejamento','vista=bispado&aba=hierarquia','star','Hierarquia de Liderança','Organograma a partir do PDF de chamados']];
+  var c=[['reuniao','vista=bispado&aba=sac','doc','Ata da Reunião Sacramental','Jejum, discursos e Primária'],['reuniao','vista=bispado&aba=cns','doc','Ata da Reunião de Conselho','Assuntos, decisões e tarefas'],['reuniao','vista=bispado&aba=bis','doc','Ata da Reunião de Bispado','Confidencial: pauta, decisões e tarefas'],['planejamento','vista=bispado&aba=ministracao','users','Ministração da Ala','Designações de ministração em PDF'],['planejamento','vista=bispado&aba=hierarquia','star','Hierarquia de Liderança','Organograma a partir do PDF de chamados']];
   return '<div class="conteudo"><div class="pagina inicio"><div class="cab"><div><h1>Bispado</h1><p>Ferramentas do bispado.</p></div></div><section aria-label="Ferramentas do Bispado" class="grade">'+c.map(function(x){ return '<button class="cartao" data-hub="'+x[0]+'" data-q="'+x[1]+'"><span class="ic">'+ico(x[2],26)+'</span><span><span class="t">'+esc(x[3])+'</span><span class="d">'+esc(x[4])+'</span></span></button>'; }).join('')+'</section></div></div>';
 }
 function paginaInicio(){

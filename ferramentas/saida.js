@@ -84,3 +84,11 @@ window.ftaNomeArq = function(ferr, desc, ext){
     return false;
   };
 })();
+
+/* Carrega o módulo "e enviar" (enviar.js) junto com este, para quem já usa saida.js. */
+(function(){
+  if(window.__ftaEnviarJs) return;
+  var me = document.currentScript && document.currentScript.src;
+  if(!me) return;
+  var sc = document.createElement('script'); sc.src = me.replace(/saida\.js(\?.*)?$/, 'enviar.js'); document.head.appendChild(sc);
+})();

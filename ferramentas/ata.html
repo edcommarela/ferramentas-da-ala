@@ -309,6 +309,7 @@
   body:not(.v-ati) .va{display:none!important}
   body:not(.v-pre) .vp{display:none!important}
   body:not(.v-cns) .vn{display:none!important}
+  body:not(.v-bis) .vq{display:none!important}
   body:not(.v-con) .vc{display:none!important}
   body:not(.v-cbt) .vt{display:none!important}
   body:not(.v-car) .vk{display:none!important}
@@ -382,9 +383,9 @@
     <button type="button" class="cartao-menu" data-vista="ati"><b>Ata da Atividade</b><span>Registro de uma atividade da ala ou de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="car"><b>Lista para Caravana</b><span>Lista de participantes confirmados por link</span></button>
     <button type="button" class="cartao-menu" data-vista="cns"><b>Ata da Reunião de Conselho</b><span>Conselho da ala: assuntos tratados, decisões e tarefas</span></button>
+    <button type="button" class="cartao-menu" data-vista="bis"><b>Ata da Reunião de Bispado</b><span>Pauta, assuntos tratados, decisões e tarefas do bispado</span></button>
     <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e tarefas da presidência de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
-    <button type="button" class="cartao-menu" data-vista="cnv"><b>Convite para Reunião</b><span>Carta de convite com data, horário, local e confirmação</span></button>
     <button type="button" class="cartao-menu" data-vista="cbt"><b>Convite Batismal</b><span>Convite para batismo com nomes, data, horário, local e escritura</span></button>
     <button type="button" class="cartao-menu" data-vista="aul"><b>Convite para dar Aula</b><span>Convite formal para ensinar a aula do Quórum de Élderes ou da Sociedade de Socorro</span></button>
   </nav>
@@ -2504,7 +2505,7 @@ async function garantirPdfJs(){
   const box = document.createElement('section'); box.id = 'previaFixa'; box.setAttribute('aria-label','Pré-visualização do PDF');
   box.innerHTML = '<div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="btn btn-gold" id="pfAtualizar">Atualizar</button><button type="button" class="btn btn-outline" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em <b>Atualizar</b> para ver aqui como o relatório vai ficar em PDF.</div></div>';
   document.body.appendChild(box);
-  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','car','pre','con','jov','cns','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else { const ev = new MouseEvent('click', { bubbles:true, cancelable:true }); ev.__previa = true; document.getElementById('btnPdf').dispatchEvent(ev); } });
+  document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','car','pre','con','jov','cns','bis','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else { const ev = new MouseEvent('click', { bubbles:true, cancelable:true }); ev.__previa = true; document.getElementById('btnPdf').dispatchEvent(ev); } });
 })();
 async function mostrarPreviaPdf(blob, nomeArq){
   const corpo = document.getElementById('pfCorpo');
@@ -2564,13 +2565,22 @@ const MODELOS_ATA = {
     { k:'c', id:'resp', l:'Responsável pela caravana' }, { k:'c', id:'tel', l:'Contato do responsável (opcional)' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   pre: { pref:'ata_sud_presidencia_', titulo:'Ata da Reunião de Presidência', pdf:'ATA DA REUNIÃO DE PRESIDÊNCIA', itens:[
-    { k:'c', id:'org', l:'Organização', t:'org' },
+    { k:'c', id:'org', l:'Organização', t:'org', o:['Quórum de Élderes','Quórum de Diáconos','Quórum de Mestres','Sociedade de Socorro'] },
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
+    { k:'l', id:'pauta', l:'Pauta da reunião', lf:'Pauta (será enviada no convite, pelo WhatsApp)', cols:[ { id:'item', ph:'Assunto da pauta' } ] },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
-    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual (quem e tema)' },
-    { k:'l', id:'assuntos', l:'Assuntos tratados e decisões', cols:[ { id:'assunto', ph:'Assunto' }, { id:'decisao', ph:'Discussão ou decisão' } ] },
-    { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
+    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
+    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
+    { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
+    { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
+  bis: { pref:'ata_sud_bispado_', conf:true, titulo:'Ata da Reunião de Bispado', pdf:'ATA DA REUNIÃO DE BISPADO', itens:[
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
+    { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
+    { k:'l', id:'pauta', l:'Pauta da reunião', lf:'Pauta da reunião', cols:[ { id:'item', ph:'Assunto da pauta' } ] },
+    { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
+    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
+    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   cns: { pref:'ata_sud_conselho_', titulo:'Ata da Reunião de Conselho', pdf:'ATA DA REUNIÃO DE CONSELHO', itens:[
@@ -2578,8 +2588,7 @@ const MODELOS_ATA = {
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual (quem e tema)' },
-    { k:'l', id:'assuntos', l:'Assuntos tratados e decisões', cols:[ { id:'assunto', ph:'Assunto' }, { id:'decisao', ph:'Discussão ou decisão' } ] },
-    { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
+    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   jov: { pref:'jov_ata_', titulo:'Ata da Reunião dos Jovens', pdf:'ATA DA REUNIÃO DOS JOVENS', itens:[
@@ -2588,9 +2597,8 @@ const MODELOS_ATA = {
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual (quem e tema)' },
-    { k:'l', id:'assuntos', l:'Assuntos tratados e decisões', cols:[ { id:'assunto', ph:'Assunto' }, { id:'decisao', ph:'Discussão ou decisão' } ] },
+    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
     { k:'l', id:'ativ', l:'Atividades planejadas (opcional)', cols:[ { id:'data', ph:'Data' }, { id:'atividade', ph:'Atividade' }, { id:'resp', ph:'Responsável' } ] },
-    { k:'l', id:'tarefas', l:'Tarefas atribuídas', cols:[ { id:'quem', ph:'Responsável' }, { id:'tarefa', ph:'Tarefa' }, { id:'prazo', ph:'Prazo' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   cbt: { pref:'ata_sud_convbat_', titulo:'Convite Batismal', pdf:'CONVITE BATISMAL',
@@ -2624,6 +2632,7 @@ function ataLerDados(m){
 }
 function ataPreencher(m, d){
   const M = MODELOS_ATA[m]; d = Object.assign({}, M.def || {}, d || {});
+  if(Array.isArray(d.tarefas) && d.tarefas.length && M.itens.some(x => x.id==='assuntos' && x.card)){ d.assuntos = (d.assuntos || []).concat(d.tarefas.map((t, k) => ({ assunto: k ? '' : 'Tarefas atribuídas', decisao:'', tarefa:t.tarefa||'', quem:t.quem||'', prazo:t.prazo||'' }))); }
   if(m==='ati'||m==='car'){ try{ if(d._link) localStorage.setItem(M.pref+'link', JSON.stringify(d._link)); else localStorage.removeItem(M.pref+'link'); }catch(e){} if(window.ftaPart) setTimeout(() => ftaPart.redesenhar(m), 0); }
   M.itens.forEach(it => {
     if(it.k==='i'){ const e = _a$('a_'+m+'_'+it.id), p = _a$('a_'+m+'_'+it.id+'_p'); if(e) e.value = d[it.id] || ''; if(p) p.src = d[it.id] || 'batismo-cena.jpg'; return; }
@@ -2657,28 +2666,46 @@ function ataLigarNome(el, chave){
     try{ const o = JSON.parse(localStorage.getItem(LS_NOMES_MEM) || '{}'); o[chave] = [v, ...(o[chave]||[]).filter(x => x !== v)].slice(0,8); localStorage.setItem(LS_NOMES_MEM, JSON.stringify(o)); }catch(e){}
   });
 }
-function ataAddLinha(m, it, o){
-  const w = _a$('lista_'+m+'_'+it.id), r = document.createElement('div'); r.className = 'lin'; r.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap';
-  it.cols.forEach(c => { const i = document.createElement('input'); i.type = 'text'; i.placeholder = c.ph; i.setAttribute('data-c', c.id); i.value = (o && o[c.id]) || ''; i.style.cssText = 'flex:1 1 140px;min-width:0'; i.addEventListener('input', () => ataRascunho(m)); if(ATA_NOME_PH.includes(c.ph)) ataLigarNome(i, m+'_'+it.id+'_'+c.id); r.appendChild(i); });
+function ataAddLinha(m, it, o, antes){
+  const w = _a$('lista_'+m+'_'+it.id), r = document.createElement('div'); r.className = 'lin';
+  if(it.card){
+    const cont = !!(o && (o.__cont || (!o.assunto && !o.decisao && (o.tarefa || o.quem || o.prazo))));
+    r.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-bottom:10px;padding:10px;border:1px solid var(--line,#DCD2B6);border-radius:8px;background:var(--card,#fff)'; if(cont) r.style.marginLeft = '14px';
+    it.cols.forEach((c, k) => {
+      const f = document.createElement('div'); f.style.cssText = 'min-width:0;' + (k < 3 ? 'grid-column:1/-1' : ''); if(cont && k < 2) f.style.display = 'none';
+      const lb = document.createElement('label'); lb.textContent = c.ph; lb.style.cssText = 'display:block;font-size:11px;color:#777;margin-bottom:2px';
+      const i = document.createElement('input'); const vIni = (o && o[c.id]) || ''; i.type = (c.t === 'date' && (!vIni || /^\d{4}-\d{2}-\d{2}$/.test(vIni))) ? 'date' : 'text'; i.setAttribute('data-c', c.id); i.value = vIni; i.style.cssText = 'width:100%;min-width:0'; i.addEventListener('input', () => ataRascunho(m));
+      if(ATA_NOME_PH.includes(c.ph)) ataLigarNome(i, m+'_'+it.id+'_'+c.id);
+      f.append(lb, i); r.appendChild(f);
+    });
+    const bar = document.createElement('div'); bar.style.cssText = 'grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px';
+    const mais = document.createElement('button'); mais.type = 'button'; mais.className = 'add-btn'; mais.textContent = cont ? '+ Outra tarefa' : '+ Outra tarefa neste assunto';
+    mais.onclick = () => { let nx = r.nextSibling; while(nx && nx.dataset && nx.dataset.cont === '1') nx = nx.nextSibling; ataAddLinha(m, it, { __cont:true }, nx); const nova = (nx ? nx.previousSibling : w.lastChild); const ip = nova && nova.querySelector('[data-c="tarefa"]'); if(ip) ip.focus(); };
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕ Remover'; x.className = 'btn btn-outline'; x.style.cssText = 'padding:4px 10px;margin-left:auto'; x.onclick = () => { r.remove(); ataRascunho(m); };
+    bar.append(mais, x); r.appendChild(bar); if(cont) r.dataset.cont = '1';
+    w.insertBefore(r, antes || null); return;
+  }
+  r.style.cssText = 'display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap';
+  it.cols.forEach(c => { const i = document.createElement('input'); const vIni = (o && o[c.id]) || ''; i.type = (c.t === 'date' && (!vIni || /^\d{4}-\d{2}-\d{2}$/.test(vIni))) ? 'date' : 'text'; i.placeholder = c.ph; if(i.type === 'date') i.title = c.ph; i.setAttribute('data-c', c.id); i.value = (o && o[c.id]) || ''; i.style.cssText = 'flex:1 1 140px;min-width:0'; i.addEventListener('input', () => ataRascunho(m)); if(ATA_NOME_PH.includes(c.ph)) ataLigarNome(i, m+'_'+it.id+'_'+c.id); r.appendChild(i); });
   const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.title = 'Remover'; x.className = 'btn btn-outline'; x.style.cssText = 'padding:6px 10px'; x.onclick = () => { r.remove(); ataRascunho(m); }; r.appendChild(x);
   w.appendChild(r);
 }
 function ataRascunho(m){ try{ localStorage.setItem(MODELOS_ATA[m].pref+'rascunho', JSON.stringify(ataLerDados(m))); }catch(e){} }
 function ataMontarForm(m){
-  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',car:'vk',pre:'vp',con:'vc',jov:'vj',cns:'vn',cbt:'vt'}[m]); sec.id = 'form_'+m;
+  const M = MODELOS_ATA[m], sec = document.createElement('section'); sec.className = 'stage ' + ({bat:'vb',ati:'va',car:'vk',pre:'vp',con:'vc',jov:'vj',cns:'vn',bis:'vq',cbt:'vt'}[m]); sec.id = 'form_'+m;
   let h = '<div class="stage-head"><span class="num">&#9638;</span><h2>'+_aEsc(M.titulo)+'</h2></div><div class="stage-body"><div id="salvos_'+m+'" style="margin-bottom:6px"></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">';
   M.itens.forEach(it => {
     if(it.k==='c'){
       const id = 'a_'+m+'_'+it.id;
       if(it.t==='hino') h += '<div class="field"><label for="'+id+'_t">'+_aEsc(it.l)+'</label><div style="display:flex;gap:6px"><input type="text" id="'+id+'_n" inputmode="numeric" placeholder="Nº" style="width:72px;flex:none" autocomplete="off"><input type="text" id="'+id+'_t" list="listaHinos" placeholder="Nome do hino" style="flex:1;min-width:0" autocomplete="off"></div><input type="hidden" id="'+id+'"></div>';
       else if(it.t==='textarea') h += '<div class="field" style="grid-column:1/-1"><label for="'+id+'">'+_aEsc(it.l)+'</label><textarea id="'+id+'" rows="3" style="width:100%"></textarea></div>';
-      else if(it.t==='org') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="text" id="'+id+'" list="dl_'+id+'"><datalist id="dl_'+id+'">'+ORGS_ATA.map(o => '<option value="'+_aEsc(o)+'">').join('')+'</datalist></div>';
+      else if(it.t==='org') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="text" id="'+id+'" list="dl_'+id+'"><datalist id="dl_'+id+'">'+(it.o || ORGS_ATA).map(o => '<option value="'+_aEsc(o)+'">').join('')+'</datalist></div>';
       else h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="'+(it.t||'text')+'" id="'+id+'"'+(it.t==='number'?' min="0" inputmode="numeric"':'')+'></div>';
     } else if(it.k==='i'){
       const id = 'a_'+m+'_'+it.id;
       h += '<div class="field" style="grid-column:1/-1"><label>'+_aEsc(it.l)+'</label><input type="hidden" id="'+id+'"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img id="'+id+'_p" alt="" style="width:150px;height:92px;object-fit:cover;border-radius:6px;border:1px solid var(--line)"><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn btn-outline" style="cursor:pointer;margin:0">Trocar imagem<input type="file" id="'+id+'_f" accept="image/*" style="display:none"></label><button type="button" class="btn btn-outline" id="'+id+'_r">Usar a imagem padrão</button></div></div></div>';
     } else {
-      h += '<div class="field" style="grid-column:1/-1"><label>'+_aEsc(it.l)+'</label><div id="lista_'+m+'_'+it.id+'"></div><button type="button" class="add-btn" id="add_'+m+'_'+it.id+'">+ Adicionar</button></div>';
+      h += '<div class="field" style="grid-column:1/-1"><label>'+_aEsc(it.lf || it.l)+'</label><div id="lista_'+m+'_'+it.id+'"></div><button type="button" class="add-btn" id="add_'+m+'_'+it.id+'">'+(it.add||'+ Adicionar')+'</button></div>';
     }
   });
   h += '</div><div class="actions"><button type="button" class="btn btn-primary" id="pdf_'+m+'">Gerar PDF</button><button type="button" class="btn btn-outline" id="salvar_'+m+'">Salvar</button><button type="button" class="btn btn-outline" id="limpar_'+m+'">Limpar</button></div>'
@@ -2689,12 +2716,18 @@ function ataMontarForm(m){
     _a$(id+'_f').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100/Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); inp.value = c.toDataURL('image/jpeg', .82); prev.src = inp.value; ataRascunho(m); }; im.onerror = () => setStatus('Não foi possível ler essa imagem.'); im.src = rd.result; }; rd.readAsDataURL(f); e.target.value = ''; });
     _a$(id+'_r').addEventListener('click', () => { inp.value = ''; prev.src = 'batismo-cena.jpg'; ataRascunho(m); }); });
   M.itens.forEach(it => { if(it.k==='c' && it.t==='hino'){ const id = 'a_'+m+'_'+it.id, nE = _a$(id+'_n'), tE = _a$(id+'_t'), hE = _a$(id); ligarHinoNumNome(nE, tE, () => 'hino'); const compor = () => { const n = nE.value.trim(), t = tE.value.trim(); hE.value = n && t ? 'Nº '+n+' — '+t : n ? 'Nº '+n : t; ataRascunho(m); }; nE.addEventListener('input', compor); tE.addEventListener('input', compor); }
-    else if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); if(ATA_NOME_IDS.includes(it.id) && e.tagName==='INPUT') ataLigarNome(e, m+'_'+it.id); } else if(it.k==='l'){ _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
+    else if(it.k==='c'){ const e = _a$('a_'+m+'_'+it.id); e.addEventListener('input', () => ataRascunho(m)); if((ATA_NOME_IDS.includes(it.id) || it.nome) && e.tagName==='INPUT') ataLigarNome(e, m+'_'+it.id); } else if(it.k==='l'){ _a$('add_'+m+'_'+it.id).onclick = () => { ataAddLinha(m, it, {}); }; } });
   let rasc = null; try{ rasc = JSON.parse(localStorage.getItem(M.pref+'rascunho') || 'null'); }catch(e){}
   ataPreencher(m, rasc || { data:new Date().toISOString().slice(0,10) });
   _a$('pdf_'+m).onclick = () => ataGerar(m, false);
   _a$('limpar_'+m).onclick = () => { if(confirm('Limpar o formulário? O que não foi salvo será perdido.')){ ataPreencher(m, { data:new Date().toISOString().slice(0,10) }); ataRascunho(m); } };
   _a$('salvar_'+m).onclick = () => ataSalvar(m);
+  if(m==='pre'){ const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'btn btn-outline'; bc.id = 'convite_pre'; bc.textContent = 'Gerar convite desta reunião'; bc.onclick = () => {
+      const d = ataLerDados('pre'); const falta = []; if(!d.data) falta.push('a data'); if(!d.hora) falta.push('a hora'); if(!(d.local||'').trim()) falta.push('o local');
+      if(falta.length){ setStatus('Para gerar o convite, preencha ' + (falta.length > 1 ? falta.slice(0, -1).join(', ') + ' e ' + falta[falta.length - 1] : falta[0]) + ' da reunião.'); return; }
+      try{ localStorage.setItem('ata_sud_convite_pre', JSON.stringify({ org:d.org||'', data:d.data, hora:d.hora, local:d.local, pauta:(d.pauta||[]).map(x => (x.item||'').trim()).filter(Boolean) })); }catch(e){}
+      _a$('frGeral').setAttribute('src', 'cartas.html?so=reuniao&de=pre&t=' + Date.now()); ataVista('cnv'); };
+    const ac = _a$('pdf_pre').parentNode; ac.insertBefore(bc, _a$('salvar_pre')); }
   if(m==='cbt'){ const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn btn-outline'; bp.textContent = '🖼 Baixar imagem (PNG)'; bp.onclick = async () => { setStatus('Gerando imagem...'); try{ const d = ataLerDados('cbt'), nomePng = ftaNomeArq('Atas de Reunião', 'Convite Batismal' + (d.nome ? ' ' + d.nome : ''), 'png'), b = await ataConviteBatismalPdf(d, true), sv = await salvarArquivo(nomePng, b); setStatus(sv.ok ? 'Imagem gerada: '+nomePng : 'Falha ao salvar a imagem.'); }catch(err){ setStatus('Falha ao gerar a imagem: '+err.message); } }; sec.querySelector('.actions').appendChild(bp); }
   ataListarSalvos(m);
   if(m==='ati'||m==='car') ataRecolhivel(m);
@@ -2833,6 +2866,7 @@ async function ataGerar(m, previa){
     if(d.data){ doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(90,70,35); doc.text(formatarDataBR(d.data), MR, y-2, { align:'right' }); }
     doc.setFont('times','bold'); doc.setFontSize(8.5); doc.setTextColor(150,115,45); doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS', 105, y-2, { align:'center' }); y += 5;
     doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(44,58,70); doc.text(M.pdf, 105, y, { align:'center' }); y += 7;
+    if(M.conf){ doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(170,40,40); doc.text('CONFIDENCIAL', 105, y-1, { align:'center' }); y += 5; }
     doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(90,85,72);
     const sub = [ala, estaca].filter(Boolean).join(' · '); if(sub){ doc.text(sub, 105, y, { align:'center' }); y += 5; }
     doc.setDrawColor(216,196,140); doc.setLineWidth(.6); doc.line(ML, y, MR, y); y += 8;
@@ -2842,9 +2876,13 @@ async function ataGerar(m, previa){
     M.itens.forEach(it => {
       if(it.k==='c'){ let v = d[it.id]; if(it.t==='date') v = v ? formatarDataBR(v) : ''; campo(it.l, v); }
       else { const L = d[it.id] || []; if(!L.length) return; y += 2; quebra(14); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(44,58,70); doc.text(it.l, ML, y); y += 2; doc.setDrawColor(200,190,160); doc.line(ML, y, MR, y); y += 5;
-        const larg = (MR-ML)/it.cols.length;
-        L.forEach(o => { const cel = it.cols.map(c => doc.splitTextToSize(String(o[c.id]||'—'), larg-4)), h = Math.max.apply(null, cel.map(x => x.length))*5 + 1.5; quebra(h);
-          doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(30,30,30); cel.forEach((x,i) => doc.text(x, ML + larg*i, y)); y += h; });
+        const W = it.w ? it.w.map(x => x*(MR-ML)) : it.cols.map(() => (MR-ML)/it.cols.length), X = []; W.reduce((a, w) => { X.push(a); return a + w; }, ML);
+        const duas = it.cols.length > 1, txt = (o, c, k) => { const v = String(o[c.id]||''); const cont = it.card && !o.assunto && !o.decisao; if(cont && k < 2) return ''; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? formatarDataBR(v) : (v || '—'); };
+        if(duas){ quebra(10); doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(90,80,50); it.cols.forEach((c,i) => doc.text(c.h || c.ph, X[i] + (i ? 3 : 0), y)); y += 2; doc.setDrawColor(200,190,160); doc.line(ML, y, MR, y); y += 5; }
+        L.forEach(o => { const cel = it.cols.map((c, k) => doc.splitTextToSize(txt(o, c, k), W[k] - (duas ? 7 : 4))), h = Math.max.apply(null, cel.map(x => x.length))*5 + 1.5; quebra(h + 2);
+          doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(30,30,30); cel.forEach((x,i) => doc.text(x, X[i] + (i ? 3 : 0), y));
+          if(duas){ doc.setDrawColor(215,208,185); for(let i = 1; i < it.cols.length; i++) doc.line(X[i] - 1.5, y - 4, X[i] - 1.5, y + h - 4.5); }
+          y += h + (duas ? 1.5 : 0); });
         y += 2; }
     });
     }
@@ -2856,16 +2894,16 @@ async function ataGerar(m, previa){
   }catch(e){ setStatus('Erro ao gerar PDF: ' + (e && e.message ? e.message : e)); }
 }
 function ataVista(v){
-  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-car','v-pre','v-con','v-jov','v-cns','v-cbt','v-geral','v-cnv','v-aul'); document.body.classList.add('v-'+v); if(v==='cnv'||v==='aul') document.body.classList.add('v-geral'); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='car' ? 'Lista para Caravana' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='aul' ? 'Convite para dar Aula' : v==='con' ? 'Convite para Reunião' : v==='cbt' ? 'Convite Batismal' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
-  if(v==='geral'||v==='cnv'||v==='aul'){ const fr = _a$('frGeral'), alvo = 'cartas.html?so=' + (v==='cnv' ? 'reuniao' : v==='aul' ? 'aula' : 'geral'); if(fr.getAttribute('src')!==alvo) fr.setAttribute('src',alvo); }
+  document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-car','v-pre','v-con','v-jov','v-cns','v-bis','v-cbt','v-geral','v-cnv','v-aul'); document.body.classList.add('v-'+v); if(v==='cnv'||v==='aul') document.body.classList.add('v-geral'); VISTA_ATA = v;
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='car' ? 'Lista para Caravana' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='bis' ? 'Ata da Reunião de Bispado' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='aul' ? 'Convite para dar Aula' : v==='con' ? 'Convite para Reunião' : v==='cbt' ? 'Convite Batismal' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  if(v==='geral'||v==='cnv'||v==='aul'){ const fr = _a$('frGeral'), alvo = 'cartas.html?so=' + (v==='cnv' ? 'reuniao' : v==='aul' ? 'aula' : 'geral'); if(!(v==='cnv' && (fr.getAttribute('src')||'').indexOf('de=pre')>=0) && fr.getAttribute('src')!==alvo) fr.setAttribute('src',alvo); }
   window.scrollTo(0,0);
 }
 /* A Ata da Atividade agora fica em Planejamento: copia o que já estava salvo no prefixo antigo (sem apagar o antigo) */
 ['ati','car'].forEach(m => ['rascunho','historico'].forEach(k => { try{ const M = MODELOS_ATA[m]; if(localStorage.getItem(M.pref+k)!==null) return; const o = M.antigo.find(x => localStorage.getItem(x+k)!==null); if(o) localStorage.setItem(M.pref+k, localStorage.getItem(o+k)); }catch(e){} }));
-ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('car'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns'); ataMontarForm('cbt');
+ataMontarForm('bat'); ataMontarForm('ati'); ataMontarForm('car'); ataMontarForm('pre'); ataMontarForm('con'); ataMontarForm('jov'); ataMontarForm('cns'); ataMontarForm('bis'); ataMontarForm('cbt');
 document.querySelectorAll('#menuAta [data-vista]').forEach(b => b.addEventListener('click', () => ataVista(b.getAttribute('data-vista'))));
-_a$('voltarMenu').addEventListener('click', () => ataVista('menu'));
+_a$('voltarMenu').addEventListener('click', () => { if(VISTA_ATA==='cnv') ataVista('pre'); else ataVista('menu'); });
 /* Pergunta "Deseja salvar antes de sair?" */
 ftaSaida.registrar({
   ignorar:'.pesquisa-historico,#vistaGeral',
@@ -2885,12 +2923,12 @@ if(new URLSearchParams(location.search).get('grupo')==='planejamento'){
   const vm = _a$('voltarMenu'); if(vm) vm.style.display='none';
   ataVista('jov');
 } else if(new URLSearchParams(location.search).get('vista')==='bispado'){
-  /* Menu Bispado: só a Ata Sacramental e a Ata de Conselho */
-  document.querySelectorAll('#menuAta [data-vista]').forEach(b => { if(['sac','cns'].indexOf(b.getAttribute('data-vista'))<0) b.style.display='none'; });
-  const ab = new URLSearchParams(location.search).get('aba'); if(ab==='sac'||ab==='cns'){ const vm = _a$('voltarMenu'); if(vm) vm.style.display='none'; ataVista(ab); }
+  /* Menu Bispado: Ata Sacramental, de Conselho e de Bispado */
+  document.querySelectorAll('#menuAta [data-vista]').forEach(b => { if(['sac','cns','bis'].indexOf(b.getAttribute('data-vista'))<0) b.style.display='none'; });
+  const ab = new URLSearchParams(location.search).get('aba'); if(ab==='sac'||ab==='cns'||ab==='bis'){ const vm = _a$('voltarMenu'); if(vm) vm.style.display='none'; ataVista(ab); }
 } else {
   /* Menu Atas de Reunião: sem as atas do Bispado nem a dos Jovens (que fica em Crianças e Jovens) */
-  ['jov','sac','cns','ati'].forEach(v => { const c = document.querySelector('#menuAta [data-vista='+v+']'); if(c) c.style.display='none'; });
+  ['jov','sac','cns','bis','ati'].forEach(v => { const c = document.querySelector('#menuAta [data-vista='+v+']'); if(c) c.style.display='none'; });
 }
 </script>
 <script src="participacao.js"></script>

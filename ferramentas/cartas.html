@@ -569,6 +569,10 @@
           <div class="field"><label for="localEvento">Local</label><input type="text" id="localEvento" placeholder="Ex.: Salão cultural da capela"></div>
           <div class="field"><label for="enderecoEvento">Endereço (opcional)</label><input type="text" id="enderecoEvento" placeholder="Ex.: Rua, número, bairro"></div>
         </div>
+        <div class="field"><label for="pautaEvento">Pauta da reunião (um assunto por linha, opcional)</label><textarea id="pautaEvento" rows="4" placeholder="Ex.:
+Acompanhamento das metas
+Ministração
+Planejamento do mês"></textarea></div>
         <div class="field"><label for="descricaoEvento">Mensagem do convite (opcional)</label><textarea id="descricaoEvento" placeholder="Ex.: Teremos um momento de confraternização, com jantar e apresentações das crianças."></textarea></div>
         <div class="field"><label for="levarEvento" id="rotuloLevar">O que levar ou traje (opcional)</label><input type="text" id="levarEvento" placeholder="Ex.: um prato doce ou salgado"></div>
         <div class="field"><label for="remetente">Quem convida e assina</label><input type="text" id="remetente" value="O Bispado"><div class="hint-small">Ex.: O Bispado, A Presidência da Sociedade de Socorro, A Presidência das Moças.</div></div>
@@ -873,6 +877,7 @@ function montarCarta(d){
     B.push({ t:'campo', rot:'Local:', junto:true, val: ph(semPontoFinal(d.localEvento), 'local') });
     if((d.enderecoEvento||'').trim()) B.push({ t:'campo', rot:'Endereço:', junto:true, val: semPontoFinal(d.enderecoEvento) });
     B.push({ t:'espaco' });
+    { const pa = (d.pautaEvento||'').split(/\n+/).map(x => x.trim()).filter(Boolean); if(pa.length) B.push({ t:'campo', rot:'Pauta:', val: pa.map((x, i) => `${i + 1}. ${x}`).join('  ·  ') }); }
     if((d.descricaoEvento||'').trim()) P(d.descricaoEvento.trim());
     if((d.levarEvento||'').trim()) B.push({ t:'campo', rot: cat === 'atividade' ? 'O que levar:' : 'Observação:', val: semPontoFinal(d.levarEvento) });
     if((d.contatoNome||'').trim()){
@@ -1144,7 +1149,7 @@ function coletar(){
     mensagemFinal: $('mensagemFinal').value,
     categoria: radio('categoria'), evento: $('evento').value, tituloConvite: $('tituloConvite').value, dataEvento: $('dataEvento').value,
     horaInicio: $('horaInicio').value, horaFim: $('horaFim').value, localEvento: $('localEvento').value, enderecoEvento: $('enderecoEvento').value,
-    descricaoEvento: $('descricaoEvento').value, levarEvento: $('levarEvento').value, remetente: $('remetente').value,
+    descricaoEvento: $('descricaoEvento').value, pautaEvento: $('pautaEvento').value, levarEvento: $('levarEvento').value, remetente: $('remetente').value,
     mensagemFinalGeral: $('mensagemFinalGeral').value
   };
 }
@@ -1892,6 +1897,7 @@ async function construirConviteGeral(d){
   bl.push({ t:'divisor' });
   bl.push({ t:'colunas', itens:[{ rot:'Data', val: dataTxt }, { rot:'Horário', val: horaTxt }] });
   bl.push({ t:'meta', txt: [val(semPontoFinal(d.localEvento||''), 'local'), (d.enderecoEvento||'').trim() ? semPontoFinal(d.enderecoEvento) : ''].filter(Boolean).join(' · ') });
+  { const pa = (d.pautaEvento||'').split(/\n+/).map(x => x.trim()).filter(Boolean); if(pa.length) bl.push({ t:'linhas', itens:[{ t:'Pauta da reunião', e:'700' }].concat(pa.map((x, i) => ({ t:`${i + 1}. ${x}`, e:'400' }))) }); }
   if((d.descricaoEvento||'').trim()) bl.push({ t:'texto', txt: d.descricaoEvento.trim() });
   if((d.levarEvento||'').trim()) bl.push({ t:'aviso', txt: `${cat === 'atividade' ? 'O que levar' : 'Observação'}: ${semPontoFinal(d.levarEvento)}.` });
   const extra = [];
@@ -2046,7 +2052,7 @@ $('btnLimpar').addEventListener('click', () => {
   }
   clearTimeout(limparArmado); limparArmado = null;
   b.textContent = 'Limpar formulário'; b.className = 'btn btn-outline';
-  ['nomeMembro','conduta','cautela','condOutras','dataConselho','horaConselho','localConselho','dataRealizado','dataBatismo','proximoEncontro','amorLivre','nomeEntregador','chamadoEntregador','dataReuniao','tema','discursoLink','discursoRef','autorRef','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','levarEvento']
+  ['nomeMembro','conduta','cautela','condOutras','dataConselho','horaConselho','localConselho','dataRealizado','dataBatismo','proximoEncontro','amorLivre','nomeEntregador','chamadoEntregador','dataReuniao','tema','discursoLink','discursoRef','autorRef','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','pautaEvento','levarEvento']
     .forEach(id => { $(id).value = ''; });
   setRadio('tratamento','irmao'); setRadio('investido','nao'); setRadio('decisao','regular'); $('incluirConduta').checked = true;
   setRadio('objetivo','restricoes'); setRadio('resultado','mantida');
@@ -2100,7 +2106,7 @@ $('btnAtualizar').addEventListener('click', async () => {
 const LS_HIST = PFX+'historico';
 let cartaAtualId = null;
 const TIPO_ROTULO = { aula:'Convite para dar Aula', convite:'Convite', decisao:'Decisão', convReadm:'Convite — restituição', decReadm:'Decisão — restituição', discurso:'Convite para discursar', geral:'Convite geral' };
-const CAMPOS_TEXTO = ['nomeEstaca','nomeAla','dataCarta','cidade','dataConselho','horaConselho','localConselho','dataRealizado','nomeMembro','conduta','apoio','cautela','condOutras','dataBatismo','proximoEncontro','amor','amorLivre','nomeAssinante','cargoAssinante','nomeEntregador','chamadoEntregador','reuniaoNome','ordemDiscursante','dataReuniao','horaReuniao','tema','discursoLink','discursoRef','autorRef','tempoLimite','contatoTratamento','contatoNome','contatoTelefone','mensagemFinal','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','levarEvento','remetente','mensagemFinalGeral','assin1Nome','assin1Chamado','assin2Nome','assin2Chamado','assin3Nome','assin3Chamado'];
+const CAMPOS_TEXTO = ['nomeEstaca','nomeAla','dataCarta','cidade','dataConselho','horaConselho','localConselho','dataRealizado','nomeMembro','conduta','apoio','cautela','condOutras','dataBatismo','proximoEncontro','amor','amorLivre','nomeAssinante','cargoAssinante','nomeEntregador','chamadoEntregador','reuniaoNome','ordemDiscursante','dataReuniao','horaReuniao','tema','discursoLink','discursoRef','autorRef','tempoLimite','contatoTratamento','contatoNome','contatoTelefone','mensagemFinal','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','pautaEvento','levarEvento','remetente','mensagemFinalGeral','assin1Nome','assin1Chamado','assin2Nome','assin2Chamado','assin3Nome','assin3Chamado'];
 const CAMPOS_RADIO = ['tipoCarta','nivel','tratamento','investido','decisao','objetivo','resultado','categoria','formaAssin'];
 function lerHistorico(){ const h = lerLS(LS_HIST, []); return Array.isArray(h) ? h : []; }
 function novoId(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -2380,6 +2386,12 @@ function cartasVista(v){
   } else if(SO_GERAL){ document.body.classList.add('so-geral-pg'); document.getElementById('voltarMenu').style.display = 'none'; cartasVista('geral');
     /* Convite para Reunião: tipo fixo; Convite Geral: atividade ou assunto geral */
     const rc = document.querySelector('input[name=categoria][value=' + (SO === 'reuniao' ? 'reuniao' : 'atividade') + ']'); if(rc) rc.click();
+    if(SO === 'reuniao' && new URLSearchParams(location.search).get('de') === 'pre'){ try{ const h = JSON.parse(localStorage.getItem('ata_sud_convite_pre') || 'null'); if(h){
+      const org = (h.org||'').trim(), ORG = { 'Organização da Primária':'A Presidência da Primária', 'Organização das Moças':'A Presidência das Moças', 'Organização dos Rapazes':'A Presidência dos Rapazes', 'Quórum de Élderes':'A Presidência do Quórum de Élderes', 'Quórum de Diáconos':'A Presidência do Quórum de Diáconos', 'Quórum de Mestres':'A Presidência do Quórum de Mestres', 'Sociedade de Socorro':'A Presidência da Sociedade de Socorro' };
+      $('evento').value = 'Reunião de Presidência' + (org && !/^(ala toda|bispado)$/i.test(org) ? ' — ' + org.replace(/^Organização d[aeo]s? /, '') : '');
+      $('dataEvento').value = h.data || ''; $('horaInicio').value = h.hora || ''; $('localEvento').value = h.local || '';
+      $('pautaEvento').value = (h.pauta || []).join('\n'); $('remetente').value = ORG[org] || 'O Bispado';
+      atualizar(); } }catch(e){} }
     if(SO === 'reuniao'){ const g = document.getElementById('categoriaGroup'); if(g && g.closest('.field')) g.closest('.field').hidden = true; }
     else { const r0 = document.querySelector('input[name=categoria][value=reuniao]'); if(r0 && r0.closest('label')) r0.closest('label').hidden = true; }
   } else cartasVista('menu');

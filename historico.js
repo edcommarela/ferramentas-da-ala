@@ -3,6 +3,7 @@
   var FONTES=[
     {k:'ata_sud_historico',ferr:'reuniao',q:'vista=bispado&aba=sac',tipo:'Ata',rot:'Ata sacramental'},
     {k:'ata_sud_conselho_historico',ferr:'reuniao',q:'vista=bispado&aba=cns',tipo:'Ata',rot:'Ata de conselho'},
+    {k:'ata_sud_bispado_historico',ferr:'reuniao',q:'vista=bispado&aba=bis',tipo:'Ata',rot:'Ata de bispado'},
     {k:'ata_sud_batismal_historico',ferr:'reuniao',tipo:'Ata',rot:'Ata batismal'},
     {k:'ata_sud_presidencia_historico',ferr:'reuniao',tipo:'Ata',rot:'Ata de presidência'},
     {k:'jov_ata_historico',ferr:'jovens',tipo:'Ata',rot:'Ata dos jovens'},
