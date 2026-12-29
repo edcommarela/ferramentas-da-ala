@@ -51,8 +51,8 @@ async function conviteCanvas(){
   var g=c.createLinearGradient(0,340,0,640);g.addColorStop(0,'rgba(5,4,3,0)');g.addColorStop(1,'#050403');c.fillStyle=g;c.fillRect(0,340,W,300);
   c.strokeStyle='#b8923f';c.lineWidth=2;c.strokeRect(26,26,W-52,H-52);c.strokeStyle='#7d6228';c.lineWidth=1;c.strokeRect(40,40,W-80,H-80);
   c.textAlign='center';c.fillStyle='#e7cf93';c.font='600 44px '+SER;ls('14px');c.fillText('DESENVOLVA SEU',W/2+7,662);
-  c.fillStyle=OURO;c.font='700 140px '+SER;ls('2px');c.fillText('CURRÍCULO',W/2,798);ls('0px');
-  c.fillStyle='#f3e6c8';c.font='italic 600 68px '+SER;c.fillText('Um Horizonte de Oportunidades',W/2,902);
+  c.fillStyle=OURO;var fc=140;ls('2px');do{c.font='700 '+fc+'px '+SER;fc-=4}while(c.measureText('CURRÍCULO').width>W-160&&fc>60);c.fillText('CURRÍCULO',W/2,798);ls('0px');
+  c.fillStyle='#f3e6c8';var fz=68,ph='Um Horizonte de Oportunidades';do{c.font='italic 600 '+fz+'px '+SER;fz-=2}while(c.measureText(ph).width>W-160&&fz>30);c.fillText(ph,W/2,902);
   var it=[['Iniciante','primeiro emprego ou pouca experiência'],['Recolocação','para quem busca um novo emprego'],['Avançado','para quem busca um emprego melhor']];
   it.forEach(function(x,i){var y=950+i*134;c.fillStyle='#140f06';c.strokeStyle='#c9a24b';c.lineWidth=2;c.beginPath();if(c.roundRect)c.roundRect(100,y,W-200,114,20);else c.rect(100,y,W-200,114);c.fill();c.stroke();
     c.textAlign='left';c.fillStyle='#f9e5a3';c.font='700 48px '+SER;c.fillText(x[0],140,y+50);c.fillStyle='#e9dcc0';c.font='400 29px '+SANS;c.fillText(x[1],140,y+90);c.textAlign='center'});
@@ -75,7 +75,7 @@ async function enviarConvite(texto){
 }
 function desenhar(){
   var u=pub(),t='Monte seu currículo pelo celular e baixe em PDF. Ele fica salvo para você continuar quando quiser e a liderança pode ajudar a melhorar: '+u;
-  var h='<div class="bloco"><h2>Link para os membros</h2><p class="nota">Um só link. O membro escolhe Iniciante, Recolocação ou Avançado, preenche e baixa o currículo. Ele recebe um link pessoal para continuar, e você pode editar junto.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Enviar no WhatsApp (só texto)</a><button class="cl" id="wi">Enviar no WhatsApp com imagem</button></div><div class="ac"><label class="b cl" for="fotoC" style="cursor:pointer">Escolher foto do topo do convite</label><input id="fotoC" type="file" accept="image/*" hidden><button class="cl" id="fotoR">Voltar à foto padrão</button></div></div>';
+  var h='<div class="bloco"><h2>Link para os membros</h2><p class="nota">Um só link. O membro escolhe Iniciante, Recolocação ou Avançado, preenche e baixa o currículo. Ele recebe um link pessoal para continuar, e você pode editar junto.</p><input readonly id="lk" value="'+esc(u)+'"><div class="ac"><button id="cp">Copiar link</button><a class="b cl" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">Enviar no WhatsApp (só texto)</a><button class="cl" id="wi">Enviar no WhatsApp com imagem</button></div><div class="ac"><button class="cl" id="fotoB">Trocar foto do convite</button><input id="fotoC" type="file" accept="image/*" hidden><button class="cl" id="fotoR">Voltar à foto padrão</button></div></div>';
   h+='<div class="bloco"><h2>Começar um currículo com o membro</h2><p class="nota">Use quando a pessoa estiver com você. Você preenche e depois envia o link dela.</p><div class="g"><div><input id="nn" placeholder="Nome completo" maxlength="100"></div><div><select id="nt"><option value="iniciante">Iniciante</option><option value="recolocacao">Recolocação</option><option value="avancado">Avançado</option></select></div></div><div class="g"><div><input id="ntel" placeholder="Telefone / WhatsApp" maxlength="30"></div><div><input id="nem" placeholder="E-mail" maxlength="120"></div></div><div class="ac"><button id="nv">Criar e abrir para editar</button></div></div>';
   h+='<div class="bloco"><div class="l"><h2>Currículos ('+L.length+')</h2></div><input id="bs" placeholder="Buscar por nome" value="'+esc(BUSCA)+'">';
   var f=L.filter(function(x){return !BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0});
@@ -84,6 +84,7 @@ function desenhar(){
     +'<div class="ac"><a class="b" target="_blank" rel="noopener" href="'+lk(x,true)+'">Editar</a><button class="cl" data-pdf="'+x.id+'">Baixar PDF</button><button class="cl" data-cl="'+x.id+'">Copiar link do membro</button>'+(x.tel?'<a class="b cl" target="_blank" rel="noopener" href="'+wa(x.tel,'Olá, '+x.nome.split(' ')[0]+'! Este é o link do seu currículo, para continuar e editar: '+lk(x))+'">WhatsApp</a>':'')+'<button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
   h+='</div>';$('c').innerHTML=h;
   $('wi').onclick=function(){enviarConvite(t)};
+  $('fotoB').onclick=function(){$('fotoC').click()};
   $('fotoC').onchange=async function(){var f=this.files&&this.files[0];if(!f)return;try{var d=await reduzCV(f,1400);localStorage.setItem('curr_convite_foto',d);msg('Foto do convite trocada neste aparelho.',1)}catch(e){msg('Não foi possível usar essa foto.')}};
   $('fotoR').onclick=function(){try{localStorage.removeItem('curr_convite_foto')}catch(e){}msg('Voltou à foto padrão.',1)};
   $('cp').onclick=function(){try{navigator.clipboard.writeText(u)}catch(e){$('lk').select()}msg('Link copiado.',1)};
