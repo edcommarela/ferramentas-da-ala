@@ -386,7 +386,7 @@
     <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
     <button type="button" class="cartao-menu" data-vista="cnv"><b>Convite para Reunião</b><span>Carta de convite com data, horário, local e confirmação</span></button>
     <button type="button" class="cartao-menu" data-vista="cbt"><b>Convite Batismal</b><span>Convite para batismo com nomes, data, horário, local e escritura</span></button>
-    <button type="button" class="cartao-menu" data-vista="aul"><b>Convite para dar aula</b><span>Convite formal para ensinar a aula do Quórum de Élderes ou da Sociedade de Socorro</span></button>
+    <button type="button" class="cartao-menu" data-vista="aul"><b>Convite para dar Aula</b><span>Convite formal para ensinar a aula do Quórum de Élderes ou da Sociedade de Socorro</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
   <div id="vistaGeral"><iframe id="frGeral" title="Convite Geral" style="width:100%;height:calc(100vh - 90px);border:0"></iframe></div>
@@ -2857,7 +2857,7 @@ async function ataGerar(m, previa){
 }
 function ataVista(v){
   document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-car','v-pre','v-con','v-jov','v-cns','v-cbt','v-geral','v-cnv','v-aul'); document.body.classList.add('v-'+v); if(v==='cnv'||v==='aul') document.body.classList.add('v-geral'); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='car' ? 'Lista para Caravana' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='aul' ? 'Convite para dar aula' : v==='con' ? 'Convite para Reunião' : v==='cbt' ? 'Convite Batismal' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='car' ? 'Lista para Caravana' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='aul' ? 'Convite para dar Aula' : v==='con' ? 'Convite para Reunião' : v==='cbt' ? 'Convite Batismal' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
   if(v==='geral'||v==='cnv'||v==='aul'){ const fr = _a$('frGeral'), alvo = 'cartas.html?so=' + (v==='cnv' ? 'reuniao' : v==='aul' ? 'aula' : 'geral'); if(fr.getAttribute('src')!==alvo) fr.setAttribute('src',alvo); }
   window.scrollTo(0,0);
 }

@@ -348,7 +348,7 @@
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="convReadm"><span>Convite — Remoção de Restrições ou Readmissão<small>Conselho para restituir privilégios (32.16.1)</small></span></label>
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="decReadm"><span>Decisão — Remoção de Restrições ou Readmissão<small>Resultado do conselho de restituição (32.16.1)</small></span></label>
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="discurso"><span>Convite para Discursar<small>Convite formal para discursar na reunião sacramental</small></span></label>
-        <label class="radio-opt"><input type="radio" name="tipoCarta" value="aula"><span>Convite para dar aula<small>Convite formal para ensinar a aula do Quórum de Élderes ou da Sociedade de Socorro</small></span></label>
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="aula"><span>Convite para dar Aula<small>Convite formal para ensinar a aula do Quórum de Élderes ou da Sociedade de Socorro</small></span></label>
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="geral"><span>Convite Geral<small>Reuniões, atividades e outros assuntos</small></span></label>
       </div>
     </div>
@@ -1304,7 +1304,7 @@ function ajustarVisibilidade(){
   $('grupoResultado').hidden = tipo !== 'decReadm';
   $('grupoProximo').hidden = ehConvite || ehFormal;
   $('tituloConteudo').textContent = {
-    convite:'Conteúdo do Convite', decisao:'Decisão e Efeitos', convReadm:'Conteúdo do Convite', decReadm:'Decisão do Conselho de Restituição', discurso:'Convite para Discursar', aula:'Convite para dar aula', geral:'Convite Geral'
+    convite:'Conteúdo do Convite', decisao:'Decisão e Efeitos', convReadm:'Conteúdo do Convite', decReadm:'Decisão do Conselho de Restituição', discurso:'Convite para Discursar', aula:'Convite para dar Aula', geral:'Convite Geral'
   }[tipo];
 
   const dec = radio('decisao');
@@ -1866,7 +1866,7 @@ async function construirConviteAula(d){
   const r = await window.ConviteModelo.render({ ala: ala || 'Ala', rodape: ENDERECO_CAPELA, blocos: bl });
   const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
   doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
-  return { blob: doc.output('blob'), jpg: r.jpg, nome: ftaNomeArq('Comunicação','Convite para dar aula '+(d.nomeMembro||''),'pdf') };
+  return { blob: doc.output('blob'), jpg: r.jpg, nome: ftaNomeArq('Comunicação','Convite para dar Aula '+(d.nomeMembro||''),'pdf') };
 }
 async function construirConviteGeral(d){
   const val = (v, rot) => (v && String(v).trim()) ? String(v).trim() : `[${rot}]`;
@@ -2099,7 +2099,7 @@ $('btnAtualizar').addEventListener('click', async () => {
 /* =================== Salvar e cartas salvas =================== */
 const LS_HIST = PFX+'historico';
 let cartaAtualId = null;
-const TIPO_ROTULO = { aula:'Convite para dar aula', convite:'Convite', decisao:'Decisão', convReadm:'Convite — restituição', decReadm:'Decisão — restituição', discurso:'Convite para discursar', geral:'Convite geral' };
+const TIPO_ROTULO = { aula:'Convite para dar Aula', convite:'Convite', decisao:'Decisão', convReadm:'Convite — restituição', decReadm:'Decisão — restituição', discurso:'Convite para discursar', geral:'Convite geral' };
 const CAMPOS_TEXTO = ['nomeEstaca','nomeAla','dataCarta','cidade','dataConselho','horaConselho','localConselho','dataRealizado','nomeMembro','conduta','apoio','cautela','condOutras','dataBatismo','proximoEncontro','amor','amorLivre','nomeAssinante','cargoAssinante','nomeEntregador','chamadoEntregador','reuniaoNome','ordemDiscursante','dataReuniao','horaReuniao','tema','discursoLink','discursoRef','autorRef','tempoLimite','contatoTratamento','contatoNome','contatoTelefone','mensagemFinal','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','levarEvento','remetente','mensagemFinalGeral','assin1Nome','assin1Chamado','assin2Nome','assin2Chamado','assin3Nome','assin3Chamado'];
 const CAMPOS_RADIO = ['tipoCarta','nivel','tratamento','investido','decisao','objetivo','resultado','categoria','formaAssin'];
 function lerHistorico(){ const h = lerLS(LS_HIST, []); return Array.isArray(h) ? h : []; }
