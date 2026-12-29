@@ -41,7 +41,7 @@ async function formEv(id){
    +'<label class="nota" style="display:block"><b>Tipo</b><select id="evT" style="width:100%">'+['FSY','Conferência','Atividade externa','Outro'].map(function(t){return '<option'+(e.tipo===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></label>'
    +f('evN','Nome do evento','text',e.nome,'Ex.: FSY 2027')+'<div class="filtros">'+f('evI','Início','date',e.inicio)+f('evF','Fim','date',e.fim)+'</div>'
    +'<div class="filtros">'+f('evSa','Saída da capela','time',e.saida&&e.saida.slice(0,5))+'</div>'
-   +f('evL','Local','text',e.local,'Ex.: Acampamento Esperança')+f('evC','Cidade/UF','text',e.cidade_uf)+'<div class="filtros">'+f('evV','Valor','text',e.valor,'Ex.: R$ 450,00')+f('evP','Inscrições até','date',e.prazo)+'</div>'
+   +f('evL','Local','text',e.local,'Ex.: Acampamento Esperança')+f('evC','Cidade/UF','text',e.cidade_uf)+'<div class="filtros">'+f('evV','Valor','text',e.valor,'Ex.: R$ 450,00')+f('evP','Inscrições até','date',e.prazo)+'</div><div class="filtros">'+f('evPg','Pagamento até (último dia)','date',e.pag_ate)+'</div>'
    +'<div style="margin-top:8px"><b class="nota">Limite de inscritos</b><label class="nota" style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" id="evLiS"'+(e.limite_insc?'':' checked')+'> Sem limite de inscritos</label><input type="number" id="evLi" min="1" max="5000" value="'+(e.limite_insc||'')+'" placeholder="Ex.: 46" style="width:100%"'+(e.limite_insc?'':' disabled')+'></div><span class="nota">Quando chegar no limite, o link avisa que esgotou.</span>'
    +'<div style="margin-top:10px"><b class="nota">Faixa etária</b> <span class="nota">(idade que o jovem completa no ano do evento; vazio = sem restrição)</span><div class="filtros">'+f('evI1','De','number',e.idade_min,'Ex.: 12')+f('evI2','Até','number',e.idade_max,'Ex.: 13')+'</div><span class="nota">Quem estiver fora da faixa não consegue se inscrever pelo link.</span></div>'
    +'<label class="nota" style="display:block;margin-top:8px"><b>Detalhes</b> (saída, o que levar, pagamento/PIX)<textarea id="evD" maxlength="3000" rows="5" style="width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">'+esc(e.detalhes||'')+'</textarea></label>'
@@ -71,7 +71,7 @@ async function formEv(id){
     var nome=$('evN').value.trim();if(nome.length<2){msg('Escreva o nome do evento.');return}
     var tms=$('evTm').value.split(',').map(function(t){return t.trim().slice(0,12)}).filter(Boolean).join(', '),querCam=$('evCm').checked;
     if(querCam&&!tms){msg('Escreva os tamanhos de camiseta, separados por vírgula.');return}
-    var v={tipo:$('evT').value,nome:nome,inicio:$('evI').value||null,fim:$('evF').value||null,local:$('evL').value.trim(),cidade_uf:$('evC').value.trim(),valor:$('evV').value.trim(),prazo:$('evP').value||null,detalhes:$('evD').value.trim(),lideres:LS.filter(function(l){return l.nome.trim()}).map(function(l){return {nome:l.nome.trim(),tel:l.tel.trim()}}),adulto_resp:'',adulto_tel:'',cartaz:cartaz,onibus:$('evO').checked,carona:$('evCa').checked,saida:$('evSa').value||null,limite_insc:!$('evLiS').checked&&parseInt($('evLi').value,10)>0?Math.min(5000,parseInt($('evLi').value,10)):null};
+    var v={tipo:$('evT').value,nome:nome,inicio:$('evI').value||null,fim:$('evF').value||null,local:$('evL').value.trim(),cidade_uf:$('evC').value.trim(),valor:$('evV').value.trim(),prazo:$('evP').value||null,pag_ate:$('evPg').value||null,detalhes:$('evD').value.trim(),lideres:LS.filter(function(l){return l.nome.trim()}).map(function(l){return {nome:l.nome.trim(),tel:l.tel.trim()}}),adulto_resp:'',adulto_tel:'',cartaz:cartaz,onibus:$('evO').checked,carona:$('evCa').checked,saida:$('evSa').value||null,limite_insc:!$('evLiS').checked&&parseInt($('evLi').value,10)>0?Math.min(5000,parseInt($('evLi').value,10)):null};
     var i1=parseInt($('evI1').value,10)||null,i2=parseInt($('evI2').value,10)||null;
     if((i1&&(i1<1||i1>99))||(i2&&(i2<1||i2>99))||(i1&&i2&&i1>i2)){msg('Confira a faixa etária: a idade "De" não pode ser maior que a "Até".');return}
     if((i1||i2)&&!v.inicio){msg('Preencha a data de início: a faixa etária é calculada pelo ano do evento.');return}
@@ -144,7 +144,7 @@ function tabela(){
 /* ---------- convite com o cartaz ---------- */
 async function enviarConvite(e,L){
   msg('Criando o convite…',1);
-  var texto=(e.nome+(e.inicio?'\n📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+(e.local?'\n📍 '+e.local+(e.cidade_uf?' · '+e.cidade_uf:''):'')+(e.valor?'\n💰 '+e.valor:'')+(e.prazo?'\n⏰ Inscrições até '+dt(e.prazo):'')+'\n\nInscreva-se e preencha a autorização neste link:\n'+L);
+  var texto=(e.nome+(e.inicio?'\n📅 '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+(e.local?'\n📍 '+e.local+(e.cidade_uf?' · '+e.cidade_uf:''):'')+(e.valor?'\n💰 '+e.valor:'')+(e.prazo?'\n⏰ Inscrições até '+dt(e.prazo):'')+(e.pag_ate?'\n💳 Último dia para pagamento: '+dt(e.pag_ate):'')+'\n\nInscreva-se e preencha a autorização neste link:\n'+L);
   var blob=null;
   try{await libPdf();blob=await conviteImg(e,L)}catch(x){blob=null}
   try{
