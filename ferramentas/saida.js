@@ -65,3 +65,22 @@ window.ftaNomeArq = function(ferr, desc, ext){
   }, true);
   window.addEventListener('beforeunload', function(e){ if(ativo()){ e.preventDefault(); e.returnValue = ''; } });
 })();
+
+/* Dentro do app, o botão "← Voltar" do app é o único: os botões "← Menu/Tipos/Eventos" da ferramenta ficam escondidos
+   e o Voltar do app aciona o primeiro que estiver visível. Fora do app (link direto) nada muda. */
+(function(){
+  var SEL = '#evVoltar,#voltarAta,#voltarTipos,#voltarMenu', emb = false;
+  try{ emb = window.parent !== window; }catch(e){}
+  if(emb){
+    var st = document.createElement('style');
+    st.textContent = '#btnExcel,#btnImportarPlanilha,#btnImportar,#avisoBackup{display:none!important}' + /* a planilha é só a geral, em Configurações; a geral clica nestes botões por baixo, então eles continuam existindo */ SEL + '{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;opacity:0!important;overflow:hidden!important;pointer-events:none!important}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  if(!window.ftaVoltar) window.ftaVoltar = function(){
+    var bs = document.querySelectorAll(SEL);
+    for(var i = bs.length - 1; i >= 0; i--){ /* do mais interno para o mais externo */
+      if(bs[i].offsetParent !== null && !bs[i].disabled){ bs[i].click(); return true; }
+    }
+    return false;
+  };
+})();

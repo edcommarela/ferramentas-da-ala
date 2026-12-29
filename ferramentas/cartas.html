@@ -326,7 +326,7 @@
   </header>
 
   <div class="sigilo">
-    <b>Documento confidencial (Manual Geral 32.4.4).</b> Os dados do membro só ficam neste aparelho quando você usa “Salvar formulário”. Defina um PIN em Gerenciamento Externo e exclua a carta salva quando o caso for concluído.
+    <b>Documento confidencial (Manual Geral 32.4.4).</b> Os dados do membro só ficam neste aparelho quando você usa “Salvar”. Defina um PIN em Gerenciamento Externo e exclua a carta salva quando o caso for concluído.
   </div>
 
   <details class="salvas" id="painelSalvas">
@@ -348,6 +348,7 @@
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="convReadm"><span>Convite — Remoção de Restrições ou Readmissão<small>Conselho para restituir privilégios (32.16.1)</small></span></label>
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="decReadm"><span>Decisão — Remoção de Restrições ou Readmissão<small>Resultado do conselho de restituição (32.16.1)</small></span></label>
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="discurso"><span>Convite para Discursar<small>Convite formal para discursar na reunião sacramental</small></span></label>
+        <label class="radio-opt"><input type="radio" name="tipoCarta" value="aula"><span>Convite para dar aula<small>Convite formal para ensinar a aula do Quórum de Élderes ou da Sociedade de Socorro</small></span></label>
         <label class="radio-opt"><input type="radio" name="tipoCarta" value="geral"><span>Convite Geral<small>Reuniões, atividades e outros assuntos</small></span></label>
       </div>
     </div>
@@ -510,8 +511,8 @@
       <div id="grupoDiscurso" class="sub" hidden>
         <p class="sub-titulo">Dados do discurso</p>
         <div class="row2">
-          <div class="field"><label for="reuniaoNome">Reunião</label><input type="text" id="reuniaoNome" value="Reunião Sacramental"></div>
-          <div class="field"><label for="ordemDiscursante">Ordem do discursante</label>
+          <div class="field"><label for="reuniaoNome" id="rotReuniao">Reunião</label><input type="text" id="reuniaoNome" value="Reunião Sacramental" list="listaOrgAula" autocomplete="off"><datalist id="listaOrgAula"><option value="Sociedade de Socorro"><option value="Quórum de Élderes"></datalist></div>
+          <div class="field" id="fOrdem"><label for="ordemDiscursante">Ordem do discursante</label>
             <select id="ordemDiscursante">
               <option value="1">Primeiro(a) discursante</option>
               <option value="2">Segundo(a) discursante</option>
@@ -525,24 +526,24 @@
           <div class="field"><label for="dataReuniao">Data da reunião</label><input type="date" id="dataReuniao"></div>
           <div class="field"><label for="horaReuniao">Horário</label><input type="time" id="horaReuniao" value="09:00"></div>
         </div>
-        <div class="field"><label for="tema">Tema (opcional)</label><input type="text" id="tema" placeholder="Ex.: Fazer Parte"></div>
-        <div class="field">
+        <div class="field"><label for="tema" id="rotTema">Tema (opcional)</label><input type="text" id="tema" placeholder="Ex.: Fazer Parte"></div>
+        <div class="field" id="fLinkRef">
           <label for="discursoLink">Discurso Referência</label>
           <textarea id="discursoLink" rows="2" autocomplete="off" placeholder="Cole aqui o que copiou da Biblioteca do Evangelho"></textarea>
           <div class="hint-small">No app Biblioteca do Evangelho, abra o discurso, toque em <b>Compartilhar</b> e em <b>Copiar</b>, e cole aqui. O título, o discursante e o link são preenchidos sozinhos. Opcional.</div>
         </div>
-        <div class="ref-previa" id="refPrevia" hidden>
+        <div class="ref-previa" id="refPrevia" hidden data-so-disc>
           <div class="ref-origem" id="refOrigem"></div>
           <div class="ref-titulo" id="refTitulo"></div>
           <div class="ref-autor" id="refAutor"></div>
           <div class="ref-status" id="refStatus"></div>
         </div>
-        <div class="row2">
-          <div class="field"><label for="discursoRef">Título do discurso</label><input type="text" id="discursoRef" placeholder="Ex.: A Doutrina da Inclusão"></div>
-          <div class="field"><label for="autorRef">Discursante</label><input type="text" id="autorRef" placeholder="Ex.: Élder Dale G. Renlund"></div>
+        <div class="row2" id="fRefRow">
+          <div class="field"><label for="discursoRef" id="rotRef">Título do discurso</label><input type="text" id="discursoRef" placeholder="Ex.: A Doutrina da Inclusão"></div>
+          <div class="field" id="fAutor"><label for="autorRef" id="rotAutor">Discursante</label><input type="text" id="autorRef" placeholder="Ex.: Élder Dale G. Renlund"></div>
         </div>
         <div class="field" style="max-width:220px"><label for="tempoLimite">Tempo limite (minutos)</label><input type="text" id="tempoLimite" inputmode="numeric" value="10"></div>
-        <label class="chk solo"><input type="checkbox" id="pulpito" checked>Pedir que se sente junto ao púlpito nesta reunião</label>
+        <label class="chk solo" id="fPulpito"><input type="checkbox" id="pulpito" checked>Pedir que se sente junto ao púlpito nesta reunião</label>
         <div class="field"><label for="mensagemFinal">Mensagem final</label><textarea id="mensagemFinal">Desejamos com este discurso, que tenhas uma experiência espiritual sagrada.</textarea></div>
       </div>
 
@@ -657,14 +658,14 @@
       <div class="aviso pendencias" id="pendencias" hidden></div>
       <div class="carta-aberta" id="cartaAberta" hidden></div>
       <div class="actions">
-        <button class="btn btn-primary" id="btnPdf" type="button">Gerar PDF da Carta</button>
+        <button class="btn btn-primary" id="btnPdf" type="button">Gerar PDF</button>
         <button class="btn btn-gold" id="btnJpg" type="button">📷 Gerar JPG (WhatsApp)</button>
-        <button class="btn btn-outline" id="btnExcel" type="button">Exportar Planilha</button>
+        <button class="btn btn-outline" id="btnExcel" type="button">Exportar planilha</button>
         <button class="btn btn-outline" id="btnCopiar" type="button">Copiar texto</button>
-        <button class="btn btn-outline" id="btnLimpar" type="button">Limpar formulário</button>
-        <button class="btn btn-outline" id="btnSalvarFormulario" type="button">Salvar formulário</button>
+        <button class="btn btn-outline" id="btnSalvarFormulario" type="button">Salvar</button>
         <button class="btn btn-outline" id="btnSalvarNova" type="button">➕ Salvar como nova</button>
-        <button class="btn btn-outline" id="btnImportarPlanilha" type="button">Importar Planilha</button>
+        <button class="btn btn-outline" id="btnLimpar" type="button">Limpar formulário</button>
+        <button class="btn btn-outline" id="btnImportarPlanilha" type="button">Importar planilha</button>
         <button class="btn btn-outline" id="btnPin" type="button" style="display:none">🔒 PIN</button>
         <button class="btn btn-outline" id="btnBio" type="button" style="display:none">👆 Biometria</button>
         <button class="btn btn-outline" id="btnInstalar" type="button" style="display:none">📲 Instalar no celular</button>
@@ -888,6 +889,29 @@ function montarCarta(d){
     return { titulo: (d.tituloConvite||'').trim() || tituloPadrao, blocos:B, decisaoEfetiva:null };
   }
 
+  if(tipo === 'aula'){
+    const org = (d.reuniaoNome||'').trim() || 'Quórum de Élderes', fem = /^sociedade/i.test(org);
+    const presid = presidAula(org), dataR = d.dataReuniao ? d.dataReuniao.split('-').reverse().join('/') : '';
+    B.push({ t:'local', txt: `${ph(d.cidade, 'cidade')}, ${ph(dataExtenso(d.dataCarta), 'data da carta')}.` });
+    P(`${g('Prezado','Prezada')} ${tratamento} ${nome}, ${presid.replace(/^A /,'a ').replace('Presidência','presidência')} gostaria de te convidar para ensinar na aula d${fem ? 'a' : 'o'} ${org} no dia ${ph(dataR, 'data da aula')} às ${ph(horaDiscurso(d.horaReuniao), 'horário')}.`);
+    if((d.tema||'').trim()) B.push({ t:'campo', rot:'Tema da lição:', val: d.tema.trim() });
+    if((d.discursoRef||'').trim()) B.push({ t:'campo', rot:'Material de apoio:', val: d.discursoRef.trim() });
+    if((d.autorRef||'').trim()) B.push({ t:'campo', rot:'Aula:', val: d.autorRef.trim() });
+    B.push({ t:'campo', rot:'Duração da aula:', val: `${ph(String(d.tempoLimite||'').replace(/\D/g,''), 'tempo')} min` });
+    P('Pedimos que chegue 15 minutos antes do início da aula e prepare a lição com oração, apoiando-se nas escrituras, nos manuais e nas palavras dos profetas.');
+    if((d.contatoNome||'').trim()){
+      const trat = { irmao:'o irmão', irma:'a irmã', bispo:'o bispo' }[d.contatoTratamento || 'irmao'];
+      const tel = (d.contatoTelefone||'').trim();
+      P(`No caso de dúvidas, entre em contato com ${trat} ${d.contatoNome.trim()}${tel ? ': ' + tel : '.'}`);
+    }
+    if(d.pedirConfirmacao !== false) P('Solicitamos gentilmente que nos confirme o recebimento e o aceite desse convite.');
+    if((d.mensagemFinal||'').trim()) B.push({ t:'final', txt: d.mensagemFinal.trim() });
+    B.push({ t:'fecho', txt:'Atenciosamente,' });
+    B.push({ t:'assin', pessoas:[{ assinatura: presid, nome:'', cargo:'', unidade: ala || 'Ala', papel:'' }] });
+    if(d.canhoto) B.push({ t:'canhoto' });
+    return { titulo:'Convite', blocos:B, decisaoEfetiva:null };
+  }
+
   if(tipo === 'discurso'){
     const ords = { '1':['primeiro','primeira'], '2':['segundo','segunda'], '3':['terceiro','terceira'], '4':['quarto','quarta'], 'u':['único','única'] };
     const ord = (ords[d.ordemDiscursante] || ords['3'])[ela ? 1 : 0];
@@ -1083,7 +1107,8 @@ function cartaComoTexto(c){
 /* Dentro de Atas de Reunião (?so=geral) só existe o Convite Geral, guardado junto com os dados das Atas */
 const SO = new URLSearchParams(location.search).get('so') || '';
 const SO_GERAL = SO === 'geral' || SO === 'reuniao';
-const PFX = SO_GERAL ? 'ata_sud_cgeral_' : 'carta_cm_';
+const SO_AULA = SO === 'aula';
+const PFX = SO_AULA ? 'ata_sud_caula_' : SO_GERAL ? 'ata_sud_cgeral_' : 'carta_cm_';
 const LS = { prefs:PFX+'prefs', logo:PFX+'logo' };
 function lerLS(k, padrao){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : padrao; }catch(e){ return padrao; } }
 function gravarLS(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -1227,7 +1252,8 @@ $('logoInput').addEventListener('change', (e) => {
 function ajustarVisibilidade(){
   const tipo = radio('tipoCarta');
   const ehGeral = tipo === 'geral';
-  const ehDiscurso = tipo === 'discurso';
+  const ehAula = tipo === 'aula';
+  const ehDiscurso = tipo === 'discurso' || ehAula;
   const ehFormal = ehDiscurso || ehGeral;
   document.querySelectorAll('.so-geral').forEach(l => { l.hidden = !ehGeral; });
   if(!ehGeral && ['familia','casal','todos'].includes(radio('tratamento'))) setRadio('tratamento','irmao');
@@ -1235,7 +1261,14 @@ function ajustarVisibilidade(){
   $('grupoGeral').hidden = !ehGeral;
   $('grupoContato').hidden = !ehFormal;
   $('textoConfirmacao').textContent = ehGeral ? 'Pedir confirmação de presença' : 'Pedir confirmação do recebimento e do aceite do convite';
-  $('grupoNivel').hidden = ehGeral;
+  $('grupoNivel').hidden = ehGeral || ehAula;
+  ['fOrdem','fLinkRef','fPulpito'].forEach(i => { $(i).hidden = ehAula; });
+  $('rotReuniao').textContent = ehAula ? 'Organização' : 'Reunião';
+  $('rotTema').textContent = ehAula ? 'Tema da lição (opcional)' : 'Tema (opcional)';
+  $('fAutor').hidden = false; $('rotAutor').textContent = ehAula ? 'Qual aula ou título do material' : 'Discursante';
+  $('autorRef').placeholder = ehAula ? 'Ex.: 4 a 10 de janeiro — Eu sou o bom pastor' : 'Ex.: Élder Dale G. Renlund';
+  $('rotRef').textContent = ehAula ? 'Material de apoio' : 'Título do discurso';
+  $('fRefRow').querySelector('input#discursoRef').placeholder = ehAula ? 'Ex.: Vem, e Segue-me' : 'Ex.: A Doutrina da Inclusão';
   $('tituloEtapa3').textContent = ehGeral ? 'Destinatário' : 'Membro';
   $('grupoNome').hidden = ehGeral && trat === 'todos';
   $('rotuloNome').textContent = ehGeral ? ({ familia:'Sobrenome da família', casal:'Nomes do casal' }[trat] || 'Nome') : 'Nome completo';
@@ -1259,7 +1292,8 @@ function ajustarVisibilidade(){
   $('grupoTres').hidden = !ehDecisao;
   $('grupoFormaAssin').hidden = ehFormal;
   $('notaAssinaturaDiscurso').hidden = !ehFormal;
-  if(ehDiscurso) $('notaAssinaturaDiscurso').textContent = `No convite para discursar, a assinatura é “${radio('nivel') === 'estaca' ? 'A Presidência da Estaca' : 'O Bispado'}”, em letra cursiva, com o nome da unidade.`;
+  if(ehAula) $('notaAssinaturaDiscurso').textContent = `No convite para dar aula, a assinatura é “${presidAula($('reuniaoNome').value)}”, em letra cursiva, com o nome da unidade.`;
+  else if(ehDiscurso) $('notaAssinaturaDiscurso').textContent = `No convite para discursar, a assinatura é “${radio('nivel') === 'estaca' ? 'A Presidência da Estaca' : 'O Bispado'}”, em letra cursiva, com o nome da unidade.`;
   if(ehGeral) $('notaAssinaturaDiscurso').textContent = `No convite geral, a assinatura é “${$('remetente').value.trim() || 'O Bispado'}” (campo “Quem convida e assina”), em letra cursiva, com o nome da unidade.`;
   atualizarPreviaRef();
   $('tituloEtapa2').textContent = ehGeral ? 'Local da Carta' : (ehDiscurso ? 'Quem Convida' : 'Conselho');
@@ -1270,7 +1304,7 @@ function ajustarVisibilidade(){
   $('grupoResultado').hidden = tipo !== 'decReadm';
   $('grupoProximo').hidden = ehConvite || ehFormal;
   $('tituloConteudo').textContent = {
-    convite:'Conteúdo do Convite', decisao:'Decisão e Efeitos', convReadm:'Conteúdo do Convite', decReadm:'Decisão do Conselho de Restituição', discurso:'Convite para Discursar', geral:'Convite Geral'
+    convite:'Conteúdo do Convite', decisao:'Decisão e Efeitos', convReadm:'Conteúdo do Convite', decReadm:'Decisão do Conselho de Restituição', discurso:'Convite para Discursar', aula:'Convite para dar aula', geral:'Convite Geral'
   }[tipo];
 
   const dec = radio('decisao');
@@ -1459,6 +1493,13 @@ function pendenciasDe(d, carta){
   if(!d.nomeMembro.trim()) p.push('Nome do membro');
   if(!d.cidade.trim()) p.push('Cidade');
   if(!d.dataCarta) p.push('Data da carta');
+  if(tipo === 'aula'){
+    if(!d.dataReuniao) p.push('Data da aula');
+    if(!d.horaReuniao) p.push('Horário da aula');
+    if(!String(d.tempoLimite).replace(/\D/g,'')) p.push('Duração da aula');
+    if(d.contatoNome.trim() && !d.contatoTelefone.trim()) p.push('Telefone do contato');
+    return p;
+  }
   if(tipo === 'discurso'){
     if(!d.dataReuniao) p.push('Data da reunião');
     if(!d.horaReuniao) p.push('Horário da reunião');
@@ -1760,6 +1801,7 @@ async function gerarRubricas(carta){
   return mapa;
 }
 /* =================== Convite para Discursar: modelo com a imagem da mão =================== */
+function presidAula(org){ org = (org||'').trim() || 'Quórum de Élderes'; return 'A Presidência ' + (/^(sociedade|escola|primária|primaria|moças|mocas)/i.test(org) ? 'da ' : 'do ') + org; }
 const ENDERECO_CAPELA = 'R. Manoel Serafim, 965 · Centro · Sapucaia do Sul – RS · 93220-250';
 async function construirConviteDiscurso(d){
   const ela = d.tratamento === 'irma', g = (m, f) => ela ? f : m;
@@ -1794,6 +1836,37 @@ async function construirConviteDiscurso(d){
   const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
   doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
   return { blob: doc.output('blob'), jpg: r.jpg, nome: ftaNomeArq('Comunicação','Convite para Discurso','pdf') };
+}
+async function construirConviteAula(d){
+  const ela = d.tratamento === 'irma', g = (m, f) => ela ? f : m;
+  const val = (v, rot) => (v && String(v).trim()) ? String(v).trim() : `[${rot}]`;
+  const ala = (d.nomeAla||'').trim();
+  const org = (d.reuniaoNome||'').trim() || 'Quórum de Élderes';
+  const presid = presidAula(org), presidMin = 'a ' + presid.slice(2).replace(/^Presidência/, 'presidência');
+  const assinaCom = presid.slice(2);
+  let dataTxt = '[data da aula]';
+  if(d.dataReuniao){ try{ let wd = new Date(d.dataReuniao + 'T12:00:00').toLocaleDateString('pt-BR', { weekday:'long' }); wd = wd.charAt(0).toUpperCase() + wd.slice(1); dataTxt = wd + ', ' + d.dataReuniao.split('-').reverse().join('/'); }catch(e){} }
+  const minutos = String(d.tempoLimite||'').replace(/\D/g, '');
+  const tema = (d.tema||'').trim(), mat = [(d.discursoRef||'').trim(), (d.autorRef||'').trim()].filter(Boolean).join(' · ');
+  const bl = [];
+  bl.push({ t:'titulo', txt:'Convite' });
+  bl.push({ t:'saudacao', rot:`Prezad${g('o Irmão','a Irmã')}`, nome: val(d.nomeMembro, 'nome do membro') });
+  bl.push({ t:'texto', txt:`Com alegria, a presidência deseja convidá-${g('lo','la')} para ensinar na aula d${/^(sociedade)/i.test(org) ? 'a ' : 'o '}${org}. Sob orientação do Espírito Santo.` });
+  bl.push({ t:'divisor' });
+  if(tema){ bl.push({ t:'destaque', rot:'Tema da lição', txt: tema }); bl.push({ t:'divisor' }); }
+  bl.push({ t:'colunas', itens: minutos ? [{ rot:'Data', val: dataTxt }, { rot:'Duração', val: minutos + ' minutos' }] : [{ rot:'Data', val: dataTxt }] });
+  bl.push({ t:'meta', txt: `Aula d${/^(sociedade)/i.test(org) ? 'a ' : 'o '}${org} · ${d.horaReuniao ? horaDiscurso(d.horaReuniao) : '[horário]'}` });
+  { const it = []; if((d.discursoRef||'').trim()) it.push({ t:`Material de apoio: ${d.discursoRef.trim()}`, e:'italic 400' }); if((d.autorRef||'').trim()) it.push({ t:`Aula: ${d.autorRef.trim()}`, e:'italic 400' }); if(it.length) bl.push({ t:'linhas', itens: it }); }
+  bl.push({ t:'aviso', txt:'Pedimos que chegue 15 minutos antes do início da aula e prepare a lição com oração, apoiando-se nas escrituras, nos manuais e nas palavras dos profetas.' });
+  const extra = [];
+  if((d.contatoNome||'').trim()){ const trat = { irmao:'irmão', irma:'irmã', bispo:'bispo' }[d.contatoTratamento || 'irmao']; const tel = (d.contatoTelefone||'').trim(); extra.push(`Dúvidas: ${trat} ${d.contatoNome.trim()}${tel ? ' · ' + tel : ''}`); }
+  if(d.pedirConfirmacao !== false) extra.push('Por favor, confirme o recebimento e o aceite deste convite.');
+  if(extra.length) bl.push({ t:'extra', itens: extra });
+  bl.push({ t:'final', msg: (d.mensagemFinal||'').trim(), assina: `Com gratidão, ${assinaCom}${ala ? ' da ' + ala : ''}` });
+  const r = await window.ConviteModelo.render({ ala: ala || 'Ala', rodape: ENDERECO_CAPELA, blocos: bl });
+  const hmm = 108 * r.H / r.W, doc = new window.jspdf.jsPDF({ unit:'mm', format:[108, hmm], orientation:'portrait' });
+  doc.addImage(r.dataUrl, 'JPEG', 0, 0, 108, hmm);
+  return { blob: doc.output('blob'), jpg: r.jpg, nome: ftaNomeArq('Comunicação','Convite para dar aula '+(d.nomeMembro||''),'pdf') };
 }
 async function construirConviteGeral(d){
   const val = (v, rot) => (v && String(v).trim()) ? String(v).trim() : `[${rot}]`;
@@ -1837,6 +1910,7 @@ async function construirPdf(){
   if(!window.jspdf) throw new Error('Não foi possível carregar a biblioteca de PDF. Verifique a conexão com a internet e tente de novo.');
   const d = coletar();
   if(d.tipoCarta === 'discurso') return await construirConviteDiscurso(d);
+  if(d.tipoCarta === 'aula') return await construirConviteAula(d);
   if(d.tipoCarta === 'geral') return await construirConviteGeral(d);
   const carta = montarCarta(d);
   const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4' });
@@ -2022,10 +2096,10 @@ $('btnAtualizar').addEventListener('click', async () => {
   location.reload();
 });
 
-/* =================== Salvar formulário e cartas salvas =================== */
+/* =================== Salvar e cartas salvas =================== */
 const LS_HIST = PFX+'historico';
 let cartaAtualId = null;
-const TIPO_ROTULO = { convite:'Convite', decisao:'Decisão', convReadm:'Convite — restituição', decReadm:'Decisão — restituição', discurso:'Convite para discursar', geral:'Convite geral' };
+const TIPO_ROTULO = { aula:'Convite para dar aula', convite:'Convite', decisao:'Decisão', convReadm:'Convite — restituição', decReadm:'Decisão — restituição', discurso:'Convite para discursar', geral:'Convite geral' };
 const CAMPOS_TEXTO = ['nomeEstaca','nomeAla','dataCarta','cidade','dataConselho','horaConselho','localConselho','dataRealizado','nomeMembro','conduta','apoio','cautela','condOutras','dataBatismo','proximoEncontro','amor','amorLivre','nomeAssinante','cargoAssinante','nomeEntregador','chamadoEntregador','reuniaoNome','ordemDiscursante','dataReuniao','horaReuniao','tema','discursoLink','discursoRef','autorRef','tempoLimite','contatoTratamento','contatoNome','contatoTelefone','mensagemFinal','evento','tituloConvite','dataEvento','horaInicio','horaFim','localEvento','enderecoEvento','descricaoEvento','levarEvento','remetente','mensagemFinalGeral','assin1Nome','assin1Chamado','assin2Nome','assin2Chamado','assin3Nome','assin3Chamado'];
 const CAMPOS_RADIO = ['tipoCarta','nivel','tratamento','investido','decisao','objetivo','resultado','categoria','formaAssin'];
 function lerHistorico(){ const h = lerLS(LS_HIST, []); return Array.isArray(h) ? h : []; }
@@ -2045,7 +2119,7 @@ function aplicarDados(d){
 /* Identifica a carta: mesmo tipo + mesmo destinatário + mesma data/evento = mesma carta */
 function chaveCarta(r){
   const n = s => String(s || '').trim().toLowerCase();
-  const extra = r.tipoCarta === 'discurso' ? r.dataReuniao : r.tipoCarta === 'geral' ? n(r.evento) + '|' + (r.dataEvento || '') : '';
+  const extra = (r.tipoCarta === 'discurso' || r.tipoCarta === 'aula') ? r.dataReuniao : r.tipoCarta === 'geral' ? n(r.evento) + '|' + (r.dataEvento || '') : '';
   return [r.tipoCarta, r.tratamento, n(r.nomeMembro), extra].join('|');
 }
 function compactar(r){ const o = {}; Object.keys(r).forEach(k => { const v = r[k]; if(v !== '' && v !== null && v !== undefined && !(Array.isArray(v) && !v.length)) o[k] = v; }); return o; }
@@ -2087,7 +2161,7 @@ function renderSalvas(){
   $('buscaSalvas').hidden = todas.length < 4;
   const lista = $('listaSalvas'); lista.innerHTML = '';
   if(todas.length && !hist.length){ lista.innerHTML = '<div class="salvas-vazio">Nenhuma carta encontrada para essa busca.</div>'; }
-  if(!todas.length){ lista.innerHTML = '<div class="salvas-vazio">Nenhuma carta salva neste aparelho. Use “Salvar formulário” em Gerenciamento Externo.</div>'; }
+  if(!todas.length){ lista.innerHTML = '<div class="salvas-vazio">Nenhuma carta salva neste aparelho. Use “Salvar” em Gerenciamento Externo.</div>'; }
   hist.forEach(r => {
     const item = document.createElement('div'); item.className = 'salva-item' + (r.id === cartaAtualId ? ' atual' : '');
     const info = document.createElement('div'); info.className = 'salva-info';
@@ -2095,7 +2169,7 @@ function renderSalvas(){
     const s = document.createElement('span'); s.textContent = `${TIPO_ROTULO[r.tipoCarta] || 'Carta'} · salva em ${dataHoraCurta(r.salvoEm)}`;
     info.append(b, s);
     const abrir = document.createElement('button'); abrir.type = 'button'; abrir.textContent = 'Abrir';
-    abrir.onclick = () => { aplicarDados(r); cartaAtualId = r.id; renderSalvas(); setStatus('Carta aberta para edição. Use “Salvar formulário” para guardar as alterações.'); window.scrollTo({ top:0, behavior:'smooth' }); };
+    abrir.onclick = () => { aplicarDados(r); cartaAtualId = r.id; renderSalvas(); setStatus('Carta aberta para edição. Use “Salvar” para guardar as alterações.'); window.scrollTo({ top:0, behavior:'smooth' }); };
     const excl = document.createElement('button'); excl.type = 'button'; excl.className = 'excluir'; excl.textContent = 'Excluir';
     let armado = null;
     excl.onclick = () => {
@@ -2109,7 +2183,7 @@ function renderSalvas(){
   });
   const aberta = cartaAtualId && todas.find(r => r.id === cartaAtualId);
   $('cartaAberta').hidden = !aberta;
-  if(aberta) $('cartaAberta').innerHTML = `Editando a carta salva de <b>${esc(rotuloDestinatario(aberta))}</b>. “Salvar formulário” atualiza esta carta; se mudar o destinatário, o tipo ou a data, ela é salva como nova. Use “Salvar como nova” para criar uma cópia.`;
+  if(aberta) $('cartaAberta').innerHTML = `Editando a carta salva de <b>${esc(rotuloDestinatario(aberta))}</b>. “Salvar” atualiza esta carta; se mudar o destinatário, o tipo ou a data, ela é salva como nova. Use “Salvar como nova” para criar uma cópia.`;
 }
 
 /* =================== Planilha (exportar e importar) =================== */
@@ -2182,7 +2256,7 @@ $('inputPlanilha').addEventListener('change', async (e) => {
 });
 
 /* =================== PIN de acesso (fica só neste aparelho) =================== */
-const LS_PIN = SO_GERAL ? 'ata_sud_pin_hash' : 'carta_cm_pin_hash', LS_BIO = SO_GERAL ? 'ata_sud_bio_id' : 'carta_cm_bio_id', SS_OK = SO_GERAL ? 'ata_sud_pin_ok' : 'carta_cm_pin_ok';
+const LS_PIN = (SO_GERAL||SO_AULA) ? 'ata_sud_pin_hash' : 'carta_cm_pin_hash', LS_BIO = (SO_GERAL||SO_AULA) ? 'ata_sud_bio_id' : 'carta_cm_bio_id', SS_OK = (SO_GERAL||SO_AULA) ? 'ata_sud_pin_ok' : 'carta_cm_pin_ok';
 async function hashPin(pin){
   const txt = 'carta-condicao-membro:' + pin;
   try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
@@ -2292,14 +2366,18 @@ function cartasVista(v){
 (function(){
   const nav = document.getElementById('menuCartas');
   document.querySelectorAll('input[name=tipoCarta]').forEach(r => {
-    if((r.value === 'geral') !== SO_GERAL) return; /* Convite Geral só em Atas; os outros só em Comunicação */
+    if(r.value === 'aula' ? !SO_AULA : (SO_AULA || (r.value === 'geral') !== SO_GERAL)) return; /* Convite Geral só em Atas; os outros só em Comunicação */
     const sp = r.closest('label').querySelector('span'), t = sp.firstChild.textContent.trim(), d = (sp.querySelector('small')||{}).textContent||'';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'cartao-menu'; b.innerHTML = '<b></b><span></span>'; b.firstChild.textContent = t; b.lastChild.textContent = d;
     b.addEventListener('click', () => cartasVista(r.value)); nav.appendChild(b);
   });
   document.getElementById('voltarMenu').addEventListener('click', () => cartasVista('menu'));
   const _ap = aplicarDados; aplicarDados = function(d){ _ap(d); if(d && d.tipoCarta) setTimeout(() => cartasVista(d.tipoCarta), 0); };
-  if(SO_GERAL){ document.body.classList.add('so-geral-pg'); document.getElementById('voltarMenu').style.display = 'none'; cartasVista('geral');
+  if(SO_AULA){ document.body.classList.add('so-geral-pg'); document.getElementById('voltarMenu').style.display = 'none'; cartasVista('aula');
+    if($('reuniaoNome').value === 'Reunião Sacramental') $('reuniaoNome').value = 'Quórum de Élderes';
+    if(/^Desejamos com este discurso/.test($('mensagemFinal').value)) $('mensagemFinal').value = 'Agradecemos de coração a sua disposição em ensinar e edificar os nossos irmãos.';
+    $('tempoLimite').value = '40'; atualizar();
+  } else if(SO_GERAL){ document.body.classList.add('so-geral-pg'); document.getElementById('voltarMenu').style.display = 'none'; cartasVista('geral');
     /* Convite para Reunião: tipo fixo; Convite Geral: atividade ou assunto geral */
     const rc = document.querySelector('input[name=categoria][value=' + (SO === 'reuniao' ? 'reuniao' : 'atividade') + ']'); if(rc) rc.click();
     if(SO === 'reuniao'){ const g = document.getElementById('categoriaGroup'); if(g && g.closest('.field')) g.closest('.field').hidden = true; }

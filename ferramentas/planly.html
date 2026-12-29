@@ -525,7 +525,6 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
           <label class="radio-opt" hidden style="display:none"><input type="radio" name="modelo" value="jrapazes"><span>Atividades dos Rapazes<small>Ficha de planejamento feita pelos próprios jovens, com os três pilares, e visão do trimestre</small></span></label>
           <label class="radio-opt"><input type="radio" name="modelo" value="w5h2"><span>Planejamento 5W2H<small>Plano de ação: o quê, por quê, onde, quando, quem, como e quanto custa</small></span></label>
           <label class="radio-opt" role="button" tabindex="0" data-ata="ati"><input type="radio" name="ferr" value="ata_ati" tabindex="-1" aria-hidden="true"><span>Atividades da Ala<small>Ata da atividade, com link e cartaz para os membros confirmarem a participação</small></span></label>
-          <label class="radio-opt" role="button" tabindex="0" data-ata="car"><input type="radio" name="ferr" value="ata_car" tabindex="-1" aria-hidden="true"><span>Caravanas ao Templo<small>Link e cartaz de convite para a caravana e lista de participantes confirmados</small></span></label>
 
         </div>
       </div>
@@ -659,7 +658,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
           <div class="mn-erro" id="mnNovosMsg" role="status" style="margin-top:6px"></div>
         </div>
         <input type="file" id="mnArq" accept="application/pdf,.pdf" hidden>
-        <p class="hint-small" style="margin:10px 0 0">Os PDFs são lidos aqui, no seu aparelho. Só ficam guardados se você tocar em "Salvar Cronograma" (na Etapa IV); aí a lista, com nomes e telefones, é salva junto com o cronograma e sincronizada com o banco de dados da ala. Sem salvar, ao fechar esta página é preciso enviar os PDFs de novo.</p>
+        <p class="hint-small" style="margin:10px 0 0">Os PDFs são lidos aqui, no seu aparelho. Só ficam guardados se você tocar em "Salvar" (na Etapa IV); aí a lista, com nomes e telefones, é salva junto com o cronograma e sincronizada com o banco de dados da ala. Sem salvar, ao fechar esta página é preciso enviar os PDFs de novo.</p>
       </div>
       <div id="w5Box" hidden>
         <p class="hint-small" style="margin:0 0 12px">Cada ação do plano responde às 7 perguntas do 5W2H: <b>O quê</b> será feito, <b>Por quê</b>, <b>Onde</b>, <b>Quando</b>, <b>Quem</b> faz, <b>Como</b> e <b>Quanto</b> custa. Use o subtítulo da Etapa I para o objetivo do plano.</p>
@@ -719,12 +718,12 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
         <p class="hint-small" style="margin:8px 0 0">Gera uma imagem por grupo, com o nome de cada área ao lado do número. No celular, abre o compartilhamento para você escolher o WhatsApp.</p>
       </div>
       <div class="actions">
-        <button class="btn btn-primary" id="btnPdf">Gerar PDF do Cronograma</button>
-        <button class="btn btn-gold" id="btnExcel">Exportar Planilha</button>
-        <button class="btn btn-outline" id="btnSalvar">Salvar Cronograma</button>
+        <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
+        <button class="btn btn-gold" id="btnExcel">Exportar planilha</button>
+        <button class="btn btn-outline" id="btnSalvar">Salvar</button>
         <button class="btn btn-outline" id="btnNovo">Novo Cronograma</button>
-        <button class="btn btn-outline" id="btnLimpar">Limpar Formulário</button>
-        <button class="btn btn-outline" id="btnImportar">Importar Planilha</button>
+        <button class="btn btn-outline" id="btnLimpar">Limpar formulário</button>
+        <button class="btn btn-outline" id="btnImportar">Importar planilha</button>
         <button class="btn btn-outline" id="btnPin" style="display:none">🔒 PIN</button>
         <button class="btn btn-outline" id="btnBio" style="display:none">👆 Biometria</button>
         <button class="btn btn-outline" id="btnInstalar" style="display:none">📲 Instalar no celular</button>
@@ -861,7 +860,7 @@ const ehSem=()=>ehAtiv()&&estado.ativFormato==='semanal';
 const eh5w=()=>estado.modelo==='w5h2';
 const ehJov=()=>estado.modelo==='jmocas'||estado.modelo==='jrapazes';
 const ehMin=()=>estado.modelo==='ministracao';
-const MIN={elderes:null,socorro:null};/* dados dos PDFs: ficam no cronograma só quando você usa Salvar Cronograma */
+const MIN={elderes:null,socorro:null};/* dados dos PDFs: ficam no cronograma só quando você usa Salvar */
 const ehAula=()=>estado.modelo==='aulas';
 const ehHier=()=>estado.modelo==='hierarquia';
 const HCORES=['#2C3A46','#A9812E','#3D6EA8','#4E8B57','#7A5A9E','#B5483B','#2E8C8C','#B0703A','#9C5B7A','#5C6470'];
@@ -2916,7 +2915,7 @@ $('btnSalvar').onclick=()=>{
   if(!estado.id)estado.id=uid();
   estado.salvoEm=Date.now();estado.exemplo=false;
   const h=historico().filter(x=>x.id!==estado.id);const cp=JSON.parse(JSON.stringify(estado));if(ehMin())cp.minDados=JSON.parse(JSON.stringify(MIN));if(ehHier()&&hiLinhasUlt){cp.hiLinhas=JSON.parse(JSON.stringify(hiLinhasUlt));cp.hiExcluidas=[...hiExcl];cp.hiNomeModo=hiNomeModo}h.push(cp);
-  if(saveJSON(LS.historico,h)){if(window.ftaSaida)ftaSaida.limpar();salvarRascunho();memorizarNomes();renderSalvos();setStatus(`Cronograma salvo (${h.length} no aparelho). Para backup, use "Exportar Planilha".`)}
+  if(saveJSON(LS.historico,h)){if(window.ftaSaida)ftaSaida.limpar();salvarRascunho();memorizarNomes();renderSalvos();setStatus(`Cronograma salvo (${h.length} no aparelho). Para backup, use "Exportar planilha".`)}
 };
 ftaSaida.registrar({somente:'#__nunca',salvar:()=>{$('btnSalvar').onclick();return !ftaSaida.sujo()}});
 $('btnNovo').onclick=async()=>{

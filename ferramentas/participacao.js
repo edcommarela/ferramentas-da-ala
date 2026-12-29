@@ -66,9 +66,9 @@ function desenhar(m){
   var a=$('pc_'+m+'_a'),k=lerLink(m),b='class="pcb"';
   if(!k){a.innerHTML=extrasHTML(m)+'<button type="button" class="pcb pri" id="pc_'+m+'_criar">Criar link de confirmação</button>';$('pc_'+m+'_l').innerHTML='';ligaExtras(m);$('pc_'+m+'_criar').onclick=function(){criar(m)};return}
   a.innerHTML=extrasHTML(m)+'<input type="text" readonly id="pc_'+m+'_u" value="'+esc(link(k.token))+'" style="width:100%;margin-bottom:8px;font-size:13px">'
-   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_tp">Aviso de transporte</button><button type="button" '+b+' id="pc_'+m+'_ad">Adicionar pessoa</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_xp">Exportar para planilha</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
+   +'<button type="button" '+b+' id="pc_'+m+'_c">Copiar link</button><button type="button" '+b+' id="pc_'+m+'_w">Enviar</button><button type="button" '+b+' id="pc_'+m+'_r">Atualizar lista</button><button type="button" '+b+' id="pc_'+m+'_tp">Aviso de transporte</button><button type="button" '+b+' id="pc_'+m+'_ad">Adicionar pessoa</button><button type="button" '+b+' id="pc_'+m+'_rg">Relatório geral (PDF)</button><button type="button" '+b+' id="pc_'+m+'_ro">Relatório do ônibus (PDF)</button><button type="button" '+b+' id="pc_'+m+'_e">'+(k.ativo===false?'Reabrir confirmações':'Encerrar confirmações')+'</button><button type="button" '+b+' id="pc_'+m+'_n">Novo link</button>';
   ligaExtras(m);$('pc_'+m+'_c').onclick=function(){copiar(m)};$('pc_'+m+'_w').onclick=function(){enviar(m)};$('pc_'+m+'_r').onclick=function(){atualizar(m)};$('pc_'+m+'_tp').onclick=function(){avisoTransp(m)};
-  $('pc_'+m+'_ad').onclick=function(){adicionar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_xp').onclick=function(){exportar(m)};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
+  $('pc_'+m+'_ad').onclick=function(){adicionar(m)};$('pc_'+m+'_rg').onclick=function(){relatorio(m,'geral')};$('pc_'+m+'_ro').onclick=function(){relatorio(m,'onibus')};$('pc_'+m+'_e').onclick=function(){alternar(m)};$('pc_'+m+'_n').onclick=function(){if(confirm('Criar um novo link? O link atual continua funcionando, mas esta tela passa a acompanhar o novo.')){gravaLink(m,null);ataRascunho(m);LISTA[m]=[];desenhar(m)}};
   atualizar(m)
 }
 var LISTA={},ESPL={};
@@ -79,7 +79,7 @@ async function criar(m){
   if(m==='car')Object.assign(o,lerExtrasCar());
   var r=await c.from('atividade_links').insert(o).select('id,token,ativo').single();
   if(r.error||!r.data){msg(m,'Não foi possível criar o link. Verifique se você entrou no sistema e se o Supabase foi atualizado.',1);return}
-  gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});ataRascunho(m);if(window.ftaSaida)ftaSaida.marcar();msg(m,'Link criado. Clique em Salvar Formulário para guardar junto com esta ata.');desenhar(m)
+  gravaLink(m,{id:r.data.id,token:r.data.token,ativo:true});ataRascunho(m);if(window.ftaSaida)ftaSaida.marcar();msg(m,'Link criado. Clique em Salvar para guardar junto com esta ata.');desenhar(m)
 }
 async function sincroniza(m){var k=lerLink(m),c=cli();if(!k||!c)return;
   await c.from('atividade_links').update({nome:v(m,'nome'),data:v(m,'data')||null,hora:v(m,'hora'),local:v(m,'local'),org:v(m,'org'),retorno:v(m,'fim'),valor:v(m,'valor'),detalhes:v(m,'obs'),onibus_vagas:busVal(m)}).eq('id',k.id)}
@@ -120,20 +120,6 @@ function avisoTransp(m){
   $('pc_'+m+'_tpx').onclick=function(){box.remove()};
   $('pc_'+m+'_tpc').onclick=async function(){try{await navigator.clipboard.writeText($('pc_'+m+'_tpt').value);msg(m,'Aviso copiado. Cole no WhatsApp.')}catch(e){$('pc_'+m+'_tpt').select();msg(m,'Selecione e copie o texto.')}};
   $('pc_'+m+'_tpe').onclick=async function(){var x=$('pc_'+m+'_tpt').value;if(navigator.share){try{await navigator.share({text:x});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(x)}catch(e){}msg(m,'Aviso copiado. Cole no WhatsApp.')}
-}
-function exportar(m){
-  var k=lerLink(m);if(!k)return;var L=LISTA[m]||[],W=ESPL[m]||[];if(!L.length&&!W.length){msg(m,'Ainda não há inscritos para exportar.',1);return}
-  var comDoc=(L.concat(W)).some(function(x){return x.documento})&&confirm('Incluir o número do documento na planilha? São dados sensíveis. Toque em Cancelar para exportar sem o documento.');
-  var cab=['Nº','Nome','Idade','Transporte','Pagou','Situação'];if(comDoc)cab.push('Documento');
-  var lin=[cab],n=0;
-  function add(x,sit){n++;var r=[n,x.nome,x.idade,x.onibus?'Ônibus':'Próprio',x.pago?'Sim':'Não',sit+(x.menor?(x.acompanhado?' · menor com responsável':x.tem_aut?' · menor com autorização':' · menor sem autorização'):'')];if(comDoc)r.push(x.documento||'');lin.push(r)}
-  L.forEach(function(x){add(x,'Confirmado')});W.forEach(function(x){add(x,'Lista de espera')});
-  var box=$('pc_'+m+'_xpb');if(!box){box=document.createElement('div');box.id='pc_'+m+'_xpb';$('pc_'+m+'_l').parentNode.insertBefore(box,$('pc_'+m+'_l'))}
-  box.style.cssText='margin:10px 0;padding:12px;border:2px solid #2C3A46;border-radius:10px;background:#fff';
-  box.innerHTML='<b>Exportar para planilha</b><p style="font-size:13px;margin:4px 0 8px">'+(lin.length-1)+' pessoa(s). Opcional: use só se quiser a lista no Google Planilhas ou no Excel.</p><button type="button" class="pcb pri" id="pc_'+m+'_xc">Copiar para colar no Google Planilhas</button><button type="button" class="pcb" id="pc_'+m+'_xb">Baixar arquivo (CSV)</button><button type="button" class="pcb" id="pc_'+m+'_xx">Fechar</button>';
-  $('pc_'+m+'_xx').onclick=function(){box.remove()};
-  $('pc_'+m+'_xc').onclick=async function(){var t=lin.map(function(r){return r.map(function(c){return String(c).replace(/[\t\r\n]+/g,' ')}).join('\t')}).join('\n');try{await navigator.clipboard.writeText(t);msg(m,'Copiado. Abra uma planilha do Google, toque na célula A1 e cole.')}catch(e){msg(m,'Não foi possível copiar. Use "Baixar arquivo".',1)}};
-  $('pc_'+m+'_xb').onclick=function(){var t='\ufeff'+lin.map(function(r){return r.map(function(c){c=String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')}).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='Inscritos '+(v(m,'nome')||'atividade').replace(/[\\\/:*?"<>|]+/g,' ')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);msg(m,'Arquivo baixado. No Google Drive, envie e abra com Planilhas.')}
 }
 async function atualizar(m){
   var k=lerLink(m),c=cli();if(!k||!c)return;

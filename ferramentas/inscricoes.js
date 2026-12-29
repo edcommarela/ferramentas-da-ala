@@ -92,20 +92,20 @@ async function abrir(id){
   var q=await sb.from('inscricoes').select('*').eq('evento_id',id).order('nome');INS=q.data||[];ATUAL=e;SENS={};
   if(BISPO&&INS.length){var s=await sb.from('inscricoes_sens').select('inscricao_id,dados').in('inscricao_id',INS.map(function(x){return x.id}));(s.data||[]).forEach(function(x){SENS[x.inscricao_id]=x.dados})}
   var L=link(e.token);
-  C.innerHTML='<div class="acoes"><button class="btn claro" id="evV">← Eventos</button></div>'
+  C.innerHTML='<div class="acoes"><button class="btn claro" id="evVoltar">← Eventos</button></div>'
    +'<div class="bloco"><h2>'+esc(e.nome)+'</h2><p class="nota">'+esc(e.tipo)+(e.inicio?' · '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+(e.valor?' · '+esc(e.valor):'')+(e.prazo?' · até '+dt(e.prazo):'')+'</p><p class="nota">'+[e.saida?'Saída da capela '+e.saida.slice(0,5):''].filter(Boolean).join(' · ')+'</p>'+(e.limite_insc?'<p class="nota"><b>'+INS.length+'</b> de '+e.limite_insc+' inscritos</p>':'<p class="nota">Sem limite de inscritos</p>')
    +'<input class="link" readonly id="inL" value="'+esc(L)+'" onfocus="this.select()"><div class="acoes"><button class="btn" id="inEnv">Enviar link com convite</button><button class="btn claro" id="inCp">Copiar link</button><button class="btn claro" id="inEd">Editar</button><button class="btn claro" id="inAt">'+(e.ativo?'Fechar inscrições':'Reabrir inscrições')+'</button></div>'
    +'<p class="nota">"Enviar link com convite" cria a imagem do convite com o cartaz e o link e abre o compartilhamento (WhatsApp, por exemplo).</p></div>'
-   +'<div class="bloco"><h2>Relatórios</h2><div class="acoes"><button class="btn" id="rCk">Checklist (PDF)</button><button class="btn claro" id="rAu">Autorizações para assinar (PDF)</button><button class="btn claro" id="rIm">Uso de imagem de todos (PDF único)</button><button class="btn claro" id="rXl">Planilha</button></div>'
+   +'<div class="bloco"><h2>Relatórios</h2><div class="acoes"><button class="btn" id="rCk">Checklist (PDF)</button><button class="btn claro" id="rAu">Autorizações para assinar (PDF)</button><button class="btn claro" id="rIm">Uso de imagem de todos (PDF único)</button></div>'
    +(BISPO?'':'<p class="nota">As autorizações preenchidas, as fotos e os dados de saúde só aparecem para o Bispado.</p>')+'</div>'
    +'<div class="bloco"><h2>Inscritos ('+INS.length+')</h2><div class="acoes" style="margin:0 0 8px"><button class="btn claro" id="inWa">Compartilhar lista no WhatsApp</button></div><div id="inT"></div></div>'
    +'<div id="inCar"></div>'
    +'<div class="bloco"><h2>Depois do evento</h2><p class="nota">Apague os dados dos jovens (documentos, fotos e saúde) quando o evento terminar.</p><div class="acoes"><button class="btn claro" id="inAp">Apagar dados das inscrições</button><button class="btn claro" id="inEx">Excluir o evento</button></div></div>';
-  $('evV').onclick=lista;$('inEd').onclick=function(){formEv(id)};
+  $('evVoltar').onclick=lista;$('inEd').onclick=function(){formEv(id)};
   $('inCp').onclick=function(){var v=$('inL').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){msg('Link copiado.',1)},function(){$('inL').select();msg('Selecione e copie o link acima.')})};
   $('inAt').onclick=async function(){await sb.from('eventos_externos').update({ativo:!e.ativo}).eq('id',id);abrir(id)};
   $('inEnv').onclick=function(){enviarConvite(e,L)};
-  $('rCk').onclick=function(){pdfChecklist()};$('rAu').onclick=function(){pdfAut()};$('rIm').onclick=function(){pdfImagem()};$('rXl').onclick=function(){planilha()};
+  $('rCk').onclick=function(){pdfChecklist()};$('rAu').onclick=function(){pdfAut()};$('rIm').onclick=function(){pdfImagem()};
   $('inAp').onclick=async function(){if(!INS.length){msg('Não há inscrições.');return}if(!confirm('Apagar TODAS as inscrições deste evento (inclusive documentos e fotos)? Não dá para desfazer. Gere os relatórios antes.'))return;var x=await sb.from('inscricoes').delete().eq('evento_id',id);if(x.error){msg('Não foi possível apagar.');return}abrir(id)};
   $('inEx').onclick=async function(){if(!confirm('Excluir o evento e todas as inscrições? Não dá para desfazer.'))return;var x=await sb.from('eventos_externos').delete().eq('id',id);if(x.error){msg('Não foi possível excluir.');return}lista()};
   $('inWa').onclick=listaWa;tabela();blocoCar();
@@ -211,15 +211,6 @@ async function pdfImagem(){
     baixar(new Blob([bytes],{type:'application/pdf'}),ftaNomeArq('Crianças e Jovens','Uso de imagem '+ATUAL.nome,'pdf'));
     msg('Termo único gerado com '+its.length+(its.length>1?' jovens':' jovem')+'.'+(fora.length?' Fora do termo, sem autorização de imagem: '+fora.join(', ')+'.':''),1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
-async function planilha(){
-  if(!INS.length){msg('Não há inscritos.');return}
-  try{await libXlsx();var ok=function(b){return b?'Okay':'NOkay'},st=function(v){return v==='ok'?'Okay':v==='na'?'Não se aplica':'NOkay'};
-    var rows=[['QTD','NOME','AUTORIZ.','ASSINATURA MÃE','ASSINATURA PAI','USO DE IMAGEM ASSINADO','RG PARTIC.','RG RESPONS.','INF. MÉDICAS','PAGO','RESPONSÁVEL','TELEFONE','TRANSPORTE'].concat(temCam()?['CAMISETA']:[])].concat(INS.map(function(x,i){var c=x.ctrl||{};return [i+1,x.nome,ok(x.aut_ok),st(c.mae),st(c.pai),semImg(x)?'Não autorizou':st(c.img),ok(x.tem_doc),ok(x.tem_docresp),ok(x.tem_med),st(c.pago),x.resp_nome,x.resp_tel,({onibus:'Ônibus',preciso:'Precisa de carona',proprio:'Por conta própria',oferece:'Oferece carona ('+x.carona_vagas+' lugares)'}[x.carona]||'')].concat(temCam()?[x.camiseta||'']:[])}));
-    var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:32},{wch:11},{wch:15},{wch:13},{wch:16},{wch:11},{wch:12},{wch:13},{wch:13},{wch:26},{wch:16},{wch:26},{wch:11}];XLSX.utils.book_append_sheet(wb,ws,'Checklist');
-    if(BISPO&&Object.keys(SENS).length){var r2=[['NOME','NASCIMENTO','SEXO','CPF','RG','TIPO SANGUÍNEO','ALERGIAS','MEDICAÇÃO','DOENÇA CRÔNICA','DIETA','LIMITAÇÕES']].concat(INS.map(function(x){var j=(SENS[x.id]||{}).jovem||{},m=j.medico||{};return [x.nome,dt(x.nascimento),x.sexo,j.cpf||'',j.rg||'',j.sangue||'',m.alergias||'',m.medicacao||'',m.cronica||'',m.dieta||'',m.limites||'']}));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Dados (Bispado)')}
-    var out=XLSX.write(wb,{bookType:'xlsx',type:'array'});baixar(new Blob([out],{type:'application/octet-stream'}),ftaNomeArq('Crianças e Jovens','Inscrições '+ATUAL.nome,'xlsx'));msg('Planilha gerada.',1)}catch(x){msg('Erro ao gerar a planilha: '+(x&&x.message||x))}
-}
-
 /* ---------- Caronas ---------- */
 function idade(n){if(!n)return '';var d=new Date(n+'T12:00:00'),h=new Date(),a=h.getFullYear()-d.getFullYear();if(h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate()))a--;return a}
 async function gravaCtrl(x,k,v){x.ctrl=x.ctrl||{};if(v===''||v==null)delete x.ctrl[k];else x.ctrl[k]=v;var r=await sb.from('inscricoes').update({ctrl:x.ctrl}).eq('id',x.id);if(r.error){msg('Não foi possível salvar.');return false}msg('');return true}

@@ -94,6 +94,10 @@
   .vis-item .vis-rm{ border:1px solid var(--line); background:var(--card); color:var(--danger); border-radius:6px; padding:6px 11px; font-size:16px; cursor:pointer; }
   .ferr-menu{ flex:1 1 100%; border:1px solid var(--line); border-radius:8px; padding:8px 12px; background:var(--card); }
   .ferr-menu summary{ cursor:pointer; font-weight:600; color:var(--navy); font-size:13.5px; }
+  .ferr-menu:not([open]){ flex:0 0 auto; padding:0; border:0; background:transparent; }
+  .ferr-menu:not([open]) summary{ list-style:none; display:inline-flex; align-items:center; height:40px; padding:0 16px; border:1.5px solid var(--navy); border-radius:8px; background:var(--card); white-space:nowrap; }
+  .ferr-menu summary::-webkit-details-marker{ display:none; }
+  .ferr-tit{ flex-basis:100%; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); margin-top:4px; }
   .ferr-corpo{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; align-items:center; }
   .ausente-ferramentas{ display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
   .ausente-ferramentas input, .ausente-ferramentas select{
@@ -366,7 +370,7 @@
         <label>Marque quem está ausente nesta semana</label>
         <div class="ausente-ferramentas">
           <input type="text" id="buscaAusente" placeholder="🔎 Buscar por nome ou sobrenome/referência">
-          <details class="ferr-menu" id="ferrMenu"><summary>⚙ Filtros e ferramentas</summary><div class="ferr-corpo">
+          <details class="ferr-menu" id="ferrMenu"><summary id="ferrSum">⚙ Opções</summary><div class="ferr-corpo"><span class="ferr-tit">Mostrar</span>
           <select id="filtroIdade" title="Filtrar por faixa etária">
             <option value="">Todas as idades</option>
             <option value="0-11">Crianças (0–11)</option>
@@ -399,13 +403,18 @@
           <button type="button" class="btn btn-outline" id="btnMarcarTodosAusentes" style="padding:9px 14px; font-size:13px;">Marcar/Desmarcar todos</button>
           <button type="button" class="btn btn-outline" id="btnOcultarMA" style="padding:9px 14px; font-size:13px;">Menos Ativos (MA): visíveis</button>
           <button type="button" class="btn btn-outline" id="btnOcultarMN" style="padding:9px 14px; font-size:13px;">Membros Novos (MN): visíveis</button>
-          </div></details>
-        </div>
-        <div id="barraModoMarcacao" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0;">
+          <span class="ferr-tit">Marcar</span>
+        <div id="barraModoMarcacao" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; flex-basis:100%;">
           <span style="font-size:13px; font-weight:600; color:var(--navy);">Marcar:</span>
           <button type="button" class="btn btn-outline" id="btnModoAusentes" style="padding:8px 14px; font-size:13px;">Ausentes</button>
           <button type="button" class="btn btn-outline" id="btnModoPresentes" style="padding:8px 14px; font-size:13px;">Presentes</button>
           <span id="contadorModo" class="hint-small"></span>
+        </div>
+          <span class="ferr-tit">Relatórios</span>
+          <button type="button" class="btn btn-outline" id="ferrListas">Listas rápidas (PDF)</button>
+          <button type="button" class="btn btn-outline" id="ferrSeguidas">Ausências seguidas e RT</button>
+          <button type="button" class="btn btn-outline" id="ferrConsultas">Consultas e gráficos</button>
+          </div></details>
         </div>
         <div id="infoBusca" class="hint-small" style="display:none;"></div>
         <div id="painelMNExpirados" style="display:none;"></div>
@@ -502,7 +511,7 @@
       </div>
       <div id="consPessoas">
         <div id="filTabela"></div>
-        <div class="fil-acoes"><button type="button" class="btn btn-gold" id="filPdf">Baixar PDF</button><button type="button" class="btn btn-outline" id="filXls">Planilha</button><button type="button" class="btn btn-outline" id="filRapidas">Listas rápidas</button><button type="button" class="btn btn-outline" id="filSalvar">Salvar combinação</button></div>
+        <div class="fil-acoes"><button type="button" class="btn btn-gold" id="filPdf">Baixar PDF</button><button type="button" class="btn btn-outline" id="filXls">Exportar planilha</button><button type="button" class="btn btn-outline" id="filRapidas">Listas rápidas</button><button type="button" class="btn btn-outline" id="filSalvar">Salvar combinação</button></div>
       </div>
       <div id="relNaoMin" style="display:none">
         <p class="hint-small" style="margin:0 0 12px">1) Envie os PDFs "Designações de ministração" (um ou os dois). 2) Escolha o período dos membros novos e os grupos. O relatório lista quem não consta como membro de nenhuma família designada.</p>
@@ -538,11 +547,11 @@
       <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
       <button class="btn btn-outline" id="btnPrevia">👁 Atualizar pré-visualização</button>
       <button class="btn btn-outline" id="btnListaPdf">📋 Listas Rápidas (PDF)</button>
-      <button class="btn btn-gold" id="btnExcel">Exportar Planilha</button>
-      <button class="btn btn-outline" id="btnImportarPlanilha">Importar Planilha</button>
+      <button class="btn btn-gold" id="btnExcel">Exportar planilha</button>
+      <button class="btn btn-outline" id="btnImportarPlanilha">Importar planilha</button>
       <input type="file" id="inputPlanilha" accept=".xlsx" style="display:none">
-      <button class="btn btn-outline" id="btnLimpar">Limpar Formulário</button>
-      <button class="btn btn-outline" id="btnSalvarFormulario">Salvar Formulário</button>
+      <button class="btn btn-outline" id="btnSalvarFormulario">Salvar</button>
+      <button class="btn btn-outline" id="btnLimpar">Limpar formulário</button>
       <button class="btn btn-outline" id="btnPin" style="display:none">🔒 PIN</button>
       <button class="btn btn-outline" id="btnBio" style="display:none">👆 Biometria</button>
       <button class="btn btn-outline" id="btnInstalar" style="display:none">📲 Instalar no celular</button>
@@ -701,7 +710,7 @@ function excluirRelatoriosSalvos(datas){
   const removidos = antes.filter(d => datas.includes(d.data));
   if(!removidos.length) return;
   let semBackup = true; try{ const ub = loadJSON(LS_ULTIMO_BACKUP, null); semBackup = !ub || ub.assinatura !== assinaturaDados(); }catch(e){}
-  const aviso = semBackup ? '\n\n⚠ ATENÇÃO: você ainda não exportou a planilha com os dados atuais. A planilha é o seu backup. Se quiser guardar estas datas, cancele, use "Exportar Planilha" e depois exclua.' : '\n\nA planilha exportada mais recente já contém estes dados.';
+  const aviso = semBackup ? '\n\n⚠ ATENÇÃO: você ainda não exportou a planilha com os dados atuais. A planilha é o seu backup. Se quiser guardar estas datas, cancele, gere a planilha em Configurações (Planilha de dados) e depois exclua.' : '\n\nA planilha exportada mais recente já contém estes dados.';
   if(!confirm(`Excluir ${removidos.length} relatório(s) do histórico (${removidos.length === 1 ? formatarDataBR(removidos[0].data) : 'datas selecionadas'})? Isso muda os gráficos e a planilha na próxima exportação.${aviso}`)) return;
   saveJSON(LS.historico, antes.filter(d => !datas.includes(d.data)));
   renderizarRelatoriosSalvos();
@@ -1096,6 +1105,7 @@ function atualizarBarraModo(){
   const ba = document.getElementById('btnModoAusentes'), bp = document.getElementById('btnModoPresentes'), ct = document.getElementById('contadorModo');
   if(!ba || !bp) return;
   ba.classList.toggle('ativo', !pres); bp.classList.toggle('ativo', pres);
+  { const fs = document.getElementById('ferrSum'); if(fs) fs.textContent = pres ? '⚙ Opções · marcando presentes' : '⚙ Opções'; }
   ba.style.fontWeight = pres ? '400' : '700'; bp.style.fontWeight = pres ? '700' : '400';
   if(!ct) return;
   if(!pres){ ct.textContent = 'Caixa marcada = ausente'; return; }
@@ -1200,7 +1210,7 @@ function renderizarAusentes(){
   try{ atualizarPainelRT(); }catch(e){ console.warn('RT', e); }
   ausentesWrap.innerHTML = '';
   try{ atualizarLegendaGrupos(); }catch(e){}
-  const modoAgrupar = loadJSON(LS.agrupar, 'sobrenome');
+  const modoAgrupar = loadJSON(LS.agrupar, 'organizacao');
   const grupos = {};
   const ocultarMA = loadJSON(LS.ocultarMA, false);
   const ehMA = ehMAPuro; // só o MA puro some/vira "presente"; MA + outro grupo criado fica sempre visível
@@ -1377,7 +1387,7 @@ function renderizarAusentes(){
 }
 
 let _tBusca = null;
-(function(){ const d = document.getElementById('ferrMenu'); try{ d.open = localStorage.getItem('lembrados_ferr_aberto') === '1'; }catch(e){} d.addEventListener('toggle', () => { try{ localStorage.setItem('lembrados_ferr_aberto', d.open ? '1' : '0'); }catch(e){} }); })();
+(function(){ const d = document.getElementById('ferrMenu'); d.open = false; d.addEventListener('toggle', () => { try{ localStorage.setItem('lembrados_ferr_aberto', d.open ? '1' : '0'); }catch(e){} }); })();
 document.getElementById('filtroIdade').addEventListener('change', (e) => {
   document.getElementById('faixaPersonalizada').style.display = e.target.value === 'custom' ? 'inline-flex' : 'none'; atualizarAnosPersonalizados();
   aplicarBuscaAusente();
@@ -1390,7 +1400,7 @@ document.getElementById('filtroData').addEventListener('change', (e) => {
 ['anoMinRef','anoMaxRef'].forEach(id => document.getElementById(id).addEventListener('input', () => { clearTimeout(_tBusca); _tBusca = setTimeout(aplicarBuscaAusente, 200); }));
 ['idadeMin','idadeMax'].forEach(id => document.getElementById(id).addEventListener('input', () => { atualizarAnosPersonalizados(); clearTimeout(_tBusca); _tBusca = setTimeout(aplicarBuscaAusente, 200); }));
 document.getElementById('buscaAusente').addEventListener('input', () => { clearTimeout(_tBusca); _tBusca = setTimeout(aplicarBuscaAusente, 120); });
-document.getElementById('agruparAusentes').value = loadJSON(LS.agrupar, 'sobrenome');
+document.getElementById('agruparAusentes').value = loadJSON(LS.agrupar, 'organizacao');
 (function(){
   const el = document.getElementById('mnMeses'); el.value = mnMesesLimite();
   el.addEventListener('change', () => { let v = parseInt(el.value, 10); if(!(v >= 1 && v <= 120)) v = 24; el.value = v; saveJSON('lembrados_mn_meses', v); renderizarAusentes(); setStatus('Etiqueta MN aplicada a quem foi batizado nos últimos ' + v + ' meses.'); });
@@ -1406,16 +1416,26 @@ document.getElementById('btnCompactarGrupos').addEventListener('click', () => {
   saveJSON(LS.compactarGrupos, !loadJSON(LS.compactarGrupos, false)); atualizarTextoBtnCompactar(); renderizarAusentes();
 });
 atualizarTextoBtnCompactar();
+(function(){
+  const fecha = () => { const d = document.getElementById('ferrMenu'); if(d) d.open = false; };
+  document.getElementById('ferrListas').addEventListener('click', () => { fecha(); document.getElementById('btnListaPdf').click(); });
+  document.getElementById('ferrSeguidas').addEventListener('click', () => {
+    fecha(); const p = document.getElementById('painelSeguidas'); if(!p) return;
+    ['painelMAPresentes','painelRT'].forEach(id => { const x = document.getElementById(id); if(x && x.style.display !== 'none') x.open = true; });
+    p.open = true; setTimeout(() => p.scrollIntoView({ behavior:'smooth', block:'start' }), 50);
+  });
+  document.getElementById('ferrConsultas').addEventListener('click', () => { fecha(); const c = document.querySelector('#menuLembre [data-vista="rel"]'); if(c) c.click(); });
+})();
 
 function aplicarModoExibicao(){
-  const compacto = loadJSON(LS.modoExibicao, false);
+  const compacto = loadJSON(LS.modoExibicao, true);
   ausentesWrap.classList.toggle('modo-compacto', compacto);
   ausentesWrap.querySelectorAll('.ausente-nome-input').forEach(i => { i.readOnly = !!compacto; i.tabIndex = compacto ? -1 : 0; }); // compacta: nomes travados, só o checkbox
   document.getElementById('btnModoExibicao').textContent = compacto ? 'Exibição: Compacta' : 'Exibição: Expandida';
   document.getElementById('btnModoExibicao').classList.toggle('ativo', !!compacto);
 }
 document.getElementById('btnModoExibicao').addEventListener('click', () => {
-  saveJSON(LS.modoExibicao, !loadJSON(LS.modoExibicao, false));
+  saveJSON(LS.modoExibicao, !loadJSON(LS.modoExibicao, true));
   aplicarModoExibicao();
 });
 aplicarModoExibicao();
@@ -2260,7 +2280,7 @@ document.getElementById('btnLimpar').addEventListener('click', () => {
 
 document.getElementById('btnExcel').addEventListener('click', async () => {
  try{
-  if(!loadJSON(LS.historico, []).length && !ausentesCadastro.length && !confirm('O app está sem dados neste aparelho. Se você já tem uma planilha de backup, cancele e use "Importar Planilha" primeiro — exportar agora geraria uma planilha vazia e poderia sobrescrever a boa. Exportar mesmo assim?')){ setStatus('Exportação cancelada. Importe a planilha primeiro.'); return; }
+  if(!loadJSON(LS.historico, []).length && !ausentesCadastro.length && !confirm('O app está sem dados neste aparelho. Se você já tem uma planilha de backup, cancele e use "Importar planilha" primeiro — exportar agora geraria uma planilha vazia e poderia sobrescrever a boa. Exportar mesmo assim?')){ setStatus('Exportação cancelada. Importe a planilha primeiro.'); return; }
   setStatus('Gerando planilha...');
   await garantirBibliotecas();
   if(!window.XLSX){ setStatus('Não foi possível carregar a biblioteca de planilha. Verifique sua conexão e tente novamente.'); return; }
