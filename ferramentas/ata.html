@@ -2866,7 +2866,7 @@ async function ataGerar(m, previa){
     if(d.data){ doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(90,70,35); doc.text(formatarDataBR(d.data), MR, y-2, { align:'right' }); }
     doc.setFont('times','bold'); doc.setFontSize(8.5); doc.setTextColor(150,115,45); doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS', 105, y-2, { align:'center' }); y += 5;
     doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(44,58,70); doc.text(M.pdf, 105, y, { align:'center' }); y += 7;
-    if(M.conf){ doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(170,40,40); doc.text('CONFIDENCIAL', 105, y-1, { align:'center' }); y += 5; }
+    if(M.conf){ doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(155,68,54); doc.text('CONFIDENCIAL', MR - 7.2, y+1, { align:'right', charSpace:0.6 }); y += 6; }
     doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(90,85,72);
     const sub = [ala, estaca].filter(Boolean).join(' · '); if(sub){ doc.text(sub, 105, y, { align:'center' }); y += 5; }
     doc.setDrawColor(216,196,140); doc.setLineWidth(.6); doc.line(ML, y, MR, y); y += 8;

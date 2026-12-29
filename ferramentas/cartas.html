@@ -1621,7 +1621,7 @@ function desenharCartaPdf(doc, carta, d, logo, logoMarca, rubricas){
     carta.blocos.forEach(b => {
       if(b.t === 'confid'){
         doc.setFont('helvetica','bold'); doc.setFontSize(8*esc); doc.setTextColor(155,68,54);
-        if(desenhar) doc.text('CONFIDENCIAL', mR, y, { align:'right', charSpace:0.6 });
+        if(desenhar) doc.text('CONFIDENCIAL', mR - 7.2*esc, y, { align:'right', charSpace:0.6 });
         y += 6*esc;
       } else if(b.t === 'local'){
         doc.setFont('times','italic'); doc.setFontSize(fs); doc.setTextColor(40,40,40);
