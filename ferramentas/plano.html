@@ -63,7 +63,7 @@ async function carregar(){
   tela()}
 
 /* campo de valor: input com chip da soma */
-function vc(id,rot,v,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><label for="'+id+'">'+esc(rot)+'</label><input id="'+id+'" data-v="1" inputmode="text" autocomplete="off" placeholder="ex.: 260 + 160" value="'+esc(v)+'"><div class="ch" id="ch_'+id+'"></div></div>'}
+function vc(id,rot,v,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><label for="'+id+'">'+esc(rot)+'</label><input id="'+id+'" data-v="1" inputmode="text" autocomplete="off" value="'+esc(v)+'"><div class="ch" id="ch_'+id+'"></div></div>'}
 function chip(id){var el=$(id),c=$('ch_'+id);if(!el||!c)return;var a=ftaPlano.analisa(el.value);
   if(a.tipo==='num'){c.className='ch';c.textContent='= '+ftaPlano.fmt(a.total)}else if(a.tipo==='txt'){c.className='ch t';c.textContent='texto: sai como escrito, não entra na soma'}else{c.className='ch';c.textContent=''}}
 
@@ -86,14 +86,14 @@ function tela(){
 
   h+='<h3>Passo 2: Renda mensal</h3>';
   var RN=['Renda de todos os membros da família','Outras fontes de renda (família, outras)','Assistência do governo (financeira, alimentação, moradia, etc.)'];
-  RN.forEach(function(n,i){h+='<div class="vl"><div>'+(i<2?'<label for="rd'+i+'">'+esc(n)+' (anotação ao lado, opcional)</label><input id="rd'+i+'" maxlength="60" placeholder="ex.: Fábio R$ 1700,00 Camila R$ 1318,00" value="'+esc(D.renda[i].d)+'">':'<label>'+esc(n)+'</label>')+'</div>'+vc('rv'+i,'Valor',D.renda[i].v)+'</div>'});
+  RN.forEach(function(n,i){h+='<div class="vl"><div>'+(i<2?'<label for="rd'+i+'">'+esc(n)+' (anotação ao lado, opcional)</label><input id="rd'+i+'" maxlength="60" value="'+esc(D.renda[i].d)+'">':'<label>'+esc(n)+'</label>')+'</div>'+vc('rv'+i,'Valor',D.renda[i].v)+'</div>'});
   h+='<div class="tot"><span>Total da renda</span><span id="tR"></span></div>';
 
   h+='<h3>Despesas mensais</h3><div class="dois">';
   ['diz','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){h+=vc('d_'+k,ROT[k],D.desp[k])});
-  h+='</div><label for="divobs">Anotação sobre o pagamento de dívidas (opcional, sai pequena acima da linha)</label><input id="divobs" maxlength="40" placeholder="ex.: Emprest. 48x +2x" value="'+esc(D.divobs)+'">';
+  h+='</div><label for="divobs">Anotação sobre o pagamento de dívidas (opcional, sai pequena acima da linha)</label><input id="divobs" maxlength="40" value="'+esc(D.divobs)+'">';
   h+='<p class="nota" style="margin-top:12px">Outras despesas (escreva o que é e o valor). O PDF tem 4 linhas. Se houver mais de 4, a última linha vira "Outras (ver página 3)" com a soma, e uma página extra traz a lista completa.</p>';
-  D.extras.forEach(function(e,i){h+='<div class="vl"><div><label for="xl'+i+'">Outra '+(i+1)+' (especifique)</label><input id="xl'+i+'" maxlength="40" placeholder="ex.: Internet" value="'+esc(e.l)+'"></div>'+vc('xv'+i,'Valor',e.v)+'</div><div class="ac" style="margin-top:2px"><button class="pe" data-rx="'+i+'" style="padding:4px 10px;font-size:12px">Remover</button></div>'});
+  D.extras.forEach(function(e,i){h+='<div class="vl"><div><label for="xl'+i+'">Outra '+(i+1)+' (especifique)</label><input id="xl'+i+'" maxlength="40" value="'+esc(e.l)+'"></div>'+vc('xv'+i,'Valor',e.v)+'</div><div class="ac" style="margin-top:2px"><button class="pe" data-rx="'+i+'" style="padding:4px 10px;font-size:12px">Remover</button></div>'});
   h+='<div class="ac"><button class="cl" id="addx">+ Adicionar outra despesa</button></div>';
   h+='<div class="tot"><span>Total das despesas</span><span id="tD"></span></div>';
 
