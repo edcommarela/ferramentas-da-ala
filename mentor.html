@@ -29,6 +29,7 @@ select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);bord
 <body>
 <div class="topo"><h1>Banco de Mentores</h1><p id="sub"></p></div>
 <main><div id="e" role="status"></div><div id="m"><p class="nota">Carregando…</p></div></main>
+<script src="ferramentas/avisos.js"></script>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script>
@@ -67,7 +68,7 @@ function desenhar(){
   q('[data-ret]',function(b){b.onclick=async function(){if(await rpc('mentor_retirar',{p_token:TK,p_pedido:b.getAttribute('data-ret')})){await dados();desenhar()}}});
   q('[data-ctt]',function(b){b.onclick=async function(){var id=b.getAttribute('data-ctt'),r=await rpc('mentor_contato',{p_token:TK,p_conexao:id});if(!r)return;var d=r.data||{};
     $('ct_'+id).innerHTML=d.ok?'<div class="det"><b>'+esc(d.nome)+'</b> · '+esc(d.tel||'sem telefone')+(d.tel?'  <a target="_blank" rel="noopener" href="'+wa(d.tel,'Olá! Sou da ala e vou te acompanhar na mentoria.')+'">Abrir WhatsApp</a>':'')+(d.email?'<br>'+esc(d.email)+'  <a href="mailto:'+encodeURIComponent(d.email)+'">Enviar e-mail</a>':'')+'</div>':'<div class="det">Contato indisponível.</div>'}});
-  q('[data-fim]',function(b){b.onclick=async function(){if(!confirm('Pedir ao Bispado para concluir esta mentoria? O Bispado vai confirmar.'))return;if(await rpc('mentor_pedir_fim',{p_token:TK,p_conexao:b.getAttribute('data-fim'),p_pedir:true})){await dados();desenhar();msg('Pedido enviado ao Bispado.',true)}}});
+  q('[data-fim]',function(b){b.onclick=async function(){if(!await ftaConfirmar('Pedir ao Bispado para concluir esta mentoria? O Bispado vai confirmar.'))return;if(await rpc('mentor_pedir_fim',{p_token:TK,p_conexao:b.getAttribute('data-fim'),p_pedir:true})){await dados();desenhar();msg('Pedido enviado ao Bispado.',true)}}});
   q('[data-fimc]',function(b){b.onclick=async function(){if(await rpc('mentor_pedir_fim',{p_token:TK,p_conexao:b.getAttribute('data-fimc'),p_pedir:false})){await dados();desenhar();msg('Pedido desfeito.',true)}}});
   q('[data-per]',function(b){b.onclick=async function(){var id=b.getAttribute('data-per'),v=$('pf_'+id).value||null;if(await rpc('mentor_definir_periodo',{p_token:TK,p_conexao:id,p_fim:v})){await dados();desenhar();msg(v?'Prazo salvo.':'Prazo removido.',true)}}});
   q('[data-hoje]',function(b){b.onclick=async function(){if(await rpc('mentor_registrar_contato',{p_token:TK,p_conexao:b.getAttribute('data-hoje')})){await dados();desenhar();msg('Contato registrado.',true)}}});

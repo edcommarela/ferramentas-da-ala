@@ -590,6 +590,7 @@
   </div>
 </div>
 
+<script src="avisos.js"></script>
 <script src="quem.js"></script>
 <script src="saida.js"></script>
 <script>
@@ -704,14 +705,14 @@ function renderizarRelatoriosSalvos(){
   });
   const nota = document.createElement('p'); nota.className = 'hint-small'; nota.style.margin = '8px 0 0'; nota.textContent = 'Aqui aparecem os relatórios de ' + anoCorrente + '. Anos anteriores: use a planilha exportada.'; lista.appendChild(nota);
 }
-function excluirRelatoriosSalvos(datas){
+async function excluirRelatoriosSalvos(datas){
   if(!datas.length){ setStatus('Selecione ao menos um relatório.'); return; }
   const antes = loadJSON(LS.historico, []);
   const removidos = antes.filter(d => datas.includes(d.data));
   if(!removidos.length) return;
   let semBackup = true; try{ const ub = loadJSON(LS_ULTIMO_BACKUP, null); semBackup = !ub || ub.assinatura !== assinaturaDados(); }catch(e){}
   const aviso = semBackup ? '\n\n⚠ ATENÇÃO: você ainda não exportou a planilha com os dados atuais. A planilha é o seu backup. Se quiser guardar estas datas, cancele, gere a planilha em Configurações (Planilha de dados) e depois exclua.' : '\n\nA planilha exportada mais recente já contém estes dados.';
-  if(!confirm(`Excluir ${removidos.length} relatório(s) do histórico (${removidos.length === 1 ? formatarDataBR(removidos[0].data) : 'datas selecionadas'})? Isso muda os gráficos e a planilha na próxima exportação.${aviso}`)) return;
+  if(!await ftaConfirmar(`Excluir ${removidos.length} relatório(s) do histórico (${removidos.length === 1 ? formatarDataBR(removidos[0].data) : 'datas selecionadas'})? Isso muda os gráficos e a planilha na próxima exportação.${aviso}`)) return;
   saveJSON(LS.historico, antes.filter(d => !datas.includes(d.data)));
   renderizarRelatoriosSalvos();
   setStatus(`${removidos.length} relatório(s) excluído(s). Exporte a planilha para atualizar o backup.`);
@@ -736,7 +737,7 @@ function tratarFalhaDeSalvamento(resultado){
 }
 
 async function salvarArquivo(filename, dataBlob){
-  if(!confirm(`Baixar o arquivo "${filename}" agora?`)){ return { ok:false, motivo:'declined' }; }
+  if(!await ftaConfirmar(`Baixar o arquivo "${filename}" agora?`)){ return { ok:false, motivo:'declined' }; }
   if(window.claude && typeof window.claude.use === 'function'){
     let downloads = null;
     try{ downloads = await window.claude.use('downloads'); }catch(e){ downloads = null; }
@@ -1077,8 +1078,8 @@ function atualizarPainelRT(){
     const chip = document.createElement('span'); chip.className = 'ma-chip'; const dtAberta = document.getElementById('dataRelatorio').value, ultP = ultimaPresencaMA(pe.nome, pe);
     chip.textContent = pe.nome + (pe.rtDesde && pe.rtDesde === dtAberta ? ' ⭐ novo' : '') + (ultP ? ' (últ. ' + formatarDataBR(ultP).slice(0,5) + ')' : '') + ' ';
     const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Remover do RT';
-    x.addEventListener('click', () => {
-      if(!confirm(`Remover "${pe.nome}" do grupo RT?`)) return;
+    x.addEventListener('click', async () => {
+      if(!await ftaConfirmar(`Remover "${pe.nome}" do grupo RT?`)) return;
       pe.etiquetas = etiquetasDaPessoa(pe).filter(c => c !== 'RT'); delete pe.rtDesde; delete pe.organizacao;
       salvarAusentesCadastro(); renderizarAusentes();
     });
@@ -1368,8 +1369,8 @@ function renderizarAusentes(){
           atualizarQuantidadeAusentes();
         });
       });
-      linha.querySelector('.rm').addEventListener('click', () => {
-        if(confirm(`Remover "${p.nome}" do cadastro? (isso não afeta relatórios já salvos)`)){
+      linha.querySelector('.rm').addEventListener('click', async () => {
+        if(await ftaConfirmar(`Remover "${p.nome}" do cadastro? (isso não afeta relatórios já salvos)`)){
           const removida = ausentesCadastro.find(x => x.nome === p.nome);
           const posicao = ausentesCadastro.indexOf(removida);
           ausentesCadastro = ausentesCadastro.filter(x => x.nome !== p.nome);
@@ -1490,7 +1491,7 @@ function renderizarVisitantes(){
     d.querySelector('.vis-nome').addEventListener('change', e => { v.nome = e.target.value.trim(); salvarVisitantes(); });
     d.querySelector('.vis-tel').addEventListener('change', e => { v.telefone = e.target.value.trim(); salvarVisitantes(); });
     d.querySelector('.vis-desc').addEventListener('change', e => { v.descricao = e.target.value.trim(); salvarVisitantes(); });
-    d.querySelector('.vis-rm').addEventListener('click', () => { if(confirm(`Excluir o visitante "${v.nome}"?`)){ visitantesCadastro.splice(i, 1); salvarVisitantes(); renderizarVisitantes(); } });
+    d.querySelector('.vis-rm').addEventListener('click', async () => { if(await ftaConfirmar(`Excluir o visitante "${v.nome}"?`)){ visitantesCadastro.splice(i, 1); salvarVisitantes(); renderizarVisitantes(); } });
     lista.appendChild(d);
   });
 }
@@ -1587,9 +1588,9 @@ function renomearGrupo(chave){
   atualizarTudoAposMudarGrupos();
   setStatus(`Grupo renomeado para "${g.rotulo}" (${g.chave}).`);
 }
-function excluirGrupo(chave){
+async function excluirGrupo(chave){
   const g = gruposPersonalizados.find(x => x.chave === chave); if(!g) return;
-  if(!confirm(`Excluir o grupo "${g.rotulo}" (${chave})? Ele será removido de todas as pessoas, do histórico e dos gráficos do PDF. Esta ação não pode ser desfeita.`)) return;
+  if(!await ftaConfirmar(`Excluir o grupo "${g.rotulo}" (${chave})? Ele será removido de todas as pessoas, do histórico e dos gráficos do PDF. Esta ação não pode ser desfeita.`)) return;
   gruposPersonalizados = gruposPersonalizados.filter(x => x.chave !== chave);
   saveJSON(LS.grupos, gruposPersonalizados);
   ausentesCadastro.forEach(p => { if(Array.isArray(p.etiquetas)) p.etiquetas = p.etiquetas.filter(c => c !== chave); });
@@ -1671,7 +1672,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
   if(!document.getElementById('dataRelatorio').value) problemasPdf.push('A data do relatório não foi preenchida.');
   if(!document.getElementById('quantidadePresentes').value.trim()) problemasPdf.push('A quantidade de presentes não foi informada (os gráficos de presença usarão 0).');
   if(!ausentesCadastro.some(p => p.marcadoAusente)) problemasPdf.push('Nenhum ausente está marcado.');
-  if(problemasPdf.length && !confirm('Antes de gerar o PDF, confira:\n\n• ' + problemasPdf.join('\n• ') + '\n\nGerar o PDF mesmo assim?')){ setStatus('Geração do PDF cancelada para revisão.'); return; }
+  if(problemasPdf.length && !await ftaConfirmar('Antes de gerar o PDF, confira:\n\n• ' + problemasPdf.join('\n• ') + '\n\nGerar o PDF mesmo assim?')){ setStatus('Geração do PDF cancelada para revisão.'); return; }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit:'mm', format:'a4' });
   const marginL = 14, marginR = 196;
@@ -2157,8 +2158,11 @@ function salvarRegistroNoHistorico(dataRelatorio, ausentesMarcados, quantidadePr
 /* ---------------- Reabrir um dia já salvo ao escolher a data ---------------- */
 function carregarRegistroDaData(dataISO, pedirConfirmacao){
   const reg = [...loadJSON(LS.historico, [])].reverse().find(r => r.data === dataISO);
-  if(!reg) return false;
-  if(pedirConfirmacao && !confirm(`Encontrei um relatório salvo para ${formatarDataBR(dataISO)}. Carregar os dados dessa data? (isso substitui as marcações e quantidades atuais)`)) return false;
+  if(!reg) return pedirConfirmacao ? Promise.resolve(false) : false;
+  if(!pedirConfirmacao) return aplicarRegistroDaData(reg, dataISO, false);
+  return ftaConfirmar(`Encontrei um relatório salvo para ${formatarDataBR(dataISO)}. Carregar os dados dessa data? (isso substitui as marcações e quantidades atuais)`).then(ok => ok ? aplicarRegistroDaData(reg, dataISO, true) : false);
+}
+function aplicarRegistroDaData(reg, dataISO, comStatus){
   document.getElementById('quantidadePresentes').value = reg.quantidadePresentes != null ? reg.quantidadePresentes : '';
   document.getElementById('quantidadeVisitantes').value = reg.quantidadeVisitantes != null ? reg.quantidadeVisitantes : ''; gravarCabecalho();
   ausentesCadastro.forEach(p => { p.marcadoAusente = false; p.maPresente = (reg.maPresentes || []).includes(p.nome); });
@@ -2169,7 +2173,7 @@ function carregarRegistroDaData(dataISO, pedirConfirmacao){
   });
   salvarAusentesCadastro();
   renderizarAusentes();
-  if(pedirConfirmacao) setStatus(`Dados de ${formatarDataBR(dataISO)} carregados (${(reg.ausentes||[]).length} ausente(s) marcado(s)).`);
+  if(comStatus) setStatus(`Dados de ${formatarDataBR(dataISO)} carregados (${(reg.ausentes||[]).length} ausente(s) marcado(s)).`);
   return true;
 }
 /* Cabeçalho (data, presentes, visitantes): fica gravado só para a data a que pertence; outra data começa limpa */
@@ -2237,7 +2241,7 @@ function salvarFormularioIdent(semExcel){
 }
 document.getElementById('btnSalvarFormulario').addEventListener('click', () => salvarFormularioIdent(false));
 
-document.getElementById('btnLimpar').addEventListener('click', () => {
+document.getElementById('btnLimpar').addEventListener('click', async () => {
   const dataAtual = document.getElementById('dataRelatorio').value;
   const historicoAtual = loadJSON(LS.historico, []);
   const temRegistro = !!dataAtual && historicoAtual.some(d => d.data === dataAtual);
@@ -2248,7 +2252,7 @@ document.getElementById('btnLimpar').addEventListener('click', () => {
   const maAntes = ausentesCadastro.filter(p => p.maPresente).map(p => p.nome);
   const presentesAntes = document.getElementById('quantidadePresentes').value, visitantesAntes = document.getElementById('quantidadeVisitantes').value;
   const registroRemovido = historicoAtual.find(d => d.data === dataAtual);
-  if(confirm(aviso)){
+  if(await ftaConfirmar(aviso)){
     ausentesCadastro.forEach(p => { p.marcadoAusente = false; p.maPresente = false; });
     if(modoPresentes()) marcarTodosComoAusentes();
     salvarAusentesCadastro();
@@ -2280,7 +2284,7 @@ document.getElementById('btnLimpar').addEventListener('click', () => {
 
 document.getElementById('btnExcel').addEventListener('click', async () => {
  try{
-  if(!loadJSON(LS.historico, []).length && !ausentesCadastro.length && !confirm('O app está sem dados neste aparelho. Se você já tem uma planilha de backup, cancele e use "Importar planilha" primeiro — exportar agora geraria uma planilha vazia e poderia sobrescrever a boa. Exportar mesmo assim?')){ setStatus('Exportação cancelada. Importe a planilha primeiro.'); return; }
+  if(!loadJSON(LS.historico, []).length && !ausentesCadastro.length && !await ftaConfirmar('O app está sem dados neste aparelho. Se você já tem uma planilha de backup, cancele e use "Importar planilha" primeiro — exportar agora geraria uma planilha vazia e poderia sobrescrever a boa. Exportar mesmo assim?')){ setStatus('Exportação cancelada. Importe a planilha primeiro.'); return; }
   setStatus('Gerando planilha...');
   await garantirBibliotecas();
   if(!window.XLSX){ setStatus('Não foi possível carregar a biblioteca de planilha. Verifique sua conexão e tente novamente.'); return; }
@@ -2708,7 +2712,7 @@ async function atualizarBotoesBio(){
 document.getElementById('pinBio').addEventListener('click', async () => { if(await bioEntrar()) desbloquearComBio(); else document.getElementById('pinErro').textContent = 'Biometria não reconhecida. Use o PIN.'; });
 document.getElementById('btnBio').addEventListener('click', async () => {
   if(loadJSON(LS_BIO, null)){
-    if(confirm('Desativar a biometria neste aparelho? O PIN continua valendo.')){ try{ localStorage.removeItem(LS_BIO); }catch(e){} await atualizarBotoesBio(); setStatus('Biometria desativada.'); }
+    if(await ftaConfirmar('Desativar a biometria neste aparelho? O PIN continua valendo.')){ try{ localStorage.removeItem(LS_BIO); }catch(e){} await atualizarBotoesBio(); setStatus('Biometria desativada.'); }
     return;
   }
   if(!loadJSON(LS_PIN, null)){ setStatus('Defina um PIN primeiro (botão PIN). A biometria funciona junto com o PIN.'); return; }
@@ -2749,7 +2753,7 @@ aplicarModoExibicao();
 (function(){
   const b = document.getElementById('btnAtualizar'); if(!b) return;
   b.addEventListener('click', async () => {
-    if(!confirm('Atualizar o app agora? Os dados salvos neste aparelho são mantidos, mas o que não foi salvo no formulário pode se perder.')) return;
+    if(!await ftaConfirmar('Atualizar o app agora? Os dados salvos neste aparelho são mantidos, mas o que não foi salvo no formulário pode se perder.')) return;
     try{
       if('caches' in window){ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
       if('serviceWorker' in navigator){ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(()=>{}))); }
@@ -3064,7 +3068,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
     document.querySelectorAll('#filPainel .fil-gr').forEach(el => el.classList.toggle('on', el.dataset.g === FIL_ABERTO));
     $('filPainel').hidden = !FIL_ABERTO;
     const salvas = loadJSON(FIL_LS, []), sv = $('filSalvas'); sv.innerHTML = '';
-    salvas.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fil-chip'; b.textContent = '★ ' + c.nome; b.onclick = () => { FIL = Object.assign({ q:'', org:[], idade:[], sexo:[], hist:[] }, JSON.parse(JSON.stringify(c.f))); $('filBusca').value = FIL.q; filDesenhar(); }; b.oncontextmenu = ev => { ev.preventDefault(); if(confirm('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }; let t; b.addEventListener('touchstart', () => { t = setTimeout(() => { if(confirm('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }, 700); }, { passive:true }); b.addEventListener('touchend', () => clearTimeout(t)); sv.appendChild(b); });
+    salvas.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'fil-chip'; b.textContent = '★ ' + c.nome; b.onclick = () => { FIL = Object.assign({ q:'', org:[], idade:[], sexo:[], hist:[] }, JSON.parse(JSON.stringify(c.f))); $('filBusca').value = FIL.q; filDesenhar(); }; b.oncontextmenu = async ev => { ev.preventDefault(); if(await ftaConfirmar('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }; let t; b.addEventListener('touchstart', () => { t = setTimeout(async () => { if(await ftaConfirmar('Excluir a combinação "' + c.nome + '"?')){ salvas.splice(i,1); saveJSON(FIL_LS, salvas); filDesenhar(); } }, 700); }, { passive:true }); b.addEventListener('touchend', () => clearTimeout(t)); sv.appendChild(b); });
     if(salvas.length){ const d = document.createElement('span'); d.className = 'hint-small'; d.textContent = 'Toque e segure (ou botão direito) numa combinação para excluir.'; sv.appendChild(d); }
     const lista = filLista(), total = (ausentesCadastro || []).length, F = filFaltas();
     $('filQtd').textContent = lista.length; $('filQtdTxt').textContent = 'de ' + total + ' pessoas';

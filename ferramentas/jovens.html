@@ -75,6 +75,7 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold-s);outline
 <div class="painel" id="p-metas"><div class="col" id="metas"></div></div>
 <div class="painel" id="p-insc"><div class="col" id="insc"></div></div>
 <div id="host"></div>
+<script src="avisos.js"></script>
 <script src="quem.js"></script>
 <script src="qr.js"></script>
 <script src="saida.js"></script>
@@ -177,8 +178,8 @@ async function desenharLink(){
   g('lkc',function(){var v=$('lkv').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(function(){$('lke').style.color='var(--ok)';$('lke').textContent='Link copiado.'},function(){$('lkv').select();$('lke').textContent='Selecione e copie o link acima.'})});
   g('lki',function(){enviarConviteMetas($('lkv').value)});
   g('lks',function(){var v=$('lkv').value;if(navigator.share)navigator.share({title:'Convite e meta do mês',text:'Enviar é opcional. Se quiser compartilhar o seu convite ou a sua meta do mês com a presidência e o bispado, use este link:',url:v}).catch(function(){});else $('lkc').click()});
-  g('lkn',async function(){if(d&&d.ativo&&!confirm('O link antigo vai parar de funcionar. Gerar um novo?'))return;var x=await sb.from('metas_link').upsert({id:1,token:gerarToken(),ativo:true,criado_em:new Date().toISOString()});if(x.error){$('lke').textContent='Não foi possível gerar o link.';return}desenharLink()});
-  g('lkd',async function(){if(!confirm('Desativar o link? Ninguém conseguirá enviar metas até você gerar outro.'))return;await sb.from('metas_link').update({ativo:false}).eq('id',1);desenharLink()});
+  g('lkn',async function(){if(d&&d.ativo&&!await ftaConfirmar('O link antigo vai parar de funcionar. Gerar um novo?'))return;var x=await sb.from('metas_link').upsert({id:1,token:gerarToken(),ativo:true,criado_em:new Date().toISOString()});if(x.error){$('lke').textContent='Não foi possível gerar o link.';return}desenharLink()});
+  g('lkd',async function(){if(!await ftaConfirmar('Desativar o link? Ninguém conseguirá enviar metas até você gerar outro.'))return;await sb.from('metas_link').update({ativo:false}).eq('id',1);desenharLink()});
 }
 async function carregar(){
   var r=await sb.from('metas').select('id,enviado_em,organizacao,nome,mes,convite,como,relato').order('mes',{ascending:false}).order('enviado_em',{ascending:false}).limit(3000);
@@ -232,7 +233,7 @@ function desenharRel(sel){
   $('lr').innerHTML=lista.length?lista.slice().sort(function(a,b){return norm(a.nome)<norm(b.nome)?-1:1}).map(function(x){return '<div class="resp"><span><b>'+esc(x.nome)+'</b> <small>'+esc(x.organizacao)+' · '+mesTxt(x.mes)+'</small></span><span style="display:flex;gap:6px"><button class="btn claro" data-ed="'+x.id+'">Editar</button><button class="btn claro" data-del="'+x.organizacao+'|'+esc(norm(x.nome))+'|'+x.mes+'">Excluir</button></span></div><div class="ed" id="ed'+x.id+'" hidden></div>'}).join(''):'<p class="nota">Nada neste filtro.</p>';
   quemFalta(mes);
   [].forEach.call(el.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){
-    if(!confirm('Excluir as metas desta pessoa neste mês? Não dá para desfazer.'))return;
+    if(!await ftaConfirmar('Excluir as metas desta pessoa neste mês? Não dá para desfazer.'))return;
     var k=b.getAttribute('data-del').split('|'),ids=DADOS.filter(function(x){return x.organizacao===k[0]&&norm(x.nome)===k[1]&&x.mes===k[2]}).map(function(x){return x.id});
     var x=await sb.from('metas').delete().in('id',ids);if(x.error){$('rm').textContent='Não foi possível excluir.';return}await carregar();}});
   [].forEach.call(el.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){

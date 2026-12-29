@@ -128,7 +128,7 @@ async function enviar(f,forcar){
 }
 async function conflito(f,dados){
   S.enviando=false;
-  var usar = window.confirm('A nuvem tem uma versão mais nova, feita por outra pessoa ou outro aparelho.\n\nOK = receber a versão da nuvem (suas alterações deste aparelho serão perdidas).\nCancelar = manter este aparelho e enviar por cima.');
+  var usar = await ftaConfirmar('A nuvem tem uma versão mais nova, feita por outra pessoa ou outro aparelho.\n\nReceber a versão da nuvem descarta as alterações deste aparelho. Manter este aparelho envia a versão daqui por cima.', { ok:'Receber da nuvem', cancel:'Manter este aparelho' });
   if(usar){ await receber(f); return true; }
   return await enviar(f,true);
 }
@@ -143,7 +143,7 @@ async function preparar(f){
   try{
     var d = await lerNuvem(f), b = base(f), sj = sujo(f);
     if(d && d.versao > b){
-      if(sj){ var usar = window.confirm('Há alterações neste aparelho e a nuvem também mudou.\n\nOK = usar a versão da nuvem.\nCancelar = manter este aparelho (será enviado por cima).'); if(usar){ aplicar(f,d.dados||{}); ls('fta_base_'+f.id,String(d.versao)); ls('fta_sujo_'+f.id,null); } else { ls('fta_base_'+f.id,String(d.versao)); marcarSujo(f); } }
+      if(sj){ var usar = await ftaConfirmar('Há alterações neste aparelho e a nuvem também mudou.\n\nUsar a versão da nuvem ou manter este aparelho, que será enviado por cima?', { ok:'Usar a da nuvem', cancel:'Manter este aparelho' }); if(usar){ aplicar(f,d.dados||{}); ls('fta_base_'+f.id,String(d.versao)); ls('fta_sujo_'+f.id,null); } else { ls('fta_base_'+f.id,String(d.versao)); marcarSujo(f); } }
       else { aplicar(f,d.dados||{}); ls('fta_base_'+f.id,String(d.versao)); }
     } else if(sj){ marcarSujo(f); }
     else if(!d && chaves(f).length){ marcarSujo(f); }
@@ -334,7 +334,7 @@ function desenhar(){ tirarAbertura();
     function planBloq(v){ if(pe) pe.disabled=v; if(pi) pi.disabled=v; }
     if(pe) pe.onclick=async function(){ planBloq(true); try{ var r=await exportarCentral(planMsg); ls('fta_bk_xlsx',String(Date.now())); planUlt(); planMsg('Planilha gerada: '+r.nome+' ('+r.abas+' abas).'+(r.vazias.length?' Sem dados em: '+r.vazias.join(', ')+'.':'')+(r.erros.length?' Não foi possível ler: '+r.erros.join(', ')+'.':'')); }catch(e){ planMsg('Não foi possível exportar: '+(e&&e.message?e.message:e)); } planBloq(false); };
     if(pi) pi.onclick=function(){ pa.click(); };
-    if(pa) pa.onchange=async function(){ var f=pa.files[0]; pa.value=''; if(!f) return; var modo=(document.querySelector('input[name=planModo]:checked')||{}).value||'add'; if(modo==='subst' && !window.confirm('Substituir tudo apaga os dados atuais das ferramentas que estão na planilha e coloca os da planilha no lugar. Continuar?')) return; planBloq(true); try{ var rel=await importarCentral(f,modo,planMsg); planMsg('Importação concluída. '+rel.join(' · ')); }catch(e){ planMsg('Não foi possível importar: '+(e&&e.message?e.message:e)); } planBloq(false); };
+    if(pa) pa.onchange=async function(){ var f=pa.files[0]; pa.value=''; if(!f) return; var modo=(document.querySelector('input[name=planModo]:checked')||{}).value||'add'; if(modo==='subst' && !await ftaConfirmar('Substituir tudo apaga os dados atuais das ferramentas que estão na planilha e coloca os da planilha no lugar. Continuar?')) return; planBloq(true); try{ var rel=await importarCentral(f,modo,planMsg); planMsg('Importação concluída. '+rel.join(' · ')); }catch(e){ planMsg('Não foi possível importar: '+(e&&e.message?e.message:e)); } planBloq(false); };
     ligarBackup();
     var bp=document.getElementById('cfgPin'); if(bp) bp.onclick=async function(){ if(await criarPinTela('trocar')){ var m=document.getElementById('blqMsg'); if(m) m.textContent='PIN alterado.'; desenhar(); } };
     var bbio=document.getElementById('cfgBio'); if(bbio) bbio.onclick=async function(){ var m=document.getElementById('blqMsg'); if(lsGet(bk('bio'))){ lsDel(bk('bio')); lsSet(bk('bionao'),'1'); desenhar(); } else if(await bioCadastrar()){ desenhar(); } else if(m) m.textContent='Não foi possível ativar a biometria neste aparelho.'; };
@@ -474,7 +474,7 @@ async function carregarAcessos(){
       aviso(u.error?(/organizacoes/.test(u.error.message||'')?'Falta rodar o arquivo supabase/organizacoes.sql no Supabase.':'Não foi possível salvar.'):'Salvo.'); };
     var ex=l.querySelector('.excluir'); if(ex) ex.onclick=async function(){
       var nome=(l.querySelector('.nome b')||{}).textContent||'esta pessoa';
-      if(!window.confirm('Excluir de vez o acesso de '+nome+'?\n\nA conta some e não tem volta. Para voltar a ter acesso, será preciso criar um acesso novo.\n\nPara só bloquear por um tempo, use Cancelar e desmarque "Liberado".')) return;
+      if(!await ftaConfirmar('Excluir de vez o acesso de '+nome+'?\n\nA conta some e não tem volta. Para voltar a ter acesso, será preciso criar um acesso novo.\n\nPara só bloquear por um tempo, use Cancelar e desmarque "Liberado".')) return;
       ex.disabled=true; var r2=await sb.functions.invoke('criar-acesso',{ body:{ acao:'excluir', id:l.getAttribute('data-id') } });
       if(r2.error){ ex.disabled=false; var msg='Não foi possível excluir.'; try{ if(r2.error.context&&r2.error.context.status===404) msg='A função ainda não foi ativada no Supabase.'; else if(r2.error.context){ var j=await r2.error.context.json(); if(j&&j.erro) msg=j.erro; } }catch(e){} aviso(msg); return; }
       aviso('Acesso excluído.'); carregarAcessos();
@@ -659,7 +659,7 @@ function ligarBackup(){
     var fl=arq.files[0]; arq.value=''; if(!fl) return;
     try{
       var j=JSON.parse(await fl.text()); if(j.tipo!=='ferramentas-da-ala'||!Array.isArray(j.apps)) throw new Error('arquivo não é um backup desta ferramenta');
-      if(!window.confirm('Restaurar o backup de '+(j.gerado||'').slice(0,10)+'? Os dados atuais de '+j.apps.length+' ferramenta(s) serão substituídos (a versão atual fica no histórico).')) return;
+      if(!await ftaConfirmar('Restaurar o backup de '+(j.gerado||'').slice(0,10)+'? Os dados atuais de '+j.apps.length+' ferramenta(s) serão substituídos (a versão atual fica no histórico).')) return;
       for(var i=0;i<j.apps.length;i++){ var x=j.apps[i], cur=await sb.from('dados_app').select('versao').eq('app',x.app).maybeSingle();
         var w=cur.data? await sb.from('dados_app').update({ dados:x.dados, versao:cur.data.versao+1 }).eq('app',x.app) : await sb.from('dados_app').insert({ app:x.app, dados:x.dados, versao:1 });
         if(w.error) throw w.error; }
@@ -673,7 +673,7 @@ function ligarBackup(){
     if(!r.data.length){ box.innerHTML='<p class="nota">Ainda não há versões guardadas desta ferramenta.</p>'; return; }
     box.innerHTML=r.data.map(function(v){ var d=new Date(v.criado_em); return '<div class="acoes" style="align-items:center;margin:4px 0"><span style="flex:1">'+esc(d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+'</span><button class="btn claro" data-rest="'+v.id+'">Restaurar</button></div>'; }).join('');
     [].forEach.call(box.querySelectorAll('[data-rest]'),function(b){ b.onclick=async function(){
-      if(!window.confirm('Voltar esta ferramenta para a versão escolhida? O estado atual também fica guardado no histórico.')) return;
+      if(!await ftaConfirmar('Voltar esta ferramenta para a versão escolhida? O estado atual também fica guardado no histórico.')) return;
       try{
         var h=await sb.from('dados_historico').select('dados').eq('id',b.getAttribute('data-rest')).single(); if(h.error) throw h.error;
         var cur=await sb.from('dados_app').select('versao').eq('app',id).maybeSingle();

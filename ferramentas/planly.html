@@ -786,6 +786,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
 <datalist id="dl_orgs"></datalist><datalist id="dl_orgs_geral"></datalist>
 <datalist id="dl_classes"></datalist>
 
+<script src="avisos.js"></script>
 <script src="salvos.js"></script>
 <script src="quem.js"></script>
 <script src="saida.js"></script>
@@ -1083,10 +1084,10 @@ function feriadosBR(y){
   const fx=[[1,1,'Confraternização Universal'],[4,21,'Tiradentes'],[5,1,'Dia do Trabalho'],[9,7,'Independência'],[10,12,'N. Sra. Aparecida'],[11,2,'Finados'],[11,15,'Proclamação da República'],[11,20,'Consciência Negra'],[12,25,'Natal']];
   const out=fx.map(([m,d,n])=>({t:Date.UTC(y,m-1,d),n}));out.push({t:pascoa(y)-2*DAY,n:'Sexta-feira Santa'});return out;
 }
-function autoIntegracao(){
+async function autoIntegracao(){
   const hoje=new Date();let ano=hoje.getFullYear();if(hoje.getMonth()>=10)ano++;
   const temDados=estado.itens.some(i=>(i.nome||'').trim());
-  if(temDados&&!window.confirm('Definir automaticamente vai substituir a lista de responsáveis e as datas atuais por: '+ORGS_INT.join(', ')+', todas as sextas de '+ano+'. Continuar?'))return;
+  if(temDados&&!await ftaConfirmar('Definir automaticamente vai substituir a lista de responsáveis e as datas atuais por: '+ORGS_INT.join(', ')+', todas as sextas de '+ano+'. Continuar?'))return;
   let t=Date.UTC(ano,0,1);while(new Date(t).getUTCDay()!==5)t+=DAY;
   const fim=Date.UTC(ano,11,31);
   const fer=feriadosBR(ano).filter(f=>new Date(f.t).getUTCDay()===5);

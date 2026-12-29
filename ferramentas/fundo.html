@@ -25,6 +25,7 @@ button.cl,a.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}bu
 </head>
 <body>
 <main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="avisos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../fundo-pdf.js"></script>
@@ -63,7 +64,7 @@ function desenhar(){
   [].forEach.call(document.querySelectorAll('[data-a]'),function(b){b.onclick=function(){doc(b,b.getAttribute('data-id'),b.getAttribute('data-a'))}});
   [].forEach.call(document.querySelectorAll('[data-enc]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-enc')),v=!x.encaminhado;var r=await sb.from('fpe_solicitantes').update({encaminhado:v,encaminhado_em:v?new Date().toISOString().slice(0,10):null}).eq('id',x.id);if(r.error){msg(r.error.message);return}carregar()}});
   [].forEach.call(document.querySelectorAll('[data-ed]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-ed')),n=prompt('Nome completo:',x.nome);if(n==null)return;n=ftaFundo.bonito(n);if(!ftaFundo.nomeCompleto(n)){msg('Escreva o nome completo, com nome e sobrenome.');return}var r=await sb.from('fpe_solicitantes').update({nome:n}).eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Nome atualizado.',1);carregar()}});
-  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-del'));if(!confirm('Excluir '+x.nome+' da lista? Não dá para desfazer.'))return;var r=await sb.from('fpe_solicitantes').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-del'));if(!await ftaConfirmar('Excluir '+x.nome+' da lista? Não dá para desfazer.'))return;var r=await sb.from('fpe_solicitantes').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
 }
 function prevHtml(){
   if(!PREV.length)return '';

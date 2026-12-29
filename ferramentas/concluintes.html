@@ -26,6 +26,7 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.
 </head>
 <body>
 <main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="avisos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../fundo-cert.js"></script>
@@ -101,7 +102,7 @@ function desenhar(){
   [].forEach.call(document.querySelectorAll('[data-fp]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-fp')})[0];var v=!x.usa_fpe,upd={usa_fpe:v};if(v&&!x.encaminhado){upd.encaminhado=true;upd.encaminhado_em=new Date().toISOString().slice(0,10)}var r=await sb.from('autossuf_concluintes').update(upd).eq('id',x.id);if(r.error){msg(/usa_fpe/.test(r.error.message||'')?'Rode de novo o SQL "concluintes dos cursos" no Supabase.':r.error.message);return}msg('');await carregar()}});
   [].forEach.call(document.querySelectorAll('[data-enc]'),function(b){b.onclick=async function(){var x=um(b.getAttribute('data-enc')),v=!x.encaminhado;var r=await sb.from('autossuf_concluintes').update({encaminhado:v,encaminhado_em:v?new Date().toISOString().slice(0,10):null}).eq('id',x.id);if(r.error){msg(r.error.message);return}msg('');carregar()}});
   [].forEach.call(document.querySelectorAll('[data-a]'),function(b){b.onclick=function(){doc(b,b.getAttribute('data-id'),b.getAttribute('data-a'))}});
-  [].forEach.call(document.querySelectorAll('[data-ex]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-ex')})[0];if(!x||!confirm('Excluir '+x.nome+' do banco? Não dá para desfazer.'))return;var r=await sb.from('autossuf_concluintes').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);await carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-ex]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-ex')})[0];if(!x||!await ftaConfirmar('Excluir '+x.nome+' do banco? Não dá para desfazer.'))return;var r=await sb.from('autossuf_concluintes').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);await carregar()}});
 }
 async function salvar(){
   var n=limpa($('fn').value);if(n.split(' ').length<2){msg('Escreva o nome completo, com nome e sobrenome.');return}

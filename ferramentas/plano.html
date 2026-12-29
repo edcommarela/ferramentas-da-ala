@@ -33,6 +33,7 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.
 </head>
 <body>
 <main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="avisos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../plano-pdf.js"></script>
@@ -124,7 +125,7 @@ function tela(){
   if($('bs'))$('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;tela();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('[data-ab]'),function(b){b.onclick=function(){abrir(b.getAttribute('data-ab'))}});
   [].forEach.call(document.querySelectorAll('[data-pdf]'),function(b){b.onclick=async function(){b.disabled=true;var r=await sb.from('planos_autossuf').select('dados,nome').eq('id',b.getAttribute('data-pdf')).single();if(r.error){msg(r.error.message)}else await gerarPdf(mescla(r.data.dados));b.disabled=false}});
-  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=LISTA.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!confirm('Excluir o plano de '+(x.nome||'(sem nome)')+'? Não dá para desfazer.'))return;var r=await sb.from('planos_autossuf').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}if(ID===x.id){ID=null;VER=null;D=novo()}msg('Plano excluído.',1);await carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=LISTA.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!await ftaConfirmar('Excluir o plano de '+(x.nome||'(sem nome)')+'? Não dá para desfazer.'))return;var r=await sb.from('planos_autossuf').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}if(ID===x.id){ID=null;VER=null;D=novo()}msg('Plano excluído.',1);await carregar()}});
   [].forEach.call(document.querySelectorAll('[data-v]'),function(el){el.oninput=function(){chip(el.id);somas()};chip(el.id)});
   $('addx').onclick=function(){ler();D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-rx]'),function(b){b.onclick=function(){ler();D.extras.splice(+b.getAttribute('data-rx'),1);if(!D.extras.length)D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)}});

@@ -106,8 +106,8 @@ async function abrir(id){
   $('inAt').onclick=async function(){await sb.from('eventos_externos').update({ativo:!e.ativo}).eq('id',id);abrir(id)};
   $('inEnv').onclick=function(){enviarConvite(e,L)};
   $('rCk').onclick=function(){pdfChecklist()};$('rAu').onclick=function(){pdfAut()};$('rIm').onclick=function(){pdfImagem()};
-  $('inAp').onclick=async function(){if(!INS.length){msg('Não há inscrições.');return}if(!confirm('Apagar TODAS as inscrições deste evento (inclusive documentos e fotos)? Não dá para desfazer. Gere os relatórios antes.'))return;var x=await sb.from('inscricoes').delete().eq('evento_id',id);if(x.error){msg('Não foi possível apagar.');return}abrir(id)};
-  $('inEx').onclick=async function(){if(!confirm('Excluir o evento e todas as inscrições? Não dá para desfazer.'))return;var x=await sb.from('eventos_externos').delete().eq('id',id);if(x.error){msg('Não foi possível excluir.');return}lista()};
+  $('inAp').onclick=async function(){if(!INS.length){msg('Não há inscrições.');return}if(!await ftaConfirmar('Apagar TODAS as inscrições deste evento (inclusive documentos e fotos)? Não dá para desfazer. Gere os relatórios antes.'))return;var x=await sb.from('inscricoes').delete().eq('evento_id',id);if(x.error){msg('Não foi possível apagar.');return}abrir(id)};
+  $('inEx').onclick=async function(){if(!await ftaConfirmar('Excluir o evento e todas as inscrições? Não dá para desfazer.'))return;var x=await sb.from('eventos_externos').delete().eq('id',id);if(x.error){msg('Não foi possível excluir.');return}lista()};
   $('inWa').onclick=listaWa;tabela();blocoCar();
 }
 function listaWa(){
@@ -139,7 +139,7 @@ function tabela(){
    +INS.map(function(x,i){var ok=function(b){return b?'Okay':'NOkay'};var del='<button class="btn claro" data-del="'+x.id+'" style="padding:5px 9px;font-size:12px">Excluir</button>';return '<tr style="border-bottom:1px solid var(--line)"><td class="ck-i">'+(i+1)+'</td><td class="ck-n"><span><b>'+esc(x.nome)+'</b><br><small>'+esc(x.resp_nome)+' · '+esc(x.resp_tel)+'</small>'+(semImg(x)?'<br><small class="ck-ni" style="color:var(--danger,#9B4436);font-weight:700">Não autorizou o uso de imagem</small>':'')+(foraFaixa(x)?'<br><small style="color:var(--danger,#9B4436);font-weight:700">'+foraFaixa(x)+'</small>':'')+'</span></td><td data-l="Autorização">'+ok(x.aut_ok)+'</td><td data-l="Assin. mãe">'+sel(x,'mae')+'</td><td data-l="Assin. pai">'+sel(x,'pai')+'</td><td data-l="Uso de imagem assinado">'+sel(x,'img')+'</td><td data-l="RG participante">'+ok(x.tem_doc)+'</td><td data-l="RG responsável">'+ok(x.tem_docresp)+'</td><td data-l="Inf. médica">'+ok(x.tem_med)+'</td><td class="ck-p" data-l="Pago">'+sel(x,'pago')+'</td>'+(temCam()?'<td class="ck-p" data-l="Camiseta">'+selCam(x)+'</td>':'')+'<td class="ck-d">'+del+'</td></tr>'}).join('')+'</tbody></table></div>';
   [].forEach.call(T.querySelectorAll('select[data-k]'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-id'),k=s.getAttribute('data-k'),x=INS.filter(function(y){return y.id===id})[0];x.ctrl=x.ctrl||{};x.ctrl[k]=s.value;var r=await sb.from('inscricoes').update({ctrl:x.ctrl}).eq('id',id);if(r.error)msg('Não foi possível salvar a marcação.');else{msg('');if(k==='img')tabela()}}});
   [].forEach.call(T.querySelectorAll('[data-cam]'),function(s){s.onchange=async function(){var id=+s.getAttribute('data-cam'),x=INS.filter(function(y){return y.id===id})[0],r=await sb.from('inscricoes').update({camiseta:s.value}).eq('id',id);if(r.error){s.value=x.camiseta||'';msg('Não foi possível salvar o tamanho.');return}x.camiseta=s.value;$('inCamR').innerHTML='<b>Camisetas:</b> '+esc(resumoCam());msg('')}});
-  [].forEach.call(T.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){if(!confirm('Excluir esta inscrição e os dados dela?'))return;await sb.from('inscricoes').delete().eq('id',+b.getAttribute('data-del'));abrir(ATUAL.id)}});
+  [].forEach.call(T.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){if(!await ftaConfirmar('Excluir esta inscrição e os dados dela?'))return;await sb.from('inscricoes').delete().eq('id',+b.getAttribute('data-del'));abrir(ATUAL.id)}});
 }
 /* ---------- convite com o cartaz ---------- */
 async function enviarConvite(e,L){
@@ -240,7 +240,7 @@ function blocoCar(){
     var ord=kk.sem.slice().sort(function(a,b){return String(a.enviado_em).localeCompare(String(b.enviado_em))||a.id-b.id}),n=0,fal=0;
     for(var i=0;i<ord.length;i++){var x=ord[i],c=kk.carros.filter(function(c){return livre[c.id]>0})[0];if(!c){fal++;continue}livre[c.id]--;if(await gravaCtrl(x,'carro',String(c.id)))n++}
     blocoCar();msg(n+' pessoas encaixadas'+(fal?'; '+fal+(fal>1?' ficaram':' ficou')+' sem carona por falta de lugares':'')+'. Você pode ajustar cada uma.',1)};
-  $('cLim').onclick=async function(){if(!confirm('Limpar a distribuição de todos os carros?'))return;for(var i=0;i<INS.length;i++){if((INS[i].ctrl||{}).carro)await gravaCtrl(INS[i],'carro','')}blocoCar()};
+  $('cLim').onclick=async function(){if(!await ftaConfirmar('Limpar a distribuição de todos os carros?'))return;for(var i=0;i<INS.length;i++){if((INS[i].ctrl||{}).carro)await gravaCtrl(INS[i],'carro','')}blocoCar()};
   $('rCar').onclick=pdfCar;
 }
 function tabPg(tit,cols,rows,nome,sub){

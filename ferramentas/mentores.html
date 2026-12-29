@@ -42,6 +42,7 @@ textarea{min-height:60px}
 </head>
 <body>
 <div class="col"><h1>Banco de Mentores</h1><p class="nota" id="sub"></p><div id="e" class="erro" role="status"></div><div id="c"></div></div>
+<script src="avisos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script>
@@ -190,13 +191,13 @@ function ligar(){
   var q=function(s,f){[].forEach.call(document.querySelectorAll(s),f)};
   q('.aba',function(b){b.onclick=function(){ABA=b.getAttribute('data-aba');msg('');desenhar()}});
   q('[data-ver]',function(b){b.onclick=function(){var id=b.getAttribute('data-ver'),s=D.sens[id]||{},e=$('dt_'+id);e.innerHTML=e.innerHTML?'':'<div class="det">Telefone: '+esc(s.tel||'—')+'\n\n'+esc(s.detalhes||'Sem detalhes.')+'</div>'}});
-  q('[data-apr]',function(b){b.onclick=async function(){if(!confirm('Aprovar este mentor para o pedido? O contato do membro será liberado a ele.'))return;b.disabled=true;if(await chamar(sb.rpc('bispado_aprovar',{p_candidatura:+b.getAttribute('data-apr')}))){msg('Conexão criada.',true);atualizar()}else b.disabled=false}});
-  q('[data-fim]',function(b){b.onclick=async function(){if(!confirm('Marcar esta mentoria como concluída?'))return;var id=b.getAttribute('data-fim'),x=D.cx.filter(function(c){return c.id===id})[0];
+  q('[data-apr]',function(b){b.onclick=async function(){if(!await ftaConfirmar('Aprovar este mentor para o pedido? O contato do membro será liberado a ele.'))return;b.disabled=true;if(await chamar(sb.rpc('bispado_aprovar',{p_candidatura:+b.getAttribute('data-apr')}))){msg('Conexão criada.',true);atualizar()}else b.disabled=false}});
+  q('[data-fim]',function(b){b.onclick=async function(){if(!await ftaConfirmar('Marcar esta mentoria como concluída?'))return;var id=b.getAttribute('data-fim'),x=D.cx.filter(function(c){return c.id===id})[0];
     if(await chamar(sb.from('conexoes').update({status:'concluida'}).eq('id',id))){if(x)await sb.from('pedidos_mentoria').update({status:'concluido'}).eq('id',x.pedido_id);atualizar()}}});
   q('[data-apm]',function(b){b.onclick=async function(){if(await chamar(sb.from('mentores').update({aprovado:true}).eq('id',b.getAttribute('data-apm'))))atualizar()}});
   q('[data-susp]',function(b){b.onclick=async function(){if(await chamar(sb.from('mentores').update({aprovado:false}).eq('id',b.getAttribute('data-susp'))))atualizar()}});
-  q('[data-rmm]',function(b){b.onclick=async function(){if(!confirm('Remover este mentor? As candidaturas e conexões dele serão apagadas. Não dá para desfazer.'))return;if(await chamar(sb.from('mentores').delete().eq('id',b.getAttribute('data-rmm'))))atualizar()}});
-  q('[data-rmp]',function(b){b.onclick=async function(){if(!confirm('Excluir este pedido e os dados dele (telefone e detalhes)? Não dá para desfazer.'))return;if(await chamar(sb.from('pedidos_mentoria').delete().eq('id',b.getAttribute('data-rmp'))))atualizar()}});
+  q('[data-rmm]',function(b){b.onclick=async function(){if(!await ftaConfirmar('Remover este mentor? As candidaturas e conexões dele serão apagadas. Não dá para desfazer.'))return;if(await chamar(sb.from('mentores').delete().eq('id',b.getAttribute('data-rmm'))))atualizar()}});
+  q('[data-rmp]',function(b){b.onclick=async function(){if(!await ftaConfirmar('Excluir este pedido e os dados dele (telefone e detalhes)? Não dá para desfazer.'))return;if(await chamar(sb.from('pedidos_mentoria').delete().eq('id',b.getAttribute('data-rmp'))))atualizar()}});
   var cp=$('cp');if(cp)cp.onclick=function(){var i=$('lk');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}msg('Link copiado.',true)};
   q('details[data-ab]',function(d){d.ontoggle=function(){FECH[d.getAttribute('data-ab')]=!d.open}});
   var aa=$('abAll'),ao=$('abOpen');if(aa)aa.onclick=function(){[1,2,3].forEach(function(n){FECH[n]=true});desenhar()};if(ao)ao.onclick=function(){FECH={};desenhar()};

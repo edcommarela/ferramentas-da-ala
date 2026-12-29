@@ -23,6 +23,7 @@ button.cl,a.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}bu
 </head>
 <body>
 <main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="avisos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../curriculo-pdf.js"></script>
@@ -91,7 +92,7 @@ function desenhar(){
   $('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;desenhar();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
   $('nv').onclick=criar;
   [].forEach.call(document.querySelectorAll('[data-cl]'),function(b){b.onclick=function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-cl')})[0];try{navigator.clipboard.writeText(lk(x))}catch(e){}msg('Link do currículo de '+x.nome+' copiado.',1)}});
-  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!confirm('Excluir o currículo de '+x.nome+'? O membro perde o link e não dá para desfazer.'))return;var r=await sb.from('curriculos').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
+  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!await ftaConfirmar('Excluir o currículo de '+x.nome+'? O membro perde o link e não dá para desfazer.'))return;var r=await sb.from('curriculos').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
   [].forEach.call(document.querySelectorAll('[data-pdf]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-pdf')})[0];b.disabled=true;try{
     if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
     var d=Object.assign({},x.dados);d.nome=d.nome||x.nome;var r=ftaCurriculo.gerar(x.tipo,d);

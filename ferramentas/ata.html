@@ -581,6 +581,7 @@
 <datalist id="listaHinosAntigos"></datalist>
 <datalist id="listaHinosNovos"></datalist>
 
+<script src="avisos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="quem.js"></script>
@@ -1442,7 +1443,7 @@ function formatarDataBR(iso){
 
 /* ---------------- Salvamento de arquivos (compatível com o ambiente publicado) ---------------- */
 async function salvarArquivo(filename, dataBlob){
-  if(!confirm(`Baixar o arquivo "${filename}" agora?`)){ return { ok:false, motivo:'declined' }; }
+  if(!await ftaConfirmar(`Baixar o arquivo "${filename}" agora?`)){ return { ok:false, motivo:'declined' }; }
   if(window.claude && typeof window.claude.use === 'function'){
     let downloads = null;
     try{ downloads = await window.claude.use('downloads'); }catch(e){ downloads = null; }
@@ -1479,7 +1480,7 @@ document.getElementById('btnPdf').addEventListener('click', async () => {
   if(!window.jspdf){ setStatus('Não foi possível carregar a biblioteca de PDF (tentamos duas fontes diferentes). Verifique sua conexão com a internet e tente novamente.'); return; }
   const dados = coletarDados();
   const problemas = validarAta(dados);
-  if(problemas.length && !confirm('Antes de gerar o PDF, confira:\n\n• ' + problemas.join('\n• ') + '\n\nGerar o PDF mesmo assim?')){ setStatus('Geração do PDF cancelada para revisão.'); return; }
+  if(problemas.length && !await ftaConfirmar('Antes de gerar o PDF, confira:\n\n• ' + problemas.join('\n• ') + '\n\nGerar o PDF mesmo assim?')){ setStatus('Geração do PDF cancelada para revisão.'); return; }
   memorizarNomesEChamados(dados);
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit:'mm', format:'a4' });
@@ -1774,7 +1775,7 @@ document.getElementById('btnSalvarFormulario').addEventListener('click', () => s
 
 document.getElementById('btnExcel').addEventListener('click', async () => {
  try{
-  if(!loadJSON(LS.historico, []).length && !confirm('O app está sem nenhuma ata salva neste aparelho. Se você já tem uma planilha de backup, cancele e use "Importar planilha" primeiro — exportar agora geraria uma planilha vazia e poderia sobrescrever a boa. Exportar mesmo assim?')){ setStatus('Exportação cancelada. Importe a planilha primeiro.'); return; }
+  if(!loadJSON(LS.historico, []).length && !await ftaConfirmar('O app está sem nenhuma ata salva neste aparelho. Se você já tem uma planilha de backup, cancele e use "Importar planilha" primeiro — exportar agora geraria uma planilha vazia e poderia sobrescrever a boa. Exportar mesmo assim?')){ setStatus('Exportação cancelada. Importe a planilha primeiro.'); return; }
   setStatus('Gerando planilha...');
   await garantirBibliotecas();
   if(!window.XLSX){ setStatus('Não foi possível carregar a biblioteca de planilha (tentamos duas fontes diferentes). Verifique sua conexão com a internet e tente novamente.'); return; }
@@ -1911,7 +1912,7 @@ document.getElementById('btnExcel').addEventListener('click', async () => {
 
 
 
-document.getElementById('btnLimpar').addEventListener('click', () => {
+document.getElementById('btnLimpar').addEventListener('click', async () => {
   const dataAtual = document.getElementById('dataReuniao').value;
   const historicoAtual = loadJSON(LS.historico, []);
   const temRegistro = !!dataAtual && historicoAtual.some(d => d.data === dataAtual);
@@ -1920,7 +1921,7 @@ document.getElementById('btnLimpar').addEventListener('click', () => {
   const aviso = temRegistro
     ? `Limpar o formulário? A ata salva de ${formatarDataBR(dataAtual)} será EXCLUÍDA do histórico e, ao atualizar a planilha em seguida, também da planilha. (Os nomes memorizados não serão apagados.)`
     : 'Limpar todos os campos do formulário atual? (o histórico salvo e os nomes memorizados não serão apagados)';
-  if(confirm(aviso)){
+  if(await ftaConfirmar(aviso)){
     document.querySelectorAll('input[type=text], input[type=date], input[type=number]').forEach(i => { if(i.id !== 'nomeAla' && i.id !== 'nomeEstaca') i.value = ''; }); // ala e estaca são fixas
     document.querySelectorAll('input[name=tipoReuniao]').forEach(r => r.checked = false);
     document.querySelectorAll('.radio-opt').forEach(o => o.classList.remove('checked'));
@@ -2243,14 +2244,14 @@ const _svSac = ftaSalvos.montar(document.getElementById('salvosSac'), {
 });
 
 /* ---------------- Carregar ata salva ao digitar uma data já registrada ---------------- */
-document.getElementById('dataReuniao').addEventListener('change', () => {
+document.getElementById('dataReuniao').addEventListener('change', async () => {
   const dataEl = document.getElementById('dataReuniao');
   const dataEscolhida = dataEl.value;
   if(!dataEscolhida) return;
   const historico = loadJSON(LS.historico, []);
   const registro = [...historico].reverse().find(r => r.data === dataEscolhida);
   if(registro){
-    if(confirm(`Encontrei uma ata salva para ${formatarDataBR(dataEscolhida)}. Carregar os dados salvos dessa data? (isso substitui os campos preenchidos agora)`)){
+    if(await ftaConfirmar(`Encontrei uma ata salva para ${formatarDataBR(dataEscolhida)}. Carregar os dados salvos dessa data? (isso substitui os campos preenchidos agora)`)){
       preencherFormulario(registro, true);
       dataEl.value = dataEscolhida;
       setStatus(`Dados de ${formatarDataBR(dataEscolhida)} carregados. Clique em "Gerar PDF" para baixar o PDF dessa reunião.`);
@@ -2303,13 +2304,13 @@ document.getElementById('desfazerBtn').addEventListener('click', () => {
 
 function normalizarNome(n){ return String(n||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 
-document.getElementById('btnCopiarSemana').addEventListener('click', () => {
+document.getElementById('btnCopiarSemana').addEventListener('click', async () => {
   const dataAtual = document.getElementById('dataReuniao').value;
   const historico = loadJSON(LS.historico, []).filter(d => d.data).sort((a,b) => a.data.localeCompare(b.data));
   const anteriores = dataAtual ? historico.filter(d => d.data < dataAtual) : historico;
   const anterior = anteriores[anteriores.length - 1];
   if(!anterior){ setStatus('Não encontrei uma ata anterior salva para copiar.'); return; }
-  if(!confirm(`Copiar da ata de ${formatarDataBR(anterior.data)}: presidida por, dirigida por, regente, organista e os três hinos? (substitui esses campos agora)`)) return;
+  if(!await ftaConfirmar(`Copiar da ata de ${formatarDataBR(anterior.data)}: presidida por, dirigida por, regente, organista e os três hinos? (substitui esses campos agora)`)) return;
   const set = (id, v) => { const el = document.getElementById(id); if(el && v !== undefined) el.value = v; };
   ['presididoPor','dirigidoPor','regente','organista','hinoAberturaNum','hinoAberturaNome','hinoSacramentalNum','hinoSacramentalNome','hinoEncerramentoNum','hinoEncerramentoNome','hinoAberturaFonte','hinoSacramentalFonte','hinoEncerramentoFonte'].forEach(id => set(id, anterior[id]));
   ['hinoAbertura','hinoSacramental','hinoEncerramento'].forEach(pref => ajustarFonteSequencia(document.getElementById(pref+'Bloco')));
@@ -2433,7 +2434,7 @@ async function atualizarBotoesBio(){
 document.getElementById('pinBio').addEventListener('click', async () => { if(await bioEntrar()) desbloquearComBio(); else document.getElementById('pinErro').textContent = 'Biometria não reconhecida. Use o PIN.'; });
 document.getElementById('btnBio').addEventListener('click', async () => {
   if(loadJSON(LS_BIO, null)){
-    if(confirm('Desativar a biometria neste aparelho? O PIN continua valendo.')){ try{ localStorage.removeItem(LS_BIO); }catch(e){} await atualizarBotoesBio(); setStatus('Biometria desativada.'); }
+    if(await ftaConfirmar('Desativar a biometria neste aparelho? O PIN continua valendo.')){ try{ localStorage.removeItem(LS_BIO); }catch(e){} await atualizarBotoesBio(); setStatus('Biometria desativada.'); }
     return;
   }
   if(!loadJSON(LS_PIN, null)){ setStatus('Defina um PIN primeiro (botão PIN). A biometria funciona junto com o PIN.'); return; }
@@ -2470,7 +2471,7 @@ document.getElementById('btnInstalar').addEventListener('click', async () => {
 (function(){
   const b = document.getElementById('btnAtualizar'); if(!b) return;
   b.addEventListener('click', async () => {
-    if(!confirm('Atualizar o app agora? Os dados salvos neste aparelho são mantidos, mas o que não foi salvo no formulário pode se perder.')) return;
+    if(!await ftaConfirmar('Atualizar o app agora? Os dados salvos neste aparelho são mantidos, mas o que não foi salvo no formulário pode se perder.')) return;
     try{
       if('caches' in window){ const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
       if('serviceWorker' in navigator){ const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(()=>{}))); }
@@ -2720,7 +2721,7 @@ function ataMontarForm(m){
   let rasc = null; try{ rasc = JSON.parse(localStorage.getItem(M.pref+'rascunho') || 'null'); }catch(e){}
   ataPreencher(m, rasc || { data:new Date().toISOString().slice(0,10) });
   _a$('pdf_'+m).onclick = () => ataGerar(m, false);
-  _a$('limpar_'+m).onclick = () => { if(confirm('Limpar o formulário? O que não foi salvo será perdido.')){ ataPreencher(m, { data:new Date().toISOString().slice(0,10) }); ataRascunho(m); } };
+  _a$('limpar_'+m).onclick = async () => { if(await ftaConfirmar('Limpar o formulário? O que não foi salvo será perdido.')){ ataPreencher(m, { data:new Date().toISOString().slice(0,10) }); ataRascunho(m); } };
   _a$('salvar_'+m).onclick = () => ataSalvar(m);
   if(m==='pre'){ const bc = document.createElement('button'); bc.type = 'button'; bc.className = 'btn btn-outline'; bc.id = 'convite_pre'; bc.textContent = 'Gerar convite desta reunião'; bc.onclick = () => {
       const d = ataLerDados('pre'); const falta = []; if(!d.data) falta.push('a data'); if(!d.hora) falta.push('a hora'); if(!(d.local||'').trim()) falta.push('o local');

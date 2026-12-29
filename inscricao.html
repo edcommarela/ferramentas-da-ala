@@ -40,6 +40,7 @@ button:disabled{opacity:.55}
 <body>
 <div class="topo"><h1 id="t">Inscrição e autorização</h1><p id="ala"></p></div>
 <main id="m"><p>Carregando…</p></main>
+<script src="ferramentas/avisos.js"></script>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script>
@@ -169,7 +170,7 @@ function form(){
   $('mais').onclick=function(){addJ();rMarca()};
   $('f').onsubmit=enviar;
   $('rbarB').onclick=rDepois;$('rdlgB').onclick=function(){$('rdlg').close()};
-  $('rascX').onclick=function(){if(!confirm('Apagar tudo o que foi digitado neste formulário?'))return;RON=false;rApaga();form();window.scrollTo(0,0)};
+  $('rascX').onclick=async function(){if(!await ftaConfirmar('Apagar tudo o que foi digitado neste formulário?'))return;RON=false;rApaga();form();window.scrollTo(0,0)};
   RON=true;rVolta();$('f').addEventListener('input',rMarca);$('f').addEventListener('change',rMarca);
 }
 var RESP_REUSE=false;
