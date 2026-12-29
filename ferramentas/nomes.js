@@ -1,6 +1,6 @@
 /* Busca de nomes: memória do campo + banco do Lembre de Mim. Liga-se sozinho aos campos que pedem nome de pessoa. */
 (function(){
-  var MEM='fta_nomes_mem', INCL=/nome completo|nome do contato|nome de quem|assinatura.*nome|respons[aá]vel|presid|dirig|orador|discursante|professor|ora[cç][aã]o|testemunha|integrante|regente|organista|quem batiza|quem convida|mentor|l[ií]der|convidad/i,
+  var MEM='fta_nomes_mem', INCL=/nome completo|nome do contato|nome de quem|assinatura.*nome|respons[aá]vel|presid|dirig|orador|discursante|professor|ora[cç][aã]o|pensamento|testemunha|integrante|regente|organista|quem batiza|quem convida|mentor|l[ií]der|convidad/i,
       EXCL=/reuni[aã]o|evento|atividade|caravana|grupo|hino|[aá]rea|classe|t[ií]tulo|arquivo|etiqueta|local|tarefa|hor[aá]rio/i, n=0;
   function lerMem(){try{return JSON.parse(localStorage.getItem(MEM)||'{}')}catch(e){return {}}}
   function lembre(){try{var a=JSON.parse(localStorage.getItem('lembrados_ausentes_cadastro')||'[]');if(!Array.isArray(a))return [];

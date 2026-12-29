@@ -540,7 +540,7 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
       <div class="field"><label for="titulo">Título do cronograma</label><input type="text" id="titulo" maxlength="90" placeholder="Ex.: Noites de Integração — 1º semestre"></div>
       <div class="row2">
         <div class="field"><label for="subtitulo">Subtítulo (opcional)</label><input type="text" id="subtitulo" maxlength="140"></div>
-        <div class="field" id="campoOrgI"><label for="organizacao" id="lblOrg">Organização responsável (opcional)</label><input type="text" id="organizacao" autocomplete="off" maxlength="80" placeholder="Ex.: Primária, Moças, Rapazes"></div>
+        <div class="field" id="campoOrgI"><label for="organizacao" id="lblOrg">Organização responsável (opcional)</label><input type="text" id="organizacao" list="dl_orgs_geral" autocomplete="off" maxlength="80" placeholder="Ex.: Primária, Moças, Rapazes"></div>
       </div>
       <div class="row2" id="rowFolha">
         <div class="field"><label for="orient">Orientação da folha</label>
@@ -783,13 +783,14 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
 <div id="exportHost" aria-hidden="true"></div>
 <datalist id="dl_nomes"></datalist>
 <datalist id="dl_salas"></datalist>
-<datalist id="dl_orgs"></datalist>
+<datalist id="dl_orgs"></datalist><datalist id="dl_orgs_geral"></datalist>
 <datalist id="dl_classes"></datalist>
 
 <script src="salvos.js"></script>
 <script src="quem.js"></script>
 <script src="saida.js"></script>
 <script src="nomes.js"></script>
+<script src="orgs.js"></script>
 <script src="ministracao-leitor.js"></script>
 <script src="chamados-leitor.js"></script>
 <script>
@@ -2057,7 +2058,7 @@ function titAtiv(a){const t0=parse(a.data);const t=[t0?maiusc(SING[dObj(t0).getU
 function titOrg(o){const n=o.atividades.length;return (o.nome?esc(o.nome):'<span style="color:var(--ink-soft);font-weight:500">Nova organização</span>')+`<small>${n} ${n===1?'atividade':'atividades'}</small>`}
 let calMes=null,ultOrg='';
 const normNome=x=>String(x||'').trim().toLocaleLowerCase('pt-BR');
-const ORGS_SUG=['Primária','Moças','Edificadoras da Fé','Mensageiras da Esperança','Guardiãs da Luz','Rapazes','Sociedade de Socorro','Quórum de Élderes','Escola Dominical','Jovens Adultos Solteiros','Ala'];
+const ORGS_SUG=['Organização da Primária','Organização das Moças','Organização dos Rapazes','Escola Dominical','Sociedade de Socorro','Quórum de Élderes'];
 function calHTML(){
   const T=todasAtiv();
   if(!calMes){const p0=T.map(x=>parse(x.a.data)).filter(Boolean).sort()[0];const d=p0?dObj(p0):null;const h=new Date();calMes=d?[d.getUTCFullYear(),d.getUTCMonth()]:[h.getFullYear(),h.getMonth()]}

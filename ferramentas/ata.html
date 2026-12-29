@@ -2535,7 +2535,7 @@ async function mostrarPreviaPdf(blob, nomeArq){
 
 /* =================== Ata da Reunião: menu e novos modelos (Batismal e Atividade) =================== */
 let VISTA_ATA = 'menu';
-const ORGS_ATA = ['Organização da Primária','Organização das Moças','Organização dos Rapazes','Quórum de Élderes','Sociedade de Socorro','Bispado','Ala toda'];
+const ORGS_ATA = ['Organização da Primária','Organização das Moças','Organização dos Rapazes','Escola Dominical','Sociedade de Socorro','Quórum de Élderes'];
 const MODELOS_ATA = {
   bat: { pref:'ata_sud_batismal_', titulo:'Ata da Reunião Batismal', pdf:'ATA DA REUNIÃO BATISMAL', itens:[
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
@@ -2587,7 +2587,7 @@ const MODELOS_ATA = {
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
-    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual (quem e tema)' },
+    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
     { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
@@ -2596,7 +2596,7 @@ const MODELOS_ATA = {
     { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
-    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual (quem e tema)' },
+    { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
     { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
     { k:'l', id:'ativ', l:'Atividades planejadas (opcional)', cols:[ { id:'data', ph:'Data' }, { id:'atividade', ph:'Atividade' }, { id:'resp', ph:'Responsável' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
@@ -2699,7 +2699,7 @@ function ataMontarForm(m){
       const id = 'a_'+m+'_'+it.id;
       if(it.t==='hino') h += '<div class="field"><label for="'+id+'_t">'+_aEsc(it.l)+'</label><div style="display:flex;gap:6px"><input type="text" id="'+id+'_n" inputmode="numeric" placeholder="Nº" style="width:72px;flex:none" autocomplete="off"><input type="text" id="'+id+'_t" list="listaHinos" placeholder="Nome do hino" style="flex:1;min-width:0" autocomplete="off"></div><input type="hidden" id="'+id+'"></div>';
       else if(it.t==='textarea') h += '<div class="field" style="grid-column:1/-1"><label for="'+id+'">'+_aEsc(it.l)+'</label><textarea id="'+id+'" rows="3" style="width:100%"></textarea></div>';
-      else if(it.t==='org') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="text" id="'+id+'" list="dl_'+id+'"><datalist id="dl_'+id+'">'+(it.o || ORGS_ATA).map(o => '<option value="'+_aEsc(o)+'">').join('')+'</datalist></div>';
+      else if(it.t==='org') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="text" id="'+id+'" list="dl_'+id+'"><datalist id="dl_'+id+'">'+(window.ftaOrgsLista ? window.ftaOrgsLista(it.o || ORGS_ATA) : (it.o || ORGS_ATA)).map(o => '<option value="'+_aEsc(o)+'">').join('')+'</datalist></div>';
       else h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="'+(it.t||'text')+'" id="'+id+'"'+(it.t==='number'?' min="0" inputmode="numeric"':'')+'></div>';
     } else if(it.k==='i'){
       const id = 'a_'+m+'_'+it.id;
@@ -2931,6 +2931,7 @@ if(new URLSearchParams(location.search).get('grupo')==='planejamento'){
   ['jov','sac','cns','bis','ati'].forEach(v => { const c = document.querySelector('#menuAta [data-vista='+v+']'); if(c) c.style.display='none'; });
 }
 </script>
+<script src="orgs.js"></script>
 <script src="participacao.js"></script>
 </body>
 </html>
