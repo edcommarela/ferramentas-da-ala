@@ -712,6 +712,12 @@ body.direto:not(.menu-tipos) #salvosBox{display:block}
       <div class="lbl" style="display:flex;justify-content:space-between;gap:10px"><span>Pré-visualização do PDF</span><span id="prevMeta" style="font-weight:500">A4</span></div>
       <div id="previewWrap" class="pv-pages"></div>
       <p class="hint-small" style="margin-bottom:18px">É assim que a página sai no PDF. Ela se atualiza enquanto você edita.</p>
+      <div id="zapBox" hidden style="margin:0 0 14px;padding:12px;border:1px solid var(--line,#ddd);border-radius:10px">
+        <label for="zapSem" style="display:block;font-size:13px;margin-bottom:4px">Semana para enviar</label>
+        <select id="zapSem" style="width:100%;margin-bottom:10px"></select>
+        <button type="button" class="btn btn-outline" id="btnZap">📲 Enviar imagem da semana no WhatsApp</button>
+        <p class="hint-small" style="margin:8px 0 0">Gera uma imagem por grupo, com o nome de cada área ao lado do número. No celular, abre o compartilhamento para você escolher o WhatsApp.</p>
+      </div>
       <div class="actions">
         <button class="btn btn-primary" id="btnPdf">Gerar PDF do Cronograma</button>
         <button class="btn btn-gold" id="btnExcel">Exportar Planilha</button>
@@ -1114,6 +1120,7 @@ function aplicarModelo(){
     :estado.modelo==='atividades'?'Cada linha é uma atividade com o seu responsável, horário e etiqueta. As linhas se revezam nas datas, na ordem da lista.'
     :'Cada linha é um responsável (pessoa ou família). O primeiro da lista começa na data inicial; depois segue a ordem e recomeça do início.';
   const atv=ehAtiv(),w5=eh5w(),au=ehAula(),hi=ehHier(),jv=ehJov(),mn=ehMin(),fora=atv||w5||au||hi||jv||mn;$('jvBox').hidden=!jv;document.querySelectorAll('#jvOrg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.jvorg===estado.modelo)));$('mnBox').hidden=!mn;
+  if(typeof atualizarZap==='function')atualizarZap();
   $('rodizioCfg').hidden=fora;$('dicaParticipantes').hidden=fora;$('itensWrap').hidden=fora;$('addPart').hidden=fora;$('ativBox').hidden=!atv;$('w5Box').hidden=!w5;$('auBox').hidden=!au;$('hiBox').hidden=!hi;
   $('etapa2Titulo').textContent=mn?'Ministração':jv?'Atividades':atv?'Atividades':w5?'Ações (5W2H)':au?'Aulas':hi?'Hierarquia':'Revezamento';
   $('lblOrg').textContent=w5?'Organização ou responsável pelo plano (opcional)':'Organização responsável (opcional)';
@@ -2777,6 +2784,63 @@ $('btnPdf').onclick=async()=>{
     const r=await salvarArquivo(nome,pdf.output('blob'));
     setStatus(r.ok?'PDF gerado: '+nome:msgFalha(r,'o PDF'));
   }catch(e){setStatus('Erro ao gerar o PDF: '+(e&&e.message?e.message:e))}
+  finally{b.disabled=false}
+};
+
+/* ---------- limpeza: imagem da semana para o WhatsApp ---------- */
+const zapSem=t=>{const w=semanaDe(t);return zapDM(w[0])+' a '+zapDM(w[1])};
+const zapDM=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')};
+function zapSemanas(){const m=new Map();linhasVisiveis().forEach(x=>{if(x.s!=null&&x.areaDe&&!m.has(x.s))m.set(x.s,x.e)});return [...m.entries()].sort((a,b)=>a[0]-b[0])}
+function atualizarZap(){
+  const box=$('zapBox');if(!box)return;
+  const ok=estado.modelo==='limpeza'&&modoTabela();box.hidden=!ok;if(!ok)return;
+  const sel=$('zapSem'),ant=sel.value,sm=zapSemanas();
+  const hoje=Date.now()-3*36e5;let pad=sm.findIndex(([s,e])=>semanaDe(s)[1]+DAY>hoje);if(pad<0)pad=0;
+  sel.innerHTML=sm.map(([s,e],i)=>`<option value="${s}">${zapSem(s)}${i===pad?' (esta semana)':''}</option>`).join('');
+  if(ant&&sm.some(([s])=>String(s)===ant))sel.value=ant;else if(sm.length)sel.value=String(sm[pad][0]);
+}
+function zapQuebra(ctx,t,w){const ps=String(t).split(/\s+/),ls=[];let l='';ps.forEach(p=>{const q=l?l+' '+p:p;if(ctx.measureText(q).width>w&&l){ls.push(l);l=p}else l=q});if(l)ls.push(l);return ls}
+function zapImagem(g,x,L){
+  const W=1080,P=48,SANS='"Segoe UI",Roboto,Arial,sans-serif',SER='Georgia,"Times New Roman",serif';
+  const mem=x.membrosLista||[],c0=document.createElement('canvas').getContext('2d');c0.font=`700 34px ${SANS}`;
+  const nomeW=520,chip=64,areaX=P+nomeW+30;
+  const linhas=mem.map((m,k)=>({ls:zapQuebra(c0,m,nomeW),ai:x.areaDe[k]}));
+  const rowH=ls=>Math.max(96,ls*42+36);
+  const head=200,foot=140;let H=head+linhas.reduce((a,r)=>a+rowH(r.ls.length),0)+foot;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.strokeStyle='#B8933F';c.lineWidth=6;c.strokeRect(14,14,W-28,H-28);
+  c.fillStyle='#8A7F66';c.font=`600 24px ${SANS}`;c.textBaseline='alphabetic';c.fillText(String(estado.titulo||'Limpeza da Capela').toUpperCase(),P,P+36);
+  c.fillStyle='#1F2A37';c.font=`700 64px ${SER}`;c.fillText(nomeDe(g),P,P+112);
+  c.textAlign='right';c.fillStyle='#8A7F66';c.font=`600 34px ${SER}`;c.fillText(zapSem(x.s),W-P,P+112);c.textAlign='left';
+  let y=head;
+  linhas.forEach(r=>{const h=rowH(r.ls.length);
+    c.strokeStyle='#E7E1D2';c.lineWidth=2;c.beginPath();c.moveTo(P,y);c.lineTo(W-P,y);c.stroke();
+    c.fillStyle='#222';c.font=`700 34px ${SANS}`;const ty=y+h/2-(r.ls.length-1)*21+12;r.ls.forEach((t,i)=>c.fillText(t,P,ty+i*42));
+    const a=r.ai>=0?L[r.ai]:null;
+    if(a){const cx=areaX,cy=y+h/2-chip/2,cor=a.cor||'#999';c.fillStyle=cor;c.beginPath();c.roundRect?c.roundRect(cx,cy,chip,chip,10):c.rect(cx,cy,chip,chip);c.fill();
+      c.fillStyle=corTxt(cor);c.font=`700 40px ${SANS}`;c.textAlign='center';c.fillText(String(r.ai+1),cx+chip/2,cy+chip/2+14);c.textAlign='left';
+      c.fillStyle='#333';c.font=`600 32px ${SANS}`;zapQuebra(c,a.nome||'',W-P-(cx+chip+18)).forEach((t,i,arr)=>c.fillText(t,cx+chip+18,y+h/2+11-(arr.length-1)*18+i*38))}
+    y+=h});
+  c.strokeStyle='#E7E1D2';c.beginPath();c.moveTo(P,y);c.lineTo(W-P,y);c.stroke();
+  c.fillStyle='#8A7F66';c.font=`400 26px ${SANS}`;zapQuebra(c,(estado.subtitulo||'')+(estado.subtitulo?' · ':'')+'Cada número é uma área da capela.',W-2*P).forEach((t,i)=>c.fillText(t,P,y+44+i*34));
+  return cv;
+}
+$('btnZap').onclick=async()=>{
+  const b=$('btnZap');b.disabled=true;
+  try{
+    const s=+$('zapSem').value,L=estado.areas.lista,r=linhasVisiveis().filter(x=>x.s===s&&x.areaDe);
+    if(!r.length){setStatus('Não há grupos nessa semana.');return}
+    const arq=[];
+    for(const x of r){const g=estado.itens.find(i=>i.id===x.pid);if(!g)continue;
+      const blob=await new Promise(ok=>zapImagem(g,x,L).toBlob(ok,'image/png'));
+      arq.push(new File([blob],ftaNomeArq('Planejamento','Limpeza '+nomeDe(g)+' '+zapSem(x.s).replace(/\//g,'-'),'png'),{type:'image/png'}))}
+    if(navigator.canShare&&navigator.canShare({files:arq})){
+      try{await navigator.share({files:arq,title:'Limpeza da Capela'});setStatus('Imagens prontas para enviar.')}catch(e){if(!e||e.name!=='AbortError')throw e}
+    }else{
+      for(const f of arq){const rr=await salvarArquivo(f.name,f);if(!rr.ok){setStatus(msgFalha(rr,'a imagem'));return}}
+      setStatus('Imagens salvas. Envie pelo WhatsApp.');
+    }
+  }catch(e){setStatus('Erro ao gerar as imagens: '+(e&&e.message?e.message:e))}
   finally{b.disabled=false}
 };
 
