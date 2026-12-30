@@ -139,7 +139,12 @@
   .ausente-telefone-input:focus{ outline:2px solid var(--gold-soft); outline-offset:1px; }
   .ausente-selos{ display:flex; gap:4px; flex-wrap:wrap; align-items:center; align-self:center; }
   .ausente-selos:empty{ display:none; }
-  .selo{ font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; border:1px solid var(--gold-soft); background:#fff; color:var(--navy); }
+  #ausentesWrap .ausente-tags-details{ display:none; }
+  .selo{ cursor:pointer; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; border:1px solid var(--gold-soft); background:#fff; color:var(--navy); }
+  .ausente-info{ font-size:13px; color:var(--ink-soft,#5b6670); align-self:center; }
+  #cadEditWrap .ausente-info{ display:none; }
+  #ausentesWrap .batismo-wrap{ display:none !important; }
+  .selo-desc{ flex-basis:100%; font-size:12.5px; color:var(--ink-soft,#5b6670); }
   .selo.criado{ border-color:var(--criado); color:var(--criado); }
   .selo.mn{ border-color:var(--mn); color:var(--mn); }
   .ausente-tags-details{ position:relative; align-self:center; }
@@ -254,6 +259,39 @@
     .ausente-linha .rm{ order:3; }
   }
   @media (max-width:480px){ .ausente-linha input[type=checkbox]{ order:-2; } .ausente-nome-input{ order:-1; flex:1 1 60%; min-width:0; } #cadEditWrap .ausente-nome-input{ flex-basis:100%; } }
+  /* ===== Layout moderno e compacto ===== */
+  .ausente-av{ width:34px; height:34px; border-radius:50%; background:#8a6d1f; color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; flex:none; align-self:center; }
+  .linha-mn .ausente-av{ background:#1565c0; } .tem-grupo-criado .ausente-av{ background:#2e8b7a; }
+  .selo{ border:none; background:#fdeccc; color:#946200; padding:2px 8px; border-radius:7px; font-size:11px; }
+  .selo.mn{ background:#dbe8fb; color:#1558b0; } .selo.criado{ background:#d8f0ea; color:#1b7a66; }
+  #ausentesWrap .ausente-linha:not(:has(> input[type=checkbox]:checked)), #cadEditWrap .ausente-linha{ background:#fff; box-shadow:0 1px 3px rgba(20,30,60,.08); }
+  .ausente-sub{ display:contents; }
+  #ausentesWrap .ausente-linha{ display:grid; grid-template-columns:22px 34px minmax(0,1fr) auto; column-gap:10px; row-gap:1px; align-items:center; padding:8px 10px; margin-bottom:6px; border-radius:14px; border-color:transparent; }
+  #ausentesWrap .ausente-linha input[type=checkbox]{ grid-column:1; grid-row:1 / span 2; }
+  #ausentesWrap .ausente-av{ grid-column:2; grid-row:1 / span 2; }
+  #ausentesWrap .ausente-linha .ausente-nome-input{ grid-column:3; grid-row:1; min-width:0; width:100%; padding:2px 0; font-size:16px; font-weight:650; text-overflow:ellipsis; }
+  #ausentesWrap .ausente-linha .ausente-idade{ grid-column:4; grid-row:1; min-width:0; font-size:13px; font-weight:700; color:var(--ink); text-align:right; }
+  #ausentesWrap .ausente-sub{ display:flex; grid-column:3 / span 2; grid-row:2; flex-wrap:wrap; align-items:center; gap:3px 8px; min-width:0; }
+  #ausentesWrap .ausente-selos{ flex:0 0 auto; gap:4px; }
+  #ausentesWrap .ausente-info{ font-size:12.5px; line-height:1.2; }
+  #ausentesWrap .ausente-selos .selo-desc{ flex:1 1 100%; font-size:12.5px; }
+  #cadEditWrap .ausente-linha{ flex-wrap:wrap; gap:7px 6px; padding:9px 10px; margin-bottom:7px; border-radius:14px; border-color:transparent; }
+  #cadEditWrap .ausente-av{ order:0; width:28px; height:28px; font-size:11px; }
+  #cadEditWrap .ausente-linha .ausente-selos{ order:1; flex:1 1 calc(100% - 100px); min-width:0; flex-wrap:nowrap; }
+  #cadEditWrap .ausente-selos .selo-desc{ display:none; }
+  #cadEditWrap .ausente-linha .rm{ order:2; flex:0 0 auto; padding:2px 8px; font-size:20px; }
+  #cadEditWrap .ausente-linha .ausente-nome-input{ order:3; flex:0 0 calc(58% - 3px); min-width:0; padding:8px 10px; font-weight:600; }
+  #cadEditWrap .ausente-linha .ausente-sobrenome-input{ order:4; flex:0 0 calc(42% - 3px); min-width:0; padding:8px 10px; font-size:14px; }
+  #cadEditWrap .ausente-linha .ausente-nasc-input{ order:5; flex:1 1 40%; min-width:0; padding:7px 8px; font-size:14px; }
+  #cadEditWrap .ausente-linha .ausente-sexo-input{ order:6; flex:0 0 64px; padding:8px 4px; }
+  #cadEditWrap .ausente-linha .ausente-idade{ order:7; flex:1 1 auto; min-width:0; }
+  #cadEditWrap .ausente-linha .ausente-ala-input{ order:8; flex:1 1 100%; }
+  #cadEditWrap .ausente-linha .batismo-wrap{ order:9; flex:1 1 100%; }
+  #cadEditWrap .ausente-linha .ausente-telefone-etiquetas{ order:10; flex:1 1 100%; flex-direction:row; align-items:center; gap:6px; padding:0; border:none; background:none; }
+  #cadEditWrap .ausente-telefone-input{ flex:1; text-align:left; padding:8px 10px; }
+  #cadEditWrap .ausente-tags-details summary{ max-width:none; font-size:13px; font-weight:600; padding:8px 12px; background:var(--navy); color:#fff; border-color:var(--navy); border-radius:8px; }
+  #cadEditWrap .ausente-tags-grid{ left:auto; right:0; transform:none; }
+  .ausente-av{ cursor:default; }
   .stage{ animation:entrarSuave .45s ease both; }
   .stage:nth-of-type(2){ animation-delay:.05s } .stage:nth-of-type(3){ animation-delay:.1s } .stage:nth-of-type(4){ animation-delay:.15s }
   @keyframes entrarSuave{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
@@ -646,6 +684,7 @@ const LS = {
   ocultarMA: "lembrados_ocultar_ma",
   ocultarMN: "lembrados_ocultar_mn"
 };
+try{ localStorage.setItem(LS.ocultarMN, 'false'); }catch(e){} // Membros Novos sempre visíveis ao abrir o app
 /* ---- Acesso por organização (presidências e secretarias): o shell grava as organizações liberadas em sessionStorage.fta_orgs ---- */
 const ORGS_LIM = (function(){ try{ const v = sessionStorage.getItem('fta_orgs'); const a = v ? JSON.parse(v) : null; return Array.isArray(a) ? a : null; }catch(e){ return null; } })();
 const _temOrg = et => Array.isArray(et) && et.some(ch => ORGS_LIM.includes(ch));
@@ -914,7 +953,14 @@ function recalcularTags(){
   gruposPersonalizados.forEach(g => TAGS_AUSENTE.push({ chave:g.chave, rotulo:g.rotulo, personalizado:true }));
 }
 recalcularTags();
-function selosHtml(chaves){ return (chaves || []).map(ch => `<span class="selo${ch === 'MN' ? ' mn' : (ehGrupoPersonalizado(ch) ? ' criado' : '')}">${escapeHtml(ch)}</span>`).join(''); }
+document.addEventListener('click', (e) => {
+  const sl = e.target.closest && e.target.closest('.selo'); if(!sl) return;
+  const wrap = sl.parentElement, ch = sl.textContent.trim(), atual = wrap.querySelector('.selo-desc');
+  const mesmo = atual && atual.dataset.ch === ch; if(atual) atual.remove(); if(mesmo) return;
+  const t = (typeof TAGS_AUSENTE !== 'undefined' ? TAGS_AUSENTE : []).find(x => x.chave === ch);
+  const d = document.createElement('span'); d.className = 'selo-desc'; d.dataset.ch = ch; d.textContent = ch + ' — ' + (t ? t.rotulo : ch); wrap.appendChild(d);
+});
+function selosHtml(chaves){ return (chaves || []).map(ch => `<span class="selo${ch === 'MN' ? ' mn' : (ehGrupoPersonalizado(ch) ? ' criado' : '')}" role="button" tabindex="0" title="Toque para ver o nome da etiqueta">${escapeHtml(ch)}</span>`).join(''); }
 function etiquetasDaPessoa(p){ return Array.isArray(p.etiquetas) ? p.etiquetas : (p.organizacao ? [p.organizacao] : []); }
 // MA "puro": tem a etiqueta MA e nenhuma etiqueta de outro grupo criado. Quem tem MA + outro grupo criado nunca fica oculto e é marcado como ausente normalmente.
 function ehMAPuro(p){
@@ -1055,7 +1101,7 @@ function atualizarAnosPersonalizados(){
 function aplicarBuscaAusente(){
   const campo = document.getElementById('buscaAusente');
   const termo = campo ? campo.value.trim().toLowerCase() : '';
-  const ocultarMA = loadJSON(LS.ocultarMA, false), ocultarMN = loadJSON(LS.ocultarMN, false);
+  const ocultarMA = loadJSON(LS.ocultarMA, true), ocultarMN = loadJSON(LS.ocultarMN, false);
   const faixa = faixaEtariaAtual(); // null = sem filtro de idade
   const fData = filtroDataAtual();
   const filtrando = !!termo || !!faixa || !!fData;
@@ -1109,7 +1155,7 @@ function atualizarPainelRT(){
 function atualizarListaMAPresentes(){
   const painel = document.getElementById('painelMAPresentes'); if(!painel) return;
   const nomes = ausentesCadastro.filter(p => p.maPresente && ehMAPuro(p)).map(p => p.nome);
-  const ocultarMA = loadJSON(LS.ocultarMA, false);
+  const ocultarMA = loadJSON(LS.ocultarMA, true);
   painel.style.display = (ocultarMA || nomes.length) ? '' : 'none';
   document.getElementById('tituloMAPresentes').textContent = `🟢 Menos Ativos Presentes — retornaram (${nomes.length})`;
   const lista = document.getElementById('listaMAPresentes'); lista.innerHTML = '';
@@ -1135,7 +1181,7 @@ function atualizarBarraModo(){
   ct.textContent = `Caixa marcada = presente · presentes marcados: ${presentes} de ${el.length}`;
 }
 function atualizarQuantidadeAusentes(){
-  const ocultarMA = loadJSON(LS.ocultarMA, false);
+  const ocultarMA = loadJSON(LS.ocultarMA, true);
   const marcados = ausentesCadastro.filter(p => p.marcadoAusente && contaNosTotaisDeAusentes(etiquetasDaPessoa(p)) && !(ocultarMA && ehMAPuro(p))).length;
   const el = document.getElementById('quantidadeAusentes'); if(el) el.value = marcados;
   atualizarBtnMarcar(); atualizarBarraModo();
@@ -1228,7 +1274,10 @@ function ehInvertida(p){ return modoPresentes() && !ehMAPuro(p) && !etiquetasDaP
 function marcarTodosComoAusentes(){ let m = false; ausentesCadastro.forEach(p => { if(!ehMAPuro(p) && !etiquetasDaPessoa(p).some(ehServindoMissao) && !p.marcadoAusente){ p.marcadoAusente = true; m = true; } }); return m; }
 function renderizarAusentes(){
   const principal = document.getElementById('ausentesWrap'), edicao = document.getElementById('cadEditWrap');
-  if(edicao){ // cadastro de pessoas: mesma lista, com todos os campos de edição (sem marcar presença)
+  const detCad = document.getElementById('cadEditar');
+  if(edicao && detCad && !detCad.open){ edicao.dataset.pendente = '1'; } // lista pesada: só desenha o cadastro quando a seção está aberta
+  else if(edicao){ // cadastro de pessoas: mesma lista, com todos os campos de edição (sem marcar presença)
+    delete edicao.dataset.pendente;
     ausentesWrap = edicao;
     try{ renderizarAusentesUma(); }catch(e){ console.warn('cadastro', e); }
     edicao.classList.remove('modo-compacto'); edicao.classList.add('modo-edicao');
@@ -1246,13 +1295,14 @@ function aplicarBuscaCadastro(){
 }
 const GRUPOS_ABERTOS = {};
 function renderizarAusentesUma(){
+  const alvo = ausentesWrap; // lista que está sendo desenhada (a global pode trocar se algo chamar renderizarAusentes durante o desenho)
   try{ verificarMNExpirados(); atualizarPainelMNExpirados(); }catch(e){ console.warn('MN', e); }
   try{ atualizarPainelRT(); }catch(e){ console.warn('RT', e); }
-  ausentesWrap.innerHTML = '';
+  alvo.innerHTML = '';
   try{ atualizarLegendaGrupos(); }catch(e){}
   const modoAgrupar = loadJSON(LS.agrupar, 'organizacao');
   const grupos = {};
-  const ocultarMA = loadJSON(LS.ocultarMA, false);
+  const ocultarMA = loadJSON(LS.ocultarMA, true);
   const ehMA = ehMAPuro; // só o MA puro some/vira "presente"; MA + outro grupo criado fica sempre visível
   // Todos os nomes são desenhados; os MA ocultos só são escondidos na tela (a pesquisa os encontra sem redesenhar a lista)
   const listaVisivel = ausentesCadastro;
@@ -1300,7 +1350,7 @@ function renderizarAusentesUma(){
     return a.localeCompare(b);
   });
   let divisorCriadosAdicionado = false;
-  const chaveAbertos = ausentesWrap.id; GRUPOS_ABERTOS[chaveAbertos] = GRUPOS_ABERTOS[chaveAbertos] || new Set(); const gruposAbertos = GRUPOS_ABERTOS[chaveAbertos]; // grupos começam fechados; o clique no título abre/fecha e a escolha é lembrada enquanto a tela está aberta
+  const chaveAbertos = alvo.id; GRUPOS_ABERTOS[chaveAbertos] = GRUPOS_ABERTOS[chaveAbertos] || new Set(); const gruposAbertos = GRUPOS_ABERTOS[chaveAbertos]; // grupos começam fechados; o clique no título abre/fecha e a escolha é lembrada enquanto a tela está aberta
 
   chavesOrdenadas.forEach(chave => {
     const grupo = grupos[chave];
@@ -1308,9 +1358,9 @@ function renderizarAusentesUma(){
     if(ehCriadoNoModo(chave) && !divisorCriadosAdicionado){
       divisorCriadosAdicionado = true;
       const div = document.createElement('div'); div.className = 'divisor-grupos-criados'; div.textContent = 'Grupos criados';
-      ausentesWrap.appendChild(div);
+      alvo.appendChild(div);
     }
-    let destino = ausentesWrap;
+    let destino = alvo;
     if(grupo.rotulo){
       const det = document.createElement('details');
       det.className = 'ausente-grupo-details' + (ehCriadoNoModo(chave) ? ' grupo-criado' : ''); det.open = gruposAbertos.has(modoAgrupar + '|' + grupo.rotulo); det.addEventListener('toggle', () => { const k = modoAgrupar + '|' + grupo.rotulo; if(det.open) gruposAbertos.add(k); else gruposAbertos.delete(k); });
@@ -1325,7 +1375,7 @@ function renderizarAusentesUma(){
         bt.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); marcarGrupoTodos(det); });
         det.appendChild(sum); det.appendChild(bt); // botão dentro do grupo, acima do primeiro nome
       } else det.appendChild(sum);
-      ausentesWrap.appendChild(det); destino = det;
+      alvo.appendChild(det); destino = det;
     }
     grupo.pessoas.forEach(p => {
       const linha = document.createElement('div');
@@ -1335,8 +1385,12 @@ function renderizarAusentesUma(){
       { const idN = calcularIdade(p.dataNascimento); linha.dataset.idade = idN === null ? '' : String(idN); } linha.dataset.nome = p.nome; linha.dataset.nasc = p.dataNascimento || ''; linha.dataset.batismo = batismoCompleto(p.batismo); linha.dataset.busca = ((p.nome||'') + ' ' + (p.sobrenome||'')).toLowerCase();
       linha.innerHTML = `
         <input type="checkbox" ${(modoMAPresente ? p.maPresente : (ehInvertida(p) ? !p.marcadoAusente : p.marcadoAusente)) ? 'checked' : ''} ${modoMAPresente ? 'title="Menos Ativo: marque se estiver PRESENTE"' : (ehInvertida(p) ? 'title="Marque se estiver PRESENTE"' : '')}>
+        <span class="ausente-av">${escapeHtml(((p.nome||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((x,i,a)=>i===0||i===a.length-1).join('')||'?').toUpperCase())}</span>
         <input type="text" class="ausente-nome-input" placeholder="Nome" value="${escapeHtml(p.nome)}">
-        <span class="ausente-selos">${selosHtml(etiquetasDaPessoa(p))}</span>
+        <div class="ausente-sub">
+          <span class="ausente-selos">${selosHtml(etiquetasDaPessoa(p))}</span>
+          <span class="ausente-info">${[p.sexo === 'M' ? 'Masc.' : p.sexo === 'F' ? 'Fem.' : '', p.dataNascimento ? p.dataNascimento.slice(8,10) + '/' + p.dataNascimento.slice(5,7) + '/' + p.dataNascimento.slice(0,4) : ''].filter(Boolean).join(' · ')}</span>
+        </div>
         <input type="text" class="ausente-sobrenome-input" placeholder="Sobrenome/Referência" value="${escapeHtml(p.sobrenome||'')}">
         <input type="date" class="ausente-nasc-input" title="Data de nascimento" value="${escapeHtml(p.dataNascimento||'')}">
         <select class="ausente-sexo-input" title="Sexo"><option value="">Sexo</option><option value="M" ${p.sexo==='M'?'selected':''}>M</option><option value="F" ${p.sexo==='F'?'selected':''}>F</option></select>
@@ -1346,7 +1400,7 @@ function renderizarAusentesUma(){
         <div class="ausente-telefone-etiquetas">
           <input type="tel" class="ausente-telefone-input" placeholder="Telefone" value="${escapeHtml(p.telefone||'')}">
           <details class="ausente-tags-details">
-            <summary>${etiquetasDaPessoa(p).length ? etiquetasDaPessoa(p).join(', ') : 'Etiquetas'}</summary>
+            <summary>Etiquetas</summary>
             <div class="ausente-tags-grid">
               ${[...TAGS_AUSENTE.filter(t => !t.personalizado), ...(gruposPersonalizados.length ? [{ divisor:true }] : []), ...TAGS_AUSENTE.filter(t => t.personalizado)].map(t => t.divisor ? '<span class="tag-divisor"></span>' : `<label class="tag-chip${t.personalizado ? ' tag-personalizada' : ''}${t.chave === 'MN' ? ' tag-mn' : ''}" title="${escapeHtml(t.rotulo)}"><input type="checkbox" class="ausente-tag-checkbox" value="${escapeHtml(t.chave)}" ${etiquetasDaPessoa(p).includes(t.chave)?'checked':''} ${(organizacaoPorIdade(p) && ORG_POR_IDADE.includes(t.chave)) ? 'disabled' : ''}> ${escapeHtml(t.chave)}</label>`).join('')}
             </div>
@@ -1401,7 +1455,6 @@ function renderizarAusentesUma(){
           const pessoa = ausentesCadastro.find(x => x.nome === p.nome); if(!pessoa) return;
           const marcadas = [...linha.querySelectorAll('.ausente-tag-checkbox:checked')].map(c => c.value);
           pessoa.etiquetas = marcadas; delete pessoa.organizacao; salvarAusentesCadastro();
-          linha.querySelector('.ausente-tags-details summary').textContent = marcadas.length ? marcadas.join(', ') : 'Etiquetas';
           linha.querySelector('.ausente-selos').innerHTML = selosHtml(marcadas);
           linha.querySelector('.ausente-ala-input').style.display = temEtiquetaVisitante(marcadas) ? '' : 'none';
           { const wb = linha.querySelector('.batismo-wrap'); const temMN = marcadas.includes('MN'); wb.style.display = temMN ? '' : 'none'; wb.classList.toggle('falta', temMN && !pessoa.batismo); if(temMN && !pessoa.batismo){ const bi = wb.querySelector('input'); linha.querySelector('.ausente-tags-details').open = false; setTimeout(() => { try{ bi.focus(); if(bi.showPicker) bi.showPicker(); }catch(e){} }, 50); setStatus('Informe o mês e o ano do batismo de ' + pessoa.nome + ' (MN dura ' + mnMesesLimite() + ' meses).'); } }
@@ -1422,7 +1475,7 @@ function renderizarAusentesUma(){
       destino.appendChild(linha);
     });
   });
-  if(!ausentesCadastro.length) ausentesWrap.innerHTML = '<p class="hint-small">Ninguém cadastrado ainda — adicione nomes abaixo.</p>';
+  if(!ausentesCadastro.length) alvo.innerHTML = '<p class="hint-small">Ninguém cadastrado ainda — adicione nomes abaixo.</p>';
   atualizarQuantidadeAusentes();
   aplicarBuscaAusente();
   atualizarListaMAPresentes();
@@ -1448,7 +1501,7 @@ document.getElementById('agruparAusentes').value = loadJSON(LS.agrupar, 'organiz
   el.addEventListener('change', () => { let v = parseInt(el.value, 10); if(!(v >= 1 && v <= 120)) v = 24; el.value = v; saveJSON('lembrados_mn_meses', v); renderizarAusentes(); setStatus('Etiqueta MN aplicada a quem foi batizado nos últimos ' + v + ' meses.'); });
 })();
 document.getElementById('btnOcultarMN').addEventListener('click', () => { saveJSON(LS.ocultarMN, !loadJSON(LS.ocultarMN, false)); renderizarAusentes(); });
-document.getElementById('btnOcultarMA').addEventListener('click', () => { saveJSON(LS.ocultarMA, !loadJSON(LS.ocultarMA, false)); renderizarAusentes(); });
+document.getElementById('btnOcultarMA').addEventListener('click', () => { saveJSON(LS.ocultarMA, !loadJSON(LS.ocultarMA, true)); renderizarAusentes(); });
 document.getElementById('agruparAusentes').addEventListener('change', (e) => { saveJSON(LS.agrupar, e.target.value); renderizarAusentes(); });
 (function(){
   const fecha = () => { const d = document.getElementById('ferrMenu'); if(d) d.open = false; };
@@ -1461,13 +1514,18 @@ document.getElementById('agruparAusentes').addEventListener('change', (e) => { s
 })();
 
 function aplicarModoExibicao(){
-  // exibição única: expandida (todos os campos do cadastro aparecem na lista de Identificação)
+  // Identificação: só leitura (nome, selos, sexo, nascimento, idade) + marcar. Toda edição fica no Cadastro de pessoas.
   const w = document.getElementById('ausentesWrap'); if(!w) return;
-  w.classList.remove('modo-compacto');
-  w.querySelectorAll('.ausente-nome-input').forEach(i => { i.readOnly = false; i.tabIndex = 0; });
+  w.classList.add('modo-compacto');
+  w.querySelectorAll('.ausente-nome-input').forEach(i => { i.readOnly = true; i.tabIndex = -1; });
 }
 aplicarModoExibicao();
 document.getElementById('cadEditBusca').addEventListener('input', aplicarBuscaCadastro);
+{ const dc = document.getElementById('cadEditar'); if(dc) dc.addEventListener('toggle', () => { const w = document.getElementById('cadEditWrap'); if(dc.open && w && (w.dataset.pendente || !w.children.length)) renderizarAusentes(); }); }
+document.getElementById('cadEditWrap').addEventListener('change', () => {
+  clearTimeout(window._tSyncIdent);
+  window._tSyncIdent = setTimeout(() => { const pr = document.getElementById('ausentesWrap'), at = ausentesWrap; ausentesWrap = pr; try{ renderizarAusentesUma(); aplicarModoExibicao(); }catch(e){} ausentesWrap = at; }, 400);
+});
 function marcarGrupoTodos(det){
   const caixas = [...det.querySelectorAll('.ausente-linha')].filter(l => l.style.display !== 'none' && !l.classList.contains('ma-modo-presente')).map(l => l.querySelector('input[type=checkbox]'));
   if(!caixas.length) return;
