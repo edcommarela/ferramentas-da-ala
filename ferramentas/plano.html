@@ -50,7 +50,7 @@ var CURSOS=['Busca Acelerada para Emprego','Iniciar e Melhorar Meu Negócio','Ed
 var DESIG='==> Informar os domingos que estiver ausente. (Aplica-se a Seminário e Instituto).\n==> Informar as datas de limpeza em que estiver ausente.\n==> Informar data de matrícula e conclusão em um ou mais Cursos de Autossuficiência.\n==> Apresentar os Certificados Curso Educação para um Emprego Melhor e o Currículo Atualizado.';
 var IDEIAS='==> Frequência às Reuniões Dominicais e outras Reuniões e Atividades da Igreja (Seminário e Instituto).\n==> Participar de um dos grupos de limpeza da capela.\n==> Participar do curso Educação para um Emprego Melhor (Ver sugestões Passo 4):\n==> Preparar-se para Servir na Igreja ao Término dos Cursos de Autossuficiência.';
 var ROT={diz:'Dízimo (10% da renda, calculado sozinho)',jej:'Fundo de jejum',ali:'Alimento',mor:'Moradia',agu:'Água',med:'Assistência médica',tra:'Transporte',edu:'Educação',div:'Pagamento de dívidas',rou:'Roupas',ele:'Eletricidade',comb:'Combustível'};
-function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],rendaM:[{n:'',v:''}],rendaO:[],naoO:false,naoG:false,desp:{},extras:[],naoX:false,divobs:'',red:[{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{}],ideias:IDEIAS,designado:DESIG,dataM:'',dataC:'',status:'rascunho',aceito:false,aj:{},reuniao:'',dizMan:false}}
+function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],rendaM:[{n:'',v:''}],rendaO:[],naoO:false,naoG:false,desp:{},extras:[],naoX:false,divobs:'',red:[{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{}],ideias:IDEIAS,designado:DESIG,ajudas:[{t:''}],dataM:'',dataC:'',status:'rascunho',aceito:false,aj:{},reuniao:'',dizMan:false}}
 var LIDER=true;
 function ajb(id,lb){var on=!!(D.aj&&D.aj[id]);return '<button type="button" class="ajb'+(on?' on':'')+'" data-aj="'+id+'" data-lb="'+String(lb).replace(/"/g,'')+'" aria-pressed="'+on+'" aria-label="Preciso de ajuda: '+String(lb).replace(/"/g,'')+'" title="Preciso de ajuda">?</button>'}
 function ajTxt(b){var id=b.getAttribute('data-aj'),e=$(id);if(!e)return;[].forEach.call(document.querySelectorAll('.ajt[data-for="'+id+'"]'),function(x){x.remove()});if(b.classList.contains('on')){var t=document.createElement('span');t.className='ajt';t.setAttribute('data-for',id);var r=e.closest('.rml');if(r){t.textContent='Preciso de ajuda: '+(id==='mbn0'?'nome do membro':'renda do membro');r.parentNode.insertBefore(t,r.nextSibling)}else{t.textContent='Preciso de ajuda';e.parentNode.insertBefore(t,e.nextSibling)}}}
@@ -69,7 +69,7 @@ function semSoma(n){var c=function(v){var a=ftaPlano.analisa(v);return(a.tipo===
 function cent(c){return String(Math.floor(c/100))+','+String(c%100).padStart(2,'0')}
 function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]});n.desp=n.desp||{};if(!n.rendaM||!n.rendaM.length){var r0=(n.renda&&n.renda[0])||{};n.rendaM=(r0.d||r0.v)?[{n:r0.d||'',v:r0.v||''}]:[{n:'',v:''}]}if(x&&x.dizMan===undefined&&String(n.desp.diz||'').trim())n.dizMan=true;semSoma(n);while(n.renda.length<3)n.renda.push({d:'',v:''});while(n.red.length<3)n.red.push({d:'',v:''});if(!n.aj||typeof n.aj!=='object')n.aj={};while(n.plano.length>1){var u=n.plano[n.plano.length-1];if(u&&(u.r||u.a||u.q))break;n.plano.pop()}if(!n.plano.length)n.plano.push({});
   if(!x||!x.extras){n.extras=[1,2,3,4].map(function(i){return {l:n.desp['o'+i+'l']||'',v:n.desp['o'+i]||''}})}
-  [['rendaM','n'],['red','d']].forEach(function(p){var a=n[p[0]];if(!a||!a.length){n[p[0]]=a=[{}]}while(a.length>1){var u=a[a.length-1];if(String(u[p[1]]||'').trim()||String(u.v||'').trim())break;a.pop()}});if(!String(n.ideias||'').trim())n.ideias=IDEIAS;if(!x||!Array.isArray(x.rendaO)){var r1=(n.renda&&n.renda[1])||{};n.rendaO=(r1.d||r1.v)?[{d:r1.d||'',v:r1.v||''}]:[]}while(n.rendaO.length){var uo=n.rendaO[n.rendaO.length-1];if(String(uo.d||'').trim()||String(uo.v||'').trim())break;n.rendaO.pop()}if(n.renda&&n.renda[1]&&n.renda[1].v==='Não se aplica'){n.naoO=true;n.rendaO=[]}if(n.renda&&n.renda[2]&&n.renda[2].v==='Não se aplica'){n.naoG=true;n.renda[2].v=''}if(!Array.isArray(n.extras))n.extras=[];while(n.extras.length){var ux=n.extras[n.extras.length-1];if(String(ux.l||'').trim()||String(ux.v||'').trim())break;n.extras.pop()}if(n.status!=='aprovado'&&!String(n.designado||'').trim())n.designado=DESIG;return n}
+  [['rendaM','n'],['red','d']].forEach(function(p){var a=n[p[0]];if(!a||!a.length){n[p[0]]=a=[{}]}while(a.length>1){var u=a[a.length-1];if(String(u[p[1]]||'').trim()||String(u.v||'').trim())break;a.pop()}});if(!String(n.ideias||'').trim())n.ideias=IDEIAS;if(!x||!Array.isArray(x.rendaO)){var r1=(n.renda&&n.renda[1])||{};n.rendaO=(r1.d||r1.v)?[{d:r1.d||'',v:r1.v||''}]:[]}while(n.rendaO.length){var uo=n.rendaO[n.rendaO.length-1];if(String(uo.d||'').trim()||String(uo.v||'').trim())break;n.rendaO.pop()}if(n.renda&&n.renda[1]&&n.renda[1].v==='Não se aplica'){n.naoO=true;n.rendaO=[]}if(n.renda&&n.renda[2]&&n.renda[2].v==='Não se aplica'){n.naoG=true;n.renda[2].v=''}if(!Array.isArray(n.extras))n.extras=[];while(n.extras.length){var ux=n.extras[n.extras.length-1];if(String(ux.l||'').trim()||String(ux.v||'').trim())break;n.extras.pop()}if(n.status!=='aprovado'&&!String(n.designado||'').trim())n.designado=DESIG;if(!Array.isArray(n.ajudas))n.ajudas=[];n.ajudas=n.ajudas.map(function(e){return {t:String(e&&e.t||'')}});while(n.ajudas.length>1&&!n.ajudas[n.ajudas.length-1].t.trim())n.ajudas.pop();if(!n.ajudas.length)n.ajudas=[{t:''}];return n}
 
 async function carregar(){
   var r=await sb.from('planos_autossuf').select('id,nome,atualizado_em,atualizado_por,token,status:dados->>status').order('atualizado_em',{ascending:false});
@@ -159,6 +159,8 @@ function tela(){
   if($('addo'))$('addo').onclick=function(){ler();D.rendaO.push({d:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-ro]'),function(b){b.onclick=function(){ler();D.rendaO.splice(+b.getAttribute('data-ro'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
   if($('nao_x'))$('nao_x').onchange=function(){ler();D.naoX=$('nao_x').checked;if(D.naoX)D.extras=[];var y=window.scrollY;tela();window.scrollTo(0,y)};
+  if($('addaj'))$('addaj').onclick=function(){ler();D.ajudas.push({t:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('[data-rj]'),function(b){b.onclick=function(){ler();D.ajudas.splice(+b.getAttribute('data-rj'),1);if(!D.ajudas.length)D.ajudas=[{t:''}];var y=window.scrollY;tela();window.scrollTo(0,y)}});
   if($('addx'))$('addx').onclick=function(){ler();D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-rx]'),function(b){b.onclick=function(){ler();D.extras.splice(+b.getAttribute('data-rx'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
   [].forEach.call(document.querySelectorAll('input[name=rm]'),function(r){r.onchange=somas});
@@ -192,11 +194,9 @@ function faltas(estrito){
   if(!T('nec',D.nec)){f.push('Necessidades (Passo 1)');mk('nec')}
   if(!D.rendaM.some(function(m,i){return (!vz(m.n)||(i===0&&aj('mbn0')))&&(nm(m.v)||(i===0&&aj('mbv0')))})){f.push('Renda: pelo menos um membro com nome e valor');mk('mbn0');mk('mbv0')}
   D.rendaM.forEach(function(m,i){var n=!vz(m.n)||(i===0&&aj('mbn0')),v=nm(m.v)||(i===0&&aj('mbv0'));if(n&&!v){f.push('Renda'+(vz(m.n)?'':' de '+String(m.n).trim())+': valor');mk('mbv'+i)}else if(!n&&(nm(m.v)||(i===0&&aj('mbv0')&&!vz(m.v)))){f.push('Renda: nome do membro da linha '+(i+1));mk('mbn'+i)}});
-  if(!D.naoO&&!aj('nao_o')&&!D.rendaO.some(function(e){return !vz(e.d)&&nm(e.v)})){f.push('Outras fontes de renda: adicione uma fonte ou marque Não se aplica');mk('addo')}
   D.rendaO.forEach(function(e,i){var a=!vz(e.d),b=!vz(e.v);if(a&&!nm(e.v)){f.push('Outra fonte de renda '+(i+1)+': valor');mk('rov'+i)}else if(!a&&b){f.push('Outra fonte de renda '+(i+1)+': descreva a fonte');mk('rol'+i)}});
   if(!D.naoG&&!N('rv2',D.renda[2].v)){f.push('Assistência do governo: valor (use 0 se não houver)');mk('rv2')}
   Object.keys(ROT).forEach(function(k){if(!N('d_'+k,D.desp[k])){f.push(ROT[k]+': valor (use 0 se não houver)');mk('d_'+k)}});
-  if(!D.naoX&&!aj('nao_x')&&!D.extras.some(function(e){return !vz(e.l)&&nm(e.v)})){f.push('Outras despesas: adicione uma despesa ou marque Não se aplica');mk('addx')}
   D.extras.forEach(function(e,i){var a=!vz(e.l),b=!vz(e.v);if(a&&!nm(e.v)){f.push('Outra despesa '+(i+1)+': valor');mk('xv'+i)}else if(!a&&b){f.push('Outra despesa '+(i+1)+': descreva qual despesa');mk('xl'+i)}});
   D.red.forEach(function(e,i){var a=!vz(e.d),b=!vz(e.v);if(a&&!nm(e.v)){f.push('Despesa a reduzir '+(i+1)+': valor');mk('rdv'+i)}else if(!a&&b){f.push('Despesa a reduzir '+(i+1)+': descreva qual despesa');mk('red'+i)}});
   if(!T('rec1',D.rec1)){f.push('Recursos e habilidades pessoais');mk('rec1')}
@@ -208,6 +208,7 @@ function faltas(estrito){
     if(vz(D.ini)){f.push('Previsão de início');mk('ini')}
     if(vz(D.ter)){f.push('Previsão de término');mk('ter')}
     if(vz(D.designado)){f.push('Trabalho ou serviço designado');mk('desig')}
+    if(!D.ajudas.some(function(e){return !vz(e.t)})){f.push('Como vamos ajudar: descreva ao menos uma ajuda');mk('ajd0')}
     if(vz(D.reuniao)){f.push('Data da reunião de autossuficiência');mk('reun')}}
   return f}
 function pend(){return [].map.call(document.querySelectorAll('.ajb.on'),function(b){return b.getAttribute('data-lb')})}
@@ -227,6 +228,7 @@ function FIM(){
   if(LIDER){
     h+='<h3>Revisão do líder</h3><div id="pdx"></div><div class="dois"><div><label for="ini">Previsão de início</label><input type="date" id="ini" value="'+esc(D.ini)+'"></div><div><label for="ter">Previsão de término</label><input type="date" id="ter" value="'+esc(D.ter)+'"></div></div><label for="reun">Data da reunião de autossuficiência (aparece na resposta de aprovação para o membro)</label><input type="date" id="reun" value="'+esc(D.reuniao)+'">';
     h+='<label for="desig">Trabalho ou serviço designado (preenchido junto com o bispo)</label><textarea id="desig" class="g">'+esc(D.designado)+'</textarea>';
+    h+='<label>Como vamos ajudar</label><p class="nota">Descreva cada ajuda que será dada ao membro durante o plano, uma por linha. O membro vê depois da aprovação.</p>';D.ajudas.forEach(function(e,i){h+='<div style="display:flex;gap:6px;margin-bottom:6px"><input id="ajd'+i+'" maxlength="120" placeholder="Descreva a ajuda" aria-label="Ajuda '+(i+1)+'" autocomplete="off" value="'+esc(e.t)+'"><button type="button" class="x" data-rj="'+i+'" aria-label="Remover ajuda '+(i+1)+'">✕</button></div>'});h+='<div class="ac"><button class="cl" id="addaj">+ Adicionar ajuda</button></div>';
     h+='<div class="ac"><button id="pdf">Gerar PDF</button><button class="cl" id="salvar">Salvar</button></div><div class="ac">'+(D.status==='aprovado'?'<button class="cl" id="devolver">Reabrir para o membro editar</button>':'<button id="aprovar">Aprovar plano</button><button class="cl" id="devolver">Devolver ao membro</button>')+'</div></div>';
   }else if(D.status==='aprovado'){
     h+='<div class="ac"><button id="pdf">Baixar PDF</button></div></div>';
@@ -247,7 +249,7 @@ function ler(){
   D.rec1=g('rec1');D.rec2=g('rec2');D.rec3=g('rec3');
   var np=document.querySelectorAll('[id^=pr]').length||1;D.plano=[];for(var i=0;i<np;i++)D.plano.push({r:g('pr'+i),a:g('pa'+i),q:g('pq'+i)});
   if($('ideias'))D.ideias=g('ideias');if($('ace'))D.aceito=$('ace').checked;
-  if(LIDER){D.ini=g('ini');D.ter=g('ter');D.reuniao=g('reun');D.designado=g('desig')}
+  if(LIDER){D.ini=g('ini');D.ter=g('ter');D.reuniao=g('reun');D.designado=g('desig');var na=document.querySelectorAll('[id^=ajd]').length;D.ajudas=[];for(var j=0;j<na;j++)D.ajudas.push({t:g('ajd'+j)});if(!D.ajudas.length)D.ajudas=[{t:''}]}
   D.aj={};[].forEach.call(document.querySelectorAll('.ajb.on'),function(b){D.aj[b.getAttribute('data-aj')]=1})}
 function somas(){
   ler();

@@ -32,12 +32,13 @@ begin
     v_st := case when v_in = 'enviado' then 'enviado'
                  when v_old in ('enviado','devolvido') then v_old
                  else 'rascunho' end;
-    v_dados := (v_dados - 'aprovadoEm' - 'reuniao' - 'ini' - 'ter' - 'designado' - 'dataM' - 'dataC' - 'enviadoEm' - 'status')
+    v_dados := (v_dados - 'aprovadoEm' - 'reuniao' - 'ini' - 'ter' - 'designado' - 'ajudas' - 'dataM' - 'dataC' - 'enviadoEm' - 'status')
       || jsonb_build_object(
            'status', v_st,
            'ini', coalesce(r.dados->'ini', '""'::jsonb),
            'ter', coalesce(r.dados->'ter', '""'::jsonb),
            'designado', coalesce(r.dados->'designado', '""'::jsonb),
+           'ajudas', coalesce(r.dados->'ajudas', '[]'::jsonb),
            'dataM', coalesce(r.dados->'dataM', '""'::jsonb),
            'dataC', coalesce(r.dados->'dataC', '""'::jsonb),
            'reuniao', coalesce(r.dados->'reuniao', '""'::jsonb));
