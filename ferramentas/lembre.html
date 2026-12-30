@@ -269,7 +269,10 @@
   #ausentesWrap .ausente-linha{ display:grid; grid-template-columns:22px 34px minmax(0,1fr) auto; column-gap:10px; row-gap:1px; align-items:center; padding:8px 10px; margin-bottom:6px; border-radius:14px; border-color:transparent; }
   #ausentesWrap .ausente-linha input[type=checkbox]{ grid-column:1; grid-row:1 / span 2; }
   #ausentesWrap .ausente-av{ grid-column:2; grid-row:1 / span 2; }
-  #ausentesWrap .ausente-linha .ausente-nome-input{ grid-column:3; grid-row:1; min-width:0; width:100%; padding:2px 0; font-size:16px; font-weight:650; text-overflow:ellipsis; }
+  #ausentesWrap .ausente-linha .ausente-nome-input{ display:none; }
+  .ausente-nome-txt{ display:none; }
+  #ausentesWrap .ausente-nome-txt{ display:block; grid-column:3; grid-row:1; min-width:0; font-size:15.5px; font-weight:650; line-height:1.2; overflow-wrap:anywhere; color:var(--ink); }
+  #ausentesWrap .linha-mn .ausente-nome-txt{ color:var(--mn); }
   #ausentesWrap .ausente-linha .ausente-idade{ grid-column:4; grid-row:1; min-width:0; font-size:13px; font-weight:700; color:var(--ink); text-align:right; }
   #ausentesWrap .ausente-sub{ display:flex; grid-column:3 / span 2; grid-row:2; flex-wrap:wrap; align-items:center; gap:3px 8px; min-width:0; }
   #ausentesWrap .ausente-selos{ flex:0 0 auto; gap:4px; }
@@ -960,6 +963,8 @@ document.addEventListener('click', (e) => {
   const t = (typeof TAGS_AUSENTE !== 'undefined' ? TAGS_AUSENTE : []).find(x => x.chave === ch);
   const d = document.createElement('span'); d.className = 'selo-desc'; d.dataset.ch = ch; d.textContent = ch + ' — ' + (t ? t.rotulo : ch); wrap.appendChild(d);
 });
+// Exibição: "Sobrenome, Nome" vira "Nome Sobrenome" (só na tela; o cadastro continua como está)
+function nomeExibicao(n){ const t = String(n||'').trim(), i = t.indexOf(','); return i > 0 ? (t.slice(i+1).trim() + ' ' + t.slice(0,i).trim()).trim() : t; }
 function selosHtml(chaves){ return (chaves || []).map(ch => `<span class="selo${ch === 'MN' ? ' mn' : (ehGrupoPersonalizado(ch) ? ' criado' : '')}" role="button" tabindex="0" title="Toque para ver o nome da etiqueta">${escapeHtml(ch)}</span>`).join(''); }
 function etiquetasDaPessoa(p){ return Array.isArray(p.etiquetas) ? p.etiquetas : (p.organizacao ? [p.organizacao] : []); }
 // MA "puro": tem a etiqueta MA e nenhuma etiqueta de outro grupo criado. Quem tem MA + outro grupo criado nunca fica oculto e é marcado como ausente normalmente.
@@ -1385,8 +1390,9 @@ function renderizarAusentesUma(){
       { const idN = calcularIdade(p.dataNascimento); linha.dataset.idade = idN === null ? '' : String(idN); } linha.dataset.nome = p.nome; linha.dataset.nasc = p.dataNascimento || ''; linha.dataset.batismo = batismoCompleto(p.batismo); linha.dataset.busca = ((p.nome||'') + ' ' + (p.sobrenome||'')).toLowerCase();
       linha.innerHTML = `
         <input type="checkbox" ${(modoMAPresente ? p.maPresente : (ehInvertida(p) ? !p.marcadoAusente : p.marcadoAusente)) ? 'checked' : ''} ${modoMAPresente ? 'title="Menos Ativo: marque se estiver PRESENTE"' : (ehInvertida(p) ? 'title="Marque se estiver PRESENTE"' : '')}>
-        <span class="ausente-av">${escapeHtml(((p.nome||'').trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((x,i,a)=>i===0||i===a.length-1).join('')||'?').toUpperCase())}</span>
+        <span class="ausente-av">${escapeHtml((nomeExibicao(p.nome).trim().split(/\s+/).filter(Boolean).map(w=>w[0]).filter((x,i,a)=>i===0||i===a.length-1).join('')||'?').toUpperCase())}</span>
         <input type="text" class="ausente-nome-input" placeholder="Nome" value="${escapeHtml(p.nome)}">
+        <span class="ausente-nome-txt">${escapeHtml(nomeExibicao(p.nome))}</span>
         <div class="ausente-sub">
           <span class="ausente-selos">${selosHtml(etiquetasDaPessoa(p))}</span>
           <span class="ausente-info">${[p.sexo === 'M' ? 'Masc.' : p.sexo === 'F' ? 'Fem.' : '', p.dataNascimento ? p.dataNascimento.slice(8,10) + '/' + p.dataNascimento.slice(5,7) + '/' + p.dataNascimento.slice(0,4) : ''].filter(Boolean).join(' · ')}</span>
