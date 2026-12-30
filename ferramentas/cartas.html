@@ -355,7 +355,7 @@
   </section>
 
   <!-- II -->
-  <section class="stage">
+  <section class="stage" id="etapa2">
     <div class="stage-head"><span class="num">II</span><h2 id="tituloEtapa2">Conselho</h2></div>
     <div class="stage-body">
       <div class="field" id="grupoNivel">
@@ -1273,9 +1273,9 @@ function ajustarVisibilidade(){
   $('rotReuniao').textContent = ehAula ? 'Organização' : 'Reunião';
   $('rotTema').textContent = ehAula ? 'Tema da lição (opcional)' : 'Tema (opcional)';
   $('fAutor').hidden = false; $('rotAutor').textContent = ehAula ? 'Qual aula ou título do material' : 'Discursante';
-  $('autorRef').placeholder = ehAula ? 'Ex.: 4 a 10 de janeiro — Eu sou o bom pastor' : 'Ex.: Élder Dale G. Renlund';
+  $('autorRef').placeholder = ehAula ? '' : 'Ex.: Élder Dale G. Renlund';
   $('rotRef').textContent = ehAula ? 'Material de apoio' : 'Título do discurso';
-  $('fRefRow').querySelector('input#discursoRef').placeholder = ehAula ? 'Ex.: Vem, e Segue-me' : 'Ex.: A Doutrina da Inclusão';
+  $('fRefRow').querySelector('input#discursoRef').placeholder = ehAula ? '' : 'Ex.: A Doutrina da Inclusão';
   $('tituloEtapa3').textContent = ehGeral ? 'Destinatário' : 'Membro';
   $('grupoNome').hidden = ehGeral && trat === 'todos';
   $('rotuloNome').textContent = ehGeral ? ({ familia:'Sobrenome da família', casal:'Nomes do casal' }[trat] || 'Nome') : 'Nome completo';
@@ -1304,6 +1304,11 @@ function ajustarVisibilidade(){
   if(ehGeral) $('notaAssinaturaDiscurso').textContent = `No convite geral, a assinatura é “${$('remetente').value.trim() || 'O Bispado'}” (campo “Quem convida e assina”), em letra cursiva, com o nome da unidade.`;
   atualizarPreviaRef();
   $('tituloEtapa2').textContent = ehGeral ? 'Local da Carta' : (ehDiscurso ? 'Quem Convida' : 'Conselho');
+  $('etapa2').style.display = ehAula ? 'none' : '';
+  { const ROM = ['I','II','III','IV','V','VI','VII','VIII']; let k = 0; document.querySelectorAll('section.stage').forEach(sec => { if(sec.style.display === 'none') return; const n = sec.querySelector('.stage-head .num'); if(n) n.textContent = ROM[k++]; }); }
+  { const PH = { tema:'Ex.: Fazer Parte', discursoRef:'', autorRef:'', contatoNome:'Ex.: Leonardo Prux', contatoTelefone:'(51) 98112-5266' };
+    if(ehAula){ ['tema','discursoRef','autorRef','contatoNome','contatoTelefone'].forEach(i => { if($(i)) $(i).placeholder = ''; }); }
+    else { ['tema','contatoNome','contatoTelefone'].forEach(i => { if($(i)) $(i).placeholder = PH[i]; }); } }
   $('rotuloNivel').textContent = ehDiscurso ? 'O convite é feito por' : 'Nível do conselho';
   $('grupoConvite').hidden = tipo !== 'convite';
   $('grupoDecisao').hidden = tipo !== 'decisao';
@@ -1498,7 +1503,7 @@ function pendenciasDe(d, carta){
     return p;
   }
   if(!d.nomeMembro.trim()) p.push('Nome do membro');
-  if(!d.cidade.trim()) p.push('Cidade');
+  if(!d.cidade.trim() && tipo !== 'aula') p.push('Cidade');
   if(!d.dataCarta) p.push('Data da carta');
   if(tipo === 'aula'){
     if(!d.dataReuniao) p.push('Data da aula');
@@ -2385,7 +2390,7 @@ function cartasVista(v){
   const _ap = aplicarDados; aplicarDados = function(d){ _ap(d); if(d && d.tipoCarta) setTimeout(() => cartasVista(d.tipoCarta), 0); };
   if(SO_AULA){ document.body.classList.add('so-geral-pg'); document.getElementById('voltarMenu').style.display = 'none'; cartasVista('aula');
     if($('reuniaoNome').value === 'Reunião Sacramental') $('reuniaoNome').value = 'Quórum de Élderes';
-    if(/^Desejamos com este discurso/.test($('mensagemFinal').value)) $('mensagemFinal').value = 'Agradecemos de coração a sua disposição em ensinar e edificar os nossos irmãos.';
+    if(!$('mensagemFinal').value.trim() || /^Desejamos com este discurso/.test($('mensagemFinal').value)) $('mensagemFinal').value = 'Agradecemos de coração a sua disposição em ensinar e edificar os nossos irmãos.';
     $('tempoLimite').value = '40'; atualizar();
   } else if(SO_GERAL){ document.body.classList.add('so-geral-pg'); document.getElementById('voltarMenu').style.display = 'none'; cartasVista('geral');
     /* Convite para Reunião: tipo fixo; Convite Geral: atividade ou assunto geral */

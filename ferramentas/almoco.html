@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Agenda de Almoço dos Missionários</title>
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:12px 14px 60px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:4px 0 4px;color:var(--navy)}
+h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;margin:0 0 4px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
+.bloco{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+label{font-size:13px;font-weight:600;color:var(--soft);display:block;margin-top:8px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:4px}
+textarea{min-height:70px}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,a.b{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer;text-decoration:none;display:inline-block}
+button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #D9B4AB}button:disabled{opacity:.5}
+button.x{background:#fffdf6;border:1px solid #cdbf94;color:var(--danger);min-height:42px;padding:0 12px}
+.meses{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.meses button{padding:6px 10px;font-size:13px}.meses button.at{background:var(--navy);color:#FAF6EC}.meses button:not(.at){background:#fff;color:var(--navy);border:1px solid var(--gold)}
+.dia{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:start;border-top:1px solid #EFE8D2;padding:8px 0}
+.dia:first-of-type{border-top:0}
+.dn{font-weight:700;color:var(--navy);line-height:1.1}.dn small{display:block;font-weight:600;font-size:12px;color:var(--soft);text-transform:uppercase}
+.dia.dom .dn{color:var(--danger)}
+.dc input{margin-top:0;margin-bottom:6px;padding:8px 10px;font-size:15px}.dc input:last-child{margin-bottom:0}
+.dia button.pd{padding:7px 10px;font-size:12px;background:#fff;color:var(--soft);border:1px solid var(--line)}
+.dia.p{background:#F5EDC8;border-radius:8px;padding:8px}.dia.p .pdt{font-weight:700;color:#7A6A1C;align-self:center}
+.rg{display:grid;grid-template-columns:78px 100px 1fr 42px;gap:6px;align-items:start;margin-top:6px}.rg input,.rg select{margin-top:0;padding:8px 6px;font-size:15px}
+.fm{display:grid;grid-template-columns:1fr 150px 42px;gap:6px;align-items:start;margin-top:6px}.fm input{margin-top:0;padding:8px 10px;font-size:15px}
+.img{display:flex;gap:10px;align-items:center;margin-top:6px}.img img{max-width:140px;max-height:90px;border-radius:8px;border:1px solid var(--line);display:block}
+.link{word-break:break-all;font-size:13px;background:#F7F2E2;border:1px dashed var(--gold);border-radius:8px;padding:8px;margin-top:6px}
+@media(max-width:480px){.rg{grid-template-columns:70px 92px 1fr 40px}.fm{grid-template-columns:1fr 120px 40px}}
+</style>
+</head>
+<body>
+<main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<datalist id="dlf"></datalist>
+<script src="avisos.js"></script>
+<script src="../config.js"></script>
+<script src="../lib/supabase.js"></script>
+<script src="saida.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,CAD=null,MES=null,YM='',SALVOS=[];
+var MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var TEMA=[[[31,78,140],[190,140,30]],[[200,70,110],[170,35,35]],[[40,120,70],[190,140,30]],[[180,90,40],[40,120,70]],[[200,80,120],[40,120,70]],[[31,78,140],[190,140,30]],[[170,35,35],[31,78,140]],[[40,120,70],[190,140,30]],[[60,100,160],[190,140,30]],[[200,100,30],[90,50,120]],[[150,80,30],[40,120,70]],[[170,35,35],[30,110,60]]];
+var DL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],DC=['dom','seg','ter','qua','qui','sex','sáb'];
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
+function p2(n){return ('0'+n).slice(-2)}
+function ym0(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)}
+function dim(ym){var a=ym.split('-');return new Date(+a[0],+a[1],0).getDate()}
+function wd(ym,d){var a=ym.split('-');return new Date(+a[0],+a[1]-1,d,12).getDay()}
+function nomeMes(ym){var a=ym.split('-');return MN[+a[1]-1]+' de '+a[0]}
+function sem(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function pub(){return new URL('../almoco.html',location.href).href.split('?')[0]}
+function linkPub(){return CAD.token?pub()+'?t='+CAD.token:''}
+function token(){var a=new Uint8Array(16);crypto.getRandomValues(a);return [].map.call(a,function(b){return ('0'+b.toString(16)).slice(-2)}).join('')}
+function telDe(n){var k=sem(n);if(!k)return '';var f=CAD.familias.filter(function(x){return sem(x.n)===k})[0];return f?f.t||'':''}
+function cadNovo(){return {token:'',ala:'',missao:'Missão Porto Alegre Norte',frase:'Somos as respostas das Orações das Mães de nossos Elders',versiculo:'Eis-me aqui, envia-me a mim.',vref:'Isaías 6:8',obs:'Queridas Irmãs, qualquer dificuldade, vejam trocas entre si.',foto:'',fundo:'',familias:[],regras:[],rod:[],rodi:0}}
+function mesNovo(ym){var m={foto:CAD.foto||'',fundo:CAD.fundo||'',frase:CAD.frase,versiculo:CAD.versiculo,vref:CAD.vref,obs:CAD.obs,missao:CAD.missao,dias:{},pday:{}};
+  for(var d=1;d<=dim(ym);d++)if(wd(ym,d)===1)m.pday[d]=1;return m}
+function lista(){var dl=$('dlf');if(!dl)return;dl.innerHTML=CAD.familias.filter(function(f){return f.n}).map(function(f){return '<option value="'+esc(f.n)+'">'}).join('')}
+async function carregar(){
+  var r=await sb.from('almoco_dados').select('chave').order('chave');
+  if(r.error){msg(/almoco_dados/.test(r.error.message||'')?'Rode primeiro o SQL "almoco dos missionarios" no Supabase.':r.error.message);$('c').innerHTML='';return false}
+  SALVOS=(r.data||[]).map(function(x){return x.chave}).filter(function(k){return /^\d{4}-\d{2}$/.test(k)});
+  var c=await sb.from('almoco_dados').select('dados').eq('chave','cad').maybeSingle();
+  CAD=Object.assign(cadNovo(),(c&&c.data&&c.data.dados)||{});['familias','regras','rod'].forEach(function(k){if(!Array.isArray(CAD[k]))CAD[k]=[]});
+  return true}
+async function abrir(ym){
+  YM=ym;var r=await sb.from('almoco_dados').select('dados').eq('chave',ym).maybeSingle();
+  MES=r&&r.data&&r.data.dados?Object.assign(mesNovo(ym),r.data.dados):mesNovo(ym);if(!MES.dias)MES.dias={};if(!MES.pday)MES.pday={};
+  tela();if(window.ftaSaida)ftaSaida.limpar()}
+function ler(){
+  if(!$('mes'))return;
+  for(var d=1;d<=dim(YM);d++){var f=$('f'+d),t=$('t'+d);if(f){var v=f.value.trim(),tt=t.value.trim();if(v||tt)MES.dias[d]={f:v,t:tt};else delete MES.dias[d]}}
+  ['frase','versiculo','vref','obs','missao'].forEach(function(k){if($('m_'+k))MES[k]=$('m_'+k).value.trim()});
+  CAD.familias=[];[].forEach.call(document.querySelectorAll('[id^=cn]'),function(el){var i=el.id.slice(2),n=el.value.trim(),t=($('ct'+i)||{}).value||'';if(n||t.trim())CAD.familias.push({n:n,t:t.trim()})});
+  CAD.regras=[];[].forEach.call(document.querySelectorAll('[id^=rf]'),function(el){var i=el.id.slice(2),f=el.value.trim();if(f)CAD.regras.push({o:+$('ro'+i).value,d:+$('rd'+i).value,f:f})});
+  if($('rod'))CAD.rod=$('rod').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+  if($('rodini')&&$('rodini').value!=='')CAD.rodi=+$('rodini').value}
+function tela(){
+  var h='',n=dim(YM),i;
+  h+='<div class="bloco"><h2>Agenda de Almoço dos Missionários</h2><p class="nota">Escolha o mês, monte o calendário e salve. As famílias e os missionários consultam pelo link.</p>';
+  h+='<label for="mes">Mês</label><input type="month" id="mes" value="'+esc(YM)+'">';
+  if(SALVOS.length){h+='<p class="nota" style="margin-bottom:0">Meses salvos:</p><div class="meses">'+SALVOS.map(function(k){return '<button type="button" data-m="'+k+'" class="'+(k===YM?'at':'')+'">'+MN[+k.slice(5)-1].slice(0,3)+' '+k.slice(0,4)+'</button>'}).join('')+'</div>'}
+  h+='</div>';
+  h+='<div class="bloco"><h3>Calendário de '+esc(nomeMes(YM))+'</h3><p class="nota">Digite o nome da família (o telefone aparece sozinho se ela estiver cadastrada). A segunda-feira já vem como P-DAY, e você pode mudar em qualquer dia.</p>';
+  for(i=1;i<=n;i++){var w=wd(YM,i),p=MES.pday[i],x=MES.dias[i]||{};
+    h+='<div class="dia'+(w===0?' dom':'')+(p?' p':'')+'"><div class="dn"><small>'+DC[w]+'</small>'+i+'</div>';
+    if(p)h+='<div class="pdt">P-DAY (os missionários almoçam em casa)</div>';
+    else h+='<div class="dc"><input id="f'+i+'" list="dlf" placeholder="Família" autocomplete="off" aria-label="Família do dia '+i+'" data-sem-nomes value="'+esc(x.f||'')+'"><input id="t'+i+'" inputmode="tel" placeholder="Telefone" autocomplete="off" aria-label="Telefone do dia '+i+'" value="'+esc(x.t||'')+'"></div>';
+    h+='<button type="button" class="pd" data-p="'+i+'">'+(p?'Tirar P-DAY':'P-DAY')+'</button></div>'}
+  h+='<div class="ac"><button type="button" class="cl" id="aplicar">Preencher pelas regras fixas</button><button type="button" class="cl" id="rodiz">Completar pelo rodízio</button><button type="button" class="pe" id="limpard">Limpar os dias</button></div></div>';
+  h+='<div class="bloco"><h3>Regras fixas</h3><p class="nota">Cada família que tem um dia fixo no mês: por exemplo, 1ª terça-feira, ou 4º sábado. Vale para todos os meses.</p>';
+  if(!CAD.regras.length)CAD.regras=[];
+  CAD.regras.forEach(function(r,k){h+=regra(k,r)});
+  h+='<div class="ac"><button type="button" class="cl" id="addr">+ Adicionar regra</button><button type="button" class="cl" id="deste">Criar regras a partir deste mês</button></div></div>';
+  h+='<div class="bloco"><h3>Rodízio</h3><p class="nota">Famílias que completam os dias sem regra fixa, na ordem, uma por linha.</p><textarea id="rod" aria-label="Famílias do rodízio">'+esc(CAD.rod.join('\n'))+'</textarea>';
+  if(CAD.rod.length){h+='<label for="rodini">Próxima do rodízio</label><select id="rodini">'+CAD.rod.map(function(f,k){return '<option value="'+k+'"'+(k===(CAD.rodi%CAD.rod.length)?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select>'}
+  h+='</div>';
+  h+='<div class="bloco"><h3>Famílias cadastradas</h3><p class="nota">Nome e telefone de cada família. O telefone aparece no calendário e no link.</p>';
+  var fam=CAD.familias.slice();if(!fam.length)fam.push({n:'',t:''});
+  fam.forEach(function(f,k){h+='<div class="fm"><input id="cn'+k+'" placeholder="Nome da família" autocomplete="off" aria-label="Nome da família '+(k+1)+'" data-sem-nomes value="'+esc(f.n)+'"><input id="ct'+k+'" inputmode="tel" placeholder="Telefone" autocomplete="off" aria-label="Telefone '+(k+1)+'" value="'+esc(f.t)+'"><button type="button" class="x" data-xf="'+k+'" aria-label="Remover família '+(k+1)+'">✕</button></div>'});
+  h+='<div class="ac"><button type="button" class="cl" id="addf">+ Adicionar família</button></div></div>';
+  h+='<div class="bloco"><h3>Imagens e textos do mês</h3>';
+  h+='<label>Foto da dupla de missionários</label><div class="img"><div id="pvfoto">'+(MES.foto?'<img alt="Foto da dupla" src="'+MES.foto+'">':'<span class="nota">Sem foto</span>')+'</div><div><input type="file" id="ffoto" accept="image/*" aria-label="Enviar foto da dupla">'+(MES.foto?'<button type="button" class="pe" id="rfoto" style="margin-top:6px">Remover foto</button>':'')+'</div></div>';
+  h+='<label>Ilustração do mês (fundo do calendário)</label><div class="img"><div id="pvfundo">'+(MES.fundo?'<img alt="Ilustração do mês" src="'+MES.fundo+'">':'<span class="nota">Sem ilustração</span>')+'</div><div><input type="file" id="ffundo" accept="image/*" aria-label="Enviar ilustração do mês">'+(MES.fundo?'<button type="button" class="pe" id="rfundo" style="margin-top:6px">Remover ilustração</button>':'')+'</div></div>';
+  h+='<p class="nota">A foto e a ilustração ficam para os próximos meses, até você trocar. O ideal é a ilustração em formato paisagem (deitada).</p>';
+  h+='<label for="m_frase">Frase abaixo do título</label><input id="m_frase" maxlength="90" value="'+esc(MES.frase)+'">';
+  h+='<label for="m_versiculo">Versículo</label><input id="m_versiculo" maxlength="120" value="'+esc(MES.versiculo)+'"><label for="m_vref">Referência do versículo</label><input id="m_vref" maxlength="40" value="'+esc(MES.vref)+'">';
+  h+='<label for="m_obs">Observações</label><textarea id="m_obs" maxlength="300">'+esc(MES.obs)+'</textarea>';
+  h+='<label for="m_missao">Nome da missão</label><input id="m_missao" maxlength="60" value="'+esc(MES.missao)+'"></div>';
+  h+='<div class="bloco"><h3>Link para as famílias e os missionários</h3><p class="nota">Quem abrir o link vê o calendário com nome e telefone de cada dia, mas não edita. Se o link vazar, gere um novo.</p>';
+  h+=CAD.token?'<div class="link" id="lk">'+esc(linkPub())+'</div><div class="ac"><button type="button" class="cl" id="cplk">Copiar link</button><button type="button" class="cl" id="walk">Enviar pelo WhatsApp</button><button type="button" class="pe" id="novolk">Gerar novo link</button></div>':'<p class="nota">O link é criado quando você salva pela primeira vez.</p>';
+  h+='</div>';
+  h+='<div class="ac"><button id="pdf" type="button">Gerar PDF</button><button class="cl" id="salvar" type="button">Salvar</button>'+(SALVOS.indexOf(YM)>=0?'<button class="pe" id="excl" type="button">Excluir este mês</button>':'')+'</div><p class="nota" id="st"></p>';
+  $('c').innerHTML=h;lista();ligar()}
+function regra(k,r){var o='',d='',i;for(i=1;i<=5;i++)o+='<option value="'+i+'"'+(+r.o===i?' selected':'')+'>'+i+'ª</option>';for(i=0;i<7;i++)d+='<option value="'+i+'"'+(+r.d===i?' selected':'')+'>'+DL[i]+'</option>';
+  return '<div class="rg"><select id="ro'+k+'" aria-label="Qual semana">'+o+'</select><select id="rd'+k+'" aria-label="Dia da semana">'+d+'</select><input id="rf'+k+'" list="dlf" placeholder="Família" autocomplete="off" data-sem-nomes aria-label="Família da regra '+(k+1)+'" value="'+esc(r.f||'')+'"><button type="button" class="x" data-xr="'+k+'" aria-label="Remover regra '+(k+1)+'">✕</button></div>'}
+function refaz(){ler();var y=window.scrollY;tela();window.scrollTo(0,y)}
+function imagem(file,max,q){return new Promise(function(ok,er){var fr=new FileReader();fr.onerror=function(){er(new Error('não foi possível ler a imagem'))};fr.onload=function(){var im=new Image();im.onerror=function(){er(new Error('arquivo de imagem inválido'))};im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)})}
+function ligar(){
+  $('mes').onchange=async function(){var v=$('mes').value;if(!/^\d{4}-\d{2}$/.test(v))return;if(window.ftaSaida&&ftaSaida.sujo()&&!await ftaConfirmar('Há alterações sem salvar neste mês. Trocar de mês mesmo assim?'))return;abrir(v)};
+  [].forEach.call(document.querySelectorAll('[data-m]'),function(b){b.onclick=async function(){if(window.ftaSaida&&ftaSaida.sujo()&&!await ftaConfirmar('Há alterações sem salvar neste mês. Trocar de mês mesmo assim?'))return;abrir(b.getAttribute('data-m'))}});
+  [].forEach.call(document.querySelectorAll('[data-p]'),function(b){b.onclick=function(){ler();var d=b.getAttribute('data-p');if(MES.pday[d])delete MES.pday[d];else{MES.pday[d]=1;delete MES.dias[d]}if(window.ftaSaida)ftaSaida.marcar();var y=window.scrollY;tela();window.scrollTo(0,y)}});
+  for(var d=1;d<=dim(YM);d++)(function(d){var f=$('f'+d);if(f)f.onchange=function(){var t=$('t'+d);if(!t.value.trim()){var v=telDe(f.value);if(v)t.value=v}}})(d);
+  $('addr').onclick=function(){ler();CAD.regras.push({o:1,d:2,f:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('[data-xr]'),function(b){b.onclick=function(){ler();CAD.regras.splice(+b.getAttribute('data-xr'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
+  $('addf').onclick=function(){ler();CAD.familias.push({n:'',t:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('[data-xf]'),function(b){b.onclick=function(){ler();CAD.familias.splice(+b.getAttribute('data-xf'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
+  $('aplicar').onclick=function(){ler();var c=0;for(var d=1;d<=dim(YM);d++){if(MES.pday[d]||(MES.dias[d]&&MES.dias[d].f))continue;var o=Math.ceil(d/7),w=wd(YM,d),r=CAD.regras.filter(function(x){return +x.o===o&&+x.d===w&&x.f})[0];if(r){MES.dias[d]={f:r.f,t:telDe(r.f)};c++}}
+    if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' dia(s) preenchido(s) pelas regras.':'Nenhum dia novo para preencher pelas regras.',!!c)};
+  $('rodiz').onclick=function(){ler();if(!CAD.rod.length){msg('Escreva as famílias do rodízio, uma por linha.');return}var i=CAD.rodi%CAD.rod.length,c=0;for(var d=1;d<=dim(YM);d++){if(MES.pday[d]||(MES.dias[d]&&MES.dias[d].f))continue;var f=CAD.rod[i];MES.dias[d]={f:f,t:telDe(f)};i=(i+1)%CAD.rod.length;c++}CAD.rodi=i;
+    if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' dia(s) preenchido(s) pelo rodízio.':'Todos os dias já estão preenchidos.',!!c)};
+  $('limpard').onclick=async function(){if(!await ftaConfirmar('Limpar o nome e o telefone de todos os dias deste mês? As regras e as famílias cadastradas continuam.'))return;ler();MES.dias={};if(window.ftaSaida)ftaSaida.marcar();tela()};
+  $('deste').onclick=function(){ler();var c=0;for(var d=1;d<=dim(YM);d++){var x=MES.dias[d];if(MES.pday[d]||!x||!x.f)continue;var o=Math.ceil(d/7),w=wd(YM,d);CAD.regras=CAD.regras.filter(function(r){return !(+r.o===o&&+r.d===w)});CAD.regras.push({o:o,d:w,f:x.f});
+      if(x.t&&!telDe(x.f))CAD.familias.push({n:x.f,t:x.t});c++}
+    CAD.regras.sort(function(a,b){return a.d-b.d||a.o-b.o});if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' regra(s) criada(s) ou atualizada(s) a partir deste mês. Famílias novas entraram no cadastro com o telefone do dia.':'Preencha o calendário do mês antes.',!!c)};
+  $('ffoto').onchange=async function(){var f=$('ffoto').files[0];if(!f)return;try{ler();MES.foto=await imagem(f,900,.82);if(window.ftaSaida)ftaSaida.marcar();refaz()}catch(e){msg(e.message)}};
+  $('ffundo').onchange=async function(){var f=$('ffundo').files[0];if(!f)return;try{ler();MES.fundo=await imagem(f,1600,.8);if(window.ftaSaida)ftaSaida.marcar();refaz()}catch(e){msg(e.message)}};
+  if($('rfoto'))$('rfoto').onclick=function(){ler();MES.foto='';if(window.ftaSaida)ftaSaida.marcar();refaz()};
+  if($('rfundo'))$('rfundo').onclick=function(){ler();MES.fundo='';if(window.ftaSaida)ftaSaida.marcar();refaz()};
+  if($('cplk'))$('cplk').onclick=async function(){try{await navigator.clipboard.writeText(linkPub());msg('Link copiado.',1)}catch(e){msg('Não foi possível copiar. Selecione o link e copie.')}};
+  if($('walk'))$('walk').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('Agenda do Almoço dos Missionários: '+linkPub()),'_blank')};
+  if($('novolk'))$('novolk').onclick=async function(){if(!await ftaConfirmar('Gerar um novo link? O link atual deixa de funcionar e você precisa enviar o novo.'))return;ler();CAD.token=token();var r=await salvarCad();msg(r?'Novo link criado.':'',!!r);if(r)tela()};
+  $('pdf').onclick=gerarPdf;$('salvar').onclick=function(){salvar(true)};
+  if($('excl'))$('excl').onclick=async function(){if(!await ftaConfirmar('Excluir o calendário de '+nomeMes(YM)+'? Não dá para desfazer.'))return;var r=await sb.from('almoco_dados').delete().eq('chave',YM);if(r.error){msg(r.error.message);return}SALVOS=SALVOS.filter(function(k){return k!==YM});MES=mesNovo(YM);tela();msg('Mês excluído.',1)}}
+async function salvarCad(){var r=await sb.from('almoco_dados').upsert({chave:'cad',dados:CAD,atualizado:new Date().toISOString()});if(r.error){msg(r.error.message);return false}return true}
+async function salvar(avisa){
+  try{ler();if(!CAD.token)CAD.token=token();
+    ['foto','fundo','frase','versiculo','vref','obs','missao'].forEach(function(k){CAD[k]=MES[k]||''});
+    var r=await sb.from('almoco_dados').upsert({chave:YM,dados:MES,atualizado:new Date().toISOString()});if(r.error){msg(/3000000|check/.test(r.error.message||'')?'As imagens ficaram grandes demais. Use imagens menores.':r.error.message);return false}
+    if(!await salvarCad())return false;
+    if(SALVOS.indexOf(YM)<0){SALVOS.push(YM);SALVOS.sort()}
+    if(window.ftaSaida)ftaSaida.limpar();var y=window.scrollY;tela();window.scrollTo(0,y);if(avisa)msg('Salvo. Calendário de '+nomeMes(YM)+'.',1);return true}
+  catch(e){msg('Não foi possível salvar: '+(e.message||e));return false}}
+function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
+function baixar(blob,nome){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function carregaImg(src){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
+async function gerarPdf(){
+  var b=$('pdf');b.disabled=true;
+  try{ler();
+    if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,n=dim(YM),off=wd(YM,1),lin=Math.ceil((off+n)/7);
+    var TM=TEMA[+YM.slice(5)-1];doc.setFillColor(250,246,236);doc.rect(0,0,W,H,'F');
+    if(MES.fundo){var fi=await carregaImg(MES.fundo);if(fi){var r=Math.max(W/fi.width,H/fi.height),w=fi.width*r,h=fi.height*r;doc.addImage(MES.fundo,'JPEG',(W-w)/2,(H-h)/2,w,h)}}
+    else{doc.setDrawColor.apply(doc,TM[0]);doc.setLineWidth(1.6);doc.roundedRect(5,5,W-10,H-10,3,3,'S');doc.setDrawColor.apply(doc,TM[1]);doc.setLineWidth(.6);doc.roundedRect(7.5,7.5,W-15,H-15,2,2,'S')}
+    var X0=10,TOP=62,GH=H-TOP-34,CW=(W-2*X0)/7,CH=Math.min(24,(GH-8)/lin);
+    if(MES.foto){var im=await carregaImg(MES.foto);if(im){var bw=70,bh=50,s=Math.min(bw/im.width,bh/im.height),iw=im.width*s,ih=im.height*s;doc.setFillColor(255,255,255);doc.roundedRect(X0,8,bw+4,bh+4,3,3,'F');doc.addImage(MES.foto,'JPEG',X0+2+(bw-iw)/2,10+(bh-ih)/2,iw,ih)}}
+    doc.setFillColor(255,252,242);doc.roundedRect(90,10,150,40,4,4,'F');
+    doc.setFont('times','bolditalic');doc.setFontSize(34);doc.setTextColor.apply(doc,TM[1]);doc.text('Almoço dos',165,25,{align:'center'});doc.setTextColor.apply(doc,TM[0]);doc.text('Missionários',165,38,{align:'center'});
+    if(MES.frase){doc.setFont('times','italic');doc.setFontSize(11);doc.setTextColor(60,45,30);doc.text(doc.splitTextToSize(MES.frase,140).slice(0,2),165,45,{align:'center'})}
+    doc.setFillColor(255,252,242);doc.roundedRect(246,10,41,40,4,4,'F');doc.setFont('times','bolditalic');doc.setFontSize(18);doc.setTextColor.apply(doc,TM[0]);doc.text(MN[+YM.slice(5)-1],266.5,28,{align:'center'});doc.setTextColor.apply(doc,TM[1]);doc.setFontSize(20);doc.text(YM.slice(0,4),266.5,38,{align:'center'});
+    var COR=[TM[0],TM[1],TM[0],TM[1],TM[0],TM[1],TM[0]];
+    for(var k=0;k<7;k++){doc.setFillColor.apply(doc,COR[k]);doc.rect(X0+k*CW,TOP,CW,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(255,255,255);doc.text(DL[k].toUpperCase(),X0+k*CW+CW/2,TOP+5,{align:'center'})}
+    for(var d=1;d<=n;d++){var pos=off+d-1,cx=X0+(pos%7)*CW,cy=TOP+7+Math.floor(pos/7)*CH,x=MES.dias[d]||{};
+      doc.setFillColor(MES.pday[d]?245:255,MES.pday[d]?237:252,MES.pday[d]?200:242);doc.setDrawColor(200,185,150);doc.setLineWidth(.2);doc.rect(cx,cy,CW,CH,'FD');
+      doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(d&&wd(YM,d)===0?170:40,wd(YM,d)===0?35:35,wd(YM,d)===0?35:30);doc.text(String(d),cx+1.5,cy+4.5);
+      if(MES.pday[d]){doc.setFontSize(13);doc.setTextColor(120,105,30);doc.text('P-DAY',cx+CW/2,cy+CH/2+3,{align:'center'})}
+      else{doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(30,25,20);var nm=doc.splitTextToSize(x.f||'',CW-9).slice(0,2);doc.text(nm,cx+8,cy+4.2);doc.setFontSize(7.5);doc.setTextColor(70,60,50);if(x.t)doc.text(doc.splitTextToSize(x.t,CW-3).slice(0,1),cx+1.5,cy+CH-2)}}
+    var FY=TOP+7+lin*CH+4;
+    doc.setFillColor(255,252,242);doc.roundedRect(X0,FY,150,H-FY-6,3,3,'F');
+    if(MES.versiculo){doc.setFont('times','bolditalic');doc.setFontSize(13);doc.setTextColor(60,45,30);doc.text(doc.splitTextToSize('“'+MES.versiculo.replace(/^“|”$/g,'')+'”'+(MES.vref?'  '+MES.vref:''),142).slice(0,3),X0+4,FY+6)}
+    if(MES.missao){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(120,90,30);doc.text(MES.missao,X0+4,H-9)}
+    if(MES.obs){doc.setFillColor(255,252,242);doc.roundedRect(165,FY,W-X0-165,H-FY-6,3,3,'F');doc.setFont('times','bolditalic');doc.setFontSize(12);doc.setTextColor(170,35,35);doc.text('Observações:',169,FY+5.5);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(40,30,25);doc.text(doc.splitTextToSize(MES.obs,W-X0-173).slice(0,4),169,FY+10.5)}
+    baixar(doc.output('blob'),ftaNomeArq('Presidências','Almoço dos Missionários '+MN[+YM.slice(5)-1]+' '+YM.slice(0,4),'pdf'));msg('PDF gerado.',1)}
+  catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}
+  b.disabled=false}
+(async function(){
+  if(!CFG.url||!window.supabase){$('c').innerHTML='<p class="erro">Configuração ausente.</p>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  var p=await sb.rpc('pode_acessar',{p_app:'reuniao'});if(!p||p.data!==true){$('c').innerHTML='<div class="bloco"><p class="nota">Você não tem acesso a esta ferramenta.</p></div>';return}
+  if(!await carregar())return;
+  if(window.ftaSaida)ftaSaida.registrar({salvar:function(){return salvar(false)},ignorar:'#mes'});
+  await abrir(ym0())})();
+})();
+</script>
+</body>
+</html>

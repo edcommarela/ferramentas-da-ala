@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Curso de Preparação</title>
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:780px;margin:0 auto;padding:12px 14px 60px}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:4px 0 4px;color:var(--navy)}
+h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;margin:0 0 4px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
+.bloco{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+label{font-size:13px;font-weight:600;color:var(--soft);display:block;margin-top:8px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin-top:4px}
+input[type=checkbox]{width:auto;margin:0}textarea{min-height:60px}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,a.b{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer;text-decoration:none;display:inline-block}
+button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #D9B4AB}button:disabled{opacity:.5}
+.lc{border-top:1px solid #EFE8D2;padding:8px 0}.lc:first-of-type{border-top:0}
+.lc .ln{font-weight:700;color:var(--navy);font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dias{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.dias label{display:flex;align-items:center;gap:5px;margin:0;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-weight:600;color:var(--navy)}
+.link{word-break:break-all;font-size:13px;background:#F7F2E2;border:1px dashed var(--gold);border-radius:8px;padding:8px;margin-top:6px}
+.img{display:flex;gap:10px;align-items:center;margin-top:6px}.img img{max-width:140px;max-height:90px;border-radius:8px;border:1px solid var(--line);display:block}
+.tb{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #EFE8D2;padding:6px 6px;text-align:center}th:first-child,td:first-child{text-align:left}
+td input[type=checkbox]{width:20px;height:20px}.cx{color:var(--ok);font-weight:700}.fx{color:var(--soft)}
+@media(max-width:520px){.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="avisos.js"></script>
+<script src="../config.js"></script>
+<script src="../lib/supabase.js"></script>
+<script src="saida.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,D=null,C=new URLSearchParams(location.search).get('c')==='sacerdocio'?'sacerdocio':'templo';
+var MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+var SUG={'Sacerdócio':''};
+function T(){return [].slice.call(arguments).join('\n')}
+var PAD={
+ templo:{titulo:'Curso Preparação Templo',curto:'Preparação Templo',assin:[{c:'Bispo',n:''},{c:'Professor',n:''}],
+  licoes:[
+   ['Por que o templo: nosso objetivo além da ressurreição',T('O propósito da vida e da exaltação','- D&C 39:14–15; João 17:3','A casa do Senhor','- Um lugar de aprendizado e revelação','As bênçãos prometidas','- D&C 109:10–12, 22–23')],
+   ['Dignidade e como estudar sobre o templo',T('Preparar-se para ser digno','- D&C 97:15–17; 1 Coríntios 3:16–17','A recomendação para o templo','- Entrevistas com o bispo e com o presidente da estaca','Como estudar sobre o templo','- Escrituras, discursos de líderes e perguntas ao Senhor')],
+   ['Iniciatória: lavagem, unção e vestimenta',T('A ordenança preliminar','- Lavagem e unção (Êxodo 29:4–9)','A veste do templo','- Relacionamento com Deus e compromisso com os convênios','O que a iniciatória estabelece','- A meta da exaltação')],
+   ['Investidura, parte 1: o plano de salvação e o poder do alto',T('Uma dádiva de poder','- D&C 38:32; Lucas 24:49','O plano de salvação ensinado no templo','- Pré-existência, Criação, Queda, Expiação, Apostasia e Restauração','Como voltar à presença do Senhor','- Convênios e ordenanças')],
+   ['Investidura, parte 2: os cinco convênios',T('Obediência e sacrifício','- Esforçar-se para guardar os mandamentos; coração quebrantado e espírito contrito','Lei do evangelho de Jesus Cristo','- A maior lei ensinada por Ele na Terra','Castidade e consagração','- Dedicar tempo, talentos e tudo o que o Senhor concedeu')],
+   ['Palavras-chave, nomes, símbolos e sinais, e a graça da Expiação',T('As quatro palavras','- Palavras-chave, nomes, símbolos e sinais','O uso de símbolos','- Mateus 13:10–12; Moisés 6:63','A graça da Expiação','- Poder capacitador (Dicionário Bíblico: Graça)')],
+   ['Convênio abraâmico, selamento e encerramento',T('O convênio abraâmico','- D&C 131:1–4; Abraão 2:9–11','O selamento das famílias','- D&C 132:19; Malaquias 4:5–6','Frequentar o templo e servir','- Dar essas bênçãos a vivos e mortos')]]},
+ sacerdocio:{titulo:'Curso Preparação Sacerdócio',curto:'Preparação Sacerdócio',assin:[{c:'Presidente do Quórum de Élderes',n:''},{c:'Bispo',n:''}],
+  licoes:[
+   ['O juramento e convênio do sacerdócio',T('O que é o sacerdócio','- Poder e autoridade de Deus (Moisés 1:39)','A restauração do sacerdócio','- D&C 13; 27:12','O juramento e convênio','- D&C 84:33–44: o que o homem promete e o que Deus promete','Como viver o convênio','- Fidelidade em casa e no quórum')],
+   ['Os deveres de um élder, incluindo a ministração',T('O nome correto do sacerdócio e o ofício de élder','- D&C 107:2–4','Deveres revelados','- D&C 20:38–45; 42:44; 107:11–12','Ministração','- Cuidar das pessoas e famílias designadas','Ser um portador digno','- D&C 121:36, 41–46')],
+   ['O propósito das ordenanças e das bênçãos do sacerdócio',T('Como se recebe o sacerdócio','- Regras de Fé 1:5; Hebreus 5:4','Por que existem as ordenanças','- Necessárias para a salvação e a exaltação','Bênçãos do sacerdócio','- Aos enfermos, paternas, de consolo e de conselho (Manual Geral, capítulo 18)')],
+   ['Como homens e mulheres trabalham juntos para realizar a obra de Deus',T('Uma só obra','- O trabalho de salvação e exaltação realizado por Deus','Linha de autoridade e estrutura da Igreja','- Chaves, ofícios e presidência','Em casa e na ala','- Marido e esposa; conselho da ala; quórum de élderes e Sociedade de Socorro')]]}};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
+function p2(n){return ('0'+n).slice(-2)}
+function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function br(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4):''}
+function ext(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||'')?+s.slice(8)+' de '+MN[+s.slice(5,7)-1]+' de '+s.slice(0,4):''}
+function novo(){var P=PAD[C];return {titulo:P.titulo,ala:'Ala Sapucaia do Sul',prof:'',convite:'',aberto:true,assin:P.assin.map(function(a){return {c:a.c,n:a.n}}),
+  licoes:P.licoes.map(function(l){return {t:l[0],r:l[1],d:''}}),insc:[],pres:{},itok:'',ptok:''}}
+function pub(){return new URL('../curso.html',location.href).href.split('?')[0]}
+function lk(t){return t?pub()+'?t='+t:''}
+function completo(i){var p=D.pres[i.id]||{};return D.licoes.length>0&&D.licoes.every(function(_,k){return p[k]})}
+function nFeitas(i){var p=D.pres[i.id]||{};return D.licoes.filter(function(_,k){return p[k]}).length}
+async function carregar(){
+  var r=await sb.from('curso_dados').select('dados').eq('chave',C).limit(1);
+  if(r.error){msg(/curso_dados/.test(r.error.message||'')?'Rode primeiro o SQL "curso de preparacao" no Supabase.':r.error.message);$('c').innerHTML='';return false}
+  D=Object.assign(novo(),(r.data&&r.data[0]&&r.data[0].dados)||{});if(!D.tp)D.tp={};if(!D.lib)D.lib={};if(!Array.isArray(D.insc))D.insc=[];if(!D.pres||typeof D.pres!=='object')D.pres={};
+  D.licoes.forEach(function(l){l.d=l.d||''});return true}
+function ler(){
+  if(!$('titulo'))return;
+  D.titulo=$('titulo').value.trim();D.ala=$('ala').value.trim();D.prof=$('prof').value.trim();D.aberto=$('aberto').checked;
+  D.assin=[0,1].map(function(i){return {c:$('ac'+i).value.trim(),n:$('an'+i).value.trim()}});
+  D.licoes=D.licoes.map(function(l,i){return {t:$('lt'+i).value.trim(),r:$('lr'+i).value.trim(),d:$('ld'+i).value}})}
+function marca(){if(window.ftaSaida)ftaSaida.marcar()}
+function tela(){
+  var h='',i;
+  h+='<div class="bloco"><h2>'+esc(PAD[C].curto)+'</h2><p class="nota">Monte as lições e as datas, envie o link de inscrição e o link do professor. O professor marca a presença. O certificado sai só para quem tem presença em todas as lições.</p>';
+  h+='<label for="titulo">Nome do curso</label><input id="titulo" value="'+esc(D.titulo)+'" data-sem-nomes>';
+  h+='<div class="g2"><div><label for="ala">Ala</label><input id="ala" value="'+esc(D.ala)+'" data-sem-nomes></div><div><label for="prof">Professor da turma</label><input id="prof" value="'+esc(D.prof)+'" placeholder="Nome de quem vai ensinar"></div></div>';
+  h+='<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="aberto"'+(D.aberto!==false?' checked':'')+'> Inscrições abertas</label></div>';
+  h+='<div class="bloco"><h3>Post de convite</h3><p class="nota">Suba a imagem do convite. Ela aparece na página de inscrição.</p><div class="img">'+(D.convite?'<img alt="Convite" src="'+D.convite+'">':'')+'<input type="file" id="fconv" accept="image/*" style="margin:0">'+(D.convite?'<button type="button" class="pe" id="rconv">Remover</button>':'')+'</div></div>';
+  h+='<div class="bloco"><h3>Lições e datas</h3><p class="nota">Cada data é livre. Para repetir toda semana, escolha o dia (ou dois dias) da semana e a data da primeira aula. Depois você ainda pode mudar qualquer data.</p>';
+  h+='<div class="dias" id="dsem">'+DS.map(function(n,k){return '<label><input type="checkbox" data-ds="'+k+'"'+(k===2?' checked':'')+'> '+n+'</label>'}).join('')+'</div>';
+  h+='<div class="g2"><div><label for="ini">Data da primeira aula</label><input type="date" id="ini"></div><div style="align-self:end"><button type="button" class="cl" id="distr" style="width:100%">Distribuir as datas</button></div></div>';
+  for(i=0;i<D.licoes.length;i++){var l=D.licoes[i];
+    h+='<div class="lc"><div class="ln">Lição '+(i+1)+'</div><input id="lt'+i+'" value="'+esc(l.t)+'" aria-label="Título da lição '+(i+1)+'" data-sem-nomes><textarea id="lr'+i+'" rows="8" placeholder="Tópicos e subtópicos. Linha normal = tópico. Linha que começa com - = subtópico. Só o professor vê (o aluno vê o título e a data) e ele pode editar." aria-label="Resumo da lição '+(i+1)+'" data-sem-nomes>'+esc(l.r)+'</textarea><label for="ld'+i+'">Data</label><input type="date" id="ld'+i+'" value="'+esc(l.d)+'">'+'<label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" data-lib="'+i+'"'+(D.lib&&D.lib[i]?' checked':'')+'> Tópicos liberados para os alunos</label>'+((D.tp&&D.tp[i]!==undefined&&D.tp[i]!==l.r)?'<p class="nota">O professor alterou os tópicos desta lição. <button type="button" class="cl" data-up="'+i+'" style="padding:5px 10px;font-size:13px">Usar os do professor</button></p>':'')+'</div>'}
+  h+='<p class="nota">Em cada lição, uma linha normal é um tópico e uma linha que começa com "- " é um subtópico. '+(C==='templo'?'A estrutura é uma sugestão baseada no manual "Investidos de Poder do Alto".':'As 4 lições seguem os temas do item 8.4 do Manual Geral. Os subtópicos são uma sugestão.')+' Revise antes de divulgar.</p>';
+  h+='</div>';
+  h+='<div class="bloco"><h3>Assinaturas do certificado</h3>';
+  for(i=0;i<2;i++)h+='<div class="g2"><div><label for="ac'+i+'">Cargo</label><input id="ac'+i+'" value="'+esc(D.assin[i].c)+'" data-sem-nomes></div><div><label for="an'+i+'">Nome</label><input id="an'+i+'" value="'+esc(D.assin[i].n)+'" placeholder="Quem assina"></div></div>';
+  h+='<p class="nota">Se o nome de uma assinatura de "Professor" ficar em branco, usa o nome do professor da turma.</p></div>';
+  h+='<div class="bloco"><h3>Links</h3>';
+  if(D.itok){
+    h+='<label>Link de inscrição (membros)</label><div class="link">'+esc(lk(D.itok))+'</div><div class="ac"><button type="button" class="cl" data-cp="i">Copiar</button><button type="button" class="cl" data-wa="i">Enviar pelo WhatsApp</button><button type="button" class="pe" data-nv="novo_itok">Gerar novo link</button></div>';
+    h+='<label>Link do professor (presença)</label><div class="link">'+esc(lk(D.ptok))+'</div><div class="ac"><button type="button" class="cl" data-cp="p">Copiar</button><button type="button" class="cl" data-wa="p">Enviar pelo WhatsApp</button><button type="button" class="pe" data-nv="novo_ptok">Gerar novo link</button></div>'}
+  else h+='<p class="nota">Os links são criados quando você salva pela primeira vez.</p>';
+  h+='</div>';
+  h+='<div class="bloco"><h3>Inscritos e presença ('+D.insc.length+')</h3>';
+  if(!D.insc.length)h+='<p class="nota">Ninguém inscrito ainda.</p>';
+  else{h+='<div class="tb"><table><thead><tr><th>Nome</th>'+D.licoes.map(function(_,k){return '<th>'+(k+1)+'</th>'}).join('')+'<th>Total</th><th></th></tr></thead><tbody>';
+    D.insc.forEach(function(p){var pr=D.pres[p.id]||{},ok=completo(p);
+      h+='<tr><td>'+esc(p.n)+(p.t?'<br><small class="fx">'+esc(p.t)+'</small>':'')+'</td>'+D.licoes.map(function(_,k){return '<td><input type="checkbox" data-pr="'+p.id+'|'+k+'"'+(pr[k]?' checked':'')+' aria-label="'+esc(p.n)+' lição '+(k+1)+'"></td>'}).join('')+
+        '<td class="'+(ok?'cx':'fx')+'">'+nFeitas(p)+'/'+D.licoes.length+'</td><td style="white-space:nowrap">'+(ok?'<button type="button" class="cl" data-ce="'+p.id+'">Certificado</button> ':'')+'<button type="button" class="pe" data-rm="'+p.id+'" aria-label="Remover '+esc(p.n)+'">×</button></td></tr>'});
+    h+='</tbody></table></div>'}
+  h+='<div class="g2" style="margin-top:8px"><input id="mn" placeholder="Nome (inscrever manualmente)" data-sem-nomes><input id="mt" inputmode="tel" placeholder="Telefone"></div><div class="ac"><button type="button" class="cl" id="madd">Inscrever</button><button type="button" class="cl" id="atual">Atualizar lista</button></div></div>';
+  h+='<div class="ac"><button id="pdf" type="button">Gerar PDF</button><button class="cl" id="salvar" type="button">Salvar</button></div><p class="nota" id="st">O PDF reúne os certificados de todos que completaram o curso.</p>';
+  $('c').innerHTML=h;ligar()}
+function imagem(file,max,q){return new Promise(function(ok,er){var fr=new FileReader();fr.onerror=function(){er(new Error('não foi possível ler a imagem'))};fr.onload=function(){var im=new Image();im.onerror=function(){er(new Error('arquivo de imagem inválido'))};im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)})}
+function refaz(){var y=window.scrollY;tela();window.scrollTo(0,y)}
+async function adm(op,arg){var r=await sb.rpc('curso_adm',{p_curso:C,p_op:op,p_arg:arg||{}});if(r.error){msg(r.error.message);return null}if(!r.data||!r.data.ok){msg(r.data&&r.data.erro?r.data.erro:'Não foi possível concluir.');return null}return r.data}
+async function recarregaInsc(){var r=await sb.from('curso_dados').select('dados').eq('chave',C).limit(1);if(r.data&&r.data[0]&&r.data[0].dados){var d=r.data[0].dados;D.insc=d.insc||[];D.pres=d.pres||{};D.tp=d.tp||{};D.lib=d.lib||{};D.itok=d.itok||D.itok;D.ptok=d.ptok||D.ptok}}
+function ligar(){
+  [].forEach.call(document.querySelectorAll('#c input,#c textarea'),function(el){if(el.type!=='checkbox'||el.getAttribute('data-ds')===null&&el.getAttribute('data-pr')===null)el.addEventListener('input',function(){if(el.id!=='mn'&&el.id!=='mt'&&el.id!=='ini')marca()})});
+  $('fconv').onchange=async function(){var f=$('fconv').files[0];if(!f)return;try{ler();D.convite=await imagem(f,1100,.8);marca();refaz()}catch(e){msg(e.message)}};
+  if($('rconv'))$('rconv').onclick=function(){ler();D.convite='';marca();refaz()};
+  [].forEach.call(document.querySelectorAll('[data-up]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-up');ler();D.licoes[i].r=D.tp[i];marca();refaz()}});
+  $('distr').onclick=function(){
+    var ds=[].filter.call(document.querySelectorAll('[data-ds]'),function(c){return c.checked}).map(function(c){return +c.getAttribute('data-ds')}),v=$('ini').value;
+    if(!ds.length){msg('Escolha pelo menos um dia da semana.');return}if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){msg('Escolha a data da primeira aula.');return}
+    ler();var d=new Date(+v.slice(0,4),+v.slice(5,7)-1,+v.slice(8),12),k=0,g=0;
+    while(k<D.licoes.length&&g<800){if(ds.indexOf(d.getDay())>=0){D.licoes[k].d=iso(d);k++}d.setDate(d.getDate()+1);g++}
+    marca();refaz();msg('Datas distribuídas. Você pode mudar qualquer uma.',1)};
+  [].forEach.call(document.querySelectorAll('[data-cp]'),function(b){b.onclick=async function(){try{await navigator.clipboard.writeText(lk(b.getAttribute('data-cp')==='i'?D.itok:D.ptok));msg('Link copiado.',1)}catch(e){msg('Não foi possível copiar. Selecione o link e copie.')}}});
+  [].forEach.call(document.querySelectorAll('[data-wa]'),function(b){b.onclick=function(){var i=b.getAttribute('data-wa')==='i';window.open('https://wa.me/?text='+encodeURIComponent((i?'Inscrição no ':'Presença do ')+(D.titulo||PAD[C].titulo)+': '+lk(i?D.itok:D.ptok)),'_blank')}});
+  [].forEach.call(document.querySelectorAll('[data-nv]'),function(b){b.onclick=async function(){if(!await ftaConfirmar('Gerar um novo link? O link atual deixa de funcionar e você precisa enviar o novo.'))return;ler();if(!await adm(b.getAttribute('data-nv')))return;await recarregaInsc();refaz();msg('Novo link criado.',1)}});
+  [].forEach.call(document.querySelectorAll('[data-pr]'),function(c){c.onchange=async function(){var a=c.getAttribute('data-pr').split('|');ler();var r=await adm('pres',{id:a[0],l:a[1],v:c.checked});if(!r){c.checked=!c.checked;return}var p=D.pres[a[0]]=D.pres[a[0]]||{};if(c.checked)p[a[1]]=true;else delete p[a[1]];refaz()}});
+  [].forEach.call(document.querySelectorAll('[data-lib]'),function(c){c.onchange=async function(){var i=c.getAttribute('data-lib');ler();var r=await adm('lib',{l:i,v:c.checked});if(!r){c.checked=!c.checked;return}if(c.checked)D.lib[i]=true;else delete D.lib[i]}});
+  [].forEach.call(document.querySelectorAll('[data-rm]'),function(b){b.onclick=async function(){var p=D.insc.filter(function(x){return x.id===b.getAttribute('data-rm')})[0];if(!await ftaConfirmar('Remover '+(p?p.n:'esta pessoa')+' da lista? A presença dela também é apagada.'))return;ler();if(!await adm('rem_insc',{id:b.getAttribute('data-rm')}))return;await recarregaInsc();refaz()}});
+  [].forEach.call(document.querySelectorAll('[data-ce]'),function(b){b.onclick=function(){ler();gerarPdf(b.getAttribute('data-ce'))}});
+  $('madd').onclick=async function(){var n=$('mn').value.trim();if(n.length<3){msg('Digite o nome completo.');return}ler();if(!await adm('add_insc',{n:n,t:$('mt').value.trim()}))return;await recarregaInsc();refaz();msg('Inscrito.',1)};
+  $('atual').onclick=async function(){ler();await recarregaInsc();refaz();msg('Lista atualizada.',1)};
+  $('pdf').onclick=function(){ler();gerarPdf('')};$('salvar').onclick=function(){salvar(true)}}
+async function salvar(avisa){
+  try{ler();
+    var cfg={titulo:D.titulo,ala:D.ala,prof:D.prof,aberto:D.aberto,convite:D.convite,assin:D.assin,licoes:D.licoes};
+    var r=await sb.rpc('curso_salvar_cfg',{p_curso:C,p_cfg:cfg});
+    if(r.error){msg(/3000000|check/.test(r.error.message||'')?'A imagem do convite ficou grande demais. Use uma imagem menor.':r.error.message);return false}
+    D.itok=r.data.itok;D.ptok=r.data.ptok;await recarregaInsc();
+    if(window.ftaSaida)ftaSaida.limpar();refaz();if(avisa)msg('Salvo.',1);return true}
+  catch(e){msg('Não foi possível salvar: '+(e.message||e));return false}}
+function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
+function baixar(blob,nome){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+async function gerarPdf(id){
+  var b=$('pdf');b.disabled=true;
+  try{
+    var lista=D.insc.filter(function(p){return completo(p)&&(!id||p.id===id)});
+    if(!lista.length){msg('Ninguém completou todas as lições ainda.');b.disabled=false;return}
+    if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,N=D.licoes.length,hoje=ext(iso(new Date()));
+    var datas=D.licoes.map(function(l){return l.d}).filter(Boolean).sort(),per=datas.length?(datas.length>1&&datas[0]!==datas[datas.length-1]?'entre '+ext(datas[0])+' e '+ext(datas[datas.length-1]):'em '+ext(datas[0])):'';
+    var dd=function(x){return x.slice(8)+'/'+x.slice(5,7)+'/'+x.slice(0,4)},ini=datas[0]?dd(datas[0]):'',fim=datas.length?dd(datas[datas.length-1]):'';
+    lista.forEach(function(p,ix){
+      if(ix)doc.addPage();
+      doc.setFillColor(255,255,255);doc.rect(0,0,W,H,'F');
+      // arte do canto: azul-marinho e dourado
+      doc.setFillColor(214,176,84);doc.triangle(0,0,96,0,0,96,'F');
+      doc.setFillColor(255,255,255);doc.triangle(0,0,90,0,0,90,'F');
+      doc.setFillColor(214,176,84);doc.triangle(0,0,82,0,0,82,'F');
+      doc.setFillColor(36,44,56);doc.triangle(0,0,76,0,0,76,'F');
+      doc.setFillColor(36,44,56);doc.triangle(0,H,0,H-88,70,H,'F');
+      doc.setFillColor(214,176,84);doc.triangle(0,H,0,H-70,56,H,'F');
+      doc.setFillColor(36,44,56);doc.triangle(0,H,0,H-62,50,H,'F');
+      doc.setFillColor(55,66,82);doc.triangle(0,52,0,150,60,101,'F');
+      doc.setFillColor(214,176,84);doc.triangle(0,60,0,142,48,101,'F');
+      doc.setFillColor(36,44,56);doc.triangle(0,66,0,136,42,101,'F');
+      var cx=198;
+      doc.setTextColor(20,20,24);doc.setFont('times','bolditalic');doc.setFontSize(38);
+      doc.text(doc.splitTextToSize(p.n,170).slice(0,2),cx,34,{align:'center'});
+      doc.setFont('times','normal');doc.setFontSize(15);doc.setTextColor(60,60,64);doc.text('Certificado de Participação',cx,52,{align:'center',charSpace:.6});
+      doc.setFont('helvetica','bold');doc.setFontSize(23);doc.setTextColor(10,10,12);
+      var tt=doc.splitTextToSize(String(D.titulo||'').toUpperCase(),170).slice(0,3);doc.text(tt,cx,72,{align:'center'});
+      var y=72+tt.length*10+2;
+      doc.setDrawColor(10,10,12);doc.setLineWidth(1.1);doc.line(cx-85,y,cx+85,y);doc.setLineWidth(.3);doc.line(cx-85,y+16,cx+85,y+16);
+      doc.setFont('times','normal');doc.setFontSize(14);doc.setTextColor(40,40,44);doc.text('Presidências e Bispado',cx,y+26,{align:'center'});
+      doc.setFontSize(12.5);var ln=[];
+      if(D.prof)ln.push('Instrutor: '+D.prof);
+      if(ini)ln.push('Início: '+ini.slice(0,5)+' - Término: '+(fim||ini).slice(0,5));
+      if(D.ala)ln.push(D.ala);
+      ln.forEach(function(t,k){doc.text(t,cx,y+36+k*7,{align:'center'})});
+      doc.setFontSize(11);doc.setTextColor(90,90,96);doc.text(hoje,cx,y+36+ln.length*7+4,{align:'center'});
+    });
+    baixar(doc.output('blob'),ftaNomeArq('Presidências','Certificado '+D.titulo+(lista.length===1?' '+lista[0].n:''),'pdf'));msg('PDF gerado ('+lista.length+' certificado'+(lista.length>1?'s':'')+').',1)}
+  catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}
+  b.disabled=false}
+(async function(){
+  if(!CFG.url||!window.supabase){$('c').innerHTML='<p class="erro">Configuração ausente.</p>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  var p=await sb.rpc('pode_acessar',{p_app:'reuniao'});if(!p||p.data!==true){$('c').innerHTML='<div class="bloco"><p class="nota">Você não tem acesso a esta ferramenta.</p></div>';return}
+  if(!await carregar())return;
+  if(window.ftaSaida)ftaSaida.registrar({salvar:function(){return salvar(false)},ignorar:'#mn,#mt,#ini'});
+  tela()})();
+})();
+</script>
+</body>
+</html>

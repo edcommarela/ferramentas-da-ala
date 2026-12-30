@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2C3A46">
+<title>Almoço dos Missionários</title>
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<style>
+:root{--paper:#FAF6EC;--ink:#1F1B15;--soft:#4F493D;--navy:#2C3A46;--gold:#A9812E;--line:#D9CFB2;--ok:#1F6B43;--danger:#A12F20}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:20px;line-height:1.4;-webkit-text-size-adjust:100%}
+.topo{background:var(--navy);color:#FAF6EC;padding:18px 16px 14px;text-align:center}.topo h1{margin:0;font-size:28px;line-height:1.15}.topo p{margin:6px 0 0;font-size:17px;opacity:.92;font-style:italic}
+main{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+.fundo{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);margin-bottom:12px}
+.foto{display:block;max-width:100%;max-height:260px;margin:0 auto 12px;border-radius:14px;border:1px solid var(--line)}
+.nav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav button{font:inherit;font-weight:700;font-size:22px;min-width:56px;min-height:56px;border-radius:14px;border:3px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}.nav button:disabled{opacity:.35}
+.nav h2{margin:0;font-size:25px;text-align:center;flex:1;color:var(--navy)}
+.dia{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.dn{text-align:center;line-height:1.05}.dn b{display:block;font-size:30px;color:var(--navy)}.dn small{font-size:14px;text-transform:uppercase;font-weight:700;color:var(--soft)}
+.dia.dom .dn b{color:var(--danger)}
+.dia.p{background:#F5EDC8;border-color:#D8C879}.dia.p .f{font-weight:700;color:#7A6A1C}
+.dia.hoje{border:3px solid var(--ok)}
+.f{font-size:22px;font-weight:700}.t{display:inline-block;margin-top:2px;font-size:19px;color:var(--navy);font-weight:600}.vz{color:#8A8470;font-size:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:19px}
+.card h3{margin:0 0 6px;font-size:20px;color:var(--navy)}
+.erro{color:var(--danger);font-weight:700;text-align:center;margin-top:30px}
+.vazio{text-align:center;color:var(--soft);margin-top:30px}
+</style>
+</head>
+<body>
+<div class="topo"><h1>Almoço dos Missionários</h1><p id="fr"></p></div>
+<main id="m"><p class="vazio">Carregando…</p></main>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,TK='',MESES=[],YM='',MES=null;
+var MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],DC=['dom','seg','ter','qua','qui','sex','sáb'];
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function p2(n){return ('0'+n).slice(-2)}
+function dim(ym){var a=ym.split('-');return new Date(+a[0],+a[1],0).getDate()}
+function wd(ym,d){var a=ym.split('-');return new Date(+a[0],+a[1]-1,d,12).getDay()}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function tel(t){var d=String(t||'').replace(/[^\d+]/g,'');return d?'tel:'+d:''}
+async function ver(ym){
+  var r=await sb.rpc('almoco_ver',{p_token:TK,p_mes:ym||''});
+  if(r.error||!r.data||!r.data.ok){$('m').innerHTML='<p class="erro">Este link não está válido. Peça um novo link à presidência.</p>';return false}
+  MESES=r.data.meses||[];YM=ym||'';MES=r.data.mes||null;return true}
+function desenhar(){
+  var h='',i=MESES.indexOf(YM);
+  if(!MES){h='<p class="vazio">Ainda não há calendário para este mês.</p>';if(MESES.length)h+='<div class="nav"><button id="ult">Ver o último mês</button></div>';$('m').innerHTML=h;if($('ult'))$('ult').onclick=function(){ver(MESES[MESES.length-1]).then(function(ok){if(ok)desenhar()})};return}
+  $('fr').textContent=MES.frase||'';
+  if(MES.fundo)h+='<img class="fundo" alt="" src="'+MES.fundo+'">';
+  if(MES.foto)h+='<img class="foto" alt="Missionários" src="'+MES.foto+'">';
+  h+='<div class="nav"><button id="ant" aria-label="Mês anterior"'+(i<=0?' disabled':'')+'>‹</button><h2>'+MN[+YM.slice(5)-1]+' de '+YM.slice(0,4)+'</h2><button id="prox" aria-label="Próximo mês"'+(i<0||i>=MESES.length-1?' disabled':'')+'>›</button></div>';
+  for(var d=1;d<=dim(YM);d++){var w=wd(YM,d),x=(MES.dias||{})[d]||{},p=(MES.pday||{})[d],iso=YM+'-'+p2(d);
+    h+='<div class="dia'+(w===0?' dom':'')+(p?' p':'')+(iso===hoje()?' hoje':'')+'" id="d'+d+'"><div class="dn"><small>'+DC[w]+'</small><b>'+d+'</b></div><div>';
+    if(p)h+='<div class="f">P-DAY</div><div class="vz">Os missionários almoçam em casa</div>';
+    else if(x.f){h+='<div class="f">'+esc(x.f)+'</div>';if(x.t)h+=tel(x.t)?'<a class="t" href="'+esc(tel(x.t))+'">'+esc(x.t)+'</a>':'<span class="t">'+esc(x.t)+'</span>'}
+    else h+='<div class="vz">A definir</div>';
+    h+='</div></div>'}
+  if(MES.versiculo)h+='<div class="card"><h3>“'+esc(String(MES.versiculo).replace(/^“|”$/g,''))+'”</h3>'+(MES.vref?'<div>'+esc(MES.vref)+'</div>':'')+'</div>';
+  if(MES.obs)h+='<div class="card"><h3>Observações</h3>'+esc(MES.obs).replace(/\n/g,'<br>')+'</div>';
+  if(MES.missao)h+='<p class="vazio">'+esc(MES.missao)+'</p>';
+  $('m').innerHTML=h;
+  if($('ant'))$('ant').onclick=function(){ver(MESES[i-1]).then(function(ok){if(ok){desenhar();window.scrollTo(0,0)}})};
+  if($('prox'))$('prox').onclick=function(){ver(MESES[i+1]).then(function(ok){if(ok){desenhar();window.scrollTo(0,0)}})};
+  var t=document.querySelector('.dia.hoje');if(t&&!window.__ja){window.__ja=1;setTimeout(function(){t.scrollIntoView({block:'center'})},150)}}
+(async function(){
+  TK=new URLSearchParams(location.search).get('t')||'';
+  if(!TK||!CFG.url||!window.supabase){$('m').innerHTML='<p class="erro">Link incompleto. Peça o link à presidência.</p>';return}
+  sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  var ym=hoje().slice(0,7);
+  if(!await ver(ym))return;
+  if(!MES&&MESES.length){var f=MESES.filter(function(k){return k>=ym})[0]||MESES[MESES.length-1];if(!await ver(f))return}
+  desenhar()})();
+})();
+</script>
+</body>
+</html>
