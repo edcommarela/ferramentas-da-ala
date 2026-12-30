@@ -137,6 +137,11 @@
     border-radius:6px; background:var(--card); color:var(--ink); font-family:inherit; text-align:center;
   }
   .ausente-telefone-input:focus{ outline:2px solid var(--gold-soft); outline-offset:1px; }
+  .ausente-selos{ display:flex; gap:4px; flex-wrap:wrap; align-items:center; align-self:center; }
+  .ausente-selos:empty{ display:none; }
+  .selo{ font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; border:1px solid var(--gold-soft); background:#fff; color:var(--navy); }
+  .selo.criado{ border-color:var(--criado); color:var(--criado); }
+  .selo.mn{ border-color:var(--mn); color:var(--mn); }
   .ausente-tags-details{ position:relative; align-self:center; }
   .ausente-tags-details summary{
     font-size:11px; padding:3px 8px; border:1px solid var(--line); border-radius:5px;
@@ -156,6 +161,7 @@
   .tag-chip input{ width:11px; height:11px; accent-color:var(--gold); margin:0; }
   .ausente-linha .rm{ font-size:15px; padding:5px 9px; border:none; background:none; color:var(--danger); cursor:pointer; }
   .ausente-ala-input{ flex:1 1 140px; min-width:100px; font-size:13px; padding:7px 9px; border:1px dashed var(--gold-soft); border-radius:6px; background:var(--card); color:var(--ink); font-family:inherit; }
+  #cadEditWrap .ausente-linha > input[type=checkbox], #cadEditWrap .btn-grupo-todos{ display:none; }
   #ausentesWrap.modo-compacto .ausente-ala-input,
   #ausentesWrap.modo-compacto .ausente-sobrenome-input,
   #ausentesWrap.modo-compacto .ausente-nasc-input,
@@ -242,10 +248,12 @@
   #quantidadeAusentes{ width:90px; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper-2); color:var(--ink); font-size:14.5px; }
   @media (max-width:480px){
     .ausente-nome-input{ flex-basis:100%; order:1; }
+    .ausente-selos{ flex-basis:100%; order:-1; }
     .ausente-telefone-etiquetas{ order:2; }
     .ausente-linha input[type=checkbox]{ order:0; }
     .ausente-linha .rm{ order:3; }
   }
+  @media (max-width:480px){ .ausente-linha input[type=checkbox]{ order:-2; } .ausente-nome-input{ order:-1; flex:1 1 60%; min-width:0; } #cadEditWrap .ausente-nome-input{ flex-basis:100%; } }
   .stage{ animation:entrarSuave .45s ease both; }
   .stage:nth-of-type(2){ animation-delay:.05s } .stage:nth-of-type(3){ animation-delay:.1s } .stage:nth-of-type(4){ animation-delay:.15s }
   @keyframes entrarSuave{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
@@ -358,7 +366,7 @@
   <div class="aviso-backup" id="avisoBackup"></div>
   <nav id="menuLembre" aria-label="Menu do Lembre de Mim">
     <button type="button" class="cartao-menu" data-vista="ident"><b>Identificação</b><span>Marcar os ausentes da semana e salvar o relatório</span></button>
-    <button type="button" class="cartao-menu" data-vista="cad"><b>Cadastrar Membros Novos e Visitantes</b><span>Incluir membros, visitantes e grupos na lista de acompanhamento</span></button>
+    <button type="button" class="cartao-menu" data-vista="cad"><b>Cadastro de pessoas</b><span>Incluir membros, visitantes e grupos na lista de acompanhamento</span></button>
     <button type="button" class="cartao-menu" data-vista="rel"><b>Consultas e Relatórios</b><span>Encontrar pessoas, ver gráficos e gerar listas</span></button>
   </nav>
   <div id="barraVista"><button type="button" class="btn btn-outline" id="voltarMenu">← Menu</button><strong id="tituloVista"></strong></div>
@@ -398,9 +406,6 @@
             <option value="idade">Agrupar por Idade</option>
             <option value="nome">Ordenar por Nome (A-Z)</option>
           </select>
-          <button type="button" class="btn btn-outline" id="btnCompactarGrupos" style="padding:9px 14px; font-size:13px;">Compactar Grupos</button>
-          <button type="button" class="btn btn-outline" id="btnModoExibicao" style="padding:9px 14px; font-size:13px;">Exibição: Expandida</button>
-          <button type="button" class="btn btn-outline" id="btnMarcarTodosAusentes" style="padding:9px 14px; font-size:13px;">Marcar/Desmarcar todos</button>
           <button type="button" class="btn btn-outline" id="btnOcultarMA" style="padding:9px 14px; font-size:13px;">Menos Ativos (MA): visíveis</button>
           <button type="button" class="btn btn-outline" id="btnOcultarMN" style="padding:9px 14px; font-size:13px;">Membros Novos (MN): visíveis</button>
           <span class="ferr-tit">Marcar</span>
@@ -410,10 +415,6 @@
           <button type="button" class="btn btn-outline" id="btnModoPresentes" style="padding:8px 14px; font-size:13px;">Presentes</button>
           <span id="contadorModo" class="hint-small"></span>
         </div>
-          <span class="ferr-tit">Relatórios</span>
-          <button type="button" class="btn btn-outline" id="ferrListas">Listas rápidas (PDF)</button>
-          <button type="button" class="btn btn-outline" id="ferrSeguidas">Ausências seguidas e RT</button>
-          <button type="button" class="btn btn-outline" id="ferrConsultas">Consultas e gráficos</button>
           </div></details>
         </div>
         <div id="infoBusca" class="hint-small" style="display:none;"></div>
@@ -438,7 +439,7 @@
   </section>
 
   <section class="stage vc">
-    <div class="stage-head"><span class="num">I</span><h2>Cadastrar Membros Novos e Visitantes</h2></div>
+    <div class="stage-head"><span class="num">I</span><h2>Cadastro de pessoas</h2></div>
     <div class="stage-body">
       <div class="seg cad-seg" role="group" aria-label="Tipo de cadastro" style="margin-bottom:14px;">
         <button type="button" id="cadTipoMembro" aria-pressed="true">Membro</button>
@@ -471,6 +472,11 @@
         <div class="ausente-add-row">
           <button type="button" class="add-btn" id="addAusente">+ Adicionar à lista</button>
         </div>
+        <details class="grupos-gerenciar" id="cadEditar" style="margin-top:14px;">
+          <summary>Editar pessoas cadastradas (nome, nascimento, telefone, etiquetas, excluir)</summary>
+          <input type="text" id="cadEditBusca" placeholder="🔎 Buscar por nome ou sobrenome/referência" style="margin:8px 0;">
+          <div id="cadEditWrap"></div>
+        </details>
         <details class="grupos-gerenciar">
           <summary>Gerenciar grupos (etiquetas)</summary>
           <p class="hint-small">Os grupos padrão não podem ser excluídos. Os grupos criados podem ser renomeados e excluídos. Quem estiver apenas em grupos criados não entra no total de ausentes, mas continua aparecendo nos relatórios.</p>
@@ -547,6 +553,8 @@
       <button class="btn btn-primary" id="btnPdf">Gerar PDF</button>
       <button class="btn btn-outline" id="btnPrevia">👁 Atualizar pré-visualização</button>
       <button class="btn btn-outline" id="btnListaPdf">📋 Listas Rápidas (PDF)</button>
+      <button class="btn btn-outline" id="ferrSeguidas">📋 Ausências seguidas e RT</button>
+      <button class="btn btn-outline" id="ferrConsultas">📊 Consultas e gráficos</button>
       <button class="btn btn-gold" id="btnExcel">Exportar planilha</button>
       <button class="btn btn-outline" id="btnImportarPlanilha">Importar planilha</button>
       <input type="file" id="inputPlanilha" accept=".xlsx" style="display:none">
@@ -906,6 +914,7 @@ function recalcularTags(){
   gruposPersonalizados.forEach(g => TAGS_AUSENTE.push({ chave:g.chave, rotulo:g.rotulo, personalizado:true }));
 }
 recalcularTags();
+function selosHtml(chaves){ return (chaves || []).map(ch => `<span class="selo${ch === 'MN' ? ' mn' : (ehGrupoPersonalizado(ch) ? ' criado' : '')}">${escapeHtml(ch)}</span>`).join(''); }
 function etiquetasDaPessoa(p){ return Array.isArray(p.etiquetas) ? p.etiquetas : (p.organizacao ? [p.organizacao] : []); }
 // MA "puro": tem a etiqueta MA e nenhuma etiqueta de outro grupo criado. Quem tem MA + outro grupo criado nunca fica oculto e é marcado como ausente normalmente.
 function ehMAPuro(p){
@@ -934,7 +943,7 @@ function totalAusentesNoRegistro(registro){
 }
 
 let ausentesCadastro = loadJSON(LS.ausentesCadastro, []);
-const ausentesWrap = document.getElementById('ausentesWrap');
+let ausentesWrap = document.getElementById('ausentesWrap');
 const LS_MARCAS_DATA = 'lembrados_marcas_data'; // data a que pertencem as marcações atuais (ausentes / MA presentes)
 function salvarAusentesCadastro(){
   tratarFalhaDeSalvamento(saveJSON(LS.ausentesCadastro, ausentesCadastro));
@@ -1218,6 +1227,25 @@ function modoPresentes(){ try{ return localStorage.getItem(LS_MODO_MARCACAO) ===
 function ehInvertida(p){ return modoPresentes() && !ehMAPuro(p) && !etiquetasDaPessoa(p).some(ehServindoMissao); }
 function marcarTodosComoAusentes(){ let m = false; ausentesCadastro.forEach(p => { if(!ehMAPuro(p) && !etiquetasDaPessoa(p).some(ehServindoMissao) && !p.marcadoAusente){ p.marcadoAusente = true; m = true; } }); return m; }
 function renderizarAusentes(){
+  const principal = document.getElementById('ausentesWrap'), edicao = document.getElementById('cadEditWrap');
+  if(edicao){ // cadastro de pessoas: mesma lista, com todos os campos de edição (sem marcar presença)
+    ausentesWrap = edicao;
+    try{ renderizarAusentesUma(); }catch(e){ console.warn('cadastro', e); }
+    edicao.classList.remove('modo-compacto'); edicao.classList.add('modo-edicao');
+    edicao.querySelectorAll('.ausente-nome-input').forEach(i => { i.readOnly = false; i.tabIndex = 0; });
+    edicao.querySelectorAll('.ausente-categoria-titulo').forEach(t => { t.textContent = t.textContent.replace(/\s*—\s*\d+\s+(marcados?|presentes?)\)/, ')'); });
+    aplicarBuscaCadastro();
+  }
+  ausentesWrap = principal;
+  renderizarAusentesUma();
+}
+function aplicarBuscaCadastro(){
+  const ed = document.getElementById('cadEditWrap'), b = document.getElementById('cadEditBusca'); if(!ed) return;
+  const q = ((b && b.value) || '').trim().toLowerCase();
+  ed.querySelectorAll('.ausente-linha').forEach(l => { l.style.display = (!q || (l.dataset.busca || '').indexOf(q) >= 0) ? '' : 'none'; });
+}
+const GRUPOS_ABERTOS = {};
+function renderizarAusentesUma(){
   try{ verificarMNExpirados(); atualizarPainelMNExpirados(); }catch(e){ console.warn('MN', e); }
   try{ atualizarPainelRT(); }catch(e){ console.warn('RT', e); }
   ausentesWrap.innerHTML = '';
@@ -1272,7 +1300,7 @@ function renderizarAusentes(){
     return a.localeCompare(b);
   });
   let divisorCriadosAdicionado = false;
-  const modoCompactoGrupos = loadJSON(LS.compactarGrupos, false);
+  const chaveAbertos = ausentesWrap.id; GRUPOS_ABERTOS[chaveAbertos] = GRUPOS_ABERTOS[chaveAbertos] || new Set(); const gruposAbertos = GRUPOS_ABERTOS[chaveAbertos]; // grupos começam fechados; o clique no título abre/fecha e a escolha é lembrada enquanto a tela está aberta
 
   chavesOrdenadas.forEach(chave => {
     const grupo = grupos[chave];
@@ -1285,7 +1313,7 @@ function renderizarAusentes(){
     let destino = ausentesWrap;
     if(grupo.rotulo){
       const det = document.createElement('details');
-      det.className = 'ausente-grupo-details' + (ehCriadoNoModo(chave) ? ' grupo-criado' : ''); det.open = !modoCompactoGrupos;
+      det.className = 'ausente-grupo-details' + (ehCriadoNoModo(chave) ? ' grupo-criado' : ''); det.open = gruposAbertos.has(modoAgrupar + '|' + grupo.rotulo); det.addEventListener('toggle', () => { const k = modoAgrupar + '|' + grupo.rotulo; if(det.open) gruposAbertos.add(k); else gruposAbertos.delete(k); });
       const sum = document.createElement('summary');
       const ocultarMNr = loadJSON(LS.ocultarMN, false);
       const contaveis = grupo.pessoas.filter(p => !(ocultarMA && ehMA(p)) && !(ocultarMNr && etiquetasDaPessoa(p).includes('MN'))); // MA e MN ocultos não entram na contagem
@@ -1308,6 +1336,7 @@ function renderizarAusentes(){
       linha.innerHTML = `
         <input type="checkbox" ${(modoMAPresente ? p.maPresente : (ehInvertida(p) ? !p.marcadoAusente : p.marcadoAusente)) ? 'checked' : ''} ${modoMAPresente ? 'title="Menos Ativo: marque se estiver PRESENTE"' : (ehInvertida(p) ? 'title="Marque se estiver PRESENTE"' : '')}>
         <input type="text" class="ausente-nome-input" placeholder="Nome" value="${escapeHtml(p.nome)}">
+        <span class="ausente-selos">${selosHtml(etiquetasDaPessoa(p))}</span>
         <input type="text" class="ausente-sobrenome-input" placeholder="Sobrenome/Referência" value="${escapeHtml(p.sobrenome||'')}">
         <input type="date" class="ausente-nasc-input" title="Data de nascimento" value="${escapeHtml(p.dataNascimento||'')}">
         <select class="ausente-sexo-input" title="Sexo"><option value="">Sexo</option><option value="M" ${p.sexo==='M'?'selected':''}>M</option><option value="F" ${p.sexo==='F'?'selected':''}>F</option></select>
@@ -1373,6 +1402,7 @@ function renderizarAusentes(){
           const marcadas = [...linha.querySelectorAll('.ausente-tag-checkbox:checked')].map(c => c.value);
           pessoa.etiquetas = marcadas; delete pessoa.organizacao; salvarAusentesCadastro();
           linha.querySelector('.ausente-tags-details summary').textContent = marcadas.length ? marcadas.join(', ') : 'Etiquetas';
+          linha.querySelector('.ausente-selos').innerHTML = selosHtml(marcadas);
           linha.querySelector('.ausente-ala-input').style.display = temEtiquetaVisitante(marcadas) ? '' : 'none';
           { const wb = linha.querySelector('.batismo-wrap'); const temMN = marcadas.includes('MN'); wb.style.display = temMN ? '' : 'none'; wb.classList.toggle('falta', temMN && !pessoa.batismo); if(temMN && !pessoa.batismo){ const bi = wb.querySelector('input'); linha.querySelector('.ausente-tags-details').open = false; setTimeout(() => { try{ bi.focus(); if(bi.showPicker) bi.showPicker(); }catch(e){} }, 50); setStatus('Informe o mês e o ano do batismo de ' + pessoa.nome + ' (MN dura ' + mnMesesLimite() + ' meses).'); } }
           linha.classList.toggle('tem-grupo-criado', marcadas.some(ehGrupoPersonalizado));
@@ -1420,17 +1450,8 @@ document.getElementById('agruparAusentes').value = loadJSON(LS.agrupar, 'organiz
 document.getElementById('btnOcultarMN').addEventListener('click', () => { saveJSON(LS.ocultarMN, !loadJSON(LS.ocultarMN, false)); renderizarAusentes(); });
 document.getElementById('btnOcultarMA').addEventListener('click', () => { saveJSON(LS.ocultarMA, !loadJSON(LS.ocultarMA, false)); renderizarAusentes(); });
 document.getElementById('agruparAusentes').addEventListener('change', (e) => { saveJSON(LS.agrupar, e.target.value); renderizarAusentes(); });
-function atualizarTextoBtnCompactar(){
-  const c = loadJSON(LS.compactarGrupos, false), b = document.getElementById('btnCompactarGrupos');
-  b.textContent = c ? 'Expandir Grupos' : 'Compactar Grupos'; b.classList.toggle('ativo', !!c);
-}
-document.getElementById('btnCompactarGrupos').addEventListener('click', () => {
-  saveJSON(LS.compactarGrupos, !loadJSON(LS.compactarGrupos, false)); atualizarTextoBtnCompactar(); renderizarAusentes();
-});
-atualizarTextoBtnCompactar();
 (function(){
   const fecha = () => { const d = document.getElementById('ferrMenu'); if(d) d.open = false; };
-  document.getElementById('ferrListas').addEventListener('click', () => { fecha(); document.getElementById('btnListaPdf').click(); });
   document.getElementById('ferrSeguidas').addEventListener('click', () => {
     fecha(); const p = document.getElementById('painelSeguidas'); if(!p) return;
     ['painelMAPresentes','painelRT'].forEach(id => { const x = document.getElementById(id); if(x && x.style.display !== 'none') x.open = true; });
@@ -1440,17 +1461,13 @@ atualizarTextoBtnCompactar();
 })();
 
 function aplicarModoExibicao(){
-  const compacto = loadJSON(LS.modoExibicao, true);
-  ausentesWrap.classList.toggle('modo-compacto', compacto);
-  ausentesWrap.querySelectorAll('.ausente-nome-input').forEach(i => { i.readOnly = !!compacto; i.tabIndex = compacto ? -1 : 0; }); // compacta: nomes travados, só o checkbox
-  document.getElementById('btnModoExibicao').textContent = compacto ? 'Exibição: Compacta' : 'Exibição: Expandida';
-  document.getElementById('btnModoExibicao').classList.toggle('ativo', !!compacto);
+  // exibição única: expandida (todos os campos do cadastro aparecem na lista de Identificação)
+  const w = document.getElementById('ausentesWrap'); if(!w) return;
+  w.classList.remove('modo-compacto');
+  w.querySelectorAll('.ausente-nome-input').forEach(i => { i.readOnly = false; i.tabIndex = 0; });
 }
-document.getElementById('btnModoExibicao').addEventListener('click', () => {
-  saveJSON(LS.modoExibicao, !loadJSON(LS.modoExibicao, true));
-  aplicarModoExibicao();
-});
 aplicarModoExibicao();
+document.getElementById('cadEditBusca').addEventListener('input', aplicarBuscaCadastro);
 function marcarGrupoTodos(det){
   const caixas = [...det.querySelectorAll('.ausente-linha')].filter(l => l.style.display !== 'none' && !l.classList.contains('ma-modo-presente')).map(l => l.querySelector('input[type=checkbox]'));
   if(!caixas.length) return;
@@ -1463,12 +1480,6 @@ function atualizarTituloGrupo(det){ // atualiza só o "N marcados" do título do
   const marc = [...det.querySelectorAll('.ausente-linha')].filter(l => !l.classList.contains('ma-modo-presente') && l.querySelector('input[type=checkbox]').checked).length;
   sum.firstChild.nodeValue = `${det.dataset.rotulo} (${det.dataset.total} — ${marc} ${modoPresentes() ? 'presente' : 'marcado'}${marc===1?'':'s'})`;
 }
-document.getElementById('btnMarcarTodosAusentes').addEventListener('click', () => {
-  const caixas = [...ausentesWrap.querySelectorAll('.ausente-linha')].filter(l => l.style.display !== 'none' && !l.classList.contains('ma-modo-presente')).map(l => l.querySelector('input[type=checkbox]')); // MA "retornaram" só se marcam um a um
-  if(!caixas.length) return;
-  const todosMarcados = caixas.every(cb => cb.checked);
-  caixas.forEach(cb => { cb.checked = !todosMarcados; cb.dispatchEvent(new Event('change')); });
-});
 
 function trocarModoMarcacao(modo){
   if((modo === 'presentes') === modoPresentes()) return;
@@ -2223,8 +2234,8 @@ document.getElementById('dataRelatorio').addEventListener('change', (e) => {
   if(novaData){
     const hist = loadJSON(LS.historico, []);
     if(hist.some(r => r.data === novaData)) carregarRegistroDaData(novaData, true);
-    else if(dataMarcas && dataMarcas !== novaData && hist.some(r => r.data === dataMarcas)){
-      // as marcações atuais são de uma data já salva: a nova data começa sem nomes marcados
+    else if(dataMarcas && dataMarcas !== novaData){
+      // as marcações só ficam depois de salvar: uma data nova (sem relatório salvo) começa sem nomes marcados
       limparMarcacoesDaSemana(); salvarAusentesCadastro(); renderizarAusentes();
     }
   }
@@ -3118,7 +3129,7 @@ async function mostrarPreviaFixa(blob, nomeArq){
   function vista(v){
     document.body.classList.remove('v-menu','v-ident','v-rel','v-cad');
     document.body.classList.add('v-'+v);
-    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Consultas e Relatórios' : v==='cad' ? 'Cadastrar Membros Novos e Visitantes' : v==='fil' ? 'Filtros' : '';
+    $('tituloVista').textContent = v==='ident' ? 'Identificação' : v==='rel' ? 'Consultas e Relatórios' : v==='cad' ? 'Cadastro de pessoas' : v==='fil' ? 'Filtros' : '';
     window.scrollTo(0,0);
     if(v==='rel') escolher(relAtual);
   }
