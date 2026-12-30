@@ -32,7 +32,7 @@ button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(
 @media(max-width:480px){.dois{grid-template-columns:1fr}.vl{grid-template-columns:1fr 128px}.tres{grid-template-columns:1fr}}
 .rmh,.rml{display:grid;grid-template-columns:1fr 128px 38px;gap:8px;align-items:start;margin-bottom:6px}.rmh{font-size:12px;font-weight:700;color:#7a6a3c;margin-bottom:2px}.rml .x{border:1px solid #cdbf94;background:#fffdf6;color:#9b4436;font-weight:700;border-radius:8px;min-height:40px;cursor:pointer}.sec-l{font-weight:700;color:#14224a;display:block;margin:10px 0 4px}@media(max-width:480px){.rmh,.rml{grid-template-columns:1fr 112px 38px}}
 .falta{border-color:#9b4436!important;background:#fff4f1!important}
-.amb{border-color:#c98a1a!important;background:#fff6e0!important}.ajb{display:inline-block;margin-top:5px;border:1px dashed #c8a95a;background:#fff;color:#14224a;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;width:auto}.ajb.on{background:#c98a1a;border-color:#c98a1a;color:#fff}
+.amb{border-color:#c98a1a!important;background:#fff6e0!important}.ajb{flex:none;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid #c8a95a;background:#fff;color:#14224a;font:700 14px system-ui;line-height:23px;text-align:center;cursor:pointer;margin:0 0 0 8px}.ajb.on{background:#c98a1a;border-color:#c98a1a;color:#fff}.ajt{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#c98a1a}label.lq,.rmh span.lq{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .bn{border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}.bn.e{background:#fff0c9;color:#6b4e00}.bn.a{background:#dff3e2;color:#1f6b31}.bn.d{background:#fff4f1;color:#9b4436}.ck{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}.ck input{width:22px;height:22px;flex:none;margin:0}
 </style>
 </head>
@@ -49,9 +49,11 @@ button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(
 var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,TOK='',VER=null,PARADO=false,TM=null,D=novo();
 var CURSOS=['Busca Acelerada para Emprego','Iniciar e Melhorar Meu Negócio','Educação para um Emprego Melhor','Encontrar Forças no Senhor'];
 var ROT={diz:'Dízimo (10% da renda, calculado sozinho)',jej:'Fundo de jejum',ali:'Alimento',mor:'Moradia',agu:'Água',med:'Assistência médica',tra:'Transporte',edu:'Educação',div:'Pagamento de dívidas',rou:'Roupas',ele:'Eletricidade, combustível'};
-function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],rendaM:[{n:'',v:''},{n:'',v:''}],desp:{},extras:[{l:'',v:''},{l:'',v:''},{l:'',v:''},{l:'',v:''}],divobs:'',red:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{}],ideias:'',designado:'',dataM:'',dataC:'',status:'rascunho',aceito:false,aj:{},reuniao:'',dizMan:false}}
+function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],rendaM:[{n:'',v:''}],desp:{},extras:[{l:'',v:''}],divobs:'',red:[{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{}],ideias:'',designado:'',dataM:'',dataC:'',status:'rascunho',aceito:false,aj:{},reuniao:'',dizMan:false}}
 var LIDER=false;
-function ajb(id,lb){var on=!!(D.aj&&D.aj[id]);return '<button type="button" class="ajb'+(on?' on':'')+'" data-aj="'+id+'" data-lb="'+String(lb).replace(/"/g,'')+'" aria-pressed="'+on+'">Preciso de ajuda</button>'}
+function ajb(id,lb){var on=!!(D.aj&&D.aj[id]);return '<button type="button" class="ajb'+(on?' on':'')+'" data-aj="'+id+'" data-lb="'+String(lb).replace(/"/g,'')+'" aria-pressed="'+on+'" aria-label="Preciso de ajuda: '+String(lb).replace(/"/g,'')+'" title="Preciso de ajuda">?</button>'}
+function ajTxt(b){var id=b.getAttribute('data-aj'),e=$(id);if(!e)return;[].forEach.call(document.querySelectorAll('.ajt[data-for="'+id+'"]'),function(x){x.remove()});if(b.classList.contains('on')){var t=document.createElement('span');t.className='ajt';t.setAttribute('data-for',id);var r=e.closest('.rml');if(r){t.textContent='Preciso de ajuda: '+(id==='mbn0'?'nome do membro':'renda do membro');r.parentNode.insertBefore(t,r.nextSibling)}else{t.textContent='Preciso de ajuda';e.parentNode.insertBefore(t,e.nextSibling)}}}
+function posAj(){[].forEach.call(document.querySelectorAll('.ajb'),function(b){var id=b.getAttribute('data-aj'),lb=null;if(id==='mbn0'||id==='mbv0'){var hs=document.querySelectorAll('.rmh span');lb=hs[id==='mbn0'?0:1]}else lb=document.querySelector('label[for="'+id+'"]');if(lb){lb.classList.add('lq');lb.appendChild(b)}else{var e=$(id);if(e&&e.parentNode)e.parentNode.insertBefore(b,e.nextSibling)}ajTxt(b)})}
 function ac(id){return (D.aj&&D.aj[id])?' amb':''}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':'';if(t)window.scrollTo(0,0)}
@@ -61,9 +63,9 @@ function baixar(bytes,nome){var u=URL.createObjectURL(new Blob([bytes],{type:'ap
 /* valores antigos com "+" viram o total (a soma dentro do campo foi descontinuada) */
 function semSoma(n){var c=function(v){var a=ftaPlano.analisa(v);return(a.tipo==='num'&&String(v).indexOf('+')>=0)?cent(a.total):v};(n.renda||[]).forEach(function(l){l.v=c(l.v)});(n.rendaM||[]).forEach(function(l){l.v=c(l.v)});Object.keys(n.desp||{}).forEach(function(k){n.desp[k]=c(n.desp[k])});(n.extras||[]).forEach(function(l){l.v=c(l.v)});(n.red||[]).forEach(function(l){l.v=c(l.v)})}
 function cent(c){return String(Math.floor(c/100))+','+String(c%100).padStart(2,'0')}
-function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]});n.desp=n.desp||{};if(!n.rendaM||!n.rendaM.length){var r0=(n.renda&&n.renda[0])||{};n.rendaM=(r0.d||r0.v)?[{n:r0.d||'',v:r0.v||''}]:[{n:'',v:''},{n:'',v:''}]}if(x&&x.dizMan===undefined&&String(n.desp.diz||'').trim())n.dizMan=true;semSoma(n);while(n.renda.length<3)n.renda.push({d:'',v:''});while(n.red.length<3)n.red.push({d:'',v:''});if(!n.aj||typeof n.aj!=='object')n.aj={};while(n.plano.length>1){var u=n.plano[n.plano.length-1];if(u&&(u.r||u.a||u.q))break;n.plano.pop()}if(!n.plano.length)n.plano.push({});
+function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]});n.desp=n.desp||{};if(!n.rendaM||!n.rendaM.length){var r0=(n.renda&&n.renda[0])||{};n.rendaM=(r0.d||r0.v)?[{n:r0.d||'',v:r0.v||''}]:[{n:'',v:''}]}if(x&&x.dizMan===undefined&&String(n.desp.diz||'').trim())n.dizMan=true;semSoma(n);while(n.renda.length<3)n.renda.push({d:'',v:''});while(n.red.length<3)n.red.push({d:'',v:''});if(!n.aj||typeof n.aj!=='object')n.aj={};while(n.plano.length>1){var u=n.plano[n.plano.length-1];if(u&&(u.r||u.a||u.q))break;n.plano.pop()}if(!n.plano.length)n.plano.push({});
   if(!x||!x.extras){n.extras=[1,2,3,4].map(function(i){return {l:n.desp['o'+i+'l']||'',v:n.desp['o'+i]||''}})}
-  return n}
+  [['rendaM','n'],['extras','l'],['red','d']].forEach(function(p){var a=n[p[0]];if(!a||!a.length){n[p[0]]=a=[{}]}while(a.length>1){var u=a[a.length-1];if(String(u[p[1]]||'').trim()||String(u.v||'').trim())break;a.pop()}});return n}
 
 /* campo de valor: input com chip da soma */
 function vc(id,rot,v,cls,aj){return '<div'+(cls?' class="'+cls+'"':'')+'><label for="'+id+'">'+esc(rot)+'</label><input id="'+id+'" class="'+ac(id).trim()+'" data-v="1" inputmode="decimal" autocomplete="off" value="'+esc(v)+'"><div class="ch" id="ch_'+id+'"></div>'+(aj===false?'':ajb(id,rot))+'</div>'}
@@ -82,7 +84,7 @@ function tela(){
   h+='<h3>Passo 2: Renda mensal</h3>';
   var RN=['Renda de todos os membros da família','Outras fontes de renda (de familiares ou outras)','Assistência do governo (financeira, alimentação, moradia, etc.)'];
   h+='<span class="sec-l">Renda de cada membro da família</span><div class="rmh"><span>Nome do membro</span><span>Renda do membro</span><span></span></div>';
-  D.rendaM.forEach(function(m,i){h+='<div class="rml"><input id="mbn'+i+'" maxlength="40" placeholder="Nome do membro" aria-label="Nome do membro '+(i+1)+'" autocomplete="off" value="'+esc(m.n)+'"><div><input id="mbv'+i+'" class="'+(i===0?ac('mbv0').trim():'')+'" data-v="1" inputmode="decimal" placeholder="0,00" aria-label="Renda do membro '+(i+1)+'" autocomplete="off" value="'+esc(m.v)+'"><div class="ch" id="ch_mbv'+i+'"></div></div><button type="button" class="x" data-rm="'+i+'" aria-label="Remover membro '+(i+1)+'">✕</button></div>'+(i===0?ajb('mbv0','Renda do primeiro membro'):'')});
+  D.rendaM.forEach(function(m,i){h+='<div class="rml"><input id="mbn'+i+'" class="'+(i===0?ac('mbn0').trim():'')+'" maxlength="40" placeholder="Nome do membro" aria-label="Nome do membro '+(i+1)+'" autocomplete="off" value="'+esc(m.n)+'"><div><input id="mbv'+i+'" class="'+(i===0?ac('mbv0').trim():'')+'" data-v="1" inputmode="decimal" placeholder="0,00" aria-label="Renda do membro '+(i+1)+'" autocomplete="off" value="'+esc(m.v)+'"><div class="ch" id="ch_mbv'+i+'"></div></div><button type="button" class="x" data-rm="'+i+'" aria-label="Remover membro '+(i+1)+'">✕</button></div>'+(i===0?ajb('mbn0','Nome do membro (renda)')+ajb('mbv0','Renda do membro'):'')});
   h+='<div class="ac"><button class="cl" id="addm">+ Adicionar membro</button></div>';
   [1,2].forEach(function(i){var n=RN[i];h+='<div class="vl"><div>'+(i<2?'<label for="rd'+i+'">'+esc(n)+': descreva de onde vem (opcional)</label><input id="rd'+i+'" maxlength="60" value="'+esc(D.renda[i].d)+'">':'<label>'+esc(n)+'</label>')+'</div>'+vc('rv'+i,'Valor (0 se não houver)',D.renda[i].v,'',false)+'</div>'+ajb('rv'+i,RN[i])});
   h+='<div class="tot"><span>Total da renda</span><span id="tR"></span></div>';
@@ -109,10 +111,9 @@ function tela(){
   h+='<label for="rec3">Recursos da comunidade que podem ajudar (opcional)</label><textarea id="rec3">'+esc(D.rec3)+'</textarea>';
 
   h+='<h3>Passo 4: Qual é meu plano pessoal ou familiar?</h3><p class="nota">Pense na possibilidade de participar de um grupo de autossuficiência.</p><datalist id="cursos">'+CURSOS.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist><datalist id="acoes"><option value="Iniciar o Curso"></datalist>';
-  D.plano.forEach(function(p,i){h+='<div class="tres"><div><label for="pr'+i+'">Habilidade '+(i+1)+' que pode ser usada para conseguir um emprego ou uma renda extra</label><input id="pr'+i+'" class="'+(i===0?ac('pr0').trim():'')+'" list="cursos" maxlength="70" value="'+esc(p.r)+'"></div><div><label for="pa'+i+'">O que vou fazer</label><input id="pa'+i+'" list="acoes" maxlength="40" value="'+esc(p.a)+'"></div><div><label for="pq'+i+'">Quando? (mês ou data)</label><input id="pq'+i+'" maxlength="40" value="'+esc(p.q)+'"></div></div>'+(i===0?ajb('pr0','Passo 4 (habilidade, ação e quando)'):'<div class="ac"><button type="button" class="cl" data-rp="'+i+'">Remover habilidade '+(i+1)+'</button></div>')});
+  D.plano.forEach(function(p,i){h+='<div class="tres"><div><label for="pr'+i+'">Habilidade '+(i+1)+' que pode ser usada para conseguir um emprego ou uma renda extra</label><input id="pr'+i+'" class="'+(i===0?ac('pr0').trim():'')+'" list="cursos" maxlength="70" value="'+esc(p.r)+'"></div><div><label for="pa'+i+'">O que vou fazer</label><input id="pa'+i+'" class="'+(i===0?ac('pa0').trim():'')+'" list="acoes" maxlength="40" value="'+esc(p.a)+'"></div><div><label for="pq'+i+'">Quando? (mês ou data)</label><input id="pq'+i+'" class="'+(i===0?ac('pq0').trim():'')+'" maxlength="40" value="'+esc(p.q)+'"></div></div>'+(i===0?ajb('pr0','Habilidade (Passo 4)')+ajb('pa0','O que vou fazer (Passo 4)')+ajb('pq0','Quando (Passo 4)'):'<div class="ac"><button type="button" class="cl" data-rp="'+i+'">Remover habilidade '+(i+1)+'</button></div>')});
   h+='<div class="ac"><button class="cl" id="addp">+ Adicionar habilidade</button></div>';
 
-  h+='<h3>Passo 5: Que trabalho ou serviço farei em troca da ajuda?</h3>';
   h+=FIM();
   h+='<div class="sticky"><div>Renda<b id="sR"></b></div><div>Despesas<b id="sD"></b></div><div>Sobra por mês<b id="sS"></b></div></div>';
   $('c').innerHTML=h;
@@ -125,7 +126,8 @@ function tela(){
   $('addx').onclick=function(){ler();D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-rx]'),function(b){b.onclick=function(){ler();D.extras.splice(+b.getAttribute('data-rx'),1);if(!D.extras.length)D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)}});
   [].forEach.call(document.querySelectorAll('input[name=rm]'),function(r){r.onchange=somas});
-  [].forEach.call(document.querySelectorAll('.ajb'),function(b){b.onclick=function(){var on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);var el=$(b.getAttribute('data-aj'));if(el){el.classList.toggle('amb',on);el.classList.remove('falta')}ler();if(LIDER)atualizaPend();else if(typeof agenda==='function')agenda()}});
+  posAj();
+  [].forEach.call(document.querySelectorAll('.ajb'),function(b){b.onclick=function(){var on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);ajTxt(b);var el=$(b.getAttribute('data-aj'));if(el){el.classList.toggle('amb',on);el.classList.remove('falta')}ler();if(LIDER)atualizaPend();else if(typeof agenda==='function')agenda()}});
   $('addp').onclick=function(){ler();D.plano.push({});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-rp]'),function(b){b.onclick=function(){ler();D.plano.splice(+b.getAttribute('data-rp'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
   if($('ace'))$('ace').onchange=function(){$('ace').classList.remove('falta');if(!LIDER&&typeof agenda==='function')agenda()};
@@ -149,8 +151,8 @@ function faltas(estrito){
   var T=function(id,v){return aj(id)||!vz(v)},N=function(id,v){return aj(id)||nm(v)};
   if(vz(D.nome)){f.push('Nome completo');mk('nome')}
   if(!T('nec',D.nec)){f.push('Necessidades (Passo 1)');mk('nec')}
-  if(!D.rendaM.some(function(m){return !vz(m.n)&&(nm(m.v)||(aj('mbv0')&&m===D.rendaM[0]))})){f.push('Renda: pelo menos um membro com nome e valor');mk('mbn0');mk('mbv0')}
-  D.rendaM.forEach(function(m,i){var n=!vz(m.n),v=nm(m.v)||(i===0&&aj('mbv0'));if(n&&!v){f.push('Renda de '+String(m.n).trim()+': valor');mk('mbv'+i)}else if(!n&&(nm(m.v)||(i===0&&aj('mbv0')&&!vz(m.v)))){f.push('Renda: nome do membro da linha '+(i+1));mk('mbn'+i)}});
+  if(!D.rendaM.some(function(m,i){return (!vz(m.n)||(i===0&&aj('mbn0')))&&(nm(m.v)||(i===0&&aj('mbv0')))})){f.push('Renda: pelo menos um membro com nome e valor');mk('mbn0');mk('mbv0')}
+  D.rendaM.forEach(function(m,i){var n=!vz(m.n)||(i===0&&aj('mbn0')),v=nm(m.v)||(i===0&&aj('mbv0'));if(n&&!v){f.push('Renda'+(vz(m.n)?'':' de '+String(m.n).trim())+': valor');mk('mbv'+i)}else if(!n&&(nm(m.v)||(i===0&&aj('mbv0')&&!vz(m.v)))){f.push('Renda: nome do membro da linha '+(i+1));mk('mbn'+i)}});
   if(!N('rv1',D.renda[1].v)){f.push('Outras fontes de renda: valor (use 0 se não houver)');mk('rv1')}
   if(!N('rv2',D.renda[2].v)){f.push('Assistência do governo: valor (use 0 se não houver)');mk('rv2')}
   Object.keys(ROT).forEach(function(k){if(!N('d_'+k,D.desp[k])){f.push(ROT[k]+': valor (use 0 se não houver)');mk('d_'+k)}});
@@ -158,7 +160,7 @@ function faltas(estrito){
   D.red.forEach(function(e,i){var a=!vz(e.d),b=!vz(e.v);if(a&&!nm(e.v)){f.push('Despesa a reduzir '+(i+1)+': valor');mk('rdv'+i)}else if(!a&&b){f.push('Despesa a reduzir '+(i+1)+': descreva qual despesa');mk('red'+i)}});
   if(!T('rec1',D.rec1)){f.push('Recursos e habilidades pessoais');mk('rec1')}
   if(!T('rec2',D.rec2)){f.push('Ajuda e recursos da família');mk('rec2')}
-  D.plano.forEach(function(p,i){var c=[p.r,p.a,p.q].filter(function(x){return !vz(x)}).length;if(i===0){if(!aj('pr0')&&c<3){f.push('Passo 4: habilidade, ação e quando (linha 1)');mk('pr0')}}else if(c>0&&c<3){f.push('Passo 4: complete a linha '+(i+1));mk('pr'+i)}});
+  D.plano.forEach(function(p,i){var c=[p.r,p.a,p.q].filter(function(x){return !vz(x)}).length;if(i===0){[['pr0',p.r,'habilidade'],['pa0',p.a,'o que vou fazer'],['pq0',p.q,'quando']].forEach(function(q){if(!aj(q[0])&&vz(q[1])){f.push('Passo 4: '+q[2]);mk(q[0])}})}else if(c>0&&c<3){f.push('Passo 4: complete a linha '+(i+1));mk('pr'+i)}});
   if(!T('ideias',D.ideias)){f.push('Ideias para compartilhar (Passo 5)');mk('ideias')}
   if(!D.aceito){f.push('Marcar "Concordo com o plano de autossuficiência"');mk('ace')}
   if(estrito){
