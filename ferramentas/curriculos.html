@@ -82,7 +82,7 @@ function desenhar(){
   var f=L.filter(function(x){return !BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0});
   if(!f.length)h+='<p class="nota">Nenhum currículo ainda.</p>';
   f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+TP[x.tipo]+'</span></div><p class="nota">Atualizado '+ha(x.atualizado_em)+' por '+(x.atualizado_por==='bispado'?'Bispado':'membro')+(x.tel?' · '+esc(x.tel):'')+'</p>'
-    +'<div class="ac"><a class="b" target="_blank" rel="noopener" href="'+lk(x,true)+'">Editar</a><button class="cl" data-pdf="'+x.id+'">Baixar PDF</button><button class="cl" data-cl="'+x.id+'">Copiar link do membro</button>'+(x.tel?'<a class="b cl" target="_blank" rel="noopener" href="'+wa(x.tel,'Olá, '+x.nome.split(' ')[0]+'! Este é o link do seu currículo, para continuar e editar: '+lk(x))+'">WhatsApp</a>':'')+'<button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
+    +'<div class="ac"><a class="b" target="_blank" rel="noopener" href="'+lk(x,true)+'">Editar</a><button class="cl" data-pdf="'+x.id+'">Gerar PDF</button><button class="cl" data-cl="'+x.id+'">Copiar link do membro</button>'+(x.tel?'<a class="b cl" target="_blank" rel="noopener" href="'+wa(x.tel,'Olá, '+x.nome.split(' ')[0]+'! Este é o link do seu currículo, para continuar e editar: '+lk(x))+'">WhatsApp</a>':'')+'<button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
   h+='</div>';$('c').innerHTML=h;
   $('wi').onclick=function(){enviarConvite(t)};
   $('fotoB').onclick=function(){$('fotoC').click()};

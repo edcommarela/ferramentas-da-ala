@@ -2909,6 +2909,7 @@ function renderSalvos(){
   if(SVP){SVP.atualizar();return}
   SVP=ftaSalvos.montar($('salvosBox'),{titulo:'Cronogramas salvos',itens:itensSalvos,
     abrir:it=>{const c=historico().find(x=>x.id===it.id);if(c)abrirSalvo(c)},
+    duplicar:it=>{const c=historico().find(x=>x.id===it.id);if(!c)return;const k=JSON.parse(JSON.stringify(c));k.id=null;k.titulo=(k.titulo||'Sem título')+' (cópia)';k.exemplo=false;abrirSalvo(k);estado.id=null;setStatus('Cópia aberta. Ajuste o que precisar e clique em Salvar.');window.scrollTo(0,0)},
     excluir:ids=>{const h=historico(),rem=h.filter(x=>ids.indexOf(x.id)>=0);saveJSON(LS.historico,h.filter(x=>ids.indexOf(x.id)<0));if(rem.some(x=>x.id===estado.id)){estado.id=null;salvarRascunho()}setStatus('Cronograma excluído.');return rem},
     restaurar:rem=>{const h=historico();rem.forEach(r=>{if(!h.some(x=>x.id===r.id))h.push(r)});saveJSON(LS.historico,h);setStatus('Cronograma restaurado.')}})}
 $('btnSalvar').onclick=()=>{

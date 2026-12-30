@@ -48,7 +48,7 @@ function montar(el,o){
       var m=x.data.slice(0,7);if(m!==mes){mes=m;var t=document.createElement('div');t.className='fsv-mes';t.textContent=MES[+m.slice(5)-1]+' de '+m.slice(0,4);Li.appendChild(t)}
       var l=document.createElement('div');l.className='fsv-lin';
       l.innerHTML='<input type="checkbox" class="fc" data-id="'+esc(x.id)+'" aria-label="Selecionar"><span class="nome">'+esc(x.dataTxt||br(x.data))+(x.titulo?' — '+esc(x.titulo):'')+'</span>'+(x.sub?'<span class="quando">'+esc(x.sub)+'</span>':'')
-        +'<button type="button" data-a="abrir">Abrir</button>'+(o.duplicar?'<button type="button" data-a="dup">Duplicar</button>':'')+'<button type="button" class="del" data-a="del" aria-label="Excluir">🗑</button>';
+        +'<button type="button" data-a="abrir">Abrir</button>'+(o.duplicar?'<button type="button" data-a="dup">Criar cópia</button>':'')+'<button type="button" class="del" data-a="del" aria-label="Excluir">🗑</button>';
       l.querySelector('[data-a=abrir]').onclick=function(){o.abrir(x)};
       var dp=l.querySelector('[data-a=dup]');if(dp)dp.onclick=function(){o.duplicar(x)};
       l.querySelector('[data-a=del]').onclick=function(){excluir([x.id])};

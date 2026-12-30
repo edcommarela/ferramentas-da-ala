@@ -23,7 +23,7 @@ textarea{min-height:76px;resize:vertical}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:14px 0 4px}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
 button{font:inherit;font-weight:700;font-size:16px;padding:13px 16px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}
-button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:disabled{opacity:.55}
+button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:disabled{opacity:.55}
 button.pq{font-size:13.5px;padding:8px 12px;border-radius:9px}button.pr{background:#fff;color:var(--danger);border:1px solid #D9B4AB}
 .linha{display:flex;gap:10px;margin-top:16px}.linha>button{flex:1}
 .esc{display:block;width:100%;text-align:left;margin-top:12px;padding:15px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy);font-size:17px}.esc small{display:block;font-weight:500;font-size:13.5px;color:var(--soft);margin-top:3px}.esc.on{border-color:var(--gold);background:#FBF4E2}
@@ -41,6 +41,7 @@ button.pq{font-size:13.5px;padding:8px 12px;border-radius:9px}button.pr{backgrou
 <script src="lib/supabase.js"></script>
 <script src="curriculo-pdf.js"></script>
 <script src="curriculo-avancado.js"></script>
+<script src="ferramentas/enviar.js"></script>
 <script>
 (function(){
 'use strict';
@@ -96,8 +97,8 @@ function revisar(){
   else if(S.tipo==='recolocacao'){h+=d.resumo?'<p><b>Resumo:</b> '+esc(d.resumo)+'</p>':'';h+='<p><b>Experiências:</b> '+((d.experiencias||[]).filter(function(x){return x.empresa||x.cargo}).length)+'</p>'}
   else{h+=d.objetivo?'<p><b>Objetivo:</b> '+esc(d.objetivo)+'</p>':'';h+='<p><b>Voluntariado e atividades:</b> '+((d.voluntariado||[]).filter(function(x){return x.funcao}).length)+'</p>'}
   h+=''+(S.tipo==='avancado'?'':'<p><b>Formação:</b> '+((d.formacao||[]).filter(function(x){return x.curso}).length)+' · <b>Cursos:</b> '+((d.cursos||[]).filter(function(x){return x.nome}).length)+'</p>')+'</div>';
-  h+='<div class="linha"><button id="pdf">Baixar currículo (PDF)</button></div><div id="msgPdf"></div>';
-  if(!S.local&&S.tok)h+='<div class="sec"><h2>Seu link pessoal</h2><p class="nota">Use este link para voltar e continuar o currículo. O Bispado também pode abrir e ajudar a melhorar. Guarde com você.</p><input type="text" readonly id="lkp" value="'+esc(linkP())+'"><div class="linha"><button class="cl" id="cp">Copiar link</button><button class="cl" id="wa">Enviar para mim no WhatsApp</button></div></div>';
+  h+='<div class="linha"><button id="pdf">Gerar PDF</button></div><div id="msgPdf"></div>';
+  if(!S.local&&S.tok)h+='<div class="sec"><h2>Seu link pessoal</h2><p class="nota">Use este link para voltar e continuar o currículo. O Bispado também pode abrir e ajudar a melhorar. Guarde com você.</p><input type="text" readonly id="lkp" value="'+esc(linkP())+'"><div class="linha"><button class="cl" id="cp">Copiar link</button><button class="cl" id="wa">Enviar meu link no WhatsApp</button></div></div>';
   return h}
 function linkP(){var u=new URL(location.href);u.search='?t='+S.tok;u.hash='';return u.href}
 /* ---------- tela ---------- */
@@ -107,7 +108,7 @@ function barra(){if(S.local)return '<div class="bar"><span>Sem salvar online. Se
 function desenhar(){
   var P=passos(),n=P.length,i=S.passo;
   var h=barra()+'<div class="prog"><span>Etapa '+(i+1)+' de '+n+': '+esc(P[i][0])+'</span><div class="b"><i style="width:'+Math.round((i+1)/n*100)+'%"></i></div></div>'+P[i][1]();
-  h+='<div class="linha">'+(i>0?'<button class="cl" id="vol">Voltar</button>':'')+(i<n-1?'<button id="av">Continuar</button>':(S.local?'':'<button id="sv">Salvar agora</button>'))+'</div>';
+  h+='<div class="linha">'+(i>0?'<button class="cl" id="vol">Voltar</button>':'')+(i<n-1?'<button id="av">Continuar</button>':(S.local?'':'<button class="cl" id="sv">Salvar</button>'))+'</div>';
   $('m').innerHTML=h;ligar();
 }
 function ligar(){

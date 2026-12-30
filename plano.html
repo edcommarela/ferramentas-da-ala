@@ -24,16 +24,22 @@ textarea{min-height:90px}textarea.g{min-height:110px}
 .ch{font-size:12px;font-weight:600;color:var(--ok);min-height:16px;margin-top:2px}.ch.t{color:var(--soft);font-weight:500}
 .ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 button{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer}
-button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #D9B4AB}button:disabled{opacity:.5}
+button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #D9B4AB}button:disabled{opacity:.5}
 .tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--navy);background:#E7F4F7;border-radius:8px;padding:9px 12px;margin-top:10px}
 .sticky{position:sticky;bottom:0;background:var(--navy);color:#FAF6EC;border-radius:12px 12px 0 0;padding:8px 14px;margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
 .sticky b{display:block;font-size:15px}.sticky .neg{color:#FFC9BF}
 .rd{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:6px}.rd label{display:flex;gap:6px;align-items:center;font-weight:400;color:var(--ink);margin:0}.rd input{width:18px;height:18px;margin:0}
 @media(max-width:480px){.dois{grid-template-columns:1fr}.vl{grid-template-columns:1fr 128px}.tres{grid-template-columns:1fr}}
+.rmh,.rml{display:grid;grid-template-columns:1fr 128px 38px;gap:8px;align-items:start;margin-bottom:6px}.rmh{font-size:12px;font-weight:700;color:#7a6a3c;margin-bottom:2px}.rml .x{border:1px solid #cdbf94;background:#fffdf6;color:#9b4436;font-weight:700;border-radius:8px;min-height:40px;cursor:pointer}.sec-l{font-weight:700;color:#14224a;display:block;margin:10px 0 4px}@media(max-width:480px){.rmh,.rml{grid-template-columns:1fr 112px 38px}}
+.falta{border-color:#9b4436!important;background:#fff4f1!important}
+.amb{border-color:#c98a1a!important;background:#fff6e0!important}.ajb{display:inline-block;margin-top:5px;border:1px dashed #c8a95a;background:#fff;color:#14224a;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;width:auto}.ajb.on{background:#c98a1a;border-color:#c98a1a;color:#fff}
+.bn{border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}.bn.e{background:#fff0c9;color:#6b4e00}.bn.a{background:#dff3e2;color:#1f6b31}.bn.d{background:#fff4f1;color:#9b4436}.ck{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}.ck input{width:22px;height:22px;flex:none;margin:0}
 </style>
 </head>
 <body>
 <main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
+<script src="ferramentas/avisos.js"></script>
+<script src="ferramentas/enviar.js"></script>
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="plano-pdf.js"></script>
@@ -41,104 +47,182 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.
 (function(){
 'use strict';
 var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,TOK='',VER=null,PARADO=false,TM=null,D=novo();
-var IDEIAS='==> Frequência às Reuniões Dominicais e outras Reuniões e Atividades da Igreja (Seminário e Instituto).\n==> Participar de um dos grupos de limpeza da capela.\n==> Participar do curso Educação para um Emprego Melhor (Ver sugestões Passo 4):\n==> Preparar-se para Servir na Igreja ao Término dos Cursos de Autossuficiência.';
-var DESIG='==> Informar os domingos que estiver ausente. (Aplica-se a Seminário e Instituto).\n==> Informar as datas de limpeza em que estiver ausente.\n==> Informar data de matrícula e conclusão em um ou mais Cursos de Autossuficiência.\n==> Apresentar os Certificados Curso Educação para um Emprego Melhor e o Currículo Atualizado.';
 var CURSOS=['Busca Acelerada para Emprego','Iniciar e Melhorar Meu Negócio','Educação para um Emprego Melhor','Encontrar Forças no Senhor'];
-var ROT={diz:'Dízimos e ofertas',ali:'Alimento',mor:'Moradia',agu:'Água',med:'Assistência médica',tra:'Transporte',edu:'Educação',div:'Pagamento de dívidas',rou:'Roupas',ele:'Eletricidade, combustível'};
-function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],desp:{},extras:[{l:'',v:''},{l:'',v:''},{l:'',v:''},{l:'',v:''}],divobs:'',red:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{},{},{},{},{},{}],ideias:IDEIAS,designado:DESIG,dataM:'',dataC:''}}
+var ROT={diz:'Dízimo (10% da renda, calculado sozinho)',jej:'Fundo de jejum',ali:'Alimento',mor:'Moradia',agu:'Água',med:'Assistência médica',tra:'Transporte',edu:'Educação',div:'Pagamento de dívidas',rou:'Roupas',ele:'Eletricidade, combustível'};
+function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],rendaM:[{n:'',v:''},{n:'',v:''}],desp:{},extras:[{l:'',v:''},{l:'',v:''},{l:'',v:''},{l:'',v:''}],divobs:'',red:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{}],ideias:'',designado:'',dataM:'',dataC:'',status:'rascunho',aceito:false,aj:{},reuniao:'',dizMan:false}}
+var LIDER=false;
+function ajb(id,lb){var on=!!(D.aj&&D.aj[id]);return '<button type="button" class="ajb'+(on?' on':'')+'" data-aj="'+id+'" data-lb="'+String(lb).replace(/"/g,'')+'" aria-pressed="'+on+'">Preciso de ajuda</button>'}
+function ac(id){return (D.aj&&D.aj[id])?' amb':''}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':'';if(t)window.scrollTo(0,0)}
 function dt(s){if(!s)return '';var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('pt-BR')}
 function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
 function baixar(bytes,nome){var u=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
-function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]});n.desp=n.desp||{};while(n.renda.length<3)n.renda.push({d:'',v:''});while(n.red.length<3)n.red.push({d:'',v:''});while(n.plano.length<6)n.plano.push({});
+/* valores antigos com "+" viram o total (a soma dentro do campo foi descontinuada) */
+function semSoma(n){var c=function(v){var a=ftaPlano.analisa(v);return(a.tipo==='num'&&String(v).indexOf('+')>=0)?cent(a.total):v};(n.renda||[]).forEach(function(l){l.v=c(l.v)});(n.rendaM||[]).forEach(function(l){l.v=c(l.v)});Object.keys(n.desp||{}).forEach(function(k){n.desp[k]=c(n.desp[k])});(n.extras||[]).forEach(function(l){l.v=c(l.v)});(n.red||[]).forEach(function(l){l.v=c(l.v)})}
+function cent(c){return String(Math.floor(c/100))+','+String(c%100).padStart(2,'0')}
+function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]});n.desp=n.desp||{};if(!n.rendaM||!n.rendaM.length){var r0=(n.renda&&n.renda[0])||{};n.rendaM=(r0.d||r0.v)?[{n:r0.d||'',v:r0.v||''}]:[{n:'',v:''},{n:'',v:''}]}if(x&&x.dizMan===undefined&&String(n.desp.diz||'').trim())n.dizMan=true;semSoma(n);while(n.renda.length<3)n.renda.push({d:'',v:''});while(n.red.length<3)n.red.push({d:'',v:''});if(!n.aj||typeof n.aj!=='object')n.aj={};while(n.plano.length>1){var u=n.plano[n.plano.length-1];if(u&&(u.r||u.a||u.q))break;n.plano.pop()}if(!n.plano.length)n.plano.push({});
   if(!x||!x.extras){n.extras=[1,2,3,4].map(function(i){return {l:n.desp['o'+i+'l']||'',v:n.desp['o'+i]||''}})}
   return n}
 
 /* campo de valor: input com chip da soma */
-function vc(id,rot,v,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><label for="'+id+'">'+esc(rot)+'</label><input id="'+id+'" data-v="1" inputmode="text" autocomplete="off" value="'+esc(v)+'"><div class="ch" id="ch_'+id+'"></div></div>'}
+function vc(id,rot,v,cls,aj){return '<div'+(cls?' class="'+cls+'"':'')+'><label for="'+id+'">'+esc(rot)+'</label><input id="'+id+'" class="'+ac(id).trim()+'" data-v="1" inputmode="decimal" autocomplete="off" value="'+esc(v)+'"><div class="ch" id="ch_'+id+'"></div>'+(aj===false?'':ajb(id,rot))+'</div>'}
 function chip(id){var el=$(id),c=$('ch_'+id);if(!el||!c)return;var a=ftaPlano.analisa(el.value);
   if(a.tipo==='num'){c.className='ch';c.textContent='= '+ftaPlano.fmt(a.total)}else if(a.tipo==='txt'){c.className='ch t';c.textContent='texto: sai como escrito, não entra na soma'}else{c.className='ch';c.textContent=''}}
 
 function tela(){
   var h='';
-  h+='<div class="bloco"><h2>Plano de Autossuficiência</h2><p class="nota">Preencha com calma. Tudo é salvo sozinho e você pode voltar neste mesmo link quando quiser. Guarde o link só para você: ele dá acesso ao seu plano. Ao terminar, toque em Baixar PDF e leve para conversar com o bispo.</p></div>';
+  h+='<div class="bloco"><h2>Plano de Autossuficiência</h2><p class="nota">Preencha com calma. Tudo é salvo sozinho e você pode voltar neste link. Guarde o link só para você. Preencha todos os campos. Onde não souber, toque em “Preciso de ajuda”. Ao terminar, marque “Concordo” e envie para o líder. O PDF fica liberado depois que o líder aprovar.</p></div>';
 
   /* formulário */
-  h+='<div class="bloco"><h2>Meu plano</h2><p class="nota">Os totais são somados sozinhos. Nos valores você pode escrever contas com +, como 260 + 160.</p>';
+  h+='<div class="bloco"><h2>Meu plano</h2>'+BAN()+'<p class="nota">Os totais são somados sozinhos. Escreva só números nos valores, como 1500,00. Se não houver, escreva 0.</p>';
   h+='<h3>Informações sobre o membro</h3><label for="nome">Nome completo</label><input id="nome" value="'+esc(D.nome)+'" maxlength="100">';
-  h+='<h3>Passo 1: Quais são minhas necessidades?</h3><textarea id="nec" class="g" placeholder="Necessidades imediatas e a longo prazo, e o valor solicitado">'+esc(D.nec)+'</textarea>';
-  h+='<div class="dois"><div><label for="ini">Previsão de início</label><input type="date" id="ini" value="'+esc(D.ini)+'"></div><div><label for="ter">Previsão de término</label><input type="date" id="ter" value="'+esc(D.ter)+'"></div></div>';
+  h+='<h3>Passo 1: Quais são minhas necessidades?</h3><label for="nec">Descreva suas necessidades imediatas e de longo prazo, e o valor de ajuda que você precisa.</label><textarea id="nec" class="g'+ac('nec')+'">'+esc(D.nec)+'</textarea>'+ajb('nec','Necessidades (Passo 1)');
 
   h+='<h3>Passo 2: Renda mensal</h3>';
-  var RN=['Renda de todos os membros da família','Outras fontes de renda (família, outras)','Assistência do governo (financeira, alimentação, moradia, etc.)'];
-  RN.forEach(function(n,i){h+='<div class="vl"><div>'+(i<2?'<label for="rd'+i+'">'+esc(n)+' (anotação ao lado, opcional)</label><input id="rd'+i+'" maxlength="60" value="'+esc(D.renda[i].d)+'">':'<label>'+esc(n)+'</label>')+'</div>'+vc('rv'+i,'Valor',D.renda[i].v)+'</div>'});
+  var RN=['Renda de todos os membros da família','Outras fontes de renda (de familiares ou outras)','Assistência do governo (financeira, alimentação, moradia, etc.)'];
+  h+='<span class="sec-l">Renda de cada membro da família</span><div class="rmh"><span>Nome do membro</span><span>Renda do membro</span><span></span></div>';
+  D.rendaM.forEach(function(m,i){h+='<div class="rml"><input id="mbn'+i+'" maxlength="40" placeholder="Nome do membro" aria-label="Nome do membro '+(i+1)+'" autocomplete="off" value="'+esc(m.n)+'"><div><input id="mbv'+i+'" class="'+(i===0?ac('mbv0').trim():'')+'" data-v="1" inputmode="decimal" placeholder="0,00" aria-label="Renda do membro '+(i+1)+'" autocomplete="off" value="'+esc(m.v)+'"><div class="ch" id="ch_mbv'+i+'"></div></div><button type="button" class="x" data-rm="'+i+'" aria-label="Remover membro '+(i+1)+'">✕</button></div>'+(i===0?ajb('mbv0','Renda do primeiro membro'):'')});
+  h+='<div class="ac"><button class="cl" id="addm">+ Adicionar membro</button></div>';
+  [1,2].forEach(function(i){var n=RN[i];h+='<div class="vl"><div>'+(i<2?'<label for="rd'+i+'">'+esc(n)+': descreva de onde vem (opcional)</label><input id="rd'+i+'" maxlength="60" value="'+esc(D.renda[i].d)+'">':'<label>'+esc(n)+'</label>')+'</div>'+vc('rv'+i,'Valor (0 se não houver)',D.renda[i].v,'',false)+'</div>'+ajb('rv'+i,RN[i])});
   h+='<div class="tot"><span>Total da renda</span><span id="tR"></span></div>';
 
-  h+='<h3>Despesas mensais</h3><div class="dois">';
-  ['diz','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){h+=vc('d_'+k,ROT[k],D.desp[k])});
-  h+='</div><label for="divobs">Anotação sobre o pagamento de dívidas (opcional, sai pequena acima da linha)</label><input id="divobs" maxlength="40" value="'+esc(D.divobs)+'">';
-  h+='<p class="nota" style="margin-top:12px">Outras despesas (escreva o que é e o valor). O PDF tem 4 linhas. Se houver mais de 4, a última linha vira "Outras (ver página 3)" com a soma, e uma página extra traz a lista completa.</p>';
-  D.extras.forEach(function(e,i){h+='<div class="vl"><div><label for="xl'+i+'">Outra '+(i+1)+' (especifique)</label><input id="xl'+i+'" maxlength="40" value="'+esc(e.l)+'"></div>'+vc('xv'+i,'Valor',e.v)+'</div><div class="ac" style="margin-top:2px"><button class="pe" data-rx="'+i+'" style="padding:4px 10px;font-size:12px">Remover</button></div>'});
-  h+='<div class="ac"><button class="cl" id="addx">+ Adicionar outra despesa</button></div>';
+  h+='<h3>Despesas mensais</h3><p class="nota">O dízimo é calculado sozinho (10% da renda), mas você pode ajustar. O fundo de jejum é separado. No PDF os dois saem juntos na linha “Dízimos e ofertas”.</p><div class="dois">';
+  ['diz','jej','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){h+=vc('d_'+k,ROT[k],D.desp[k])});
+  h+='</div><label for="divobs">Observação sobre as dívidas (opcional)</label><input id="divobs" maxlength="40" value="'+esc(D.divobs)+'">';
+  h+='<p class="nota" style="margin-top:12px">Outras despesas: escreva o que é e o valor. No PDF cabem 4 linhas. Se houver mais, a última vira "Outras (ver página 3)" com a soma, e uma página extra mostra a lista completa.</p>';
+  h+='<span class="sec-l">Outras despesas</span><div class="rmh"><span>Descreva qual despesa</span><span>Valor</span><span></span></div>';
+  D.extras.forEach(function(e,i){h+='<div class="rml"><input id="xl'+i+'" maxlength="40" placeholder="Descreva qual despesa" aria-label="Outra despesa '+(i+1)+'" autocomplete="off" value="'+esc(e.l)+'"><div><input id="xv'+i+'" data-v="1" inputmode="decimal" placeholder="0,00" aria-label="Valor da outra despesa '+(i+1)+'" autocomplete="off" value="'+esc(e.v)+'"><div class="ch" id="ch_xv'+i+'"></div></div><button type="button" class="x" data-rx="'+i+'" aria-label="Remover despesa '+(i+1)+'">✕</button></div>'});
+  h+='<div class="ac"><button class="cl" id="addx">+ Adicionar despesa</button></div>';
   h+='<div class="tot"><span>Total das despesas</span><span id="tD"></span></div>';
 
   h+='<h3>Despesas que podem ser reduzidas ou eliminadas</h3>';
-  [0,1,2].forEach(function(i){h+='<div class="vl"><div><label for="red'+i+'">Despesa '+(i+1)+'</label><input id="red'+i+'" maxlength="90" value="'+esc(D.red[i].d)+'"></div>'+vc('rdv'+i,'Valor',D.red[i].v)+'</div>'});
-  h+='<p class="nota" style="margin-top:10px">O que sai no Total desta parte?</p><div class="rd"><label><input type="radio" name="rm" value="soma"'+(D.redModo!=='depois'?' checked':'')+'> Soma das reduções</label><label><input type="radio" name="rm" value="depois"'+(D.redModo==='depois'?' checked':'')+'> Despesas depois de reduzir</label></div>';
+  h+='<div class="rmh"><span>Descreva qual despesa</span><span>Valor</span><span></span></div>';
+  D.red.forEach(function(e,i){h+='<div class="rml"><input id="red'+i+'" maxlength="90" placeholder="Descreva qual despesa" aria-label="Despesa a reduzir '+(i+1)+'" autocomplete="off" value="'+esc(e.d)+'"><div><input id="rdv'+i+'" data-v="1" inputmode="decimal" placeholder="0,00" aria-label="Valor da despesa a reduzir '+(i+1)+'" autocomplete="off" value="'+esc(e.v)+'"><div class="ch" id="ch_rdv'+i+'"></div></div><button type="button" class="x" data-rr="'+i+'" aria-label="Remover despesa '+(i+1)+'">✕</button></div>'});
+  h+='<div class="ac"><button class="cl" id="addr">+ Adicionar despesa</button></div>';
+  h+='<p class="nota" style="margin-top:10px">O que mostrar no total do PDF?</p><div class="rd"><label><input type="radio" name="rm" value="soma"'+(D.redModo!=='depois'?' checked':'')+'> Quanto vou economizar (soma das reduções)</label><label><input type="radio" name="rm" value="depois"'+(D.redModo==='depois'?' checked':'')+'> Quanto passo a gastar depois de reduzir</label></div>';
   h+='<div class="tot"><span>Total (como no PDF)</span><span id="tX"></span></div><p class="nota" id="sd"></p>';
 
   h+='<h3>Passo 3: Que outros recursos estão disponíveis?</h3>';
-  h+='<label for="rec1">Recursos e habilidades pessoais</label><textarea id="rec1">'+esc(D.rec1)+'</textarea>';
-  h+='<label for="rec2">Ajuda e recursos disponíveis de membros da família (pais, filhos, irmãos e outras pessoas)</label><textarea id="rec2">'+esc(D.rec2)+'</textarea>';
-  h+='<label for="rec3">Recursos importantes da comunidade</label><textarea id="rec3">'+esc(D.rec3)+'</textarea>';
+  h+='<label for="rec1">Recursos e habilidades pessoais que podem ser usados para encontrar um novo emprego</label><textarea id="rec1" class="'+ac('rec1').trim()+'">'+esc(D.rec1)+'</textarea>'+ajb('rec1','Recursos e habilidades pessoais');
+  h+='<label for="rec2">Quem da família pode ajudar, e com o quê? (pais, filhos, irmãos e outras pessoas)</label><textarea id="rec2" class="'+ac('rec2').trim()+'">'+esc(D.rec2)+'</textarea>'+ajb('rec2','Ajuda e recursos da família');
+  h+='<label for="rec3">Recursos da comunidade que podem ajudar (opcional)</label><textarea id="rec3">'+esc(D.rec3)+'</textarea>';
 
   h+='<h3>Passo 4: Qual é meu plano pessoal ou familiar?</h3><p class="nota">Pense na possibilidade de participar de um grupo de autossuficiência.</p><datalist id="cursos">'+CURSOS.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist><datalist id="acoes"><option value="Iniciar o Curso"></datalist>';
-  for(var i=0;i<6;i++){var p=D.plano[i]||{};h+='<div class="tres"><div><label for="pr'+i+'">Recurso/habilidade '+(i+1)+'</label><input id="pr'+i+'" list="cursos" maxlength="70" value="'+esc(p.r)+'"></div><div><label for="pa'+i+'">Ação</label><input id="pa'+i+'" list="acoes" maxlength="40" value="'+esc(p.a)+'"></div><div><label for="pq'+i+'">Quando?</label><input id="pq'+i+'" maxlength="40" value="'+esc(p.q)+'"></div></div>'}
+  D.plano.forEach(function(p,i){h+='<div class="tres"><div><label for="pr'+i+'">Habilidade '+(i+1)+' que pode ser usada para conseguir um emprego ou uma renda extra</label><input id="pr'+i+'" class="'+(i===0?ac('pr0').trim():'')+'" list="cursos" maxlength="70" value="'+esc(p.r)+'"></div><div><label for="pa'+i+'">O que vou fazer</label><input id="pa'+i+'" list="acoes" maxlength="40" value="'+esc(p.a)+'"></div><div><label for="pq'+i+'">Quando? (mês ou data)</label><input id="pq'+i+'" maxlength="40" value="'+esc(p.q)+'"></div></div>'+(i===0?ajb('pr0','Passo 4 (habilidade, ação e quando)'):'<div class="ac"><button type="button" class="cl" data-rp="'+i+'">Remover habilidade '+(i+1)+'</button></div>')});
+  h+='<div class="ac"><button class="cl" id="addp">+ Adicionar habilidade</button></div>';
 
   h+='<h3>Passo 5: Que trabalho ou serviço farei em troca da ajuda?</h3>';
-  h+='<label for="ideias">Ideias para compartilhar com o bispo ou com o presidente do ramo</label><textarea id="ideias" class="g">'+esc(D.ideias)+'</textarea>';
-  h+='<label for="desig">Depois de conversar com o bispo, descreva o trabalho ou o serviço que lhe foi designado (preenchido junto com o bispo)</label><textarea id="desig" class="g">'+esc(D.designado)+'</textarea>';
-  h+='<h3>Compromisso</h3><p class="nota">As assinaturas ficam em branco para assinar à mão. A data é opcional.</p><div class="dois"><div><label for="dM">Data (membro)</label><input type="date" id="dM" value="'+esc(D.dataM)+'"></div><div><label for="dC">Data (cônjuge)</label><input type="date" id="dC" value="'+esc(D.dataC)+'"></div></div>';
-  h+='<div class="ac"><button id="salvar">Salvar agora</button><button class="cl" id="pdf">Baixar PDF</button></div><p class="nota" id="st"></p></div>';
+  h+=FIM();
   h+='<div class="sticky"><div>Renda<b id="sR"></b></div><div>Despesas<b id="sD"></b></div><div>Sobra por mês<b id="sS"></b></div></div>';
   $('c').innerHTML=h;
   /* eventos */
-  [].forEach.call(document.querySelectorAll('[data-v]'),function(el){el.oninput=function(){chip(el.id);somas()};chip(el.id)});
+  [].forEach.call(document.querySelectorAll('[data-v]'),function(el){el.oninput=function(){var p=el.value.replace(/[^0-9.,]/g,'');if(el.id==='d_diz')D.dizMan=!!p.trim();if(p!==el.value){var k=el.selectionStart-(el.value.length-p.length);el.value=p;try{el.setSelectionRange(k,k)}catch(e){}}chip(el.id);somas()};chip(el.id)});
+  $('addr').onclick=function(){ler();D.red.push({d:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('[data-rr]'),function(b){b.onclick=function(){ler();D.red.splice(+b.getAttribute('data-rr'),1);if(!D.red.length)D.red.push({d:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)}});
+  $('addm').onclick=function(){ler();D.rendaM.push({n:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('[data-rm]'),function(b){b.onclick=function(){ler();D.rendaM.splice(+b.getAttribute('data-rm'),1);if(!D.rendaM.length)D.rendaM.push({n:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)}});
   $('addx').onclick=function(){ler();D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-rx]'),function(b){b.onclick=function(){ler();D.extras.splice(+b.getAttribute('data-rx'),1);if(!D.extras.length)D.extras.push({l:'',v:''});var y=window.scrollY;tela();window.scrollTo(0,y)}});
   [].forEach.call(document.querySelectorAll('input[name=rm]'),function(r){r.onchange=somas});
-  $('salvar').onclick=salvar;$('pdf').onclick=async function(){this.disabled=true;ler();if(D.nome.trim()&&!PARADO)await gravar(true);await gerarPdf(D);this.disabled=false};
+  [].forEach.call(document.querySelectorAll('.ajb'),function(b){b.onclick=function(){var on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);var el=$(b.getAttribute('data-aj'));if(el){el.classList.toggle('amb',on);el.classList.remove('falta')}ler();if(LIDER)atualizaPend();else if(typeof agenda==='function')agenda()}});
+  $('addp').onclick=function(){ler();D.plano.push({});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('[data-rp]'),function(b){b.onclick=function(){ler();D.plano.splice(+b.getAttribute('data-rp'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
+  if($('ace'))$('ace').onchange=function(){$('ace').classList.remove('falta');if(!LIDER&&typeof agenda==='function')agenda()};
+  if(!LIDER&&D.status==='aprovado'){[].forEach.call(document.querySelectorAll('#c input,#c textarea,#c select,#c button'),function(e){if(e.id!=='pdf')e.disabled=true})}
+  if(LIDER)atualizaPend();
+  if($('salvar'))$('salvar').onclick=async function(){var ok=await gravar(false);if(ok)msg('Salvo.',1)};
+  if($('enviar'))$('enviar').onclick=async function(){var fl=faltas();if(fl.length){avisoFaltas(fl);return}
+    if(!await ftaConfirmar('Enviar o plano para o líder? Ele vai revisar e aprovar.',{ok:'Enviar',cancel:'Voltar'}))return;
+    var ant=D.status,ae=D.enviadoEm;D.status='enviado';D.enviadoEm=new Date().toISOString();
+    if(await gravar(true)){tela();msg('Plano enviado ao líder.',1)}else{D.status=ant;D.enviadoEm=ae}};
+  if($('pdf'))$('pdf').onclick=async function(){this.disabled=true;ler();await gerarPdf(D);this.disabled=false};
   somas()}
 
 var MIN={de:1,da:1,do:1,dos:1,das:1,e:1};
 function bonito(t){t=String(t||'').replace(/\s+/g,' ').trim();if(t!==t.toLowerCase()&&t!==t.toUpperCase())return t;return t.toLowerCase().split(' ').map(function(p,i){return (i>0&&MIN[p])?p:p.charAt(0).toUpperCase()+p.slice(1)}).join(' ')}
+/* Campos obrigatórios (para Salvar e Baixar PDF; o salvamento automático do rascunho não é bloqueado). Valores aceitam 0. */
+function faltas(estrito){
+  ler();
+  [].forEach.call(document.querySelectorAll('.falta'),function(e){e.classList.remove('falta')});
+  var f=[],mk=function(id){var e=$(id);if(e)e.classList.add('falta')},vz=function(v){return !String(v==null?'':v).trim()},nm=function(v){return ftaPlano.analisa(v).tipo==='num'},aj=function(id){return !!D.aj[id]};
+  var T=function(id,v){return aj(id)||!vz(v)},N=function(id,v){return aj(id)||nm(v)};
+  if(vz(D.nome)){f.push('Nome completo');mk('nome')}
+  if(!T('nec',D.nec)){f.push('Necessidades (Passo 1)');mk('nec')}
+  if(!D.rendaM.some(function(m){return !vz(m.n)&&(nm(m.v)||(aj('mbv0')&&m===D.rendaM[0]))})){f.push('Renda: pelo menos um membro com nome e valor');mk('mbn0');mk('mbv0')}
+  D.rendaM.forEach(function(m,i){var n=!vz(m.n),v=nm(m.v)||(i===0&&aj('mbv0'));if(n&&!v){f.push('Renda de '+String(m.n).trim()+': valor');mk('mbv'+i)}else if(!n&&(nm(m.v)||(i===0&&aj('mbv0')&&!vz(m.v)))){f.push('Renda: nome do membro da linha '+(i+1));mk('mbn'+i)}});
+  if(!N('rv1',D.renda[1].v)){f.push('Outras fontes de renda: valor (use 0 se não houver)');mk('rv1')}
+  if(!N('rv2',D.renda[2].v)){f.push('Assistência do governo: valor (use 0 se não houver)');mk('rv2')}
+  Object.keys(ROT).forEach(function(k){if(!N('d_'+k,D.desp[k])){f.push(ROT[k]+': valor (use 0 se não houver)');mk('d_'+k)}});
+  D.extras.forEach(function(e,i){var a=!vz(e.l),b=!vz(e.v);if(a&&!nm(e.v)){f.push('Outra despesa '+(i+1)+': valor');mk('xv'+i)}else if(!a&&b){f.push('Outra despesa '+(i+1)+': descreva qual despesa');mk('xl'+i)}});
+  D.red.forEach(function(e,i){var a=!vz(e.d),b=!vz(e.v);if(a&&!nm(e.v)){f.push('Despesa a reduzir '+(i+1)+': valor');mk('rdv'+i)}else if(!a&&b){f.push('Despesa a reduzir '+(i+1)+': descreva qual despesa');mk('red'+i)}});
+  if(!T('rec1',D.rec1)){f.push('Recursos e habilidades pessoais');mk('rec1')}
+  if(!T('rec2',D.rec2)){f.push('Ajuda e recursos da família');mk('rec2')}
+  D.plano.forEach(function(p,i){var c=[p.r,p.a,p.q].filter(function(x){return !vz(x)}).length;if(i===0){if(!aj('pr0')&&c<3){f.push('Passo 4: habilidade, ação e quando (linha 1)');mk('pr0')}}else if(c>0&&c<3){f.push('Passo 4: complete a linha '+(i+1));mk('pr'+i)}});
+  if(!T('ideias',D.ideias)){f.push('Ideias para compartilhar (Passo 5)');mk('ideias')}
+  if(!D.aceito){f.push('Marcar "Concordo com o plano de autossuficiência"');mk('ace')}
+  if(estrito){
+    var pe=pend();if(pe.length)f.push('Resolver os "Preciso de ajuda": '+pe.join(', '));
+    if(vz(D.ini)){f.push('Previsão de início');mk('ini')}
+    if(vz(D.ter)){f.push('Previsão de término');mk('ter')}
+    if(vz(D.designado)){f.push('Trabalho ou serviço designado');mk('desig')}}
+  return f}
+function pend(){return [].map.call(document.querySelectorAll('.ajb.on'),function(b){return b.getAttribute('data-lb')})}
+function avisoFaltas(f){msg('Antes de continuar, preencha: '+f.slice(0,6).join('; ')+(f.length>6?' e mais '+(f.length-6)+' campo(s)':'')+'.');var e=document.querySelector('.falta');if(e&&e.scrollIntoView)setTimeout(function(){e.scrollIntoView({block:'center'})},50)}
+
+function dd(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
+function BAN(){var s=D.status||'rascunho';
+  if(s==='aprovado')return '<div class="bn a">'+(LIDER?'Plano aprovado em '+dt(D.aprovadoEm)+'. Reunião de autossuficiência: '+dd(D.reuniao)+'. O membro já pode baixar o PDF e não pode mais editar.':'<b>Resposta do líder: plano aprovado</b> em '+dt(D.aprovadoEm)+'.<br>Reunião de autossuficiência: <b>'+dd(D.reuniao)+'</b>.<br>Você já pode baixar o PDF. Ele não pode mais ser editado.')+'</div>';
+  if(s==='enviado')return '<div class="bn e">'+(LIDER?'Enviado pelo membro em '+dt(D.enviadoEm)+'. Aguardando a sua revisão.':'Plano enviado ao líder em '+dt(D.enviadoEm)+'. Aguarde a revisão. Você ainda pode corrigir.')+'</div>';
+  if(s==='devolvido')return '<div class="bn d">'+(LIDER?'Devolvido ao membro para ajustes.':'O líder devolveu o plano para você ajustar. Corrija e envie de novo.')+'</div>';
+  return LIDER?'':'<div class="bn e">Rascunho. Preencha tudo, aceite o compromisso e envie para o líder.</div>'}
+function atualizaPend(){var e=$('pdx');if(!e)return;var p=pend();e.innerHTML=p.length?'<div class="bn e">Pediu ajuda em: '+esc(p.join('; '))+'. Quando resolver, toque no botão âmbar do campo para desmarcar.</div>':''}
+function FIM(){
+  var h='';
+  h+='<h3>Passo 5: Que trabalho ou serviço farei em troca da ajuda?</h3><label for="ideias">Ideias para compartilhar com o bispo ou com o presidente do ramo</label><textarea id="ideias" class="g'+ac('ideias')+'">'+esc(D.ideias)+'</textarea>'+ajb('ideias','Ideias (Passo 5)');
+  h+='<h3>Compromisso</h3><p class="nota">As assinaturas ficam em branco para assinar à mão.</p><label class="ck"><input type="checkbox" id="ace"'+(D.aceito?' checked':'')+'><span>Concordo com o plano de autossuficiência</span></label>';
+  if(LIDER){
+    h+='<h3>Revisão do líder</h3><div id="pdx"></div><div class="dois"><div><label for="ini">Previsão de início</label><input type="date" id="ini" value="'+esc(D.ini)+'"></div><div><label for="ter">Previsão de término</label><input type="date" id="ter" value="'+esc(D.ter)+'"></div></div>';
+    h+='<label for="desig">Trabalho ou serviço designado (preenchido junto com o bispo)</label><textarea id="desig" class="g">'+esc(D.designado)+'</textarea>';
+    h+='<div class="dois"><div><label for="dM">Data (membro)</label><input type="date" id="dM" value="'+esc(D.dataM)+'"></div><div><label for="dC">Data (cônjuge)</label><input type="date" id="dC" value="'+esc(D.dataC)+'"></div></div>';
+    h+='<div class="ac"><button id="salvar">Salvar</button>'+(D.status==='aprovado'?'<button class="cl" id="devolver">Reabrir para o membro editar</button>':'<button id="aprovar">Aprovar plano</button><button class="cl" id="devolver">Devolver ao membro</button>')+'<button class="cl" id="pdf">Baixar PDF</button></div></div>';
+  }else if(D.status==='aprovado'){
+    h+='<div class="ac"><button id="pdf">Gerar PDF</button></div></div>';
+  }else{
+    h+='<div class="ac"><button class="cl" id="salvar">Salvar</button><button id="enviar">'+(D.status==='enviado'?'Enviar de novo':'Enviar para o líder')+'</button></div><p class="nota" id="st"></p></div>';
+  }
+  return h}
 function ler(){
   var g=function(i){var e=$(i);return e?e.value:''};
-  D.nome=bonito(g('nome'));D.nec=g('nec');D.ini=g('ini');D.ter=g('ter');
-  [0,1,2].forEach(function(i){D.renda[i]={d:i<2?g('rd'+i):'',v:g('rv'+i)}});
-  D.desp={};['diz','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){D.desp[k]=g('d_'+k)});
+  D.nome=bonito(g('nome'));D.nec=g('nec');
+  var nm=document.querySelectorAll('[id^=mbn]').length;D.rendaM=[];for(var i=0;i<nm;i++)D.rendaM.push({n:g('mbn'+i),v:g('mbv'+i)});
+  var tm=0,tv=false,nomes=[];D.rendaM.forEach(function(m){var a=ftaPlano.analisa(m.v);if(a.tipo==='num'){tm+=a.total;tv=true}if(String(m.n).trim())nomes.push(String(m.n).trim())});
+  D.renda[0]={d:nomes.join(', ').slice(0,60),v:tv?cent(tm):''};D.renda[1]={d:g('rd1'),v:g('rv1')};D.renda[2]={d:'',v:g('rv2')};
+  D.desp={};['diz','jej','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){D.desp[k]=g('d_'+k)});
   var nx=document.querySelectorAll('[id^=xl]').length;D.extras=[];for(var i=0;i<nx;i++)D.extras.push({l:g('xl'+i),v:g('xv'+i)});
-  D.divobs=g('divobs');[0,1,2].forEach(function(i){D.red[i]={d:g('red'+i),v:g('rdv'+i)}});
+  D.divobs=g('divobs');var nr=document.querySelectorAll('[id^=red]').length;D.red=[];for(var i=0;i<nr;i++)D.red.push({d:g('red'+i),v:g('rdv'+i)});
   var rm=document.querySelector('input[name=rm]:checked');D.redModo=rm?rm.value:'soma';
   D.rec1=g('rec1');D.rec2=g('rec2');D.rec3=g('rec3');
-  D.plano=[0,1,2,3,4,5].map(function(i){return {r:g('pr'+i),a:g('pa'+i),q:g('pq'+i)}});
-  D.ideias=g('ideias');D.designado=g('desig');D.dataM=g('dM');D.dataC=g('dC')}
+  var np=document.querySelectorAll('[id^=pr]').length||1;D.plano=[];for(var i=0;i<np;i++)D.plano.push({r:g('pr'+i),a:g('pa'+i),q:g('pq'+i)});
+  D.ideias=g('ideias');if($('ace'))D.aceito=$('ace').checked;
+  if(LIDER){D.ini=g('ini');D.ter=g('ter');D.designado=g('desig');D.dataM=g('dM');D.dataC=g('dC')}
+  D.aj={};[].forEach.call(document.querySelectorAll('.ajb.on'),function(b){D.aj[b.getAttribute('data-aj')]=1})}
 function somas(){
-  ler();var t=ftaPlano.totais(D),f=ftaPlano.fmt;
+  ler();
+  if(!D.dizMan&&$('d_diz')){var rc=ftaPlano.totais(D).renda,dv=rc>0?cent(Math.round(rc/10)):'',de=$('d_diz');if(de.value!==dv){de.value=dv;D.desp.diz=dv;chip('d_diz')}}var t=ftaPlano.totais(D),f=ftaPlano.fmt;
   $('tR').textContent=f(t.renda);$('tD').textContent=f(t.desp);$('tX').textContent=f(D.redModo==='depois'?t.depois:t.red);
   $('sR').textContent=f(t.renda);$('sD').textContent=f(t.desp);$('sS').textContent=f(t.saldo);$('sS').className=t.saldo<0?'neg':'';
   $('sd').textContent=t.red?'Só para você ver (não vai no PDF): se as reduções forem feitas, as despesas caem para '+f(t.depois)+' e a sobra mensal fica em '+f(t.saldoDepois)+'.':''}
 function hora(){var d=new Date(),p=function(n){return ('0'+n).slice(-2)};return p(d.getHours())+':'+p(d.getMinutes())}
 function stat(t,ok){var e=$('st');if(e){e.className=ok?'okm':'nota';e.textContent=t}}
 async function gravar(quieto){
-  if(PARADO)return false;ler();if(!D.nome.trim()){stat('Escreva seu nome para salvar.');return false}
+  if(PARADO||D.status==='aprovado')return false;ler();if(!D.nome.trim()){stat('Escreva seu nome para salvar.');return false}
   stat('Salvando…');
   var r=await sb.rpc('plano_salvar',{p_token:TOK,p_nome:D.nome,p_dados:D,p_por:'membro',p_versao:VER});
   if(r.error){stat('Não foi possível salvar agora. Confira a internet e toque em Salvar agora.');return false}
+  if(r.data&&r.data.travado){PARADO=true;msg('Este plano já foi aprovado pelo líder e não pode mais ser alterado.');stat('');return false}
   if(r.data&&r.data.conflito){PARADO=true;msg('Seu plano foi alterado por outra pessoa (provavelmente o bispado). Para não perder nada, nada foi sobrescrito. Atualize a página para ver a versão mais nova.');stat('');return false}
   VER=r.data.atualizado_em;stat('Salvo às '+hora()+'.',1);return true}
-async function salvar(){var ok=await gravar(false);if(ok)msg('Plano salvo.',1)}
 function agenda(){if(PARADO)return;clearTimeout(TM);stat('Alterações ainda não salvas…');TM=setTimeout(function(){gravar(true)},1800)}
 async function gerarPdf(d){
   if(!(d.nome||'').trim()){msg('Escreva o nome do membro.');return}

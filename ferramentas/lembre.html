@@ -694,11 +694,22 @@ function renderizarRelatoriosSalvos(){
     if(mes !== mesAtual){ mesAtual = mes; const t = document.createElement('div'); t.className = 'salvos-mes'; t.textContent = NOMES_MES[parseInt(mes.slice(5),10)-1] + ' de ' + mes.slice(0,4); lista.appendChild(t); }
     const aus = (d.ausentes && d.ausentes.length) ? totalAusentesNoRegistro(d) : (d.ausentesResumo ? totalAusentesNoRegistro(d) : 0);
     const l = document.createElement('div'); l.className = 'salvo-linha' + (d.data === atual ? ' atual' : '');
-    l.innerHTML = `<input type="checkbox" class="salvo-sel" data-d="${d.data}" aria-label="Selecionar ${d.data}"><span class="nome">${formatarDataBR(d.data)}</span><span class="quando">Presentes ${escapeHtml(String(d.quantidadePresentes || '—'))} · Ausentes ${aus}</span><button type="button" data-a="abrir">Abrir</button><button type="button" class="del" data-a="del">Excluir</button>`;
+    l.innerHTML = `<input type="checkbox" class="salvo-sel" data-d="${d.data}" aria-label="Selecionar ${d.data}"><span class="nome">${formatarDataBR(d.data)}</span><span class="quando">Presentes ${escapeHtml(String(d.quantidadePresentes || '—'))} · Ausentes ${aus}</span><button type="button" data-a="abrir">Abrir</button><button type="button" data-a="copia">Criar cópia</button><button type="button" class="del" data-a="del">Excluir</button>`;
     l.querySelector('[data-a=abrir]').addEventListener('click', () => {
       const campo = document.getElementById('dataRelatorio'); campo.value = d.data; gravarCabecalho();
       if(carregarRegistroDaData(d.data, false)){ setStatus(`Dados de ${formatarDataBR(d.data)} carregados.`); }
       renderizarRelatoriosSalvos();
+    });
+    l.querySelector('[data-a=copia]').addEventListener('click', () => {
+      const usadas = new Set(loadJSON(LS.historico, []).map(r => r.data));
+      const nd = new Date(d.data + 'T12:00:00'); do { nd.setDate(nd.getDate() + 7); } while(usadas.has(nd.toISOString().slice(0,10)));
+      const nova = nd.toISOString().slice(0,10);
+      document.getElementById('dataRelatorio').value = nova;
+      try{ localStorage.setItem(LS_MARCAS_DATA, nova); }catch(e){}
+      aplicarRegistroDaData(d, nova, false); gravarCabecalho();
+      renderizarRelatoriosSalvos();
+      setStatus(`Cópia do relatório de ${formatarDataBR(d.data)} aberta em ${formatarDataBR(nova)}. Ajuste a data e os dados e clique em Salvar.`);
+      window.scrollTo(0,0);
     });
     l.querySelector('[data-a=del]').addEventListener('click', () => excluirRelatoriosSalvos([d.data]));
     lista.appendChild(l);

@@ -20,7 +20,7 @@ input:focus-visible,button:focus-visible{outline:2px solid #D8C48C;outline-offse
 .nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;margin-top:12px;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14.5px;margin:14px 0 4px}.chk input{width:22px;height:22px;margin-top:1px;flex:none}
 button{font:inherit;font-weight:700;font-size:16px;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--navy);color:#FAF6EC;cursor:pointer}
-button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:disabled{opacity:.55}
+button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -29,6 +29,7 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
 <script src="fundo-pdf.js"></script>
+<script src="ferramentas/enviar.js"></script>
 <script src="fundo-cert.js"></script>
 <script>
 (function(){
@@ -63,7 +64,7 @@ async function gerar(){
     var A=await ftaFundo.gerar('conclusao',n,FAC),B=await ftaFundo.gerar('licao',n,FAC),reg='';
     if($('c').checked){var r=await sb.rpc('fpe_enviar',{p_nome:n,p_tel:$('t').value.trim(),p_consent:true});reg=r.error?'<p class="nota">Suas cartas foram geradas, mas não consegui registrar seu nome na lista. Avise o facilitador.</p>':'<p class="nota">Seu nome foi registrado na lista da ala.</p>'}
     $('m').innerHTML='<div class="sec"><h2>Pronto, '+esc(n.split(' ')[0])+'!</h2><p class="okm">Suas duas cartas foram geradas com o nome <b>'+esc(n)+'</b>.</p>'+reg
-     +'<button id="d1">Baixar Carta de Conclusão</button><button id="d2">Baixar Carta da Décima Terceira Lição</button><button class="cl" id="dn">Gerar para outra pessoa</button><p class="nota" style="margin-top:14px">Imprima, assine e entregue ao facilitador.</p></div>';
+     +'<button id="d1">Gerar Carta de Conclusão</button><button id="d2">Gerar Carta da Décima Terceira Lição</button><button class="cl" id="dn">Gerar para outra pessoa</button><p class="nota" style="margin-top:14px">Imprima, assine e entregue ao facilitador.</p></div>';
     $('d1').onclick=function(){baixarBlob(A,ftaFundo.nomeArq('conclusao',n))};
     $('d2').onclick=function(){baixarBlob(B,ftaFundo.nomeArq('licao',n))};
     $('dn').onclick=tela;

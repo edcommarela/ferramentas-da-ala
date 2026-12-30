@@ -26,8 +26,9 @@
     var tot=partes.reduce(function(a,b){return a+b},0);
     return {tipo:'num',total:tot,txt:partes.map(function(c){return fmt(c)}).join(' + ')};
   }
+  function cent(c){ return String(Math.floor(c/100))+','+String(c%100).padStart(2,'0'); }
   function fmt(c){ var neg=c<0; c=Math.abs(c); var r=Math.floor(c/100),f=String(c%100).padStart(2,'0'); return (neg?'-':'')+'R$ '+String(r).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+f; }
-  var ESQ=['diz','ali','mor','agu','med','tra','edu'], DIR=['div','rou','ele'];
+  var ESQ=['diz','jej','ali','mor','agu','med','tra','edu'], DIR=['div','rou','ele'];
   function totais(d){
     var s=function(v){return analisa(v).total}, r=0,x=0,red=0,i;
     (d.renda||[]).forEach(function(l){r+=s(l.v)});
@@ -98,7 +99,8 @@
     if(tem(R.map(function(l){return l.v}))) linha(p1,[441,382,576,405],fmt(tot.renda));
     var LE={diz:[171,343,305,366],ali:[171,318,305,342],mor:[171,294,306,318],agu:[171,271,306,294],med:[171,246,305,270],tra:[171,222,305,245],edu:[170,198,305,222]};
     var LD={div:[441,342,576,366],rou:[441,319,575,342],ele:[441,295,576,318]};
-    Object.keys(LE).forEach(function(k){ valor(p1,LE[k],de[k]); });
+    var dz=de.diz; if(analisa(de.jej).tipo==='num') dz=cent(analisa(de.diz).total+analisa(de.jej).total);
+    Object.keys(LE).forEach(function(k){ valor(p1,LE[k],k==='diz'?dz:de[k]); });
     Object.keys(LD).forEach(function(k){ valor(p1,LD[k],de[k]); });
     cour(p1,309,362.5,439,d.divobs);
     /* "Outra (especifique)": 4 lugares no modelo (páginas 1 e 2 iguais ao modelo). Se houver mais, a 4ª vira "Outras (ver página 3)" e uma página extra lista todas */
@@ -107,9 +109,10 @@
     SL.forEach(function(sl,i){
       if(mais&&i===3){ var rest=EX.slice(3).reduce(function(a,e){return a+analisa(e.v).total},0); cour(p1,309.4,sl[1],439,'Outras (ver página 3)'); linha(p1,sl[0],fmt(rest)); return; }
       var e=EX[i]; if(!e) return; cour(p1,309.4,sl[1],439,e.l); valor(p1,sl[0],e.v); });
-    if(tem(Object.keys(LE).concat(Object.keys(LD)).map(function(k){return de[k]}).concat(EX.map(function(e){return e.v})))) linha(p1,[441,175,575,198],fmt(tot.desp));
+    if(tem(Object.keys(LE).concat(Object.keys(LD)).concat(['jej']).map(function(k){return de[k]}).concat(EX.map(function(e){return e.v})))) linha(p1,[441,175,575,198],fmt(tot.desp));
     var RR=[[38,135,441,158,440,135,575,158],[38,111,441,134,440,112,575,135],[37,88,441,111,441,88,575,111]];
-    RR.forEach(function(r,i){ linha(p1,r.slice(0,4),(RD[i]||{}).d); valor(p1,r.slice(4),(RD[i]||{}).v); });
+    var RDf=RD.filter(function(e){return String(e.d||'').trim()||analisa(e.v).tipo!=='vazio'}), maisR=RDf.length>3, pagR=(EX.length>4?4:3);
+    RR.forEach(function(r,i){ if(maisR&&i===2){ var restR=RDf.slice(2).reduce(function(s2,e){return s2+analisa(e.v).total},0); linha(p1,r.slice(0,4),'Outras (ver página '+pagR+')'); valor(p1,r.slice(4),cent(restR)); return; } linha(p1,r.slice(0,4),(RDf[i]||{}).d); valor(p1,r.slice(4),(RDf[i]||{}).v); });
     if(tem(RD.map(function(l){return l.v}))) linha(p1,[441,64,576,88],fmt(d.redModo==='depois'?tot.depois:tot.red));
 
     /* página 2 */
@@ -131,6 +134,17 @@
         var vt=a.tipo==='vazio'?'':a.txt, w=H.widthOfTextAtSize(vt,12); p3.drawText(vt,{x:576-w,y:y,size:12,font:H,color:preto});
         p3.drawLine({start:{x:36,y:y-5},end:{x:576,y:y-5},thickness:0.5,color:L.rgb(.75,.75,.75)}); y-=22; });
       var tv=fmt(tt), w2=T.widthOfTextAtSize(tv,12); p3.drawText('Total das outras despesas',{x:36,y:y-4,size:12,font:T,color:preto}); p3.drawText(tv,{x:576-w2,y:y-4,size:12,font:T,color:preto});
+    }
+    if(maisR){
+      var p4=doc.addPage([612,792]), y4=730, t4=0;
+      p4.drawText('Plano de Autossuficiência - Detalhamento das despesas a reduzir ou eliminar',{x:36,y:y4,size:13,font:T,color:preto}); y4-=20;
+      p4.drawText(limpa(d.nome),{x:36,y:y4,size:12,font:H,color:preto}); y4-=28;
+      RDf.forEach(function(e){ var a=analisa(e.v); t4+=a.total;
+        var lab=limpa(e.d||'').replace(/\s+/g,' ').trim(), tam=12, mx=380; while(H.widthOfTextAtSize(lab,tam)>mx&&tam>7) tam-=0.5;
+        p4.drawText(lab,{x:36,y:y4,size:tam,font:H,color:preto});
+        var vt=a.tipo==='vazio'?'':a.txt, w=H.widthOfTextAtSize(vt,12); p4.drawText(vt,{x:576-w,y:y4,size:12,font:H,color:preto});
+        p4.drawLine({start:{x:36,y:y4-5},end:{x:576,y:y4-5},thickness:0.5,color:L.rgb(.75,.75,.75)}); y4-=22; });
+      var tv4=fmt(t4), w4=T.widthOfTextAtSize(tv4,12); p4.drawText('Total das despesas a reduzir ou eliminar',{x:36,y:y4-4,size:12,font:T,color:preto}); p4.drawText(tv4,{x:576-w4,y:y4-4,size:12,font:T,color:preto});
     }
     doc.setTitle('Plano de Autossuficiência - '+limpa(d.nome)); doc.setCreator('Ferramentas da Ala');
     return await doc.save();

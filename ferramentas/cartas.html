@@ -2178,6 +2178,8 @@ function renderSalvas(){
     info.append(b, s);
     const abrir = document.createElement('button'); abrir.type = 'button'; abrir.textContent = 'Abrir';
     abrir.onclick = () => { aplicarDados(r); cartaAtualId = r.id; renderSalvas(); setStatus('Carta aberta para edição. Use “Salvar” para guardar as alterações.'); window.scrollTo({ top:0, behavior:'smooth' }); };
+    const copia = document.createElement('button'); copia.type = 'button'; copia.textContent = 'Criar cópia';
+    copia.onclick = () => { aplicarDados(r); cartaAtualId = null; renderSalvas(); setStatus('Cópia aberta. Ajuste o que precisar e use “Salvar” para guardar como nova carta.'); window.scrollTo({ top:0, behavior:'smooth' }); };
     const excl = document.createElement('button'); excl.type = 'button'; excl.className = 'excluir'; excl.textContent = 'Excluir';
     let armado = null;
     excl.onclick = () => {
@@ -2187,7 +2189,7 @@ function renderSalvas(){
       if(cartaAtualId === r.id) cartaAtualId = null;
       renderSalvas(); setStatus('Carta excluída deste aparelho.');
     };
-    item.append(info, abrir, excl); lista.appendChild(item);
+    item.append(info, abrir, copia, excl); lista.appendChild(item);
   });
   const aberta = cartaAtualId && todas.find(r => r.id === cartaAtualId);
   $('cartaAberta').hidden = !aberta;
