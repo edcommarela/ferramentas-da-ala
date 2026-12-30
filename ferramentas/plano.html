@@ -171,6 +171,7 @@ function tela(){
   $('salvar').onclick=salvar;
   if($('aprovar'))$('aprovar').onclick=async function(){var fl=faltas(true);if(fl.length){avisoFaltas(fl);return}
     if(!await ftaConfirmar('Aprovar o plano de '+D.nome+'? Depois de aprovado, o membro poderá baixar o PDF e não poderá mais editar.',{ok:'Aprovar',cancel:'Voltar'}))return;
+    if(!await ftaConfirmar('O bispo está ciente da aprovação do plano de '+D.nome+'?',{ok:'Sim, está ciente',cancel:'Voltar'}))return;
     var ant=D.status,aa=D.aprovadoEm;D.status='aprovado';D.aprovadoEm=new Date().toISOString();
     if(await gravar(true)){tela();msg('Plano aprovado. O membro já pode baixar o PDF.',1)}else{D.status=ant;D.aprovadoEm=aa}};
   if($('devolver'))$('devolver').onclick=async function(){var ap=D.status==='aprovado';ler();
