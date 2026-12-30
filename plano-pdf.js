@@ -105,7 +105,7 @@
     Object.keys(LD).forEach(function(k){ valor(p1,LD[k],k==='ele'?el:de[k]); });
     cour(p1,309,362.5,439,d.divobs);
     /* "Outra (especifique)": 4 lugares no modelo (páginas 1 e 2 iguais ao modelo). Se houver mais, a 4ª vira "Outras (ver página 3)" e uma página extra lista todas */
-    var EX=(d.extras||[]).filter(function(e){return String(e.l||'').trim()||analisa(e.v).tipo!=='vazio'});
+    var EX=(d.extras||[]).filter(function(e){return String(e.l||'').trim()||analisa(e.v).tipo!=='vazio'}); if(d.naoX) EX=[{l:'Outras despesas',v:'Não se aplica'}];
     var SL=[[[441,270,575,294],273.4],[[441,246,575,270],250.6],[[441,223,576,246],227.3],[[441,198,576,222],203.9]], mais=EX.length>4;
     SL.forEach(function(sl,i){
       if(mais&&i===3){ var rest=EX.slice(3).reduce(function(a,e){return a+analisa(e.v).total},0); cour(p1,309.4,sl[1],439,'Outras (ver página 3)'); linha(p1,sl[0],fmt(rest)); return; }
