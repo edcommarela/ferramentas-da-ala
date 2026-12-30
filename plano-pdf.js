@@ -28,7 +28,7 @@
   }
   function cent(c){ return String(Math.floor(c/100))+','+String(c%100).padStart(2,'0'); }
   function fmt(c){ var neg=c<0; c=Math.abs(c); var r=Math.floor(c/100),f=String(c%100).padStart(2,'0'); return (neg?'-':'')+'R$ '+String(r).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+f; }
-  var ESQ=['diz','jej','ali','mor','agu','med','tra','edu'], DIR=['div','rou','ele'];
+  var ESQ=['diz','jej','ali','mor','agu','med','tra','edu'], DIR=['div','rou','ele','comb'];
   function totais(d){
     var s=function(v){return analisa(v).total}, r=0,x=0,red=0,i;
     (d.renda||[]).forEach(function(l){r+=s(l.v)});
@@ -101,7 +101,8 @@
     var LD={div:[441,342,576,366],rou:[441,319,575,342],ele:[441,295,576,318]};
     var dz=de.diz; if(analisa(de.jej).tipo==='num') dz=cent(analisa(de.diz).total+analisa(de.jej).total);
     Object.keys(LE).forEach(function(k){ valor(p1,LE[k],k==='diz'?dz:de[k]); });
-    Object.keys(LD).forEach(function(k){ valor(p1,LD[k],de[k]); });
+    var el=de.ele; if(analisa(de.comb).tipo==='num') el=cent(analisa(de.ele).total+analisa(de.comb).total);
+    Object.keys(LD).forEach(function(k){ valor(p1,LD[k],k==='ele'?el:de[k]); });
     cour(p1,309,362.5,439,d.divobs);
     /* "Outra (especifique)": 4 lugares no modelo (páginas 1 e 2 iguais ao modelo). Se houver mais, a 4ª vira "Outras (ver página 3)" e uma página extra lista todas */
     var EX=(d.extras||[]).filter(function(e){return String(e.l||'').trim()||analisa(e.v).tipo!=='vazio'});
@@ -109,7 +110,7 @@
     SL.forEach(function(sl,i){
       if(mais&&i===3){ var rest=EX.slice(3).reduce(function(a,e){return a+analisa(e.v).total},0); cour(p1,309.4,sl[1],439,'Outras (ver página 3)'); linha(p1,sl[0],fmt(rest)); return; }
       var e=EX[i]; if(!e) return; cour(p1,309.4,sl[1],439,e.l); valor(p1,sl[0],e.v); });
-    if(tem(Object.keys(LE).concat(Object.keys(LD)).concat(['jej']).map(function(k){return de[k]}).concat(EX.map(function(e){return e.v})))) linha(p1,[441,175,575,198],fmt(tot.desp));
+    if(tem(Object.keys(LE).concat(Object.keys(LD)).concat(['jej','comb']).map(function(k){return de[k]}).concat(EX.map(function(e){return e.v})))) linha(p1,[441,175,575,198],fmt(tot.desp));
     var RR=[[38,135,441,158,440,135,575,158],[38,111,441,134,440,112,575,135],[37,88,441,111,441,88,575,111]];
     var RDf=RD.filter(function(e){return String(e.d||'').trim()||analisa(e.v).tipo!=='vazio'}), maisR=RDf.length>3, pagR=(EX.length>4?4:3);
     RR.forEach(function(r,i){ if(maisR&&i===2){ var restR=RDf.slice(2).reduce(function(s2,e){return s2+analisa(e.v).total},0); linha(p1,r.slice(0,4),'Outras (ver página '+pagR+')'); valor(p1,r.slice(4),cent(restR)); return; } linha(p1,r.slice(0,4),(RDf[i]||{}).d); valor(p1,r.slice(4),(RDf[i]||{}).v); });

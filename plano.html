@@ -33,7 +33,7 @@ button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(
 .rmh,.rml{display:grid;grid-template-columns:1fr 128px 38px;gap:8px;align-items:start;margin-bottom:6px}.rmh{font-size:12px;font-weight:700;color:#7a6a3c;margin-bottom:2px}.rml .x{border:1px solid #cdbf94;background:#fffdf6;color:#9b4436;font-weight:700;border-radius:8px;min-height:40px;cursor:pointer}.sec-l{font-weight:700;color:#14224a;display:block;margin:10px 0 4px}@media(max-width:480px){.rmh,.rml{grid-template-columns:1fr 112px 38px}}
 .falta{border-color:#9b4436!important;background:#fff4f1!important}
 .amb{border-color:#c98a1a!important;background:#fff6e0!important}.ajb{flex:none;width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid #c8a95a;background:#fff;color:#14224a;font:700 14px system-ui;line-height:23px;text-align:center;cursor:pointer;margin:0 0 0 8px}.ajb.on{background:#c98a1a;border-color:#c98a1a;color:#fff}.ajt{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#c98a1a}label.lq,.rmh span.lq{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.bn{border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}.bn.e{background:#fff0c9;color:#6b4e00}.bn.a{background:#dff3e2;color:#1f6b31}.bn.d{background:#fff4f1;color:#9b4436}.ck{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}.ck input{width:22px;height:22px;flex:none;margin:0}
+.cmp{border:1px solid #d8c48c;background:#fffdf6;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}.cmp b{display:block;font-size:12px;color:#7a6a3c;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}.bn{border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}.bn.e{background:#fff0c9;color:#6b4e00}.bn.a{background:#dff3e2;color:#1f6b31}.bn.d{background:#fff4f1;color:#9b4436}.ck{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:15px}.ck input{width:22px;height:22px;flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -48,8 +48,9 @@ button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(
 'use strict';
 var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,TOK='',VER=null,PARADO=false,TM=null,D=novo();
 var CURSOS=['Busca Acelerada para Emprego','Iniciar e Melhorar Meu Negócio','Educação para um Emprego Melhor','Encontrar Forças no Senhor'];
-var ROT={diz:'Dízimo (10% da renda, calculado sozinho)',jej:'Fundo de jejum',ali:'Alimento',mor:'Moradia',agu:'Água',med:'Assistência médica',tra:'Transporte',edu:'Educação',div:'Pagamento de dívidas',rou:'Roupas',ele:'Eletricidade, combustível'};
-function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],rendaM:[{n:'',v:''}],desp:{},extras:[{l:'',v:''}],divobs:'',red:[{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{}],ideias:'',designado:'',dataM:'',dataC:'',status:'rascunho',aceito:false,aj:{},reuniao:'',dizMan:false}}
+var IDEIAS='==> Frequência às Reuniões Dominicais e outras Reuniões e Atividades da Igreja (Seminário e Instituto).\n==> Participar de um dos grupos de limpeza da capela.\n==> Participar do curso Educação para um Emprego Melhor (Ver sugestões Passo 4):\n==> Preparar-se para Servir na Igreja ao Término dos Cursos de Autossuficiência.';
+var ROT={diz:'Dízimo (10% da renda, calculado sozinho)',jej:'Fundo de jejum',ali:'Alimento',mor:'Moradia',agu:'Água',med:'Assistência médica',tra:'Transporte',edu:'Educação',div:'Pagamento de dívidas',rou:'Roupas',ele:'Eletricidade',comb:'Combustível'};
+function novo(){return {nome:'',nec:'',ini:'',ter:'',renda:[{d:'',v:''},{d:'',v:''},{d:'',v:''}],rendaM:[{n:'',v:''}],desp:{},extras:[{l:'',v:''}],divobs:'',red:[{d:'',v:''}],redModo:'soma',rec1:'',rec2:'',rec3:'',plano:[{}],ideias:IDEIAS,designado:'',dataM:'',dataC:'',status:'rascunho',aceito:false,aj:{},reuniao:'',dizMan:false}}
 var LIDER=false;
 function ajb(id,lb){var on=!!(D.aj&&D.aj[id]);return '<button type="button" class="ajb'+(on?' on':'')+'" data-aj="'+id+'" data-lb="'+String(lb).replace(/"/g,'')+'" aria-pressed="'+on+'" aria-label="Preciso de ajuda: '+String(lb).replace(/"/g,'')+'" title="Preciso de ajuda">?</button>'}
 function ajTxt(b){var id=b.getAttribute('data-aj'),e=$(id);if(!e)return;[].forEach.call(document.querySelectorAll('.ajt[data-for="'+id+'"]'),function(x){x.remove()});if(b.classList.contains('on')){var t=document.createElement('span');t.className='ajt';t.setAttribute('data-for',id);var r=e.closest('.rml');if(r){t.textContent='Preciso de ajuda: '+(id==='mbn0'?'nome do membro':'renda do membro');r.parentNode.insertBefore(t,r.nextSibling)}else{t.textContent='Preciso de ajuda';e.parentNode.insertBefore(t,e.nextSibling)}}}
@@ -65,7 +66,7 @@ function semSoma(n){var c=function(v){var a=ftaPlano.analisa(v);return(a.tipo===
 function cent(c){return String(Math.floor(c/100))+','+String(c%100).padStart(2,'0')}
 function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]});n.desp=n.desp||{};if(!n.rendaM||!n.rendaM.length){var r0=(n.renda&&n.renda[0])||{};n.rendaM=(r0.d||r0.v)?[{n:r0.d||'',v:r0.v||''}]:[{n:'',v:''}]}if(x&&x.dizMan===undefined&&String(n.desp.diz||'').trim())n.dizMan=true;semSoma(n);while(n.renda.length<3)n.renda.push({d:'',v:''});while(n.red.length<3)n.red.push({d:'',v:''});if(!n.aj||typeof n.aj!=='object')n.aj={};while(n.plano.length>1){var u=n.plano[n.plano.length-1];if(u&&(u.r||u.a||u.q))break;n.plano.pop()}if(!n.plano.length)n.plano.push({});
   if(!x||!x.extras){n.extras=[1,2,3,4].map(function(i){return {l:n.desp['o'+i+'l']||'',v:n.desp['o'+i]||''}})}
-  [['rendaM','n'],['extras','l'],['red','d']].forEach(function(p){var a=n[p[0]];if(!a||!a.length){n[p[0]]=a=[{}]}while(a.length>1){var u=a[a.length-1];if(String(u[p[1]]||'').trim()||String(u.v||'').trim())break;a.pop()}});return n}
+  [['rendaM','n'],['extras','l'],['red','d']].forEach(function(p){var a=n[p[0]];if(!a||!a.length){n[p[0]]=a=[{}]}while(a.length>1){var u=a[a.length-1];if(String(u[p[1]]||'').trim()||String(u.v||'').trim())break;a.pop()}});if(!String(n.ideias||'').trim())n.ideias=IDEIAS;return n}
 
 /* campo de valor: input com chip da soma */
 function vc(id,rot,v,cls,aj){return '<div'+(cls?' class="'+cls+'"':'')+'><label for="'+id+'">'+esc(rot)+'</label><input id="'+id+'" class="'+ac(id).trim()+'" data-v="1" inputmode="decimal" autocomplete="off" value="'+esc(v)+'"><div class="ch" id="ch_'+id+'"></div>'+(aj===false?'':ajb(id,rot))+'</div>'}
@@ -90,12 +91,13 @@ function tela(){
   h+='<div class="tot"><span>Total da renda</span><span id="tR"></span></div>';
 
   h+='<h3>Despesas mensais</h3><p class="nota">O dízimo é calculado sozinho (10% da renda), mas você pode ajustar. O fundo de jejum é separado. No PDF os dois saem juntos na linha “Dízimos e ofertas”.</p><div class="dois">';
-  ['diz','jej','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){h+=vc('d_'+k,ROT[k],D.desp[k])});
-  h+='</div><label for="divobs">Observação sobre as dívidas (opcional)</label><input id="divobs" maxlength="40" value="'+esc(D.divobs)+'">';
+  ['diz','jej','ali','mor','agu','med','tra','edu','div','rou','ele','comb'].forEach(function(k){h+=vc('d_'+k,ROT[k],D.desp[k])});
+  h+='</div>';
   h+='<p class="nota" style="margin-top:12px">Outras despesas: escreva o que é e o valor. No PDF cabem 4 linhas. Se houver mais, a última vira "Outras (ver página 3)" com a soma, e uma página extra mostra a lista completa.</p>';
   h+='<span class="sec-l">Outras despesas</span><div class="rmh"><span>Descreva qual despesa</span><span>Valor</span><span></span></div>';
   D.extras.forEach(function(e,i){h+='<div class="rml"><input id="xl'+i+'" maxlength="40" placeholder="Descreva qual despesa" aria-label="Outra despesa '+(i+1)+'" autocomplete="off" value="'+esc(e.l)+'"><div><input id="xv'+i+'" data-v="1" inputmode="decimal" placeholder="0,00" aria-label="Valor da outra despesa '+(i+1)+'" autocomplete="off" value="'+esc(e.v)+'"><div class="ch" id="ch_xv'+i+'"></div></div><button type="button" class="x" data-rx="'+i+'" aria-label="Remover despesa '+(i+1)+'">✕</button></div>'});
   h+='<div class="ac"><button class="cl" id="addx">+ Adicionar despesa</button></div>';
+  h+='<label for="divobs">Observação sobre as dívidas (opcional)</label><input id="divobs" maxlength="40" value="'+esc(D.divobs)+'">';
   h+='<div class="tot"><span>Total das despesas</span><span id="tD"></span></div>';
 
   h+='<h3>Despesas que podem ser reduzidas ou eliminadas</h3>';
@@ -161,8 +163,7 @@ function faltas(estrito){
   if(!T('rec1',D.rec1)){f.push('Recursos e habilidades pessoais');mk('rec1')}
   if(!T('rec2',D.rec2)){f.push('Ajuda e recursos da família');mk('rec2')}
   D.plano.forEach(function(p,i){var c=[p.r,p.a,p.q].filter(function(x){return !vz(x)}).length;if(i===0){[['pr0',p.r,'habilidade'],['pa0',p.a,'o que vou fazer'],['pq0',p.q,'quando']].forEach(function(q){if(!aj(q[0])&&vz(q[1])){f.push('Passo 4: '+q[2]);mk(q[0])}})}else if(c>0&&c<3){f.push('Passo 4: complete a linha '+(i+1));mk('pr'+i)}});
-  if(!T('ideias',D.ideias)){f.push('Ideias para compartilhar (Passo 5)');mk('ideias')}
-  if(!D.aceito){f.push('Marcar "Concordo com o plano de autossuficiência"');mk('ace')}
+    if(!D.aceito){f.push('Marcar "Concordo com o plano de autossuficiência"');mk('ace')}
   if(estrito){
     var pe=pend();if(pe.length)f.push('Resolver os "Preciso de ajuda": '+pe.join(', '));
     if(vz(D.ini)){f.push('Previsão de início');mk('ini')}
@@ -181,7 +182,7 @@ function BAN(){var s=D.status||'rascunho';
 function atualizaPend(){var e=$('pdx');if(!e)return;var p=pend();e.innerHTML=p.length?'<div class="bn e">Pediu ajuda em: '+esc(p.join('; '))+'. Quando resolver, toque no botão âmbar do campo para desmarcar.</div>':''}
 function FIM(){
   var h='';
-  h+='<h3>Passo 5: Que trabalho ou serviço farei em troca da ajuda?</h3><label for="ideias">Ideias para compartilhar com o bispo ou com o presidente do ramo</label><textarea id="ideias" class="g'+ac('ideias')+'">'+esc(D.ideias)+'</textarea>'+ajb('ideias','Ideias (Passo 5)');
+  h+='<h3>Passo 5: Que trabalho ou serviço farei em troca da ajuda?</h3><div class="cmp"><b>Meus compromissos</b>'+esc(D.ideias).replace(/\n/g,'<br>')+'</div>';
   h+='<h3>Compromisso</h3><p class="nota">As assinaturas ficam em branco para assinar à mão.</p><label class="ck"><input type="checkbox" id="ace"'+(D.aceito?' checked':'')+'><span>Concordo com o plano de autossuficiência</span></label>';
   if(LIDER){
     h+='<h3>Revisão do líder</h3><div id="pdx"></div><div class="dois"><div><label for="ini">Previsão de início</label><input type="date" id="ini" value="'+esc(D.ini)+'"></div><div><label for="ter">Previsão de término</label><input type="date" id="ter" value="'+esc(D.ter)+'"></div></div>';
@@ -189,7 +190,7 @@ function FIM(){
     h+='<div class="dois"><div><label for="dM">Data (membro)</label><input type="date" id="dM" value="'+esc(D.dataM)+'"></div><div><label for="dC">Data (cônjuge)</label><input type="date" id="dC" value="'+esc(D.dataC)+'"></div></div>';
     h+='<div class="ac"><button id="salvar">Salvar</button>'+(D.status==='aprovado'?'<button class="cl" id="devolver">Reabrir para o membro editar</button>':'<button id="aprovar">Aprovar plano</button><button class="cl" id="devolver">Devolver ao membro</button>')+'<button class="cl" id="pdf">Baixar PDF</button></div></div>';
   }else if(D.status==='aprovado'){
-    h+='<div class="ac"><button id="pdf">Gerar PDF</button></div></div>';
+    h+='<h3>Definido com o líder</h3><div class="cmp"><b>Previsão de início e de término</b>'+(dd(D.ini)||'—')+' a '+(dd(D.ter)||'—')+'<br><br><b>Trabalho ou serviço designado</b>'+esc(D.designado).replace(/\n/g,'<br>')+'</div><div class="ac"><button id="pdf">Gerar PDF</button></div></div>';
   }else{
     h+='<div class="ac"><button class="cl" id="salvar">Salvar</button><button id="enviar">'+(D.status==='enviado'?'Enviar de novo':'Enviar para o líder')+'</button></div><p class="nota" id="st"></p></div>';
   }
@@ -200,13 +201,13 @@ function ler(){
   var nm=document.querySelectorAll('[id^=mbn]').length;D.rendaM=[];for(var i=0;i<nm;i++)D.rendaM.push({n:g('mbn'+i),v:g('mbv'+i)});
   var tm=0,tv=false,nomes=[];D.rendaM.forEach(function(m){var a=ftaPlano.analisa(m.v);if(a.tipo==='num'){tm+=a.total;tv=true}if(String(m.n).trim())nomes.push(String(m.n).trim())});
   D.renda[0]={d:nomes.join(', ').slice(0,60),v:tv?cent(tm):''};D.renda[1]={d:g('rd1'),v:g('rv1')};D.renda[2]={d:'',v:g('rv2')};
-  D.desp={};['diz','jej','ali','mor','agu','med','tra','edu','div','rou','ele'].forEach(function(k){D.desp[k]=g('d_'+k)});
+  D.desp={};['diz','jej','ali','mor','agu','med','tra','edu','div','rou','ele','comb'].forEach(function(k){D.desp[k]=g('d_'+k)});
   var nx=document.querySelectorAll('[id^=xl]').length;D.extras=[];for(var i=0;i<nx;i++)D.extras.push({l:g('xl'+i),v:g('xv'+i)});
   D.divobs=g('divobs');var nr=document.querySelectorAll('[id^=red]').length;D.red=[];for(var i=0;i<nr;i++)D.red.push({d:g('red'+i),v:g('rdv'+i)});
   var rm=document.querySelector('input[name=rm]:checked');D.redModo=rm?rm.value:'soma';
   D.rec1=g('rec1');D.rec2=g('rec2');D.rec3=g('rec3');
   var np=document.querySelectorAll('[id^=pr]').length||1;D.plano=[];for(var i=0;i<np;i++)D.plano.push({r:g('pr'+i),a:g('pa'+i),q:g('pq'+i)});
-  D.ideias=g('ideias');if($('ace'))D.aceito=$('ace').checked;
+  if($('ideias'))D.ideias=g('ideias');if($('ace'))D.aceito=$('ace').checked;
   if(LIDER){D.ini=g('ini');D.ter=g('ter');D.designado=g('desig');D.dataM=g('dM');D.dataC=g('dC')}
   D.aj={};[].forEach.call(document.querySelectorAll('.ajb.on'),function(b){D.aj[b.getAttribute('data-aj')]=1})}
 function somas(){
