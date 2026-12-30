@@ -30,12 +30,13 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;font-size:14px;col
 <script src="avisos.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
+<script src="saida.js"></script>
 <script src="../curriculo-pdf.js"></script>
 <script src="../curriculo-avancado.js"></script>
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],BUSCA='',FS='todos',SO=false;
+var $=function(i){return document.getElementById(i)},CFG=window.FTA_CONFIG||{},sb=null,L=[],BUSCA='',FS='todos',SO=false,REL=false;
 var TP={iniciante:'Iniciante',recolocacao:'Recolocação',avancado:'Avançado'},SIT={procurando:'Procurando emprego',empregado:'Empregado',indicado:'Indicado'};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
@@ -50,12 +51,33 @@ function texto(x){var d=x.dados||{};return sem([x.nome,x.tel,x.email,d.cidade,d.
 function aceita(x){return !!(x.dados&&x.dados.banco)}
 async function carregar(){var r=await sb.from('curriculos').select('*').order('atualizado_em',{ascending:false});if(r.error){msg(r.error.message||'Erro ao carregar. Rode o arquivo "banco de curriculos.sql" no Supabase.');return}L=r.data||[];desenhar()}
 function lista(){var q=sem(BUSCA);return L.filter(function(x){return (FS==='todos'||x.situacao===FS)&&(!SO||aceita(x))&&(!q||texto(x).indexOf(q)>=0)})}
+
+function alaDe(x){var d=x.dados||{};return d.naoMembro?'Não é membro':(d.alaMembro?'Ala '+d.alaMembro:'Não informada')}
+function estacaDe(x){var d=x.dados||{};return d.naoMembro?'—':(d.estaca?'Estaca '+d.estaca:'Não informada')}
+function idadeDe(x){var v=String((x.dados||{}).idade||'').replace(/\D/g,'');return v?v:'—'}
+function linhasRel(){return lista().slice().sort(function(a,b){return sem(alaDe(a)).localeCompare(sem(alaDe(b)))||sem(a.nome).localeCompare(sem(b.nome))}).map(function(x){return [x.nome||'',alaDe(x),estacaDe(x),idadeDe(x),cargo(x)||'Não informada',SIT[x.situacao]||'']})}
+function tituloFiltro(){return (FS==='todos'?'Todos os currículos':SIT[FS])+(SO?' · só quem aceitou indicação':'')+(BUSCA?' · busca: '+BUSCA:'')}
+function relHtml(){var r=linhasRel();return '<div class="bloco"><div class="l"><h2>Relatório</h2><span class="nota">'+r.length+' pessoa(s)</span></div><p class="nota">'+esc(tituloFiltro())+'. Segue os filtros acima. A idade só aparece quando a pessoa preencheu no currículo.</p>'
+ +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr>'+['Nome','Ala','Estaca','Idade','Área procurada','Situação'].map(function(t){return '<th style="text-align:left;padding:6px;border-bottom:2px solid var(--gold)">'+t+'</th>'}).join('')+'</tr>'
+ +r.map(function(l){return '<tr>'+l.map(function(c){return '<td style="padding:6px;border-bottom:1px solid var(--line);vertical-align:top">'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'
+ +'<div class="ac"><button id="relpdf">Gerar PDF</button></div></div>'}
+async function relPdf(b){b.disabled=true;try{
+  if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+  var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210,M=14,cols=[[M,52],[M+54,48],[M+104,48],[M+154,14],[M+170,64],[M+236,30]],rows=linhasRel(),y;
+  function cab(){doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(20,30,60);doc.text('Banco de Currículos - Relatório',M,16);
+   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,90,96);doc.text(tituloFiltro()+' · '+rows.length+' pessoa(s) · '+new Date().toLocaleDateString('pt-BR'),M,22);doc.text('Uso exclusivo do Bispado',W-M,16,{align:'right'});
+   y=30;doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(20,30,60);['Nome','Ala','Estaca','Idade','Área procurada','Situação'].forEach(function(t,i){doc.text(t,cols[i][0],y)});doc.setDrawColor(190,150,60);doc.setLineWidth(.6);doc.line(M,y+2,W-M,y+2);y+=8}
+  cab();doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(20,20,24);
+  rows.forEach(function(l){var ps=l.map(function(c,i){return doc.splitTextToSize(String(c),cols[i][1]).slice(0,3)}),h=Math.max.apply(null,ps.map(function(p){return p.length}))*4.6+2;
+   if(y+h>H-14){doc.addPage();cab();doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(20,20,24)}
+   ps.forEach(function(p,i){doc.text(p,cols[i][0],y)});doc.setDrawColor(225,225,230);doc.setLineWidth(.2);doc.line(M,y+h-3.4,W-M,y+h-3.4);y+=h});
+  var u=URL.createObjectURL(doc.output('blob')),a=document.createElement('a');a.href=u;a.download=ftaNomeArq('Banco de Currículos','Relatório','pdf');document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}
 function desenhar(){
   var f=lista(),n=function(k){return L.filter(function(x){return x.situacao===k}).length};
   var h='<div class="bloco"><div class="l"><h2>Banco de Currículos</h2><span class="nota">'+f.length+' de '+L.length+'</span></div><p class="nota">Só o Bispado vê esta lista. Indique alguém a uma vaga somente com o OK da pessoa.</p>'
    +'<input id="bs" placeholder="Buscar por nome, cargo, área, cidade ou telefone" value="'+esc(BUSCA)+'">'
    +'<div class="chips">'+[['todos','Todos ('+L.length+')'],['procurando','Procurando ('+n('procurando')+')'],['empregado','Empregados ('+n('empregado')+')'],['indicado','Indicados ('+n('indicado')+')']].map(function(c){return '<button data-fs="'+c[0]+'" class="'+(FS===c[0]?'on':'')+'">'+c[1]+'</button>'}).join('')
-   +'<button data-so="1" class="'+(SO?'on':'')+'">Só quem aceitou indicação ('+L.filter(aceita).length+')</button></div></div>';
+   +'<button data-so="1" class="'+(SO?'on':'')+'">Só quem aceitou indicação ('+L.filter(aceita).length+')</button><button data-rel="1" class="'+(REL?'on':'')+'">Relatório</button></div></div>'+(REL?relHtml():'');
   if(!f.length)h+='<div class="bloco"><p class="nota">Nenhum currículo com esse filtro.</p></div>';
   f.forEach(function(x){var d=x.dados||{},vel=dias(x.atualizado_em)>180,cg=cargo(x);
     h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+TP[x.tipo]+'</span></div>'
@@ -68,6 +90,8 @@ function desenhar(){
   $('c').innerHTML=h;
   $('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;desenhar();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('[data-fs]'),function(b){b.onclick=function(){FS=b.getAttribute('data-fs');desenhar()}});
+  [].forEach.call(document.querySelectorAll('[data-rel]'),function(b){b.onclick=function(){REL=!REL;desenhar()}});
+  if($('relpdf'))$('relpdf').onclick=function(){relPdf(this)};
   [].forEach.call(document.querySelectorAll('[data-so]'),function(b){b.onclick=function(){SO=!SO;desenhar()}});
   [].forEach.call(document.querySelectorAll('[data-sv]'),function(b){b.onclick=async function(){var id=b.getAttribute('data-sv'),x=L.filter(function(y){return y.id===id})[0];
     var v={situacao:$('s'+id).value,obs:$('o'+id).value.trim()};b.disabled=true;var r=await sb.from('curriculos').update(v).eq('id',id).select('id');b.disabled=false;
