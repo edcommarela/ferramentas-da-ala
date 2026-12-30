@@ -123,7 +123,7 @@
     bases.forEach(function(b,i){ var l=P[i]||{};
       linha(p2,[37,b,306,b+24],l.r); linha(p2,[306,b,441,b+24],l.a); linha(p2,[441,b,576,b+24],l.q); });
     caixa(p2,[36,177,576,237],d.ideias); caixa(p2,[36,107,575,167],d.designado);
-    linha(p2,[460,64,577,86],dataCur(d.dataM)); linha(p2,[460,40,577,62],dataCur(d.dataC));
+    var dR=dataCur(d.reuniao); linha(p2,[460,64,577,86],dR||dataCur(d.dataM)); linha(p2,[460,40,577,62],dR||dataCur(d.dataC));
 
     if(EX.length>4){
       var p3=doc.addPage([612,792]), y=730, tt=0;

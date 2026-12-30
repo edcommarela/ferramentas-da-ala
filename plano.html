@@ -202,7 +202,6 @@ function FIM(){
   if(LIDER){
     h+='<h3>Revisão do líder</h3><div id="pdx"></div><div class="dois"><div><label for="ini">Previsão de início</label><input type="date" id="ini" value="'+esc(D.ini)+'"></div><div><label for="ter">Previsão de término</label><input type="date" id="ter" value="'+esc(D.ter)+'"></div></div>';
     h+='<label for="desig">Trabalho ou serviço designado (preenchido junto com o bispo)</label><textarea id="desig" class="g">'+esc(D.designado)+'</textarea>';
-    h+='<div class="dois"><div><label for="dM">Data (membro)</label><input type="date" id="dM" value="'+esc(D.dataM)+'"></div><div><label for="dC">Data (cônjuge)</label><input type="date" id="dC" value="'+esc(D.dataC)+'"></div></div>';
     h+='<div class="ac"><button id="salvar">Salvar</button>'+(D.status==='aprovado'?'<button class="cl" id="devolver">Reabrir para o membro editar</button>':'<button id="aprovar">Aprovar plano</button><button class="cl" id="devolver">Devolver ao membro</button>')+'<button class="cl" id="pdf">Baixar PDF</button></div></div>';
   }else if(D.status==='aprovado'){
     h+='<h3>Definido com o líder</h3><div class="cmp"><b>Previsão de início e de término</b>'+(dd(D.ini)||'—')+' a '+(dd(D.ter)||'—')+'<br><br><b>Trabalho ou serviço designado</b>'+esc(D.designado).replace(/\n/g,'<br>')+'</div><div class="ac"><button id="pdf">Gerar PDF</button></div></div>';
@@ -223,7 +222,7 @@ function ler(){
   D.rec1=g('rec1');D.rec2=g('rec2');D.rec3=g('rec3');
   var np=document.querySelectorAll('[id^=pr]').length||1;D.plano=[];for(var i=0;i<np;i++)D.plano.push({r:g('pr'+i),a:g('pa'+i),q:g('pq'+i)});
   if($('ideias'))D.ideias=g('ideias');if($('ace'))D.aceito=$('ace').checked;
-  if(LIDER){D.ini=g('ini');D.ter=g('ter');D.designado=g('desig');D.dataM=g('dM');D.dataC=g('dC')}
+  if(LIDER){D.ini=g('ini');D.ter=g('ter');D.designado=g('desig')}
   D.aj={};[].forEach.call(document.querySelectorAll('.ajb.on'),function(b){D.aj[b.getAttribute('data-aj')]=1})}
 function somas(){
   ler();
