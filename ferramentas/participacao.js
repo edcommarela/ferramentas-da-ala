@@ -210,7 +210,7 @@ async function pdfTabela(m,titulo,sub,cols,rows,nomeArq){
   cab();
   rows.forEach(function(r){var lin=cols.map(function(c,i){return doc.splitTextToSize(String(r[i]==null?'':r[i]),c.w)}),h=Math.max.apply(null,lin.map(function(a){return a.length}))*4.6+2;
     if(y+h>284){doc.addPage();cab()}cols.forEach(function(c,i){doc.text(lin[i],c.x,y)});y+=h;doc.setDrawColor(235,228,208);doc.line(ML,y-3,MR,y-3)});
-  var blob=doc.output('blob'),arq=(typeof ftaNomeArq==='function'?ftaNomeArq('Atas de Reunião',titulo+' '+nome,'pdf'):titulo+' '+nome+'.pdf');
+  var blob=doc.output('blob'),arq=(typeof ftaNomeArq==='function'?ftaNomeArq('Lista para Caravana',titulo+' '+nome,'pdf'):titulo+' '+nome+'.pdf');
   if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?titulo+' gerada: '+arq:'Falha ao salvar o PDF.',!(r&&r.ok))}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=arq;document.body.appendChild(a);a.click();a.remove();msg(m,titulo+' gerada: '+arq)}
 }
@@ -255,7 +255,7 @@ async function relatorio(m,tipo){
     doc.setDrawColor(235,228,208);doc.setLineWidth(.2);doc.line(ML,y+2,MR,y+2);y+=7});
   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,115,100);doc.text('Gerado em '+new Date().toLocaleDateString('pt-BR')+' às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),ML,290);
   var avisoDoc=(!bus&&!temDoc)?' (sem a coluna de documento, que só o Bispado vê)':'';
-  var arq=(typeof ftaNomeArq==='function'?ftaNomeArq('Atas de Reunião',(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome,'pdf'):(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf'),blob=doc.output('blob');
+  var arq=(typeof ftaNomeArq==='function'?ftaNomeArq('Lista para Caravana',(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome,'pdf'):(bus?'Relatório do ônibus ':'Relatório de participantes ')+nome+(d?' '+d:'')+'.pdf'),blob=doc.output('blob');
   if(typeof salvarArquivo==='function'){var r=await salvarArquivo(arq,blob);msg(m,r&&r.ok?'Relatório gerado: '+arq+avisoDoc:(r&&r.motivo==='declined'?'Download cancelado.':'Falha ao salvar o PDF.'),!(r&&r.ok))}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=arq;document.body.appendChild(a);a.click();a.remove();msg(m,'Relatório gerado: '+arq)}
 }

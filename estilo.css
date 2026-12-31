@@ -29,7 +29,7 @@ svg{flex:none}
 .cartao{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:152px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--navy);text-align:left}
 .cartao:hover{border-color:var(--gold)}
 .cartao .ic{width:48px;height:48px;border-radius:10px;background:var(--navy);color:var(--paper);display:flex;align-items:center;justify-content:center}
-.cartao .t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:26px;line-height:1.05}
+.cartao .t{font-family:Georgia,'Noto Serif','DejaVu Serif',serif;font-weight:700;font-size:26px;line-height:1.05}
 .cartao .d{font-size:13px;color:var(--soft);margin-top:6px;display:block}
 .cartao.trava{background:var(--paper2);border:1px dashed var(--line);color:var(--soft);cursor:default}
 .cartao.trava .ic{background:var(--line);color:var(--soft)}
@@ -94,7 +94,7 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
   .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .cartao{min-height:152px;padding:16px}
   .cartao .ic{width:44px;height:44px}
-  .cartao .t{font-size:19px;overflow-wrap:anywhere}
+  .cartao .t{font-size:19px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
   .abas{display:flex;flex:none;border-top:1px solid var(--line);background:var(--card);height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
   .abas button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--soft);font-size:10.5px;font-weight:500;min-height:44px}
   .abas button[aria-current=page]{color:var(--navy);font-weight:700}

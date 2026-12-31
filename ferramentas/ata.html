@@ -340,7 +340,7 @@
         <input type="file" id="logoInput" accept="image/*">
       </div>
       <div class="titles">
-        <h1>ATA DA REUNIÃO</h1>
+        <h1 id="tituloTool">ATA DA REUNIÃO</h1>
         <p style="display:none">A Igreja de Jesus Cristo dos Santos dos Últimos Dias</p>
       </div>
     </div>
@@ -2914,7 +2914,8 @@ async function ataGerar(m, previa){
 }
 function ataVista(v){
   document.body.classList.remove('v-menu','v-sac','v-bat','v-ati','v-car','v-pre','v-con','v-jov','v-cns','v-bis','v-cbt','v-geral','v-cnv','v-aul','v-alm','v-ctm','v-csd'); document.body.classList.add('v-'+v); if(v==='cnv'||v==='aul'||v==='alm'||v==='ctm'||v==='csd') document.body.classList.add('v-geral'); VISTA_ATA = v;
-  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='car' ? 'Lista para Caravana' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='bis' ? 'Ata da Reunião de Bispado' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='aul' ? 'Convite para dar Aula' : v==='alm' ? 'Agenda de Almoço dos Missionários' : v==='ctm' ? 'Curso Preparação Templo' : v==='csd' ? 'Curso Preparação Sacerdócio' : v==='con' ? 'Convite para Reunião' : v==='cbt' ? 'Convite Batismal' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
+  _a$('tituloTool').textContent = v==='car' ? 'LISTA PARA CARAVANA' : 'ATA DA REUNIÃO';
+  _a$('tituloVista').textContent = v==='sac' ? 'Ata da Reunião Sacramental' : v==='bat' ? 'Ata da Reunião Batismal' : v==='ati' ? 'Ata da Atividade' : v==='car' ? 'Presidências' : v==='pre' ? 'Ata da Reunião de Presidência' : v==='cns' ? 'Ata da Reunião de Conselho' : v==='bis' ? 'Ata da Reunião de Bispado' : v==='geral' ? 'Convite Geral' : v==='cnv' ? 'Convite para Reunião' : v==='aul' ? 'Convite para dar Aula' : v==='alm' ? 'Agenda de Almoço dos Missionários' : v==='ctm' ? 'Curso Preparação Templo' : v==='csd' ? 'Curso Preparação Sacerdócio' : v==='con' ? 'Convite para Reunião' : v==='cbt' ? 'Convite Batismal' : v==='jov' ? 'Ata da Reunião dos Jovens' : '';
   if(v==='geral'||v==='cnv'||v==='aul'||v==='alm'||v==='ctm'||v==='csd'){ const fr = _a$('frGeral'), alvo = v==='alm' ? 'almoco.html' : v==='ctm' ? 'curso.html?c=templo' : v==='csd' ? 'curso.html?c=sacerdocio' : 'cartas.html?so=' + (v==='cnv' ? 'reuniao' : v==='aul' ? 'aula' : 'geral'); if(!(v==='cnv' && (fr.getAttribute('src')||'').indexOf('de=pre')>=0) && fr.getAttribute('src')!==alvo) fr.setAttribute('src',alvo); }
   window.scrollTo(0,0);
 }
