@@ -16,6 +16,8 @@ h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:18px 0 4
 .nota{font-size:13px;color:var(--soft);margin:6px 0}.erro{color:var(--danger);font-weight:600;font-size:14px}.okm{color:var(--ok);font-weight:600;font-size:14px}
 .c{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:11px}
 .l{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qual{margin:8px 0 6px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:8px;padding:8px 10px}.qual>b{display:block;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--navy);margin-bottom:3px}.chip{display:inline-block;background:#E8ECF5;color:#40506e;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 4px 3px 0}
+.cv{display:inline-block;background:#fff;color:var(--navy);text-decoration:none;font-weight:600;font-size:14px;padding:9px 14px;border-radius:9px;border:1px solid var(--navy)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:9px;background:#F2ECDC;color:var(--navy);border:1px solid #D8C48C}.tag.v{background:#E4F0E8;color:var(--ok);border-color:#B7D4C1}
 button{font:inherit;font-weight:600;font-size:14px;padding:9px 15px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer}
 button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button:disabled{opacity:.5}
@@ -35,7 +37,7 @@ select{font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);bord
 <script>
 (function(){
 'use strict';
-var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',ME=null,ABA='mural',MUR=[],CX=[],AREA='';
+var $=function(i){return document.getElementById(i)},cfg=window.FTA_CONFIG||{},sb=null,TK='',ME=null,ABA='rec',MUR=[],CX=[],REC=[],AREA='';
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function dt(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 function dias(s){var a=new Date(String(s).slice(0,10)+'T12:00:00'),b=new Date();b.setHours(12,0,0,0);return Math.round((b-a)/864e5)}
@@ -43,9 +45,26 @@ function ha(s){var n=dias(s);return n<=0?'hoje':n===1?'ontem':'há '+n+' dias'}
 function wa(tel,t){var n=String(tel||'').replace(/\D/g,'');if(n.length<=11)n='55'+n;return 'https://wa.me/'+n+(t?'?text='+encodeURIComponent(t):'')}
 function msg(t,ok){$('e').innerHTML=t?'<p class="'+(ok?'okm':'erro')+'">'+esc(t)+'</p>':''}
 async function rpc(n,a){var r=await sb.rpc(n,a);if(r.error){msg(r.error.message||'Erro');return null}msg('');return r}
-async function dados(){var a=await sb.rpc('mentor_mural',{p_token:TK}),b=await sb.rpc('mentor_conexoes',{p_token:TK});MUR=a.data||[];CX=b.data||[]}
+async function dados(){var a=await sb.rpc('mentor_mural',{p_token:TK}),b=await sb.rpc('mentor_conexoes',{p_token:TK}),c=await sb.rpc('mentor_recebidos',{p_token:TK});MUR=a.data||[];CX=b.data||[];REC=c.data||[]}
+function qualif(m){
+  var ch=[];if(m.profissao)ch.push(m.profissao);if(m.escolaridade)ch.push(m.escolaridade);if(m.experiencia)ch.push(m.experiencia+' de experiência');
+  (m.titulos||[]).forEach(function(t){ch.push(t.nivel+': '+t.curso)});
+  if(!ch.length&&!m.obs)return '';
+  return '<div class="qual"><b>Qualificação</b>'+ch.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+(m.obs?'<div class="nota" style="margin:3px 0 0">'+esc(m.obs)+'</div>':'')+'</div>';
+}
+function recebidos(){
+  var h='<p class="nota">Estas pessoas escolheram você como mentor. Veja o pedido, chame se quiser e aceite ou recuse.</p>';
+  if(!REC.length)h+='<p class="vz">Nenhum pedido novo para você no momento.</p>';
+  REC.forEach(function(p){
+    var t='Olá, '+String(p.nome||'').split(' ')[0]+'! Aqui é '+ME.nome+', do Banco de Mentores da ala. Recebi o seu pedido de mentoria em '+p.area+' e gostaria de conversar.';
+    h+='<div class="c"><div class="l"><b>'+esc(p.nome)+'</b><span class="tag">'+esc(p.area)+'</span></div>'+(p.ala?'<p class="nota" style="margin:2px 0 0">'+esc(p.ala)+(p.estaca?' · '+esc(p.estaca):'')+'</p>':'')+'<p class="nota" style="margin:4px 0 8px;font-size:14px;color:var(--ink)">'+esc(p.resumo)+'</p>'
+     +'<p class="nota">'+esc(p.tel)+(p.email?' · '+esc(p.email):'')+' · pedido '+ha(p.criado_em)+'</p>'
+     +'<div class="l" style="gap:8px;justify-content:flex-start;flex-wrap:wrap"><a class="cv" target="_blank" rel="noopener" href="'+wa(p.tel,t)+'">WhatsApp</a><button data-ace="'+p.id+'">Aceitar</button><button class="cl" data-rec="'+p.id+'">Recusar</button></div></div>';
+  });
+  return h;
+}
 function mural(){
-  var h='<p class="nota">Pessoas que pediram mentoria e autorizaram aparecer aqui. Escolha quem você quer ajudar: o Bispado avalia e libera o contato.</p><select id="fa"><option value="">Todas as áreas</option>'+(ME.areas||[]).map(function(a){return '<option'+(a===AREA?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>';
+  var h='<p class="nota">Pessoas que pediram mentoria ao Bispado e autorizaram aparecer aqui. Escolha quem você quer ajudar: o Bispado avalia e libera o contato.</p><select id="fa"><option value="">Todas as áreas</option>'+(ME.areas||[]).map(function(a){return '<option'+(a===AREA?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>';
   var l=MUR.filter(function(p){return !AREA||p.area===AREA});
   if(!l.length)h+='<p class="vz">Nenhum pedido aberto no momento.</p>';
   l.forEach(function(p){
@@ -60,11 +79,14 @@ function conex(){
   return h;
 }
 function desenhar(){
-  $('m').innerHTML='<div class="ab"><button class="'+(ABA==='mural'?'on':'')+'" data-aba="mural">Mural</button><button class="'+(ABA==='conex'?'on':'')+'" data-aba="conex">Meus mentorados'+(CX.length?' ('+CX.length+')':'')+'</button></div>'+(ABA==='mural'?mural():conex());
+  $('m').innerHTML='<div class="ab"><button class="'+(ABA==='rec'?'on':'')+'" data-aba="rec">Pedidos para você'+(REC.length?' ('+REC.length+')':'')+'</button><button class="'+(ABA==='mural'?'on':'')+'" data-aba="mural">Mural</button><button class="'+(ABA==='conex'?'on':'')+'" data-aba="conex">Meus mentorados'+(CX.length?' ('+CX.length+')':'')+'</button></div>'+(ABA!=='conex'?'<div class="c" style="margin-top:0"><div class="l"><b>Seu cartão de mentor</b><span class="tag v">Aprovado</span></div><p class="nota" style="margin:2px 0 0">'+esc(ME.nome)+(ME.ala?' · '+esc(ME.ala):'')+' · vagas: '+ME.vagas+' · áreas: '+esc((ME.areas||[]).join(', '))+'</p>'+(qualif(ME)||'<p class="nota">Cadastro sem dados de qualificação.</p>')+'<label class="nota" style="display:flex;gap:8px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="dvg"'+(ME.divulgar?' checked':'')+' style="width:20px;height:20px;flex:none"> Aparecer na lista de mentores para quem procura ajuda (com meu telefone e e-mail)</label></div>'+(ABA==='rec'?recebidos():mural()):conex());
   var q=function(s,f){[].forEach.call(document.querySelectorAll(s),f)};
   q('[data-aba]',function(b){b.onclick=function(){ABA=b.getAttribute('data-aba');msg('');desenhar()}});
   var fa=$('fa');if(fa)fa.onchange=function(){AREA=fa.value;desenhar()};
   q('[data-cand]',function(b){b.onclick=async function(){b.disabled=true;if(await rpc('mentor_candidatar',{p_token:TK,p_pedido:b.getAttribute('data-cand')})){await dados();desenhar();msg('Candidatura enviada.',true)}else b.disabled=false}});
+  var dv=$('dvg');if(dv)dv.onchange=async function(){dv.disabled=true;var r=await rpc('mentor_divulgar',{p_token:TK,p_sim:dv.checked});dv.disabled=false;if(r){ME.divulgar=dv.checked;msg(dv.checked?'Você aparece na lista.':'Você saiu da lista.',true)}else dv.checked=!dv.checked};
+  q('[data-ace]',function(b){b.onclick=async function(){if(!await ftaConfirmar('Aceitar este pedido de mentoria?'))return;b.disabled=true;if(await rpc('mentor_aceitar',{p_token:TK,p_candidatura:+b.getAttribute('data-ace')})){await dados();ABA='conex';desenhar();msg('Mentoria aceita. A pessoa aparece em Meus mentorados.',true)}else b.disabled=false}});
+  q('[data-rec]',function(b){b.onclick=async function(){if(!await ftaConfirmar('Recusar este pedido? O Bispado continua vendo o pedido aberto.'))return;if(await rpc('mentor_recusar',{p_token:TK,p_candidatura:+b.getAttribute('data-rec')})){await dados();desenhar()}}});
   q('[data-ret]',function(b){b.onclick=async function(){if(await rpc('mentor_retirar',{p_token:TK,p_pedido:b.getAttribute('data-ret')})){await dados();desenhar()}}});
   q('[data-ctt]',function(b){b.onclick=async function(){var id=b.getAttribute('data-ctt'),r=await rpc('mentor_contato',{p_token:TK,p_conexao:id});if(!r)return;var d=r.data||{};
     $('ct_'+id).innerHTML=d.ok?'<div class="det"><b>'+esc(d.nome)+'</b> · '+esc(d.tel||'sem telefone')+(d.tel?'  <a target="_blank" rel="noopener" href="'+wa(d.tel,'Olá! Sou da ala e vou te acompanhar na mentoria.')+'">Abrir WhatsApp</a>':'')+(d.email?'<br>'+esc(d.email)+'  <a href="mailto:'+encodeURIComponent(d.email)+'">Enviar e-mail</a>':'')+'</div>':'<div class="det">Contato indisponível.</div>'}});

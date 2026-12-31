@@ -42,7 +42,7 @@ function escolha(){
   $('m').innerHTML='<div class="sec"><h2>Como você quer participar?</h2><p class="nota">O Banco de Mentores conecta membros da ala que querem ajudar com quem precisa de uma mão, em emprego e estudos.</p>'
    +'<button type="button" class="esc" id="eM">Quero ser mentor<small>Ajudar alguém da ala com a minha experiência</small></button>'
    +'<button type="button" class="esc" id="eP">Preciso de um mentor<small>Pedir ajuda com emprego ou estudos</small></button></div>';
-  $('eM').onclick=formMentor;$('eP').onclick=form;
+  $('eM').onclick=formMentor;$('eP').onclick=listaMentores;
 }
 function formMentor(){
   $('m').innerHTML='<div class="sec"><h2>Quero ser mentor</h2><p class="nota">O Bispado vai avaliar seu cadastro e te enviar um link pessoal para ver quem pediu mentoria e escolher quem quer ajudar.</p>'
@@ -51,11 +51,21 @@ function formMentor(){
    +'<label for="mt">Telefone (WhatsApp)</label><input type="tel" id="mt" autocomplete="tel" maxlength="30">'
    +'<label for="mm">E-mail</label><input type="email" id="mm" autocomplete="email" maxlength="120">'
    +'<div class="rot">Em que áreas você pode ajudar?</div><label class="chk ar" for="mE"><input type="checkbox" id="mE" value="Emprego"> Emprego</label><label class="chk ar" for="mS"><input type="checkbox" id="mS" value="Estudos"> Estudos</label>'
+   +'<label for="mpf">Profissão ou ocupação atual</label><input type="text" id="mpf" maxlength="100" placeholder="Ex.: Engenheiro mecânico, professora, contador">'
+   +'<div class="g2"><div><label for="mes">Escolaridade</label><select id="mes"><option value="">Selecione</option><option>Ensino médio</option><option>Técnico</option><option>Superior incompleto</option><option>Superior completo</option></select></div><div><label for="mex">Tempo de experiência</label><select id="mex"><option value="">Selecione</option><option>Menos de 2 anos</option><option>2 a 5 anos</option><option>5 a 10 anos</option><option>Mais de 10 anos</option></select></div></div>'
+   +'<div class="rot">Pós-graduação, mestrado e doutorado (opcional)</div><div id="tits"></div><button type="button" class="sec2" id="addt">+ Adicionar título</button>'
    +'<label for="mv">Quantas pessoas você consegue acompanhar ao mesmo tempo?</label><select id="mv"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>'
-   +'<label for="mo">Experiência e disponibilidade (opcional)</label><textarea id="mo" maxlength="500" placeholder="Ex.: Trabalho em RH. Posso ajudar com currículo e entrevistas à noite."></textarea>'
+   +'<label for="mo">Resumo da sua qualificação e como pode ajudar (opcional)</label><textarea id="mo" maxlength="500" placeholder="Ex.: Trabalho em RH. Posso ajudar com currículo e entrevistas à noite."></textarea>'
+   +'<label class="chk" for="mdv"><input type="checkbox" id="mdv"> Autorizo que meu nome, minha qualificação, meu telefone e meu e-mail apareçam para os membros que procuram um mentor</label><p class="nota">Sem essa autorização você não aparece na lista; o Bispado pode indicar você. Dá para mudar isso depois, no seu link pessoal.</p>'
    +'<div id="e" class="erro" role="alert"></div><button type="button" id="b">Enviar cadastro</button><button type="button" class="sec2" id="vl">Voltar</button></div>';
-  $('b').onclick=enviarMentor;$('vl').onclick=escolha;
+  $('b').onclick=enviarMentor;$('vl').onclick=escolha;$('addt').onclick=function(){addTitulo()};
 }
+function addTitulo(){
+  var d=document.createElement('div');d.className='tit';d.style.cssText='display:flex;gap:6px;margin:6px 0';
+  d.innerHTML='<select class="tn" style="flex:.9"><option>Pós-graduação</option><option>Mestrado</option><option>Doutorado</option></select><input type="text" class="tc" maxlength="100" placeholder="Curso ou área" style="flex:1.4"><button type="button" class="tx" aria-label="Remover" style="flex:none;width:44px;background:#fff;color:#a33;border:1px solid #d9cfae">×</button>';
+  d.querySelector('.tx').onclick=function(){d.remove()};$('tits').appendChild(d);
+}
+function lerTitulos(){return [].map.call(document.querySelectorAll('#tits .tit'),function(d){return {nivel:d.querySelector('.tn').value,curso:d.querySelector('.tc').value.trim()}}).filter(function(t){return t.curso.length>=2})}
 async function enviarMentor(){
   var e=$('e');e.textContent='';
   var n=$('mn').value.trim(),t=$('mt').value.trim(),ar=[].map.call(document.querySelectorAll('#mE:checked,#mS:checked'),function(i){return i.value});
@@ -65,22 +75,46 @@ async function enviarMentor(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('mm').value.trim())){e.textContent='Informe um e-mail válido.';return}
   if(!ar.length){e.textContent='Marque ao menos uma área.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('mentor_inscrever',{p_nome:n,p_ala:$('ma').value.trim(),p_estaca:$('me').value.trim(),p_areas:ar,p_vagas:+$('mv').value,p_tel:t,p_email:$('mm').value.trim(),p_obs:$('mo').value.trim()});
+  var x=await sb.rpc('mentor_inscrever',{p_nome:n,p_ala:$('ma').value.trim(),p_estaca:$('me').value.trim(),p_areas:ar,p_vagas:+$('mv').value,p_tel:t,p_email:$('mm').value.trim(),p_obs:$('mo').value.trim(),p_profissao:$('mpf').value.trim(),p_escolaridade:$('mes').value,p_experiencia:$('mex').value,p_titulos:lerTitulos(),p_divulgar:$('mdv').checked});
   if(x.error){$('b').disabled=false;$('b').textContent='Enviar cadastro';e.textContent=/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
   $('m').innerHTML='<div class="okx"><h2>Cadastro enviado</h2><p>Obrigado por se oferecer! O Bispado vai avaliar e te enviar um link pessoal por e-mail.</p><a class="cmp" href="'+comp($('mm').value.trim(),'Cadastro de mentor enviado','Olá, '+n+'! Recebi o seu cadastro como mentor no Banco de Mentores. O Bispado vai avaliar e enviar o seu link pessoal por e-mail.')+'">Guardar comprovante no meu e-mail</a></div>';
 }
-function form(){
-  $('m').innerHTML='<div class="sec"><h2>Preciso de um mentor</h2><p class="nota">Um mentor da ala poderá te ajudar. Os mentores aprovados verão só seu nome, a área e o resumo curto. Seu telefone e os detalhes ficam só com o Bispado, que decide a quem passar o seu contato.</p>'
+function qualifH(m){
+  var ch=[];if(m.profissao)ch.push(m.profissao);if(m.escolaridade)ch.push(m.escolaridade);if(m.experiencia)ch.push(m.experiencia+' de experiência');
+  (m.titulos||[]).forEach(function(t){ch.push(t.nivel+': '+t.curso)});
+  return ch.map(function(x){return '<span style="display:inline-block;background:#E8ECF5;color:#40506e;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;margin:0 4px 4px 0">'+esc2(x)+'</span>'}).join('');
+}
+function esc2(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var MEN=[],MSEL=null;
+async function listaMentores(){
+  $('m').innerHTML='<div class="sec"><h2>Escolha um mentor</h2><p class="nota">Estes mentores da ala se ofereceram para ajudar e autorizaram mostrar o contato. Escolha quem tem mais a ver com o que você precisa.</p><p class="nota">Carregando…</p></div>';
+  var r=await sb.rpc('mentores_publicos');MEN=(r&&r.data)||[];
+  var h='<div class="sec"><h2>Escolha um mentor</h2><p class="nota">Estes mentores da ala se ofereceram para ajudar e autorizaram mostrar o contato. Escolha quem tem mais a ver com o que você precisa.</p>';
+  if(!MEN.length)h+='<p class="nota"><b>Nenhum mentor disponível agora.</b> Você pode enviar o pedido para o Bispado, que indica um mentor.</p>';
+  MEN.forEach(function(m,i){
+    h+='<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">'+esc2(m.nome)+'</b><span class="nota" style="margin:0">'+m.vagas_livres+(m.vagas_livres===1?' vaga':' vagas')+'</span></div>'
+     +(m.ala?'<p class="nota" style="margin:2px 0 6px">'+esc2(m.ala)+(m.estaca?' · '+esc2(m.estaca):'')+'</p>':'')
+     +'<div>'+qualifH(m)+'</div>'+(m.obs?'<p class="nota" style="font-size:14px;color:var(--ink)">'+esc2(m.obs)+'</p>':'')
+     +'<p class="nota">Áreas: '+esc2((m.areas||[]).join(', '))+' · '+esc2(m.tel||'')+(m.email?' · '+esc2(m.email):'')+'</p><button type="button" data-esc="'+i+'">Escolher este mentor</button></div>';
+  });
+  h+='<button type="button" class="sec2" id="semM">Enviar pedido ao Bispado, sem escolher</button><button type="button" class="sec2" id="vl">Voltar</button></div>';
+  $('m').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('[data-esc]'),function(b){b.onclick=function(){form(MEN[+b.getAttribute('data-esc')])}});
+  $('semM').onclick=function(){form(null)};$('vl').onclick=escolha;
+}
+function form(mentor){
+  MSEL=mentor||null;
+  $('m').innerHTML='<div class="sec"><h2>'+(MSEL?'Pedir mentoria a '+esc2(MSEL.nome):'Preciso de um mentor')+'</h2><p class="nota">'+(MSEL?'Seu pedido vai direto para este mentor, que poderá aceitar ou recusar. Ele verá seu nome, o resumo, seu telefone e seu e-mail. Os detalhes completos ficam só com o Bispado.':'Um mentor da ala poderá te ajudar. Os mentores aprovados verão só seu nome, a área e o resumo curto. Seu telefone e os detalhes ficam só com o Bispado, que decide a quem passar o seu contato.')+'</p>'
    +'<label for="n">Seu nome</label><input type="text" id="n" autocomplete="name" maxlength="100">'
    +'<div class="g2"><div><label for="al">Sua ala</label><input type="text" id="al" maxlength="100" placeholder="Ex.: Ala Sapucaia do Sul"></div><div><label for="es">Sua estaca</label><input type="text" id="es" maxlength="100" placeholder="Ex.: Estaca Canoas"></div></div>'
    +'<label for="t">Telefone (WhatsApp)</label><input type="tel" id="t" autocomplete="tel" maxlength="30">'
    +'<label for="em">E-mail</label><input type="email" id="em" autocomplete="email" maxlength="120">'
-   +'<label for="a">Em que área você quer ajuda?</label><select id="a"><option>Emprego</option><option>Estudos</option></select>'
+   +'<label for="a">Em que área você quer ajuda?</label><select id="a">'+(MSEL?MSEL.areas:['Emprego','Estudos']).map(function(x){return '<option>'+esc2(x)+'</option>'}).join('')+'</select>'
    +'<label for="r">Resumo curto (os mentores verão isto)</label><textarea id="r" maxlength="300" placeholder="Ex.: Procuro vaga na área de logística. Disponível à noite."></textarea>'
    +'<label for="d">Detalhes (só o Bispado vê, opcional)</label><textarea id="d" maxlength="2000"></textarea>'
-   +'<label class="chk" for="c"><input type="checkbox" id="c"> Autorizo que meu nome e o resumo apareçam para os mentores aprovados da ala</label>'
+   +'<label class="chk" for="c"><input type="checkbox" id="c"> '+(MSEL?'Autorizo que '+esc2(MSEL.nome)+' veja meu nome, o resumo, meu telefone e meu e-mail':'Autorizo que meu nome e o resumo apareçam para os mentores aprovados da ala')+'</label>'
    +'<div id="e" class="erro" role="alert"></div><button type="button" id="b">Enviar pedido</button><button type="button" class="sec2" id="vl">Voltar</button></div>';
-  $('b').onclick=enviar;$('vl').onclick=escolha;
+  $('b').onclick=enviar;$('vl').onclick=MSEL?listaMentores:escolha;
 }
 async function enviar(){
   var e=$('e');e.textContent='';
@@ -92,9 +126,11 @@ async function enviar(){
   if(r.length<5){e.textContent='Escreva um resumo curto do que você precisa.';return}
   if(!$('c').checked){e.textContent='É preciso autorizar para enviar o pedido.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('mentoria_pedir',{p_nome:n,p_ala:$('al').value.trim(),p_estaca:$('es').value.trim(),p_area:$('a').value,p_resumo:r,p_detalhes:$('d').value.trim(),p_tel:t,p_email:$('em').value.trim(),p_consent:true});
+  var args={p_nome:n,p_ala:$('al').value.trim(),p_estaca:$('es').value.trim(),p_area:$('a').value,p_resumo:r,p_detalhes:$('d').value.trim(),p_tel:t,p_email:$('em').value.trim(),p_consent:true};
+  if(MSEL)args.p_mentor=MSEL.id;
+  var x=await sb.rpc(MSEL?'mentoria_escolher':'mentoria_pedir',args);
   if(x.error){$('b').disabled=false;$('b').textContent='Enviar pedido';e.textContent=/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
-  $('m').innerHTML='<div class="okx"><h2>Pedido enviado</h2><p>Obrigado! A liderança vai avaliar e um mentor da ala entrará em contato com você.</p><a class="cmp" href="'+comp($('em').value.trim(),'Pedido de mentoria enviado','Olá, '+n+'! Recebi o seu pedido de mentoria ('+$('a').value+') no Banco de Mentores. A liderança vai avaliar e um mentor da ala entrará em contato.')+'">Guardar comprovante no meu e-mail</a></div>';
+  $('m').innerHTML='<div class="okx"><h2>Pedido enviado</h2><p>'+(MSEL?'Obrigado! '+esc2(MSEL.nome)+' vai ver seu pedido e entrar em contato com você. Se preferir, você também pode chamar direto: '+esc2(MSEL.tel||'')+'.':'Obrigado! A liderança vai avaliar e um mentor da ala entrará em contato com você.')+'</p><a class="cmp" href="'+comp($('em').value.trim(),'Pedido de mentoria enviado','Olá, '+n+'! Recebi o seu pedido de mentoria ('+$('a').value+') no Banco de Mentores. A liderança vai avaliar e um mentor da ala entrará em contato.')+'">Guardar comprovante no meu e-mail</a></div>';
 }
 (async function(){
   if(!cfg.url||!cfg.chave||!window.supabase){$('m').innerHTML='<p class="erro">Este formulário funciona quando o site está ligado ao banco de dados.</p>';return}
