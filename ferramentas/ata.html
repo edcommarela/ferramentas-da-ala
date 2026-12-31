@@ -2547,8 +2547,10 @@ const MODELOS_ATA = {
     { k:'c', id:'hinoAb', l:'Hino de abertura', t:'hino' }, { k:'c', id:'oraAb', l:'Oração de abertura' },
     { k:'c', id:'msgQuem', l:'Mensagem ou discurso (quem)' }, { k:'c', id:'msgTema', l:'Tema' },
     { k:'c', id:'musica', l:'Música especial (opcional)' },
-    { k:'l', id:'batizados', l:'Quem será batizado', cols:[ { id:'nome', ph:'Nome' }, { id:'idade', ph:'Idade' }, { id:'quem', ph:'Quem batiza' } ] },
+    { k:'l', id:'batizados', l:'Quem será batizado e confirmado', lista:true, add:'+ Adicionar pessoa', cols:[ { id:'nome', ph:'Nome' }, { id:'idade', ph:'Idade' }, { id:'quem', ph:'Quem batiza' }, { id:'conf', ph:'Quem confirma' } ] },
     { k:'c', id:'test1', l:'1ª testemunha do batismo' }, { k:'c', id:'test2', l:'2ª testemunha do batismo' },
+    { k:'c', id:'troca', lp:'Troca de roupa', l:'Durante a troca de roupa: apresentação, vídeo ou música (opcional)', t:'textarea' },
+    { k:'c', id:'confQuem', lp:'Confirmação', l:'Condução da confirmação (opcional)' },
     { k:'c', id:'hinoFim', l:'Hino final', t:'hino' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'membros', l:'Membros presentes', t:'number' }, { k:'c', id:'visit', l:'Visitantes presentes', t:'number' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
@@ -2651,7 +2653,7 @@ function ataPreencher(m, d){
 }
 /* ---------------- Nomes: memória do campo + banco do Lembre de Mim (valem para todas as atas) ---------------- */
 const ATA_NOME_IDS = ['pres','dir','oraAb','oraFim','msgQuem','test1','test2','resp'];
-const ATA_NOME_PH = ['Responsável','Quem batiza','Quem'];
+const ATA_NOME_PH = ['Responsável','Quem batiza','Quem confirma','Quem'];
 const LS_NOMES_MEM = 'ata_sud_nomes_mem';
 function nomesDoLembre(){
   try{
@@ -2882,8 +2884,9 @@ async function ataGerar(m, previa){
       doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(60,60,60); doc.text(rot, ML, y);
       doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30); doc.text(linhas, ML+52, y); y += linhas.length*5 + 2; };
     M.itens.forEach(it => {
-      if(it.k==='c'){ let v = d[it.id]; if(it.t==='date') v = v ? formatarDataBR(v) : ''; campo(it.l, v); }
+      if(it.k==='c'){ let v = d[it.id]; if(it.t==='date') v = v ? formatarDataBR(v) : ''; campo(it.lp || it.l, v); }
       else { const L = d[it.id] || []; if(!L.length) return; y += 2; quebra(14); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(44,58,70); doc.text(it.l, ML, y); y += 2; doc.setDrawColor(200,190,160); doc.line(ML, y, MR, y); y += 5;
+        if(it.lista){ L.forEach(o => { const l1 = doc.splitTextToSize(String(o.nome||'—') + (o.idade ? ' (' + o.idade + ' anos)' : ''), MR-ML-4); quebra(l1.length*5 + 12); doc.setFillColor(201,178,122); doc.rect(ML, y-4, 1.2, l1.length*5 + (o.quem ? 5 : 0) + (o.conf ? 5 : 0), 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(30,30,30); doc.text(l1, ML+4, y); y += l1.length*5; doc.setFontSize(10); if(o.quem){ doc.setTextColor(140,105,40); doc.text('Batizado por:', ML+4, y); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60); doc.text(String(o.quem), ML+37, y); y += 5; } if(o.conf){ doc.setFont('helvetica','bold'); doc.setTextColor(140,105,40); doc.text('Confirmado por:', ML+4, y); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60); doc.text(String(o.conf), ML+37, y); y += 5; } y += 4; }); return; }
         if(it.blocos){ L.forEach(o => { const t1 = doc.splitTextToSize(String(o.assunto||'—'), MR-ML-6), t2 = doc.splitTextToSize(String(o.decisao||'—'), MR-ML-25), h = (t1.length + t2.length)*5 + 1; quebra(h + 5); doc.setFillColor(201,178,122); doc.rect(ML, y-4, 1.2, h, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(30,30,30); doc.text(t1, ML+4, y); y += t1.length*5; doc.setFontSize(10); doc.setTextColor(140,105,40); doc.text('Decisão:', ML+4, y); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60); doc.text(t2, ML+23, y); y += t2.length*5 + 5; }); y += 1; return; }
         if(it.desig){ L.forEach(o => { const t = doc.splitTextToSize(String(o.tarefa||'—'), MR-ML-62), q = doc.splitTextToSize(String(o.quem||'—'), 50), dt = o.prazo ? 'até ' + (/^\d{4}-\d{2}-\d{2}$/.test(o.prazo) ? formatarDataBR(o.prazo) : o.prazo) : '', hl = Math.max(t.length*5 + 2, q.length*5 + (dt ? 5 : 0)); quebra(hl + 6); doc.setFillColor(238,242,247); doc.roundedRect(ML+56, y-5, MR-ML-56, hl+2, 1.5, 1.5, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(44,58,70); doc.text(q, ML, y); if(dt){ doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(140,105,40); doc.text(dt, ML, y + q.length*5); } doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(30,30,30); doc.text(t, ML+59, y); y += hl + 5; }); return; }
         const W = it.w ? it.w.map(x => x*(MR-ML)) : it.cols.map(() => (MR-ML)/it.cols.length), X = []; W.reduce((a, w) => { X.push(a); return a + w; }, ML);
