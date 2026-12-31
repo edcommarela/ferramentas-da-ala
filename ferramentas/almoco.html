@@ -167,28 +167,31 @@ async function gerarPdf(){
   var b=$('pdf');b.disabled=true;
   try{ler();
     if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
-    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,n=dim(YM),off=wd(YM,1),lin=Math.ceil((off+n)/7);
-    var TM=TEMA[+YM.slice(5)-1];doc.setFillColor(250,246,236);doc.rect(0,0,W,H,'F');
-    if(MES.fundo){var fi=await carregaImg(MES.fundo);if(fi){var r=Math.max(W/fi.width,H/fi.height),w=fi.width*r,h=fi.height*r;doc.addImage(MES.fundo,'JPEG',(W-w)/2,(H-h)/2,w,h)}}
-    else{doc.setDrawColor.apply(doc,TM[0]);doc.setLineWidth(1.6);doc.roundedRect(5,5,W-10,H-10,3,3,'S');doc.setDrawColor.apply(doc,TM[1]);doc.setLineWidth(.6);doc.roundedRect(7.5,7.5,W-15,H-15,2,2,'S')}
-    var X0=10,TOP=62,GH=H-TOP-34,CW=(W-2*X0)/7,CH=Math.min(24,(GH-8)/lin);
-    if(MES.foto){var im=await carregaImg(MES.foto);if(im){var bw=70,bh=50,s=Math.min(bw/im.width,bh/im.height),iw=im.width*s,ih=im.height*s;doc.setFillColor(255,255,255);doc.roundedRect(X0,8,bw+4,bh+4,3,3,'F');doc.addImage(MES.foto,'JPEG',X0+2+(bw-iw)/2,10+(bh-ih)/2,iw,ih)}}
-    doc.setFillColor(255,252,242);doc.roundedRect(90,10,150,40,4,4,'F');
-    doc.setFont('times','bolditalic');doc.setFontSize(34);doc.setTextColor.apply(doc,TM[1]);doc.text('Almoço dos',165,25,{align:'center'});doc.setTextColor.apply(doc,TM[0]);doc.text('Missionários',165,38,{align:'center'});
-    if(MES.frase){doc.setFont('times','italic');doc.setFontSize(11);doc.setTextColor(60,45,30);doc.text(doc.splitTextToSize(MES.frase,140).slice(0,2),165,45,{align:'center'})}
-    doc.setFillColor(255,252,242);doc.roundedRect(246,10,41,40,4,4,'F');doc.setFont('times','bolditalic');doc.setFontSize(18);doc.setTextColor.apply(doc,TM[0]);doc.text(MN[+YM.slice(5)-1],266.5,28,{align:'center'});doc.setTextColor.apply(doc,TM[1]);doc.setFontSize(20);doc.text(YM.slice(0,4),266.5,38,{align:'center'});
-    var COR=[TM[0],TM[1],TM[0],TM[1],TM[0],TM[1],TM[0]];
-    for(var k=0;k<7;k++){doc.setFillColor.apply(doc,COR[k]);doc.rect(X0+k*CW,TOP,CW,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(255,255,255);doc.text(DL[k].toUpperCase(),X0+k*CW+CW/2,TOP+5,{align:'center'})}
-    for(var d=1;d<=n;d++){var pos=off+d-1,cx=X0+(pos%7)*CW,cy=TOP+7+Math.floor(pos/7)*CH,x=MES.dias[d]||{};
-      doc.setFillColor(MES.pday[d]?245:255,MES.pday[d]?237:252,MES.pday[d]?200:242);doc.setDrawColor(200,185,150);doc.setLineWidth(.2);doc.rect(cx,cy,CW,CH,'FD');
-      doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(d&&wd(YM,d)===0?170:40,wd(YM,d)===0?35:35,wd(YM,d)===0?35:30);doc.text(String(d),cx+1.5,cy+4.5);
-      if(MES.pday[d]){doc.setFontSize(13);doc.setTextColor(120,105,30);doc.text('P-DAY',cx+CW/2,cy+CH/2+3,{align:'center'})}
-      else{doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(30,25,20);var nm=doc.splitTextToSize(x.f||'',CW-9).slice(0,2);doc.text(nm,cx+8,cy+4.2);doc.setFontSize(7.5);doc.setTextColor(70,60,50);if(x.t)doc.text(doc.splitTextToSize(x.t,CW-3).slice(0,1),cx+1.5,cy+CH-2)}}
-    var FY=TOP+7+lin*CH+4;
-    doc.setFillColor(255,252,242);doc.roundedRect(X0,FY,150,H-FY-6,3,3,'F');
-    if(MES.versiculo){doc.setFont('times','bolditalic');doc.setFontSize(13);doc.setTextColor(60,45,30);doc.text(doc.splitTextToSize('“'+MES.versiculo.replace(/^“|”$/g,'')+'”'+(MES.vref?'  '+MES.vref:''),142).slice(0,3),X0+4,FY+6)}
-    if(MES.missao){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(120,90,30);doc.text(MES.missao,X0+4,H-9)}
-    if(MES.obs){doc.setFillColor(255,252,242);doc.roundedRect(165,FY,W-X0-165,H-FY-6,3,3,'F');doc.setFont('times','bolditalic');doc.setFontSize(12);doc.setTextColor(170,35,35);doc.text('Observações:',169,FY+5.5);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(40,30,25);doc.text(doc.splitTextToSize(MES.obs,W-X0-173).slice(0,4),169,FY+10.5)}
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,ML=14,MR=283,n=dim(YM),off=wd(YM,1),lin=Math.ceil((off+n)/7),mi=+YM.slice(5)-1,ouro=[169,129,46],azul=[44,58,70];
+    var pa=(window.parent&&window.parent.CFGALA)||{},ala=CAD.ala||pa.ala||'',est=pa.estaca||'',sub=[ala,est].filter(Boolean).join(' · ');
+    var lg=await carregaImg('../icones/logo-classico.png');if(lg){try{doc.addImage(lg,'PNG',ML,9,16,16)}catch(e){}}
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(90,70,35);doc.text(String(mi+1).padStart(2,'0')+'/'+YM.slice(0,4),MR,12,{align:'right'});
+    doc.setFont('times','bold');doc.setFontSize(8.5);doc.setTextColor(150,115,45);doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS',148.5,12,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor.apply(doc,azul);doc.text('AGENDA DE ALMOÇO DOS MISSIONÁRIOS',148.5,19,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(90,85,72);if(sub)doc.text(sub,148.5,25,{align:'center'});
+    doc.setDrawColor(216,196,140);doc.setLineWidth(.6);doc.line(ML,28.5,MR,28.5);
+    var iy=35,info=[['Mês',MN[mi]+' de '+YM.slice(0,4)],['Missão',MES.missao||''],['Almoço','diário, uma família por dia (segunda: P-DAY)']],ix=ML;
+    info.forEach(function(r){if(!r[1])return;doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setTextColor(60,60,60);doc.text(r[0],ix,iy);var lw=doc.getTextWidth(r[0])+2;doc.setFont('helvetica','normal');doc.setTextColor(30,30,30);doc.text(r[1],ix+lw,iy);ix+=lw+doc.getTextWidth(r[1])+12});
+    iy+=3;
+    doc.setDrawColor.apply(doc,ouro);doc.setLineWidth(.9);doc.line(ML,iy,MR,iy);
+    var TOP=iy+3,CW=(MR-ML)/7,CH=Math.min(26,(H-TOP-8.5-22)/lin);
+    for(var k=0;k<7;k++){doc.setFillColor.apply(doc,azul);doc.roundedRect(ML+k*CW+.5,TOP,CW-1,6.5,1.2,1.2,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(250,246,236);doc.text(DL[k].toUpperCase(),ML+k*CW+CW/2,TOP+4.5,{align:'center'})}
+    for(var d=1;d<=n;d++){var pos=off+d-1,cx=ML+(pos%7)*CW+.5,cy=TOP+8.5+Math.floor(pos/7)*CH,x=MES.dias[d]||{},w=wd(YM,d),fim=(w===0||w===6),pd=!!MES.pday[d];
+      if(pd)doc.setFillColor(242,236,220);else if(fim)doc.setFillColor(250,246,236);else doc.setFillColor(255,255,255);
+      doc.setDrawColor(220,210,182);doc.setLineWidth(.25);doc.roundedRect(cx,cy,CW-1,CH-1.2,1.5,1.5,'FD');
+      doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor.apply(doc,ouro);doc.text(String(d),cx+2,cy+5);
+      if(pd){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(60,50,30);doc.text('P-DAY',cx+2,cy+11);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(100,95,80);doc.text('almoçam em casa',cx+2,cy+14.5)}
+      else{doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(30,25,20);doc.text(doc.splitTextToSize(x.f||'',CW-4.5).slice(0,2),cx+2,cy+10);doc.setFontSize(7);doc.setTextColor(100,100,110);if(x.t)doc.text(doc.splitTextToSize(x.t,CW-3.5).slice(0,1),cx+2,cy+CH-3.2)}}
+    var FY=TOP+8.5+lin*CH+4;
+    doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(60,60,60);doc.text('Regras fixas:',ML,FY);doc.setFont('helvetica','normal');doc.text('datas fixas por família (ex.: 1ª terça, 4º sábado). As demais datas seguem o rodízio.',ML+22,FY);
+    if(MES.versiculo){FY+=6;doc.setFont('times','italic');doc.setFontSize(9.5);doc.setTextColor(90,85,72);doc.text(doc.splitTextToSize('“'+MES.versiculo.replace(/^“|”$/g,'')+'”'+(MES.vref?'  '+MES.vref:''),MR-ML),ML,FY)}
+    if(MES.obs){FY+=7;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(60,60,60);doc.text('Observações:',ML,FY);doc.setFont('helvetica','normal');doc.setTextColor(30,30,30);doc.text(doc.splitTextToSize(MES.obs,MR-ML-24).slice(0,2),ML+24,FY)}
+    doc.setFont('helvetica','italic');doc.setFontSize(7);doc.setTextColor(150,150,150);doc.text('AGENDA DE ALMOÇO DOS MISSIONÁRIOS · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'),148.5,205,{align:'center'});doc.text('Página 1 de 1',MR,205,{align:'right'});
     baixar(doc.output('blob'),ftaNomeArq('Presidências','Almoço dos Missionários '+MN[+YM.slice(5)-1]+' '+YM.slice(0,4),'pdf'));msg('PDF gerado.',1)}
   catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}
   b.disabled=false}

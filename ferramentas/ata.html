@@ -2572,29 +2572,26 @@ const MODELOS_ATA = {
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   pre: { pref:'ata_sud_presidencia_', titulo:'Ata da Reunião de Presidência', pdf:'ATA DA REUNIÃO DE PRESIDÊNCIA', itens:[
     { k:'c', id:'org', l:'Organização', t:'org', o:['Quórum de Élderes','Quórum de Diáconos','Quórum de Mestres','Sociedade de Socorro'] },
-    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'dur', l:'Duração estimada', lp:'Duração', ph:'Ex.: 1h30' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'l', id:'pauta', l:'Pauta da reunião', lf:'Pauta (será enviada no convite, pelo WhatsApp)', cols:[ { id:'item', ph:'Assunto da pauta' } ] },
-    { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
     { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
     { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   bis: { pref:'ata_sud_bispado_', conf:true, titulo:'Ata da Reunião de Bispado', pdf:'ATA DA REUNIÃO DE BISPADO', itens:[
-    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'dur', l:'Duração estimada', lp:'Duração', ph:'Ex.: 1h30' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'l', id:'pauta', l:'Pauta da reunião', lf:'Pauta da reunião', cols:[ { id:'item', ph:'Assunto da pauta' } ] },
-    { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
     { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
     { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   cns: { pref:'ata_sud_conselho_', titulo:'Ata da Reunião de Conselho', pdf:'ATA DA REUNIÃO DE CONSELHO', itens:[
-    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'dur', l:'Duração estimada', lp:'Duração', ph:'Ex.: 1h30' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
-    { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
     { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
     { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
@@ -2602,9 +2599,8 @@ const MODELOS_ATA = {
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   jov: { pref:'jov_ata_', titulo:'Ata da Reunião dos Jovens', pdf:'ATA DA REUNIÃO DOS JOVENS', itens:[
     { k:'c', id:'org', l:'Organização', t:'org' },
-    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'local', l:'Local' },
+    { k:'c', id:'data', l:'Data', t:'date' }, { k:'c', id:'hora', l:'Hora', t:'time' }, { k:'c', id:'dur', l:'Duração estimada', lp:'Duração', ph:'Ex.: 1h30' }, { k:'c', id:'local', l:'Local' },
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
-    { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
     { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
     { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
@@ -2880,12 +2876,21 @@ async function ataGerar(m, previa){
     doc.setFont('helvetica','normal'); doc.setFontSize(10.5); doc.setTextColor(90,85,72);
     const sub = [ala, estaca].filter(Boolean).join(' · '); if(sub){ doc.text(sub, 105, y, { align:'center' }); y += 5; }
     doc.setDrawColor(216,196,140); doc.setLineWidth(.6); doc.line(ML, y, MR, y); y += 8;
+    const BAND = ['pre','bis','cns','jov'].includes(m), BIDS = ['org','hora','dur','local','pres','dir','prox','oraAb','pensa','oraFim'];
+    if(BAND){
+      const cel = []; BIDS.forEach(id => { const it = M.itens.find(x => x.id===id); if(!it) return; let v = d[id]; if(it.t==='date') v = v ? formatarDataBR(v) : ''; if(String(v||'').trim()) cel.push([it.lp || it.l, String(v)]); });
+      if(cel.length){ const CW = (MR-ML-8)/3, lns = cel.map(c => doc.splitTextToSize(c[1], CW-2)), nl = Math.ceil(cel.length/3), alt = []; for(let r=0;r<nl;r++) alt.push(Math.max.apply(null, lns.slice(r*3, r*3+3).map(x => x.length))*4.6 + 6.5);
+        const H = alt.reduce((a,b) => a+b, 0) + 4; quebra(H + 4); doc.setFillColor(250,246,236); doc.setDrawColor(227,216,181); doc.setLineWidth(.3); doc.roundedRect(ML, y-3, MR-ML, H, 2, 2, 'FD');
+        let yy = y + 1; for(let r=0;r<nl;r++){ for(let c=0;c<3;c++){ const k = r*3+c; if(k>=cel.length) break; const x = ML + 4 + c*CW; doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(150,115,45); doc.text(cel[k][0].toUpperCase(), x, yy); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(30,30,30); doc.text(lns[k], x, yy+4.6); } yy += alt[r]; }
+        y += H + 4; }
+    }
     const campo = (rot, val) => { if(!String(val||'').trim()) return; const linhas = doc.splitTextToSize(String(val), MR-ML-52); quebra(linhas.length*5+2);
       doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(60,60,60); doc.text(rot, ML, y);
       doc.setFont('helvetica','normal'); doc.setTextColor(30,30,30); doc.text(linhas, ML+52, y); y += linhas.length*5 + 2; };
     M.itens.forEach(it => {
+      if(BAND && ((it.k==='c' && (BIDS.includes(it.id) || it.id==='data')) || it.id==='pauta')) return;
       if(it.k==='c'){ let v = d[it.id]; if(it.t==='date') v = v ? formatarDataBR(v) : ''; campo(it.lp || it.l, v); }
-      else { const L = d[it.id] || []; if(!L.length) return; y += 2; quebra(14); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(44,58,70); doc.text(it.l, ML, y); y += 2; doc.setDrawColor(200,190,160); doc.line(ML, y, MR, y); y += 5;
+      else { let L = d[it.id] || []; if(BAND && it.blocos){ if(!L.length) L = (d.pauta||[]).filter(p => String(p.item||'').trim()).map(p => ({assunto:p.item, decisao:''})); L = L.map((o,i) => Object.assign({}, o, {assunto:(i+1)+'. '+String(o.assunto||'—')})); } if(!L.length) return; y += 2; quebra(14); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(44,58,70); doc.text(BAND && it.blocos ? 'Pauta e decisões' : it.l, ML, y); y += 2; doc.setDrawColor(200,190,160); doc.line(ML, y, MR, y); y += 5;
         if(it.lista){ L.forEach(o => { const l1 = doc.splitTextToSize(String(o.nome||'—') + (o.idade ? ' (' + o.idade + ' anos)' : ''), MR-ML-4); quebra(l1.length*5 + 12); doc.setFillColor(201,178,122); doc.rect(ML, y-4, 1.2, l1.length*5 + (o.quem ? 5 : 0) + (o.conf ? 5 : 0), 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(30,30,30); doc.text(l1, ML+4, y); y += l1.length*5; doc.setFontSize(10); if(o.quem){ doc.setTextColor(140,105,40); doc.text('Batizado por:', ML+4, y); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60); doc.text(String(o.quem), ML+37, y); y += 5; } if(o.conf){ doc.setFont('helvetica','bold'); doc.setTextColor(140,105,40); doc.text('Confirmado por:', ML+4, y); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60); doc.text(String(o.conf), ML+37, y); y += 5; } y += 4; }); return; }
         if(it.blocos){ L.forEach(o => { const t1 = doc.splitTextToSize(String(o.assunto||'—'), MR-ML-6), t2 = doc.splitTextToSize(String(o.decisao||'—'), MR-ML-25), h = (t1.length + t2.length)*5 + 1; quebra(h + 5); doc.setFillColor(201,178,122); doc.rect(ML, y-4, 1.2, h, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(30,30,30); doc.text(t1, ML+4, y); y += t1.length*5; doc.setFontSize(10); doc.setTextColor(140,105,40); doc.text('Decisão:', ML+4, y); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60); doc.text(t2, ML+23, y); y += t2.length*5 + 5; }); y += 1; return; }
         if(it.desig){ L.forEach(o => { const t = doc.splitTextToSize(String(o.tarefa||'—'), MR-ML-62), q = doc.splitTextToSize(String(o.quem||'—'), 50), dt = o.prazo ? 'até ' + (/^\d{4}-\d{2}-\d{2}$/.test(o.prazo) ? formatarDataBR(o.prazo) : o.prazo) : '', hl = Math.max(t.length*5 + 2, q.length*5 + (dt ? 5 : 0)); quebra(hl + 6); doc.setFillColor(238,242,247); doc.roundedRect(ML+56, y-5, MR-ML-56, hl+2, 1.5, 1.5, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(44,58,70); doc.text(q, ML, y); if(dt){ doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(140,105,40); doc.text(dt, ML, y + q.length*5); } doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(30,30,30); doc.text(t, ML+59, y); y += hl + 5; }); return; }
