@@ -382,10 +382,10 @@
     <button type="button" class="cartao-menu" data-vista="bat"><b>Ata da Reunião Batismal</b><span>Programa do serviço batismal, quem batiza e testemunhas</span></button>
     <button type="button" class="cartao-menu" data-vista="ati"><b>Ata da Atividade</b><span>Registro de uma atividade da ala ou de uma organização</span></button>
     <button type="button" class="cartao-menu" data-vista="car"><b>Lista para Caravana</b><span>Lista de participantes confirmados por link</span></button>
-    <button type="button" class="cartao-menu" data-vista="cns"><b>Ata da Reunião de Conselho</b><span>Conselho da ala: assuntos tratados, decisões e tarefas</span></button>
-    <button type="button" class="cartao-menu" data-vista="bis"><b>Ata da Reunião de Bispado</b><span>Pauta, assuntos tratados, decisões e tarefas do bispado</span></button>
-    <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e tarefas da presidência de uma organização</span></button>
-    <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e tarefas</span></button>
+    <button type="button" class="cartao-menu" data-vista="cns"><b>Ata da Reunião de Conselho</b><span>Conselho da ala: assuntos tratados, decisões e designações</span></button>
+    <button type="button" class="cartao-menu" data-vista="bis"><b>Ata da Reunião de Bispado</b><span>Pauta, assuntos tratados, decisões e designações do bispado</span></button>
+    <button type="button" class="cartao-menu" data-vista="pre"><b>Ata da Reunião de Presidência</b><span>Assuntos tratados, decisões e designações da presidência de uma organização</span></button>
+    <button type="button" class="cartao-menu" data-vista="jov"><b>Ata da Reunião dos Jovens</b><span>Reunião do conselho das Moças e dos Rapazes: assuntos, decisões e designações</span></button>
     <button type="button" class="cartao-menu" data-vista="cbt"><b>Convite Batismal</b><span>Convite para batismo com nomes, data, horário, local e escritura</span></button>
     <button type="button" class="cartao-menu" data-vista="aul"><b>Convite para dar Aula</b><span>Convite formal para ensinar a aula do Quórum de Élderes ou da Sociedade de Socorro</span></button>
     <button type="button" class="cartao-menu" data-vista="alm"><b>Agenda de Almoço dos Missionários</b><span>Calendário do mês com a família de cada dia, foto da dupla e link para consultar</span></button>
@@ -2575,7 +2575,8 @@ const MODELOS_ATA = {
     { k:'l', id:'pauta', l:'Pauta da reunião', lf:'Pauta (será enviada no convite, pelo WhatsApp)', cols:[ { id:'item', ph:'Assunto da pauta' } ] },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
-    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
+    { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
+    { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   bis: { pref:'ata_sud_bispado_', conf:true, titulo:'Ata da Reunião de Bispado', pdf:'ATA DA REUNIÃO DE BISPADO', itens:[
@@ -2584,7 +2585,8 @@ const MODELOS_ATA = {
     { k:'l', id:'pauta', l:'Pauta da reunião', lf:'Pauta da reunião', cols:[ { id:'item', ph:'Assunto da pauta' } ] },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
-    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
+    { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
+    { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   cns: { pref:'ata_sud_conselho_', titulo:'Ata da Reunião de Conselho', pdf:'ATA DA REUNIÃO DE CONSELHO', itens:[
@@ -2592,7 +2594,8 @@ const MODELOS_ATA = {
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
-    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
+    { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
+    { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   jov: { pref:'jov_ata_', titulo:'Ata da Reunião dos Jovens', pdf:'ATA DA REUNIÃO DOS JOVENS', itens:[
@@ -2601,7 +2604,8 @@ const MODELOS_ATA = {
     { k:'c', id:'pres', l:'Presidida por' }, { k:'c', id:'dir', l:'Dirigida por' },
     { k:'c', id:'presentes', l:'Presentes', t:'textarea' }, { k:'c', id:'ausentes', l:'Ausentes (opcional)', t:'textarea' },
     { k:'c', id:'oraAb', l:'Oração de abertura' }, { k:'c', id:'pensa', l:'Pensamento espiritual', nome:true },
-    { k:'l', id:'assuntos', l:'Assuntos tratados, decisões e tarefas', card:true, add:'+ Adicionar assunto', w:[.24,.24,.19,.17,.16], cols:[ { id:'assunto', ph:'Assunto tratado', h:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada', h:'Decisão tomada' }, { id:'tarefa', ph:'Tarefa (opcional)', h:'Tarefa' }, { id:'quem', ph:'Responsável', h:'Responsável' }, { id:'prazo', ph:'Prazo', h:'Prazo', t:'date' } ] },
+    { k:'l', id:'assuntos', l:'Assuntos e decisões', blocos:true, add:'+ Adicionar assunto', cols:[ { id:'assunto', ph:'Assunto tratado' }, { id:'decisao', ph:'Decisão tomada' } ] },
+    { k:'l', id:'desig', l:'Designações', desig:true, add:'+ Adicionar designação', cols:[ { id:'tarefa', ph:'Designação' }, { id:'quem', ph:'Responsável' }, { id:'prazo', ph:'Data', t:'date' } ] },
     { k:'l', id:'ativ', l:'Atividades planejadas (opcional)', cols:[ { id:'data', ph:'Data' }, { id:'atividade', ph:'Atividade' }, { id:'resp', ph:'Responsável' } ] },
     { k:'c', id:'prox', l:'Próxima reunião', t:'date' }, { k:'c', id:'oraFim', l:'Oração final' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
@@ -2636,7 +2640,7 @@ function ataLerDados(m){
 }
 function ataPreencher(m, d){
   const M = MODELOS_ATA[m]; d = Object.assign({}, M.def || {}, d || {});
-  if(Array.isArray(d.tarefas) && d.tarefas.length && M.itens.some(x => x.id==='assuntos' && x.card)){ d.assuntos = (d.assuntos || []).concat(d.tarefas.map((t, k) => ({ assunto: k ? '' : 'Tarefas atribuídas', decisao:'', tarefa:t.tarefa||'', quem:t.quem||'', prazo:t.prazo||'' }))); }
+  if(M.itens.some(x => x.id==='desig')){ const ds = (d.desig || []).slice(); if(Array.isArray(d.tarefas)) d.tarefas.forEach(t => ds.push({ tarefa:t.tarefa||'', quem:t.quem||'', prazo:t.prazo||'' })); if(Array.isArray(d.assuntos)) d.assuntos = d.assuntos.filter(o => { if(o.tarefa || o.quem || o.prazo) ds.push({ tarefa:o.tarefa||'', quem:o.quem||'', prazo:o.prazo||'' }); return o.assunto || o.decisao; }); d.desig = ds; }
   if(m==='ati'||m==='car'){ try{ if(d._link) localStorage.setItem(M.pref+'link', JSON.stringify(d._link)); else localStorage.removeItem(M.pref+'link'); }catch(e){} if(window.ftaPart) setTimeout(() => ftaPart.redesenhar(m), 0); }
   M.itens.forEach(it => {
     if(it.k==='i'){ const e = _a$('a_'+m+'_'+it.id), p = _a$('a_'+m+'_'+it.id+'_p'); if(e) e.value = d[it.id] || ''; if(p) p.src = d[it.id] || 'batismo-cena.jpg'; return; }
@@ -2880,6 +2884,8 @@ async function ataGerar(m, previa){
     M.itens.forEach(it => {
       if(it.k==='c'){ let v = d[it.id]; if(it.t==='date') v = v ? formatarDataBR(v) : ''; campo(it.l, v); }
       else { const L = d[it.id] || []; if(!L.length) return; y += 2; quebra(14); doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(44,58,70); doc.text(it.l, ML, y); y += 2; doc.setDrawColor(200,190,160); doc.line(ML, y, MR, y); y += 5;
+        if(it.blocos){ L.forEach(o => { const t1 = doc.splitTextToSize(String(o.assunto||'—'), MR-ML-6), t2 = doc.splitTextToSize(String(o.decisao||'—'), MR-ML-25), h = (t1.length + t2.length)*5 + 1; quebra(h + 5); doc.setFillColor(201,178,122); doc.rect(ML, y-4, 1.2, h, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10.5); doc.setTextColor(30,30,30); doc.text(t1, ML+4, y); y += t1.length*5; doc.setFontSize(10); doc.setTextColor(140,105,40); doc.text('Decisão:', ML+4, y); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60); doc.text(t2, ML+23, y); y += t2.length*5 + 5; }); y += 1; return; }
+        if(it.desig){ L.forEach(o => { const t = doc.splitTextToSize(String(o.tarefa||'—'), MR-ML-62), q = doc.splitTextToSize(String(o.quem||'—'), 50), dt = o.prazo ? 'até ' + (/^\d{4}-\d{2}-\d{2}$/.test(o.prazo) ? formatarDataBR(o.prazo) : o.prazo) : '', hl = Math.max(t.length*5 + 2, q.length*5 + (dt ? 5 : 0)); quebra(hl + 6); doc.setFillColor(238,242,247); doc.roundedRect(ML+56, y-5, MR-ML-56, hl+2, 1.5, 1.5, 'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(44,58,70); doc.text(q, ML, y); if(dt){ doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(140,105,40); doc.text(dt, ML, y + q.length*5); } doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(30,30,30); doc.text(t, ML+59, y); y += hl + 5; }); return; }
         const W = it.w ? it.w.map(x => x*(MR-ML)) : it.cols.map(() => (MR-ML)/it.cols.length), X = []; W.reduce((a, w) => { X.push(a); return a + w; }, ML);
         const duas = it.cols.length > 1, txt = (o, c, k) => { const v = String(o[c.id]||''); const cont = it.card && !o.assunto && !o.decisao; if(cont && k < 2) return ''; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? formatarDataBR(v) : (v || '—'); };
         if(duas){ quebra(10); doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(90,80,50); it.cols.forEach((c,i) => doc.text(c.h || c.ph, X[i] + (i ? 3 : 0), y)); y += 2; doc.setDrawColor(200,190,160); doc.line(ML, y, MR, y); y += 5; }
