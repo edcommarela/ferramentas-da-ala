@@ -34,7 +34,7 @@ begin
   end if;
   insert into public.mentores(nome, ala, estaca, areas, vagas, tel, email, obs, profissao, escolaridade, experiencia, titulos, divulgar)
   values (left(btrim(p_nome),100), left(btrim(p_ala),100), left(btrim(p_estaca),100), p_areas, greatest(1,least(20,coalesce(p_vagas,2))), left(btrim(p_tel),30), left(btrim(p_email),120), left(coalesce(p_obs,''),500),
-          left(btrim(coalesce(p_profissao,'')),100), left(btrim(coalesce(p_escolaridade,'')),60), left(btrim(coalesce(p_experiencia,'')),60), v_tit, coalesce(p_divulgar,false));
+          left(btrim(coalesce(p_profissao,'')),100), left(btrim(coalesce(p_escolaridade,'')),60), left(btrim(coalesce(p_experiencia,'')),60), v_tit, true); -- novos mentores aparecem na lista assim que o Bispado aprovar (o aviso está no formulário); o mentor pode sair da lista no link pessoal
 end $$;
 revoke all on function public.mentor_inscrever(text,text,text,text[],int,text,text,text,text,text,text,jsonb,boolean) from public;
 grant execute on function public.mentor_inscrever(text,text,text,text[],int,text,text,text,text,text,text,jsonb,boolean) to anon, authenticated;

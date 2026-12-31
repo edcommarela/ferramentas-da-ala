@@ -56,7 +56,7 @@ function formMentor(){
    +'<div class="rot">Pós-graduação, mestrado e doutorado (opcional)</div><div id="tits"></div><button type="button" class="sec2" id="addt">+ Adicionar título</button>'
    +'<label for="mv">Quantas pessoas você consegue acompanhar ao mesmo tempo?</label><select id="mv"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>'
    +'<label for="mo">Resumo da sua qualificação e como pode ajudar (opcional)</label><textarea id="mo" maxlength="500" placeholder="Ex.: Trabalho em RH. Posso ajudar com currículo e entrevistas à noite."></textarea>'
-   +'<label class="chk" for="mdv"><input type="checkbox" id="mdv"> Autorizo que meu nome, minha qualificação, meu telefone e meu e-mail apareçam para os membros que procuram um mentor</label><p class="nota">Sem essa autorização você não aparece na lista; o Bispado pode indicar você. Dá para mudar isso depois, no seu link pessoal.</p>'
+   +'<p class="nota"><b>Importante:</b> depois que o Bispado aprovar, seu nome, sua qualificação, seu telefone e seu e-mail aparecem na lista de mentores para os membros que procuram ajuda. Se não quiser aparecer, é possível sair da lista pelo seu link pessoal.</p>'
    +'<div id="e" class="erro" role="alert"></div><button type="button" id="b">Enviar cadastro</button><button type="button" class="sec2" id="vl">Voltar</button></div>';
   $('b').onclick=enviarMentor;$('vl').onclick=escolha;$('addt').onclick=function(){addTitulo()};
 }
@@ -75,7 +75,7 @@ async function enviarMentor(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('mm').value.trim())){e.textContent='Informe um e-mail válido.';return}
   if(!ar.length){e.textContent='Marque ao menos uma área.';return}
   $('b').disabled=true;$('b').textContent='Enviando…';
-  var x=await sb.rpc('mentor_inscrever',{p_nome:n,p_ala:$('ma').value.trim(),p_estaca:$('me').value.trim(),p_areas:ar,p_vagas:+$('mv').value,p_tel:t,p_email:$('mm').value.trim(),p_obs:$('mo').value.trim(),p_profissao:$('mpf').value.trim(),p_escolaridade:$('mes').value,p_experiencia:$('mex').value,p_titulos:lerTitulos(),p_divulgar:$('mdv').checked});
+  var x=await sb.rpc('mentor_inscrever',{p_nome:n,p_ala:$('ma').value.trim(),p_estaca:$('me').value.trim(),p_areas:ar,p_vagas:+$('mv').value,p_tel:t,p_email:$('mm').value.trim(),p_obs:$('mo').value.trim(),p_profissao:$('mpf').value.trim(),p_escolaridade:$('mes').value,p_experiencia:$('mex').value,p_titulos:lerTitulos(),p_divulgar:true});
   if(x.error){$('b').disabled=false;$('b').textContent='Enviar cadastro';e.textContent=/muitos envios/.test(x.error.message)?'Muitos envios agora. Tente de novo mais tarde.':'Não foi possível enviar. Confira os dados e tente de novo.';return}
   $('m').innerHTML='<div class="okx"><h2>Cadastro enviado</h2><p>Obrigado por se oferecer! O Bispado vai avaliar e te enviar um link pessoal por e-mail.</p><a class="cmp" href="'+comp($('mm').value.trim(),'Cadastro de mentor enviado','Olá, '+n+'! Recebi o seu cadastro como mentor no Banco de Mentores. O Bispado vai avaliar e enviar o seu link pessoal por e-mail.')+'">Guardar comprovante no meu e-mail</a></div>';
 }
