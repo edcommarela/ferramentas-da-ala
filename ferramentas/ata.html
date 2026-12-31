@@ -2567,7 +2567,7 @@ const MODELOS_ATA = {
   car: { pref:'planly_caravana_', antigo:['ativ_caravana_'], titulo:'Lista para Caravana', pdf:'LISTA PARA CARAVANA', itens:[
     { k:'c', id:'nome', l:'Destino ou nome da caravana' }, { k:'c', id:'org', l:'Organização responsável', t:'org' },
     { k:'c', id:'data', l:'Data de saída', t:'date' }, { k:'c', id:'hora', l:'Horário de saída', t:'time' }, { k:'c', id:'local', l:'Local de saída' },
-    { k:'c', id:'fim', l:'Horário de término (retorno)', t:'time' }, { k:'c', id:'valor', l:'Valor por pessoa (opcional)' }, { k:'c', id:'onibus', l:'Lugares no ônibus (limite; vazio = sem ônibus alugado)', t:'number' },
+    { k:'c', id:'fim', l:'Horário de término (retorno)', t:'time' }, { k:'c', id:'cobr', l:'Ônibus', t:'sel', o:['Com cobrança','Gratuito'] }, { k:'c', id:'valor', l:'Valor por pessoa (opcional)' }, { k:'c', id:'onibus', l:'Lugares no ônibus (limite; vazio = sem ônibus alugado)', t:'number' },
     { k:'c', id:'resp', l:'Responsável pela caravana' }, { k:'c', id:'tel', l:'Contato do responsável (opcional)' },
     { k:'c', id:'obs', l:'Observações', t:'textarea' } ] },
   pre: { pref:'ata_sud_presidencia_', titulo:'Ata da Reunião de Presidência', pdf:'ATA DA REUNIÃO DE PRESIDÊNCIA', itens:[
@@ -2704,6 +2704,7 @@ function ataMontarForm(m){
     if(it.k==='c'){
       const id = 'a_'+m+'_'+it.id;
       if(it.t==='hino') h += '<div class="field"><label for="'+id+'_t">'+_aEsc(it.l)+'</label><div style="display:flex;gap:6px"><input type="text" id="'+id+'_n" inputmode="numeric" placeholder="Nº" style="width:72px;flex:none" autocomplete="off"><input type="text" id="'+id+'_t" list="listaHinos" placeholder="Nome do hino" style="flex:1;min-width:0" autocomplete="off"></div><input type="hidden" id="'+id+'"></div>';
+      else if(it.t==='sel') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><select id="'+id+'" style="width:100%"><option value="">Selecione</option>'+it.o.map(o => '<option value="'+_aEsc(o)+'">'+_aEsc(o)+'</option>').join('')+'</select></div>';
       else if(it.t==='textarea') h += '<div class="field" style="grid-column:1/-1"><label for="'+id+'">'+_aEsc(it.l)+'</label><textarea id="'+id+'" rows="3" style="width:100%"></textarea></div>';
       else if(it.t==='org') h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="text" id="'+id+'" list="dl_'+id+'"><datalist id="dl_'+id+'">'+(window.ftaOrgsLista ? window.ftaOrgsLista(it.o || ORGS_ATA) : (it.o || ORGS_ATA)).map(o => '<option value="'+_aEsc(o)+'">').join('')+'</datalist></div>';
       else h += '<div class="field"><label for="'+id+'">'+_aEsc(it.l)+'</label><input type="'+(it.t||'text')+'" id="'+id+'"'+(it.t==='number'?' min="0" inputmode="numeric"':'')+'></div>';

@@ -13,6 +13,7 @@ function chave(m){return MODELOS_ATA[m].pref+'link'}
 function lerLink(m){try{return JSON.parse(localStorage.getItem(chave(m))||'null')}catch(e){return null}}
 function gravaLink(m,o){try{if(o)localStorage.setItem(chave(m),JSON.stringify(o));else localStorage.removeItem(chave(m))}catch(e){}}
 function busVal(m){var n=parseInt(v(m,'onibus'),10);return n>0?Math.min(500,n):null}
+function gratis(m){return v(m,'cobr')==='Gratuito'}
 function v(m,k){var e=$('a_'+m+'_'+k);return e?e.value.trim():''}
 function msg(m,t,erro){var e=$('pc_'+m+'_s');if(e){e.textContent=t||'';e.style.color=erro?'#9B4436':'#2F6B4F'}}
 function textoLink(m,t){var d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
@@ -131,11 +132,11 @@ async function atualizar(m){
   TD.forEach(function(x){x.documento=sens[x.id]||''});LISTA[m]=L;ESPL[m]=W;
   var vis=L.length&&Object.keys(sens).length;
   var TR=function(x){return x.onibus?'Ônibus':x.carona==='preciso'?'Precisa de carona':x.carona==='oferece'?'Oferece carona ('+x.carona_vagas+' lugares)':x.carona==='proprio'?'Próprio':(v(m,'onibus')?'Próprio':'—')},npg=L.filter(function(x){return x.pago}).length;
-  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+' · '+npg+' pagaram'+(L.length-npg?', '+(L.length-npg)+' faltam':'')+(W.length?' · '+W.length+' na espera':'')+'</div>'
+  $('pc_'+m+'_l').innerHTML='<div style="margin-top:10px;font-weight:700">'+L.length+' confirmaç'+(L.length===1?'ão':'ões')+(L.filter(function(x){return x.menor}).length?' · '+L.filter(function(x){return x.menor}).length+' menor(es)':'')+' · '+L.filter(function(x){return x.onibus}).length+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':'')+(gratis(m)?' · ônibus gratuito':' · '+npg+' pagaram'+(L.length-npg?', '+(L.length-npg)+' faltam':''))+(W.length?' · '+W.length+' na espera':'')+'</div>'
    +(L.length?L.map(function(x,i){var au=x.menor?(x.acompanhado?'Menor, com responsável':x.tem_aut?'Menor, <button type="button" data-f="'+x.id+'" style="font:inherit;font-size:12.5px">ver autorização</button>':'Menor, autorização pendente'):'';
     return '<div style="border-top:1px solid #DCD2B6;padding:9px 0"><div style="font-weight:700;font-size:15px">'+(i+1)+'. '+esc(x.nome)+'</div>'
      +'<div style="font-size:13.5px;margin-top:2px">'+x.idade+' anos · '+TR(x)+(x.bat?' · Batistério: '+esc(x.ordenanca):'')+(vis&&x.documento?' · Doc. '+esc(x.documento):'')+(au?' · '+au:'')+'</div>'
-     +'<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" data-p="'+x.id+'"'+(x.pago?' checked':'')+' style="width:20px;height:20px"> Pagou</label>'
+     +'<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">'+(gratis(m)?'':'<label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" data-p="'+x.id+'"'+(x.pago?' checked':'')+' style="width:20px;height:20px"> Pagou</label>')+''
      +'<button type="button" data-e="'+x.id+'" style="font:inherit;font-size:12.5px">Editar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></div></div>'}).join(''):'<p style="font-size:13px;color:#5B5548">Ninguém confirmou ainda.</p>')
    +(W.length?'<div style="margin-top:14px;font-weight:700">Lista de espera</div>'+W.map(function(x,i){return '<div style="border-top:1px solid #DCD2B6;padding:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+(i+1)+'º '+esc(x.nome)+' · '+x.idade+' anos'+(vis&&x.documento?' · Doc. '+esc(x.documento):'')+'</span><span style="display:flex;gap:6px"><button type="button" data-w="'+x.id+'" style="font:inherit;font-size:12.5px">Chamar</button><button type="button" data-d="'+x.id+'" aria-label="Excluir" style="font:inherit;font-size:12.5px">Excluir</button></span></div>'}).join(''):'');
   [].forEach.call($('pc_'+m+'_l').querySelectorAll('[data-p]'),function(b){b.onchange=async function(){var x=await c.from('atividade_confirmacoes').update({pago:b.checked}).eq('id',b.getAttribute('data-p'));if(x.error){msg(m,'Não foi possível marcar o pagamento. Rode o participacao.sql atualizado no Supabase.',1);b.checked=!b.checked;return}atualizar(m)}});
@@ -163,6 +164,14 @@ function calcCar(L){
   pas.forEach(function(x){var c=carros.filter(function(k){return k.id===x.carro})[0];if(c&&on[c.id].length<c.carona_vagas)on[c.id].push(x);else sem.push(x)});
   return {carros:carros,pas:pas,on:on,sem:sem,tot:carros.reduce(function(a,c){return a+c.carona_vagas},0)}
 }
+var DIST={};
+function htmlDist(m,L){
+  var q=calcCar(L),usados=q.pas.length-q.sem.length;
+  return '<div style="margin-top:16px;padding:10px;border:1px solid #D8C48C;border-radius:8px;background:#fff"><b style="font-size:17px">Distribuição sugerida</b><p style="font-size:13px;margin:4px 0">'+q.carros.length+' carros · '+q.tot+' lugares · '+q.pas.length+' pedem carona · '+(q.tot-usados)+' lugares livres · '+q.sem.length+' sem carona ainda.</p>'
+     +'<button type="button" class="pcb pri" id="pc_'+m+'_cs">Sugerir distribuição</button><button type="button" class="pcb" id="pc_'+m+'_cl">Limpar distribuição</button><button type="button" class="pcb" id="pc_'+m+'_rd">Lista de caronas (PDF)</button>'
+     +(q.carros.length?q.carros.map(function(cr){var p=q.on[cr.id];return '<div style="border-top:1px solid #DCD2B6;padding:6px 0"><b>Carro de '+esc(cr.nome)+'</b> · '+cr.carona_vagas+' lugares <small>('+(cr.carona_vagas-p.length)+' livres)</small><br>'+(p.length?p.map(function(x){return esc(x.nome)}).join(', '):'<small>Nenhum passageiro ainda</small>')+'</div>'}).join(''):'<p style="font-size:13px">Ninguém ofereceu carona ainda.</p>')
+     +(q.pas.length?'<div style="margin-top:8px;font-weight:700">Quem pediu carona</div>'+q.pas.map(function(x){return '<div style="border-top:1px solid #DCD2B6;padding:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>'+esc(x.nome)+'</span><select data-cr="'+x.id+'" style="font-size:14px;padding:5px;max-width:55%"><option value="">Sem carona</option>'+q.carros.map(function(cr){return '<option value="'+cr.id+'"'+(x.carro===cr.id?' selected':'')+'>Carro de '+esc(cr.nome)+'</option>'}).join('')+'</select></div>'}).join(''):'')+'</div>'
+}
 async function blocosCar(m,c,k,L){
   var lk=await c.from('atividade_links').select('carona,batisterio,bat_vagas,link_agenda').eq('id',k.id).single(),D=lk.data||{};
   var X=$('pc_'+m+'_x');if(!X){X=document.createElement('div');X.id='pc_'+m+'_x';$('pc_'+m+'_l').parentNode.appendChild(X)}
@@ -172,11 +181,11 @@ async function blocosCar(m,c,k,L){
     h+='<div style="margin-top:16px;padding:10px;border:1px solid #D8C48C;border-radius:8px;background:#fff"><b style="font-size:17px">Batistério</b><p style="font-size:13px;margin:4px 0">'+b.conf.length+' confirmados'+(b.V===Infinity?' (sem limite de vagas)':' de '+b.V+' vagas · '+livres)+' · '+b.esp.length+' na lista de espera. Vale a ordem de inscrição; você pode mudar cada um.'+(Object.keys(por).length?'<br>Ordenanças: '+Object.keys(por).map(function(o){return por[o]+' '+o}).join(' · '):'')+'</p>'
      +(b.B.length?b.B.map(function(x){var cf=b.conf.indexOf(x)>=0;return '<div style="border-top:1px solid #DCD2B6;padding:6px 0"><div><b>'+esc(x.nome)+'</b> <small>'+esc(x.ordenanca)+' · '+(cf?'confirmado':'lista de espera')+'</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><select data-bt="'+x.id+'" style="font-size:14px;padding:5px"><option value=""'+(x.bat_ctrl===''?' selected':'')+'>Automático</option><option value="conf"'+(x.bat_ctrl==='conf'?' selected':'')+'>Confirmar</option><option value="espera"'+(x.bat_ctrl==='espera'?' selected':'')+'>Lista de espera</option></select>'+(x.ordenanca&&x.ordenanca!=='Batismo'?'<select data-ag="'+x.id+'" style="font-size:14px;padding:5px"><option value="0"'+(x.agenda?'':' selected')+'>Agendamento: não feito</option><option value="1"'+(x.agenda?' selected':'')+'>Agendamento: feito</option></select>':'')+'</div></div>'}).join(''):'<p style="font-size:13px">Ninguém marcou o Batistério ainda.</p>')
      +'<button type="button" class="pcb" id="pc_'+m+'_rb" style="margin-top:8px">Lista do Batistério (PDF)</button></div>'}
-  if(D.carona){var q=calcCar(L),usados=q.pas.length-q.sem.length;
-    h+='<div style="margin-top:16px;padding:10px;border:1px solid #D8C48C;border-radius:8px;background:#fff"><b style="font-size:17px">Caronas</b><p style="font-size:13px;margin:4px 0">'+q.carros.length+' carros · '+q.tot+' lugares · '+q.pas.length+' pedem carona · '+(q.tot-usados)+' lugares livres · '+q.sem.length+' sem carona ainda.</p>'
-     +'<button type="button" class="pcb pri" id="pc_'+m+'_cs">Sugerir distribuição</button><button type="button" class="pcb" id="pc_'+m+'_cl">Limpar distribuição</button><button type="button" class="pcb" id="pc_'+m+'_rc">Lista de caronas (PDF)</button>'
-     +(q.carros.length?q.carros.map(function(cr){var p=q.on[cr.id];return '<div style="border-top:1px solid #DCD2B6;padding:6px 0"><b>Carro de '+esc(cr.nome)+'</b> · '+cr.carona_vagas+' lugares <small>('+(cr.carona_vagas-p.length)+' livres)</small><br>'+(p.length?p.map(function(x){return esc(x.nome)}).join(', '):'<small>Nenhum passageiro ainda</small>')+'</div>'}).join(''):'<p style="font-size:13px">Ninguém ofereceu carona ainda.</p>')
-     +(q.pas.length?'<div style="margin-top:8px;font-weight:700">Quem pediu carona</div>'+q.pas.map(function(x){return '<div style="border-top:1px solid #DCD2B6;padding:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><span>'+esc(x.nome)+'</span><select data-cr="'+x.id+'" style="font-size:14px;padding:5px;max-width:55%"><option value="">Sem carona</option>'+q.carros.map(function(cr){return '<option value="'+cr.id+'"'+(x.carro===cr.id?' selected':'')+'>Carro de '+esc(cr.nome)+'</option>'}).join('')+'</select></div>'}).join(''):'')+'</div>'}
+  if(D.carona){var q=calcCar(L),pe=L.filter(function(x){return x.carona==='preciso'}),of=L.filter(function(x){return x.carona==='oferece'&&x.carona_vagas>0}),tot=of.reduce(function(a,x){return a+x.carona_vagas},0);
+    h+='<div style="margin-top:16px;padding:10px;border:1px solid #D8C48C;border-radius:8px;background:#fff"><b style="font-size:17px">Caronas</b><p style="font-size:13px;margin:4px 0">'+of.length+' ofereceram carona ('+tot+' lugares) · '+pe.length+' precisam de carona.</p>'
+     +'<button type="button" class="pcb" id="pc_'+m+'_rc">Quem precisa de carona (PDF)</button><button type="button" class="pcb" id="pc_'+m+'_rf">Quem oferece carona (PDF)</button><button type="button" class="pcb pri" id="pc_'+m+'_sg">'+(DIST[m]?'Ocultar distribuição':'Sugerir distribuição de caronas')+'</button>'
+     +'<div style="margin-top:8px;font-weight:700">Quem oferece carona</div>'+(of.length?of.map(function(x){return '<div style="border-top:1px solid #DCD2B6;padding:6px 0"><b>'+esc(x.nome)+'</b> · '+x.carona_vagas+' lugar'+(x.carona_vagas===1?'':'es')+'</div>'}).join(''):'<p style="font-size:13px">Ninguém ofereceu carona ainda.</p>')
+     +'<div style="margin-top:8px;font-weight:700">Quem precisa de carona</div>'+(pe.length?pe.map(function(x){return '<div style="border-top:1px solid #DCD2B6;padding:6px 0">'+esc(x.nome)+'</div>'}).join(''):'<p style="font-size:13px">Ninguém pediu carona ainda.</p>')+'</div>'+(DIST[m]?htmlDist(m,L):'')}
   X.innerHTML=h;
   var pos=function(){return window.scrollY};
   function upd(id,o,fn){return c.from('atividade_confirmacoes').update(o).eq('id',id).then(function(r){if(r.error){msg(m,'Não foi possível salvar. Rode o SQL "caravana carona e batisterio" no Supabase.',1);return}fn&&fn();atualizar(m)})}
@@ -187,8 +196,10 @@ async function blocosCar(m,c,k,L){
     for(var i=0;i<q2.sem.length;i++){var x=q2.sem[i],cr=q2.carros.filter(function(y){return livre[y.id]>0})[0];if(!cr){fal++;continue}livre[cr.id]--;await c.from('atividade_confirmacoes').update({carro:cr.id}).eq('id',x.id);n++}
     await atualizar(m);msg(m,n+' pessoa(s) encaixada(s)'+(fal?'; '+fal+' ficou(aram) sem carona por falta de lugares':'')+'. Você pode ajustar cada uma.')};
   if($('pc_'+m+'_cl'))$('pc_'+m+'_cl').onclick=async function(){if(!await ftaConfirmar('Limpar a distribuição de todos os carros?'))return;await c.from('atividade_confirmacoes').update({carro:null}).eq('link_id',k.id);atualizar(m)};
+  if($('pc_'+m+'_sg'))$('pc_'+m+'_sg').onclick=function(){DIST[m]=!DIST[m];atualizar(m)};
+  if($('pc_'+m+'_rd'))$('pc_'+m+'_rd').onclick=function(){pdfDist(m,L)};
   if($('pc_'+m+'_rb'))$('pc_'+m+'_rb').onclick=function(){pdfBat(m,L,D)};
-  if($('pc_'+m+'_rc'))$('pc_'+m+'_rc').onclick=function(){pdfCar(m,L)};
+  if($('pc_'+m+'_rc'))$('pc_'+m+'_rc').onclick=function(){pdfCar(m,L,'precisa')};if($('pc_'+m+'_rf'))$('pc_'+m+'_rf').onclick=function(){pdfCar(m,L,'oferece')};
 }
 async function pdfTabela(m,titulo,sub,cols,rows,nomeArq){
   try{if(typeof garantirBibliotecas==='function')await garantirBibliotecas()}catch(e){}
@@ -206,10 +217,16 @@ async function pdfTabela(m,titulo,sub,cols,rows,nomeArq){
 function pdfBat(m,L,D){var b=calcBat(L,D.bat_vagas);if(!b.B.length){msg(m,'Ninguém marcou o Batistério.',1);return}
   var rows=[],n=0;b.conf.concat(b.esp).forEach(function(x){var cf=b.conf.indexOf(x)>=0;rows.push([cf?++n:'—',x.nome,idadeTxt(x),x.ordenanca+((x.ordenanca&&x.ordenanca!=='Batismo')?(x.agenda?' (agendado)':' (agendar no site)'):''),cf?'Confirmado':'Lista de espera'])});
   pdfTabela(m,'Lista do Batistério',b.conf.length+' confirmados'+(b.V===Infinity?' (sem limite de vagas)':' de '+b.V+' vagas')+' · '+b.esp.length+' na lista de espera',[{t:'Nº',x:16,w:10},{t:'Nome',x:28,w:80},{t:'Idade',x:112,w:12},{t:'Ordenança',x:128,w:40},{t:'Situação',x:170,w:24}],rows,'')}
-function pdfCar(m,L){var q=calcCar(L);if(!q.carros.length&&!q.pas.length){msg(m,'Ninguém usa carona.',1);return}
+function pdfDist(m,L){var q=calcCar(L);if(!q.carros.length&&!q.pas.length){msg(m,'Ninguém usa carona.',1);return}
   var rows=[];q.carros.forEach(function(cr){var p=q.on[cr.id];rows.push(['Carro de '+cr.nome,cr.carona_vagas,p.length?p.map(function(x){return x.nome}).join(', '):'—'])});
   if(q.sem.length)rows.push(['SEM CARONA','',q.sem.map(function(x){return x.nome}).join(', ')]);
   pdfTabela(m,'Lista de caronas',q.carros.length+' carros · '+q.tot+' lugares · '+q.pas.length+' pedem carona · '+q.sem.length+' sem carona',[{t:'Carro',x:16,w:60},{t:'Lugares',x:80,w:16},{t:'Passageiros',x:100,w:94}],rows,'')}
+function pdfCar(m,L,tipo){
+  if(tipo==='oferece'){var of=L.filter(function(x){return x.carona==='oferece'&&x.carona_vagas>0});if(!of.length){msg(m,'Ninguém ofereceu carona.',1);return}
+    var tot=of.reduce(function(a,x){return a+x.carona_vagas},0),rows=of.map(function(x,i){return [i+1,x.nome,x.carona_vagas]});
+    pdfTabela(m,'Quem oferece carona',of.length+' pessoa'+(of.length===1?'':'s')+' · '+tot+' lugares no total',[{t:'Nº',x:16,w:10},{t:'Nome',x:30,w:110},{t:'Lugares oferecidos',x:150,w:44}],rows,'')}
+  else{var pe=L.filter(function(x){return x.carona==='preciso'});if(!pe.length){msg(m,'Ninguém pediu carona.',1);return}
+    pdfTabela(m,'Quem precisa de carona',pe.length+' pessoa'+(pe.length===1?'':'s'),[{t:'Nº',x:16,w:10},{t:'Nome',x:30,w:110},{t:'Idade',x:150,w:40}],pe.map(function(x,i){return [i+1,x.nome,x.idade]}),'')}}
 async function relatorio(m,tipo){
   var k=lerLink(m);if(!k)return;msg(m,'Gerando relatório…');
   await atualizar(m);var L=(LISTA[m]||[]).slice();
@@ -221,14 +238,14 @@ async function relatorio(m,tipo){
   var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),ML=18,MR=192,BOT=282,y=20,bus=tipo==='onibus';
   var temDoc=L.some(function(x){return x.documento}),temTr=!!v(m,'onibus');
   var CS=bus?[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome completo',x:ML+12,f:function(x){return String(x.nome).slice(0,52)}},{t:'Idade',x:122,f:function(x){return String(x.idade)}},{t:'Documento',x:142,f:function(x){return String(x.documento||'—').slice(0,24)}}]
-   :[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome',x:ML+10,f:function(x){return String(x.nome).slice(0,temDoc&&temTr?30:temDoc||temTr?40:60)}}].concat(temDoc?[{t:'CPF / Doc.',x:temTr?98:120,f:function(x){return String(x.documento||'—').slice(0,22)}}]:[]).concat([{t:'Idade',x:temDoc?(temTr?124:146):(temTr?118:146),f:function(x){return String(x.idade)}}]).concat(temTr?[{t:'Transporte',x:temDoc?138:132,f:function(x){return x.onibus?'Ônibus':'Próprio'}}]:[]).concat([{t:'Pagou',x:176,f:function(x){return x.pago?'Sim':'Não'}}]);
+   :[{t:'Nº',x:ML,f:function(x,i){return String(i+1)}},{t:'Nome',x:ML+10,f:function(x){return String(x.nome).slice(0,temDoc&&temTr?30:temDoc||temTr?40:60)}}].concat(temDoc?[{t:'CPF / Doc.',x:temTr?98:120,f:function(x){return String(x.documento||'—').slice(0,22)}}]:[]).concat([{t:'Idade',x:temDoc?(temTr?124:146):(temTr?118:146),f:function(x){return String(x.idade)}}]).concat(temTr?[{t:'Transporte',x:temDoc?138:132,f:function(x){return x.onibus?'Ônibus':'Próprio'}}]:[]).concat(gratis(m)?[]:[{t:'Pagou',x:176,f:function(x){return x.pago?'Sim':'Não'}}]);
   var nome=v(m,'nome')||(m==='car'?'Caravana':'Atividade'),d=v(m,'data'),dt=d?d.split('-').reverse().join('/'):'';
   function cab(){y=20;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(150,115,45);doc.text('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS',105,y,{align:'center'});y+=7;
     doc.setFontSize(16);doc.setTextColor(44,58,70);doc.text(bus?'RELATÓRIO DO ÔNIBUS':'RELATÓRIO DE PARTICIPANTES',105,y,{align:'center'});y+=7;
     doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(nome,105,y,{align:'center'});y+=6;
     doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90,85,72);
     var q=[dt,v(m,'hora')?(v(m,'hora')+(v(m,'fim')?' às '+v(m,'fim'):'')):'',v(m,'local')].filter(Boolean).join(' · ');if(q){doc.text(q,105,y,{align:'center'});y+=5}
-    doc.text(L.length+(bus?(L.length===1?' pessoa':' pessoas')+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':''):(L.length===1?' participante confirmado':' participantes confirmados')+(temTr?' · '+L.filter(function(x){return x.onibus}).length+' de ônibus, '+L.filter(function(x){return !x.onibus}).length+' próprio':'')+(bus?'':' · '+L.filter(function(x){return x.pago}).length+' pagaram')),105,y,{align:'center'});y+=4;
+    doc.text(L.length+(bus?(L.length===1?' pessoa':' pessoas')+' no ônibus'+(v(m,'onibus')?' (limite '+v(m,'onibus')+')':''):(L.length===1?' participante confirmado':' participantes confirmados')+(temTr?' · '+L.filter(function(x){return x.onibus}).length+' de ônibus, '+L.filter(function(x){return !x.onibus}).length+' próprio':'')+(bus||gratis(m)?(gratis(m)&&!bus?' · ônibus gratuito':''):' · '+L.filter(function(x){return x.pago}).length+' pagaram')),105,y,{align:'center'});y+=4;
     doc.setDrawColor(216,196,140);doc.setLineWidth(.6);doc.line(ML,y,MR,y);y+=7}
   function cols(){doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(44,58,70);CS.forEach(function(c){doc.text(c.t,c.x,y)});y+=2;doc.setDrawColor(190,180,150);doc.setLineWidth(.3);doc.line(ML,y,MR,y);y+=5}
   cab();cols();

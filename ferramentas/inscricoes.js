@@ -224,24 +224,34 @@ function calcCar(){
   var tot=carros.reduce(function(a,c){return a+c.carona_vagas},0);
   return {carros:carros,on:on,sem:sem,tot:tot,pas:pas}
 }
-function rotCarro(c){return 'Carro de '+(c.resp_nome||c.nome)}
+function rotCarro(c){return (c.resp_nome||c.nome)}
+function ofertas(){var m={};INS.filter(function(x){return x.carona==='oferece'&&x.carona_vagas>0}).forEach(function(x){var k=(x.resp_nome||x.nome)+'|'+(x.resp_tel||'');if(!m[k]||x.carona_vagas>m[k].vagas)m[k]={nome:x.resp_nome||x.nome,tel:x.resp_tel||'',vagas:x.carona_vagas,jovens:[]};m[k].jovens.push(x.nome)});return Object.keys(m).map(function(k){return m[k]})}
 function blocoCar(){
   var H=$('inCar');if(!H)return;if(!ATUAL.carona){H.innerHTML='';return}
+  var of=ofertas(),pe=INS.filter(function(x){return x.carona==='preciso'}),tot=of.reduce(function(a,c){return a+c.vagas},0);
+  H.innerHTML='<div class="bloco"><h2>Caronas</h2><p class="nota"><b>'+of.length+'</b> ofereceram carona ('+tot+' lugares) · <b>'+pe.length+'</b> precisam de carona.</p>'
+   +'<div class="acoes" style="margin:0 0 8px"><button class="btn claro" id="rCarP">Quem precisa de carona (PDF)</button><button class="btn claro" id="rCarO">Quem oferece carona (PDF)</button><button class="btn" id="cSugAb">Sugerir distribuição de caronas</button></div><div id="inDist"></div>'
+   +'<h3 style="margin:12px 0 4px;font-size:15px">Quem oferece carona</h3>'+(of.length?of.map(function(c){return '<div style="border-top:1px solid var(--line);padding:6px 0"><b>'+esc(c.nome)+'</b> · '+c.vagas+' lugar'+(c.vagas===1?'':'es')+(c.tel?' · '+esc(c.tel):'')+'<br><small>Da família: '+esc(c.jovens.join(', '))+'</small></div>'}).join(''):'<p class="nota">Ninguém ofereceu carona ainda.</p>')
+   +'<h3 style="margin:12px 0 4px;font-size:15px">Quem precisa de carona</h3>'+(pe.length?pe.map(function(x){return '<div style="border-top:1px solid var(--line);padding:6px 0"><b>'+esc(x.nome)+'</b>'+(x.resp_nome?' <small>· resp.: '+esc(x.resp_nome)+(x.resp_tel?' · '+esc(x.resp_tel):'')+'</small>':'')+'</div>'}).join(''):'<p class="nota">Ninguém pediu carona ainda.</p>')+'</div>';
+  $('cSugAb').onclick=function(){var d=$('inDist');if(d.innerHTML){d.innerHTML='';this.textContent='Sugerir distribuição de caronas'}else{blocoDist();this.textContent='Ocultar distribuição'}};$('rCarP').onclick=function(){pdfCar('precisa')};$('rCarO').onclick=function(){pdfCar('oferece')};
+}
+function blocoDist(){
+  var H=$('inDist');if(!H)return;
   var k=calcCar(),usados=k.pas.length-k.sem.length;
-  H.innerHTML='<div class="bloco"><h2>Caronas</h2><p class="nota"><b>'+k.carros.length+'</b> carros · '+k.tot+' lugares · <b>'+k.pas.length+'</b> pedem carona · '+(k.tot-usados)+' lugares livres · '+k.sem.length+' sem carona ainda.</p>'
-   +'<div class="acoes" style="margin:0 0 8px"><button class="btn" id="cSug">Sugerir distribuição</button><button class="btn claro" id="cLim">Limpar distribuição</button><button class="btn claro" id="rCar">Lista de caronas (PDF)</button></div>'
+  H.innerHTML='<div class="bloco"><h2>Distribuição sugerida</h2><p class="nota"><b>'+k.carros.length+'</b> carros · '+k.tot+' lugares · <b>'+k.pas.length+'</b> pedem carona · '+(k.tot-usados)+' lugares livres · '+k.sem.length+' sem carona ainda.</p>'
+   +'<div class="acoes" style="margin:0 0 8px"><button class="btn" id="cSug">Sugerir distribuição</button><button class="btn claro" id="cLim">Limpar distribuição</button><button class="btn claro" id="rDist">Lista de caronas (PDF)</button></div>'
    +(k.carros.length?k.carros.map(function(c){var p=k.on[c.id];return '<div style="border-top:1px solid var(--line);padding:6px 0"><b>'+esc(rotCarro(c))+'</b> · '+c.carona_vagas+' lugares'+(c.resp_tel?' · '+esc(c.resp_tel):'')+' <small>('+(c.carona_vagas-p.length)+' livres)</small><br><small>Da família: '+esc(INS.filter(function(y){return y.resp_nome===c.resp_nome&&y.resp_tel===c.resp_tel&&y.carona==='oferece'}).map(function(y){return y.nome}).join(', '))+'</small><br>'+(p.length?p.map(function(x){return esc(x.nome)}).join(', '):'<small>Nenhum passageiro ainda</small>')+'</div>'}).join(''):'<p class="nota">Ninguém ofereceu carona ainda.</p>')
    +(k.pas.length?'<h3 style="margin:12px 0 4px;font-size:15px">Quem pediu carona</h3>'+k.pas.map(function(x){var cur=(x.ctrl||{}).carro||'';return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0"><span><b>'+esc(x.nome)+'</b></span><select data-cr="'+x.id+'" style="padding:5px;font-size:13px;max-width:55%"><option value="">Sem carona</option>'+k.carros.map(function(c){return '<option value="'+c.id+'"'+(String(cur)===String(c.id)?' selected':'')+'>'+esc(rotCarro(c))+'</option>'}).join('')+'</select></div>'}).join(''):'')+'</div>';
   [].forEach.call(H.querySelectorAll('[data-cr]'),function(s){s.onchange=async function(){var x=INS.filter(function(y){return y.id===+s.getAttribute('data-cr')})[0],v=s.value;
-    if(v){var c=INS.filter(function(y){return y.id===+v})[0],kk=calcCar();if((kk.on[c.id]||[]).filter(function(y){return y.id!==x.id}).length>=c.carona_vagas){msg('Este carro já está lotado.');blocoCar();return}}
-    if(await gravaCtrl(x,'carro',v))blocoCar()}});
+    if(v){var c=INS.filter(function(y){return y.id===+v})[0],kk=calcCar();if((kk.on[c.id]||[]).filter(function(y){return y.id!==x.id}).length>=c.carona_vagas){msg('Este carro já está lotado.');blocoDist();return}}
+    if(await gravaCtrl(x,'carro',v))blocoDist()}});
   $('cSug').onclick=async function(){
     var kk=calcCar(),livre={};kk.carros.forEach(function(c){livre[c.id]=c.carona_vagas-kk.on[c.id].length});
     var ord=kk.sem.slice().sort(function(a,b){return String(a.enviado_em).localeCompare(String(b.enviado_em))||a.id-b.id}),n=0,fal=0;
     for(var i=0;i<ord.length;i++){var x=ord[i],c=kk.carros.filter(function(c){return livre[c.id]>0})[0];if(!c){fal++;continue}livre[c.id]--;if(await gravaCtrl(x,'carro',String(c.id)))n++}
-    blocoCar();msg(n+' pessoas encaixadas'+(fal?'; '+fal+(fal>1?' ficaram':' ficou')+' sem carona por falta de lugares':'')+'. Você pode ajustar cada uma.',1)};
-  $('cLim').onclick=async function(){if(!await ftaConfirmar('Limpar a distribuição de todos os carros?'))return;for(var i=0;i<INS.length;i++){if((INS[i].ctrl||{}).carro)await gravaCtrl(INS[i],'carro','')}blocoCar()};
-  $('rCar').onclick=pdfCar;
+    blocoDist();msg(n+' pessoas encaixadas'+(fal?'; '+fal+(fal>1?' ficaram':' ficou')+' sem carona por falta de lugares':'')+'. Você pode ajustar cada uma.',1)};
+  $('cLim').onclick=async function(){if(!await ftaConfirmar('Limpar a distribuição de todos os carros?'))return;for(var i=0;i<INS.length;i++){if((INS[i].ctrl||{}).carro)await gravaCtrl(INS[i],'carro','')}blocoDist()};
+  $('rDist').onclick=pdfDist;
 }
 function tabPg(tit,cols,rows,nome,sub){
   return libPdf().then(async function(){var h=hostPg(),pgs=[],POR=30,tot=Math.max(1,Math.ceil(rows.length/POR));
@@ -251,7 +261,16 @@ function tabPg(tit,cols,rows,nome,sub){
       h.appendChild(d);pgs.push(d)}
     await salvarPdf(pgs,nome)})
 }
-async function pdfCar(){
+async function pdfCar(tipo){
+  var of=ofertas(),pe=INS.filter(function(x){return x.carona==='preciso'});
+  if(tipo==='oferece'?!of.length:!pe.length){msg(tipo==='oferece'?'Ninguém ofereceu carona.':'Ninguém pediu carona.');return}
+  msg('Gerando PDF…',1);
+  try{if(tipo==='oferece'){var tot=of.reduce(function(a,c){return a+c.vagas},0);
+      await tabPg('Quem oferece carona',[['Responsável',1],['Telefone'],['Lugares'],['Jovens da família',1]],of.map(function(c){return ['<b>'+esc(c.nome)+'</b>',esc(c.tel),c.vagas,esc(c.jovens.join(', '))]}),ftaNomeArq('Crianças e Jovens','Quem oferece carona '+ATUAL.nome,'pdf'),of.length+' pessoa'+(of.length===1?'':'s')+' · '+tot+' lugares no total')}
+    else{await tabPg('Quem precisa de carona',[['Nome',1],['Responsável',1],['Telefone']],pe.map(function(x){return ['<b>'+esc(x.nome)+'</b>',esc(x.resp_nome||''),esc(x.resp_tel||'')]}),ftaNomeArq('Crianças e Jovens','Quem precisa de carona '+ATUAL.nome,'pdf'),pe.length+' pessoa'+(pe.length===1?'':'s'))}
+    msg('Relatório gerado.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
+}
+async function pdfDist(){
   var k=calcCar();if(!k.carros.length&&!k.pas.length){msg('Ninguém usa carona.');return}
   msg('Gerando PDF…',1);
   try{var rows=[];
