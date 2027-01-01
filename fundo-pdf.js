@@ -34,7 +34,7 @@
   function nomeArq(tipo,nome){
     var n=new Date(),p=function(x){return String(x).padStart(2,'0')};
     var s=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+'-'+p(n.getMinutes());
-    return 'Autossuficiência - '+TITULO[tipo]+' '+limpa(nome).replace(/[\\\/:*?"<>|_]+/g,' ').slice(0,60)+' '+s+'.pdf';
+    return 'Viver Previdente - '+TITULO[tipo]+' '+limpa(nome).replace(/[\\\/:*?"<>|_]+/g,' ').slice(0,60)+' '+s+'.pdf';
   }
   window.ftaFundo={gerar:gerar,nomeArq:nomeArq,bonito:bonito,nomeCompleto:nomeCompleto,limpa:limpa,TITULO:TITULO,POS:POS};
 })();

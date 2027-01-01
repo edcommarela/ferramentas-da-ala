@@ -28,7 +28,8 @@ button.x{background:#fffdf6;border:1px solid #cdbf94;color:var(--danger);min-hei
 .dc input{margin-top:0;margin-bottom:6px;padding:8px 10px;font-size:15px}.dc input:last-child{margin-bottom:0}
 .dia button.pd{padding:7px 10px;font-size:12px;background:#fff;color:var(--soft);border:1px solid var(--line)}
 .dia.p{background:#F5EDC8;border-radius:8px;padding:8px}.dia.p .pdt{font-weight:700;color:#7A6A1C;align-self:center}
-.rg{display:grid;grid-template-columns:78px 100px 1fr 42px;gap:6px;align-items:start;margin-top:6px}.rg input,.rg select{margin-top:0;padding:8px 6px;font-size:15px}
+.pf{}#previaFixa{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px;height:70vh}#previaFixa .pf-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#F2ECDC;border-bottom:1px solid var(--line)}#previaFixa .pf-titulo{flex:1;min-width:120px;font-weight:600;color:var(--navy);font-size:14px}#previaFixa .pf-corpo{flex:1;overflow:auto;padding:12px 8px;text-align:center;background:#F2ECDC;-webkit-overflow-scrolling:touch}#previaFixa canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:100%}#previaFixa .pf-msg{color:var(--soft);font-size:14px;padding:24px 12px;line-height:1.5}
+.rt{margin-top:8px}.rg{display:grid;grid-template-columns:78px 100px 1fr 42px;gap:6px;align-items:start;margin-top:6px}.rg input,.rg select{margin-top:0;padding:8px 6px;font-size:15px}
 .fm{display:grid;grid-template-columns:1fr 150px 42px;gap:6px;align-items:start;margin-top:6px}.fm input{margin-top:0;padding:8px 10px;font-size:15px}
 .img{display:flex;gap:10px;align-items:center;margin-top:6px}.img img{max-width:140px;max-height:90px;border-radius:8px;border:1px solid var(--line);display:block}
 .link{word-break:break-all;font-size:13px;background:#F7F2E2;border:1px dashed var(--gold);border-radius:8px;padding:8px;margin-top:6px}
@@ -81,7 +82,7 @@ function ler(){
   for(var d=1;d<=dim(YM);d++){var f=$('f'+d),t=$('t'+d);if(f){var v=f.value.trim(),tt=t.value.trim();if(v||tt)MES.dias[d]={f:v,t:tt};else delete MES.dias[d]}}
   ['frase','versiculo','vref','obs','missao'].forEach(function(k){if($('m_'+k))MES[k]=$('m_'+k).value.trim()});
   CAD.familias=[];[].forEach.call(document.querySelectorAll('[id^=cn]'),function(el){var i=el.id.slice(2),n=el.value.trim(),t=($('ct'+i)||{}).value||'';if(n||t.trim())CAD.familias.push({n:n,t:t.trim()})});
-  CAD.regras=[];[].forEach.call(document.querySelectorAll('[id^=rf]'),function(el){var i=el.id.slice(2),f=el.value.trim();if(f)CAD.regras.push({o:+$('ro'+i).value,d:+$('rd'+i).value,f:f})});
+  CAD.regras=[];[].forEach.call(document.querySelectorAll('[id^=rf]'),function(el){var i=el.id.slice(2),f=el.value.trim();if(!f)return;if($('rn'+i))CAD.regras.push({t:'m',n:Math.min(31,Math.max(1,+$('rn'+i).value||1)),f:f});else CAD.regras.push({o:+$('ro'+i).value,d:+$('rd'+i).value,f:f})});
   if($('rod'))CAD.rod=$('rod').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);
   if($('rodini')&&$('rodini').value!=='')CAD.rodi=+$('rodini').value}
 function tela(){
@@ -97,10 +98,10 @@ function tela(){
     else h+='<div class="dc"><input id="f'+i+'" list="dlf" placeholder="Família" autocomplete="off" aria-label="Família do dia '+i+'" data-sem-nomes value="'+esc(x.f||'')+'"><input id="t'+i+'" inputmode="tel" placeholder="Telefone" autocomplete="off" aria-label="Telefone do dia '+i+'" value="'+esc(x.t||'')+'"></div>';
     h+='<button type="button" class="pd" data-p="'+i+'">'+(p?'Tirar P-DAY':'P-DAY')+'</button></div>'}
   h+='<div class="ac"><button type="button" class="cl" id="aplicar">Preencher pelas regras fixas</button><button type="button" class="cl" id="rodiz">Completar pelo rodízio</button><button type="button" class="pe" id="limpard">Limpar os dias</button></div></div>';
-  h+='<div class="bloco"><h3>Regras fixas</h3><p class="nota">Cada família que tem um dia fixo no mês: por exemplo, 1ª terça-feira, ou 4º sábado. Vale para todos os meses.</p>';
+  h+='<div class="bloco"><h3>Regras fixas</h3><p class="nota">Família que tem dia fixo: pode ser o dia do mês (por exemplo, todo dia 13) ou a semana e o dia da semana (por exemplo, 1ª terça-feira). Vale para todos os meses. Segunda-feira é P-DAY e não recebe regra.</p>';
   if(!CAD.regras.length)CAD.regras=[];
   CAD.regras.forEach(function(r,k){h+=regra(k,r)});
-  h+='<div class="ac"><button type="button" class="cl" id="addr">+ Adicionar regra</button><button type="button" class="cl" id="deste">Criar regras a partir deste mês</button></div></div>';
+  h+='<div class="ac"><button type="button" class="cl" id="addr">+ Adicionar regra</button><button type="button" class="cl" id="deste2">Criar regras por dia do mês a partir deste mês</button><button type="button" class="cl" id="deste">Criar regras por semana a partir deste mês</button></div></div>';
   h+='<div class="bloco"><h3>Rodízio</h3><p class="nota">Famílias que completam os dias sem regra fixa, na ordem, uma por linha.</p><textarea id="rod" aria-label="Famílias do rodízio">'+esc(CAD.rod.join('\n'))+'</textarea>';
   if(CAD.rod.length){h+='<label for="rodini">Próxima do rodízio</label><select id="rodini">'+CAD.rod.map(function(f,k){return '<option value="'+k+'"'+(k===(CAD.rodi%CAD.rod.length)?' selected':'')+'>'+esc(f)+'</option>'}).join('')+'</select>'}
   h+='</div>';
@@ -120,9 +121,12 @@ function tela(){
   h+=CAD.token?'<div class="link" id="lk">'+esc(linkPub())+'</div><div class="ac"><button type="button" class="cl" id="cplk">Copiar link</button><button type="button" class="cl" id="walk">Enviar pelo WhatsApp</button><button type="button" class="pe" id="novolk">Gerar novo link</button></div>':'<p class="nota">O link é criado quando você salva pela primeira vez.</p>';
   h+='</div>';
   h+='<div class="ac"><button id="pdf" type="button">Gerar PDF</button><button class="cl" id="salvar" type="button">Salvar</button>'+(SALVOS.indexOf(YM)>=0?'<button class="pe" id="excl" type="button">Excluir este mês</button>':'')+'</div><p class="nota" id="st"></p>';
+  h+='<section id="previaFixa" aria-label="Pré-visualização do PDF"><div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="cl" id="pfAtualizar">Atualizar</button><button type="button" class="cl" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em "Atualizar" para ver como o calendário vai sair no PDF.</div></div></section>';
   $('c').innerHTML=h;lista();ligar()}
-function regra(k,r){var o='',d='',i;for(i=1;i<=5;i++)o+='<option value="'+i+'"'+(+r.o===i?' selected':'')+'>'+i+'ª</option>';for(i=0;i<7;i++)d+='<option value="'+i+'"'+(+r.d===i?' selected':'')+'>'+DL[i]+'</option>';
-  return '<div class="rg"><select id="ro'+k+'" aria-label="Qual semana">'+o+'</select><select id="rd'+k+'" aria-label="Dia da semana">'+d+'</select><input id="rf'+k+'" list="dlf" placeholder="Família" autocomplete="off" data-sem-nomes aria-label="Família da regra '+(k+1)+'" value="'+esc(r.f||'')+'"><button type="button" class="x" data-xr="'+k+'" aria-label="Remover regra '+(k+1)+'">✕</button></div>'}
+function regra(k,r){var m=r.t==='m',o='',d='',i;for(i=1;i<=5;i++)o+='<option value="'+i+'"'+(+r.o===i?' selected':'')+'>'+i+'ª</option>';for(i=0;i<7;i++)d+='<option value="'+i+'"'+(+r.d===i?' selected':'')+'>'+DL[i]+'</option>';
+  var tp='<select class="rt" id="rt'+k+'" aria-label="Tipo da regra '+(k+1)+'"><option value="m"'+(m?' selected':'')+'>Dia do mês (ex.: todo dia 13)</option><option value="s"'+(m?'':' selected')+'>Semana e dia da semana (ex.: 2ª sexta)</option></select>';
+  var meio=m?'<input id="rn'+k+'" type="number" min="1" max="31" inputmode="numeric" aria-label="Dia do mês" value="'+(+r.n||1)+'"><span class="nota" style="margin:0;align-self:center">de todo mês</span>':'<select id="ro'+k+'" aria-label="Qual semana">'+o+'</select><select id="rd'+k+'" aria-label="Dia da semana">'+d+'</select>';
+  return tp+'<div class="rg">'+meio+'<input id="rf'+k+'" list="dlf" placeholder="Família" autocomplete="off" data-sem-nomes aria-label="Família da regra '+(k+1)+'" value="'+esc(r.f||'')+'"><button type="button" class="x" data-xr="'+k+'" aria-label="Remover regra '+(k+1)+'">✕</button></div>'}
 function refaz(){ler();var y=window.scrollY;tela();window.scrollTo(0,y)}
 function imagem(file,max,q){return new Promise(function(ok,er){var fr=new FileReader();fr.onerror=function(){er(new Error('não foi possível ler a imagem'))};fr.onload=function(){var im=new Image();im.onerror=function(){er(new Error('arquivo de imagem inválido'))};im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)})}
 function ligar(){
@@ -130,18 +134,21 @@ function ligar(){
   [].forEach.call(document.querySelectorAll('[data-m]'),function(b){b.onclick=async function(){if(window.ftaSaida&&ftaSaida.sujo()&&!await ftaConfirmar('Há alterações sem salvar neste mês. Trocar de mês mesmo assim?'))return;abrir(b.getAttribute('data-m'))}});
   [].forEach.call(document.querySelectorAll('[data-p]'),function(b){b.onclick=function(){ler();var d=b.getAttribute('data-p');if(MES.pday[d])delete MES.pday[d];else{MES.pday[d]=1;delete MES.dias[d]}if(window.ftaSaida)ftaSaida.marcar();var y=window.scrollY;tela();window.scrollTo(0,y)}});
   for(var d=1;d<=dim(YM);d++)(function(d){var f=$('f'+d);if(f)f.onchange=function(){var t=$('t'+d);if(!t.value.trim()){var v=telDe(f.value);if(v)t.value=v}}})(d);
-  $('addr').onclick=function(){ler();CAD.regras.push({o:1,d:2,f:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
+  [].forEach.call(document.querySelectorAll('select.rt'),function(e){e.onchange=function(){var id=e.id.slice(2);ler();var lst=[];[].forEach.call(document.querySelectorAll('[id^=rf]'),function(el){var i=el.id.slice(2),f=el.value.trim();if(i===id)lst.push(e.value==='m'?{t:'m',n:1,f:f}:{o:1,d:2,f:f});else lst.push($('rn'+i)?{t:'m',n:+$('rn'+i).value||1,f:f}:{o:+$('ro'+i).value,d:+$('rd'+i).value,f:f})});CAD.regras=lst;var y=window.scrollY;tela();window.scrollTo(0,y)}});
+  $('addr').onclick=function(){ler();CAD.regras.push({t:'m',n:1,f:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-xr]'),function(b){b.onclick=function(){ler();CAD.regras.splice(+b.getAttribute('data-xr'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
   $('addf').onclick=function(){ler();CAD.familias.push({n:'',t:''});var y=window.scrollY;tela();window.scrollTo(0,y)};
   [].forEach.call(document.querySelectorAll('[data-xf]'),function(b){b.onclick=function(){ler();CAD.familias.splice(+b.getAttribute('data-xf'),1);var y=window.scrollY;tela();window.scrollTo(0,y)}});
-  $('aplicar').onclick=function(){ler();var c=0;for(var d=1;d<=dim(YM);d++){if(MES.pday[d]||(MES.dias[d]&&MES.dias[d].f))continue;var o=Math.ceil(d/7),w=wd(YM,d),r=CAD.regras.filter(function(x){return +x.o===o&&+x.d===w&&x.f})[0];if(r){MES.dias[d]={f:r.f,t:telDe(r.f)};c++}}
+  $('aplicar').onclick=function(){ler();var c=0;for(var d=1;d<=dim(YM);d++){if(MES.pday[d]||(MES.dias[d]&&MES.dias[d].f))continue;var o=Math.ceil(d/7),w=wd(YM,d),r=CAD.regras.filter(function(x){return x.f&&(x.t==='m'?+x.n===d:(+x.o===o&&+x.d===w))})[0];if(r){MES.dias[d]={f:r.f,t:telDe(r.f)};c++}}
     if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' dia(s) preenchido(s) pelas regras.':'Nenhum dia novo para preencher pelas regras.',!!c)};
   $('rodiz').onclick=function(){ler();if(!CAD.rod.length){msg('Escreva as famílias do rodízio, uma por linha.');return}var i=CAD.rodi%CAD.rod.length,c=0;for(var d=1;d<=dim(YM);d++){if(MES.pday[d]||(MES.dias[d]&&MES.dias[d].f))continue;var f=CAD.rod[i];MES.dias[d]={f:f,t:telDe(f)};i=(i+1)%CAD.rod.length;c++}CAD.rodi=i;
     if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' dia(s) preenchido(s) pelo rodízio.':'Todos os dias já estão preenchidos.',!!c)};
   $('limpard').onclick=async function(){if(!await ftaConfirmar('Limpar o nome e o telefone de todos os dias deste mês? As regras e as famílias cadastradas continuam.'))return;ler();MES.dias={};if(window.ftaSaida)ftaSaida.marcar();tela()};
-  $('deste').onclick=function(){ler();var c=0;for(var d=1;d<=dim(YM);d++){var x=MES.dias[d];if(MES.pday[d]||!x||!x.f)continue;var o=Math.ceil(d/7),w=wd(YM,d);CAD.regras=CAD.regras.filter(function(r){return !(+r.o===o&&+r.d===w)});CAD.regras.push({o:o,d:w,f:x.f});
+  $('deste2').onclick=function(){ler();var c=0;for(var d=1;d<=dim(YM);d++){var x=MES.dias[d];if(MES.pday[d]||!x||!x.f)continue;CAD.regras=CAD.regras.filter(function(r){return !(r.t==='m'&&+r.n===d)});CAD.regras.push({t:'m',n:d,f:x.f});if(x.t&&!telDe(x.f))CAD.familias.push({n:x.f,t:x.t});c++}
+    CAD.regras.sort(function(a,b){return ((a.t==='m'?0:1)-(b.t==='m'?0:1))||(a.t==='m'?a.n-b.n:(a.d-b.d||a.o-b.o))});if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' regra(s) por dia do mês criada(s) ou atualizada(s).':'Preencha o calendário do mês antes.',!!c)};
+  $('deste').onclick=function(){ler();var c=0;for(var d=1;d<=dim(YM);d++){var x=MES.dias[d];if(MES.pday[d]||!x||!x.f)continue;var o=Math.ceil(d/7),w=wd(YM,d);CAD.regras=CAD.regras.filter(function(r){return r.t==='m'||!(+r.o===o&&+r.d===w)});CAD.regras.push({o:o,d:w,f:x.f});
       if(x.t&&!telDe(x.f))CAD.familias.push({n:x.f,t:x.t});c++}
-    CAD.regras.sort(function(a,b){return a.d-b.d||a.o-b.o});if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' regra(s) criada(s) ou atualizada(s) a partir deste mês. Famílias novas entraram no cadastro com o telefone do dia.':'Preencha o calendário do mês antes.',!!c)};
+    CAD.regras.sort(function(a,b){return ((a.t==='m'?0:1)-(b.t==='m'?0:1))||(a.t==='m'?a.n-b.n:(a.d-b.d||a.o-b.o))});if(window.ftaSaida)ftaSaida.marcar();tela();msg(c?c+' regra(s) criada(s) ou atualizada(s) a partir deste mês. Famílias novas entraram no cadastro com o telefone do dia.':'Preencha o calendário do mês antes.',!!c)};
   $('ffoto').onchange=async function(){var f=$('ffoto').files[0];if(!f)return;try{ler();MES.foto=await imagem(f,900,.82);if(window.ftaSaida)ftaSaida.marcar();refaz()}catch(e){msg(e.message)}};
   $('ffundo').onchange=async function(){var f=$('ffundo').files[0];if(!f)return;try{ler();MES.fundo=await imagem(f,1600,.8);if(window.ftaSaida)ftaSaida.marcar();refaz()}catch(e){msg(e.message)}};
   if($('rfoto'))$('rfoto').onclick=function(){ler();MES.foto='';if(window.ftaSaida)ftaSaida.marcar();refaz()};
@@ -149,7 +156,7 @@ function ligar(){
   if($('cplk'))$('cplk').onclick=async function(){try{await navigator.clipboard.writeText(linkPub());msg('Link copiado.',1)}catch(e){msg('Não foi possível copiar. Selecione o link e copie.')}};
   if($('walk'))$('walk').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent('Agenda do Almoço dos Missionários: '+linkPub()),'_blank')};
   if($('novolk'))$('novolk').onclick=async function(){if(!await ftaConfirmar('Gerar um novo link? O link atual deixa de funcionar e você precisa enviar o novo.'))return;ler();CAD.token=token();var r=await salvarCad();msg(r?'Novo link criado.':'',!!r);if(r)tela()};
-  $('pdf').onclick=gerarPdf;$('salvar').onclick=function(){salvar(true)};
+  $('pdf').onclick=function(){gerarPdf(false)};if($('pfAtualizar'))$('pfAtualizar').onclick=function(){gerarPdf(true)};$('salvar').onclick=function(){salvar(true)};
   if($('excl'))$('excl').onclick=async function(){if(!await ftaConfirmar('Excluir o calendário de '+nomeMes(YM)+'? Não dá para desfazer.'))return;var r=await sb.from('almoco_dados').delete().eq('chave',YM);if(r.error){msg(r.error.message);return}SALVOS=SALVOS.filter(function(k){return k!==YM});MES=mesNovo(YM);tela();msg('Mês excluído.',1)}}
 async function salvarCad(){var r=await sb.from('almoco_dados').upsert({chave:'cad',dados:CAD,atualizado:new Date().toISOString()});if(r.error){msg(r.error.message);return false}return true}
 async function salvar(avisa){
@@ -163,8 +170,17 @@ async function salvar(avisa){
 function lib(us){return new Promise(function(ok,er){var i=0;(function t(){if(i>=us.length)return er(new Error('falha ao carregar o gerador de PDF'));var s=document.createElement('script');s.src=us[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
 function baixar(blob,nome){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 function carregaImg(src){return new Promise(function(ok){var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
-async function gerarPdf(){
-  var b=$('pdf');b.disabled=true;
+
+function ldScript(src){return new Promise(function(ok,er){var x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=function(){er(new Error('falha ao carregar '+src))};document.head.appendChild(x)})}
+async function garantirPdfJs(){if(window.pdfjsLib&&window.__pdfjsPronto)return;var base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';if(!window.pdfjsLib)await ldScript(base+'pdf.min.js');var r=await fetch(base+'pdf.worker.min.js');if(!r.ok)throw new Error('worker indisponível');window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}));window.__pdfjsPronto=true}
+async function mostrarPrevia(blob,nome){
+  var corpo=$('pfCorpo');if(!corpo)return;$('pfTitulo').textContent='Pré-visualização — '+nome;var bx=$('pfBaixar');bx.disabled=false;bx.onclick=function(){baixar(blob,nome);msg('PDF gerado.',1)};
+  corpo.innerHTML='<div class="pf-msg">Montando a pré-visualização…</div>';
+  try{await garantirPdfJs();var pdf=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;corpo.innerHTML='';var larg=Math.min(corpo.clientWidth-16,820),dpr=window.devicePixelRatio||1;
+    for(var i=1;i<=pdf.numPages;i++){var pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:(larg/v0.width)*dpr}),cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.width=larg+'px';cv.style.height=Math.floor(vp.height/dpr)+'px';corpo.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}
+  }catch(e){corpo.innerHTML='<div class="pf-msg">Não foi possível exibir a prévia aqui ('+esc((e&&e.message)||'erro')+'). Use "Baixar PDF".</div>'}}
+async function gerarPdf(soPrevia){
+  var b=$('pdf');b.disabled=true;if(soPrevia!==true)soPrevia=false;if($('pfAtualizar'))$('pfAtualizar').disabled=true;
   try{ler();
     if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
     var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,ML=14,MR=283,n=dim(YM),off=wd(YM,1),lin=Math.ceil((off+n)/7),mi=+YM.slice(5)-1,ouro=[169,129,46],azul=[44,58,70];
@@ -192,9 +208,10 @@ async function gerarPdf(){
     if(MES.versiculo){FY+=6;doc.setFont('times','italic');doc.setFontSize(9.5);doc.setTextColor(90,85,72);doc.text(doc.splitTextToSize('“'+MES.versiculo.replace(/^“|”$/g,'')+'”'+(MES.vref?'  '+MES.vref:''),MR-ML),ML,FY)}
     if(MES.obs){FY+=7;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(60,60,60);doc.text('Observações:',ML,FY);doc.setFont('helvetica','normal');doc.setTextColor(30,30,30);doc.text(doc.splitTextToSize(MES.obs,MR-ML-24).slice(0,2),ML+24,FY)}
     doc.setFont('helvetica','italic');doc.setFontSize(7);doc.setTextColor(150,150,150);doc.text('AGENDA DE ALMOÇO DOS MISSIONÁRIOS · Desenvolvido por Commarela · emitido em '+new Date().toLocaleDateString('pt-BR'),148.5,205,{align:'center'});doc.text('Página 1 de 1',MR,205,{align:'right'});
-    baixar(doc.output('blob'),ftaNomeArq('Presidências','Almoço dos Missionários '+MN[+YM.slice(5)-1]+' '+YM.slice(0,4),'pdf'));msg('PDF gerado.',1)}
+    var blob=doc.output('blob'),nome=ftaNomeArq('Presidências','Almoço dos Missionários '+MN[+YM.slice(5)-1]+' '+YM.slice(0,4),'pdf');
+    if(soPrevia){await mostrarPrevia(blob,nome)}else{baixar(blob,nome);msg('PDF gerado.',1);mostrarPrevia(blob,nome)}}
   catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}
-  b.disabled=false}
+  b.disabled=false;if($('pfAtualizar'))$('pfAtualizar').disabled=false}
 (async function(){
   if(!CFG.url||!window.supabase){$('c').innerHTML='<p class="erro">Configuração ausente.</p>';return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});

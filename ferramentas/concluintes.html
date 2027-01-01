@@ -159,7 +159,7 @@ async function relPdf(soFpe){
         doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(36,32,25);doc.text(String(i+1),M,y);doc.text(doc.splitTextToSize(x.nome,temFac?76:92)[0],M+10,y);if(x.usa_fpe&&x.curso_fpe){doc.setFontSize(8);doc.setTextColor(47,107,79);doc.text('FPE: '+x.curso_fpe,M+10,y+3.8);doc.setFontSize(10);doc.setTextColor(36,32,25)}doc.text(dt(x.concluido_em),temFac?M+88:M+105,y);if(x.usa_fpe){doc.setFont('helvetica','bold');doc.setTextColor(47,107,79);doc.text('Usando',temFac?M+112:M+130,y);doc.setFont('helvetica','normal');doc.setTextColor(36,32,25)}if(temFac)doc.text(doc.splitTextToSize(x.facilitador||'',W-M-(M+128))[0],M+128,y);y+=(x.usa_fpe&&x.curso_fpe)?9:6});
       y+=6});
     var n=doc.getNumberOfPages();for(var p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120,110,95);doc.text('Página '+p+' de '+n,W/2,290,{align:'center'})}
-    baixar(doc.output('blob'),'Autossuficiência - '+(soFpe?'Fundo Perpétuo':'Concluintes dos Cursos')+' '+agora()+'.pdf');msg('Relatório gerado.',1)}
+    baixar(doc.output('blob'),'Viver Previdente - '+(soFpe?'Fundo Perpétuo':'Concluintes dos Cursos')+' '+agora()+'.pdf');msg('Relatório gerado.',1)}
   catch(e){msg('Não foi possível gerar: '+(e.message||e))}}
 (async function(){
   if(!CFG.url||!window.supabase){$('c').innerHTML='<p class="erro">Configuração ausente.</p>';return}

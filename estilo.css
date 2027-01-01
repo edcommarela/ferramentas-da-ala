@@ -92,9 +92,9 @@ input[type=email],input[type=password],input[type=text],select{height:48px;borde
   .pagina{padding:20px;gap:18px}
   .cab h1{font-size:32px}
   .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .cartao{min-height:152px;padding:16px}
+  .cartao{min-height:152px;padding:14px}
   .cartao .ic{width:44px;height:44px}
-  .cartao .t{font-size:19px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  .cartao .t{font-size:20px;letter-spacing:-0.3px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
   .abas{display:flex;flex:none;border-top:1px solid var(--line);background:var(--card);height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
   .abas button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--soft);font-size:10.5px;font-weight:500;min-height:44px}
   .abas button[aria-current=page]{color:var(--navy);font-weight:700}

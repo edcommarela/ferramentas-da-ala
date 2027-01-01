@@ -153,7 +153,7 @@
   function nomeArq(nome){
     var n=new Date(),p=function(x){return String(x).padStart(2,'0')};
     var s=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+'-'+p(n.getMinutes());
-    return 'Autossuficiência - Plano de Autossuficiência '+limpa(nome).replace(/[\\\/:*?"<>|_\n]+/g,' ').trim().slice(0,60)+' '+s+'.pdf';
+    return 'Viver Previdente - Plano de Autossuficiência '+limpa(nome).replace(/[\\\/:*?"<>|_\n]+/g,' ').trim().slice(0,60)+' '+s+'.pdf';
   }
   window.ftaPlano={gerar:gerar,analisa:analisa,totais:totais,fmt:fmt,nomeArq:nomeArq,ESQ:ESQ,DIR:DIR};
 })();

@@ -1,6 +1,6 @@
 /* Gerador do currículo em PDF (uma página A4). Usado pelo formulário público e pela tela do Bispado.
    ftaCurriculo.gerar(tipo, dados) -> { doc, cabe, fonte }   (precisa do jsPDF carregado)
-   ftaCurriculo.nomeArq(nome) -> "Autossuficiência - Currículo Nome AAAA-MM-DD HH-MM.pdf" */
+   ftaCurriculo.nomeArq(nome) -> "Viver Previdente - Currículo Nome AAAA-MM-DD HH-MM.pdf" */
 (function(){
   var NAVY=[44,58,70], OURO=[169,129,46], TEXTO=[34,32,28], SOFT=[90,85,72];
   function limpa(t){ return String(t==null?'':t).replace(/[\r\t]+/g,' ').replace(/[^\u0000-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u20AC]/g,'').replace(/ {2,}/g,' ').trim(); }
@@ -89,7 +89,7 @@
   function nomeArq(nome){
     var n=new Date(),p=function(x){return String(x).padStart(2,'0')};
     var s=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+' '+p(n.getHours())+'-'+p(n.getMinutes());
-    return 'Autossuficiência - Currículo '+limpa(nome).replace(/[\\\/:*?"<>|_]+/g,' ').slice(0,50)+' '+s+'.pdf';
+    return 'Viver Previdente - Currículo '+limpa(nome).replace(/[\\\/:*?"<>|_]+/g,' ').slice(0,50)+' '+s+'.pdf';
   }
   window.ftaCurriculo={gerar:gerar,nomeArq:nomeArq,limpa:limpa};
 })();

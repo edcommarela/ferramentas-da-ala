@@ -20,8 +20,8 @@ body.v-menu .ft-cab{margin-top:26px}
 body.v-menu nav.ft-grade{margin-bottom:20px!important}
 @media (max-width:640px){
   .ft-grade{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
-  .ft-cartao{padding:16px!important}
+  .ft-cartao{padding:14px!important}
   .ft-ic{width:44px!important;height:44px!important}
-  .ft-t{font-size:19px!important}
+  .ft-t{font-size:20px!important;letter-spacing:-0.3px!important}
   .ft-cab h1{font-size:32px}
 }

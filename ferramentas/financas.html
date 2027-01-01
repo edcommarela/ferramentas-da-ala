@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Planejamento Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:12px 14px 20px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:6px 0 2px;color:var(--navy)}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:4px 0 4px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:4px 0}
+.bloco{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#FAF6EC;font-weight:700;font-size:14px;margin-right:6px}
+.lin{display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center;margin-top:8px}
+.lin.m{grid-template-columns:1fr 112px 112px 34px}
+.lin span.t{font-size:14px;color:var(--navy);font-weight:600}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+input.v{text-align:right}
+.tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--navy);background:#E7F4F7;border-radius:8px;padding:9px 12px;margin-top:10px}
+button{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer}
+button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.x{padding:0;width:34px;height:38px;background:#fffdf6;color:var(--danger);border:1px solid #cdbf94}
+.rd{display:flex;flex-direction:column;gap:8px;margin-top:6px;font-size:14px}.rd label{display:flex;gap:8px;align-items:center}.rd input{width:18px;height:18px}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+details{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fffdf6}summary{font-weight:600;color:var(--navy);cursor:pointer}
+.dica{font-size:12px;color:var(--soft);margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.sticky{position:sticky;bottom:0;background:var(--navy);color:#FAF6EC;border-radius:12px 12px 0 0;padding:8px 14px;margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+.sticky b{display:block;font-size:15px}.sticky .neg{color:#FFC9BF}
+.ok{color:var(--ok);font-weight:700}.ruim{color:var(--danger);font-weight:700}
+@media(max-width:480px){.lin.m{grid-template-columns:1fr 108px 34px}span.meta{display:none}input.meta{grid-column:1/3;grid-row:2}.lin.m .x{grid-row:1;grid-column:3}}
+</style>
+</head>
+<body>
+<main>
+<h1>Planejamento Financeiro</h1>
+<p class="nota">Monte o orçamento do mês na ordem de prioridade: dízimo, Viver Previdente e depois as despesas. O saldo final precisa ser positivo. Os dados ficam salvos só neste aparelho.</p>
+<div id="app"></div>
+<div class="bloco"><h2>Modelo do relatório</h2><div class="rd"><label><input type="radio" name="mod" value="A" checked> A · Clássico (lista)</label><label><input type="radio" name="mod" value="B"> B · Painel (blocos e barra)</label><label><input type="radio" name="mod" value="C"> C · Estilo planilha (saldo acumulado)</label></div></div>
+<div class="ac"><button id="pdf">Gerar PDF</button><button class="cl" id="limpar">Limpar tudo</button></div>
+<p class="nota" id="msg" role="status"></p>
+<div class="sticky"><div>Receita<b id="sR">R$ 0,00</b></div><div>Gastos<b id="sG">R$ 0,00</b></div><div>Saldo<b id="sS">R$ 0,00</b></div></div>
+</main>
+<script src="saida.js"></script>
+<script>
+(function(){
+'use strict';
+var KEY='fin_planejamento_v1',$=function(i){return document.getElementById(i)};
+var DESP=['Aluguel ou financiamento','Condomínio','IPTU','IPVA','Internet','Energia','Água','Remédios','Van escolar','Academia','Uber ou trem','Supermercado','Fast food','Gás','Combustível','Fatura do cartão'];
+function novo(){return {rec:[{d:'Salário líquido - 1ª quinzena',v:''},{d:'Salário líquido - 2ª quinzena',v:''},{d:'Outros rendimentos',v:''}],jej:'',
+ pou:[{d:'Previdência privada',v:'',m:''},{d:'Seguro',v:'',m:''},{d:'Cofrinho de emergências',v:'',m:''},{d:'Cofrinho de manutenção do carro',v:'',m:''},{d:'Cofrinho de manutenção da casa',v:'',m:''},{d:'Cofrinho de férias',v:'',m:''}],
+ des:{},ext:[],fat:[{d:'',v:''}],cal:{}}}
+var D=novo();
+try{var s=localStorage.getItem(KEY);if(s){var x=JSON.parse(s);Object.keys(x).forEach(function(k){D[k]=x[k]})}}catch(e){}
+function salva(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function num(s){s=String(s==null?'':s).replace(/[R$\s]/g,'');if(!s)return 0;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0}
+function brl(n){return 'R$ '+(Math.round(n*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function soma(a,k){return a.reduce(function(t,x){return t+num(x[k||'v'])},0)}
+function C(){var c=D.cal;return {km:num(c.km),kl:num(c.kl)||1,pc:num(c.pc),di:num(c.di)||1,sw:num(c.sw),ns:num(c.ns),fw:num(c.fw),fn:num(c.fn),bt:num(c.bt),bm:num(c.bm)||1}}
+function calc(){var c=C();return {comb:(c.km/c.kl)*c.pc*c.di,mer:c.sw*c.ns,fast:c.fw*c.fn,gas:c.bt/c.bm}}
+function desp(k){return k==='Fatura do cartão'&&soma(D.fat)>0?soma(D.fat):num(D.des[k])}
+function totais(){var rec=soma(D.rec),diz=rec*0.1,jej=num(D.jej),pou=soma(D.pou),dsp=DESP.reduce(function(t,k){return t+desp(k)},0)+soma(D.ext);
+ return {rec:rec,diz:diz,jej:jej,pou:pou,dsp:dsp,gas:diz+jej+pou+dsp,sal:rec-diz-jej-pou-dsp}}
+function linhaV(id,rot,val,extra){return '<div class="lin"><span class="t">'+esc(rot)+'</span><input class="v" inputmode="decimal" placeholder="0,00" data-id="'+id+'" value="'+esc(val)+'"></div>'+(extra||'')}
+function render(){
+ var h='';
+ h+='<section class="bloco"><h2>Receitas do mês</h2><p class="nota">Tudo o que entra: salários, quinzenas, outros rendimentos.</p>';
+ D.rec.forEach(function(r,i){h+='<div class="lin m"><input data-a="rec" data-i="'+i+'" data-k="d" placeholder="Descrição" value="'+esc(r.d)+'"><input class="v" inputmode="decimal" placeholder="0,00" data-a="rec" data-i="'+i+'" data-k="v" value="'+esc(r.v)+'"><span class="meta"></span><button class="x" data-del="rec" data-i="'+i+'" aria-label="Remover">×</button></div>'});
+ h+='<div class="ac"><button class="cl" data-add="rec">+ Adicionar receita</button></div><div class="tot"><span>Total da receita</span><span id="tRec"></span></div></section>';
+ h+='<section class="bloco"><h2><span class="n">1</span>Dízimo e fundo de jejum</h2><p class="nota">O dízimo é 10% da receita, calculado sozinho.</p>';
+ h+='<div class="lin"><span class="t">Dízimo</span><b id="tDiz" style="text-align:right"></b></div>';
+ h+=linhaV('jej','Fundo de jejum',D.jej,'<p class="dica" id="sug"></p><div class="ac"><button class="cl" id="usaSug">Usar a sugestão</button></div>');
+ h+='<div class="tot"><span>Total do 1º</span><span id="t1"></span></div></section>';
+ h+='<section class="bloco"><h2><span class="n">2</span>Viver Previdente</h2><p class="nota">Previdência, seguro e cofrinhos para imprevistos. Se quiser, informe uma meta e veja em quanto tempo chega lá.</p>';
+ D.pou.forEach(function(r,i){h+='<div class="lin m"><input data-a="pou" data-i="'+i+'" data-k="d" placeholder="Descrição" value="'+esc(r.d)+'"><input class="v" inputmode="decimal" placeholder="Por mês" data-a="pou" data-i="'+i+'" data-k="v" value="'+esc(r.v)+'"><input class="v meta" inputmode="decimal" placeholder="Meta" data-a="pou" data-i="'+i+'" data-k="m" value="'+esc(r.m)+'"><button class="x" data-del="pou" data-i="'+i+'" aria-label="Remover">×</button></div><p class="dica" id="pm'+i+'"></p>'});
+ h+='<div class="ac"><button class="cl" data-add="pou">+ Adicionar cofrinho</button></div><div class="tot"><span>Total do 2º</span><span id="t2"></span></div></section>';
+ h+='<section class="bloco"><h2><span class="n">3</span>Despesas do mês</h2>';
+ DESP.forEach(function(k){h+=linhaV('d:'+k,k,k==='Fatura do cartão'&&soma(D.fat)>0?String(soma(D.fat)).replace('.',','):(D.des[k]||''))});
+ D.ext.forEach(function(r,i){h+='<div class="lin m"><input data-a="ext" data-i="'+i+'" data-k="d" placeholder="Outra despesa" value="'+esc(r.d)+'"><input class="v" inputmode="decimal" placeholder="0,00" data-a="ext" data-i="'+i+'" data-k="v" value="'+esc(r.v)+'"><span class="meta"></span><button class="x" data-del="ext" data-i="'+i+'" aria-label="Remover">×</button></div>'});
+ h+='<div class="ac"><button class="cl" data-add="ext">+ Outra despesa</button></div><div class="tot"><span>Total do 3º</span><span id="t3"></span></div>';
+ h+='<details><summary>Ajuda para calcular combustível, mercado, fast food e gás</summary><p class="dica">Preencha, confira o resultado e toque em "Usar".</p>';
+ function cv(id,rot,ph){return '<div class="lin"><span class="t">'+rot+'</span><input class="v" inputmode="decimal" placeholder="'+ph+'" data-c="'+id+'" value="'+esc(D.cal[id]||'')+'"></div>'}
+ h+='<h3 style="margin:12px 0 0;font-size:15px;color:var(--navy)">Combustível</h3>'+cv('pc','Preço do litro (R$)','6,80')+cv('km','Distância por dia (km)','18')+cv('kl','Consumo (km por litro)','10')+cv('di','Dias trabalhados no mês','22')+'<div class="tot"><span>Gasto mensal</span><span id="rComb"></span></div><div class="ac"><button class="cl" data-usa="Combustível:comb">Usar</button></div>';
+ h+='<h3 style="margin:12px 0 0;font-size:15px;color:var(--navy)">Supermercado</h3>'+cv('sw','Custo por semana (R$)','300')+cv('ns','Número de semanas','4')+'<div class="tot"><span>Gasto mensal</span><span id="rMer"></span></div><div class="ac"><button class="cl" data-usa="Supermercado:mer">Usar</button></div>';
+ h+='<h3 style="margin:12px 0 0;font-size:15px;color:var(--navy)">Fast food</h3>'+cv('fw','Custo por semana (R$)','100')+cv('fn','Número de semanas','4')+'<div class="tot"><span>Gasto mensal</span><span id="rFast"></span></div><div class="ac"><button class="cl" data-usa="Fast food:fast">Usar</button></div>';
+ h+='<h3 style="margin:12px 0 0;font-size:15px;color:var(--navy)">Gás</h3>'+cv('bt','Preço do botijão (R$)','120')+cv('bm','Dura quantos meses','4')+'<div class="tot"><span>Gasto mensal</span><span id="rGas"></span></div><div class="ac"><button class="cl" data-usa="Gás:gas">Usar</button></div></details>';
+ h+='<details'+(soma(D.fat)>0?' open':'')+'><summary>Fatura do cartão de crédito</summary><p class="dica">Liste as compras do mês. O total entra sozinho em "Fatura do cartão".</p>';
+ D.fat.forEach(function(r,i){h+='<div class="lin m"><input data-a="fat" data-i="'+i+'" data-k="d" placeholder="Compra ou assinatura" value="'+esc(r.d)+'"><input class="v" inputmode="decimal" placeholder="0,00" data-a="fat" data-i="'+i+'" data-k="v" value="'+esc(r.v)+'"><span class="meta"></span><button class="x" data-del="fat" data-i="'+i+'" aria-label="Remover">×</button></div>'});
+ h+='<div class="ac"><button class="cl" data-add="fat">+ Adicionar compra</button></div><div class="tot"><span>Total da fatura</span><span id="tFat"></span></div></details></section>';
+ h+='<section class="bloco"><h2>Resumo</h2><table id="res"></table><p id="veredito" style="margin:10px 0 0"></p></section>';
+ $('app').innerHTML=h;ligar();atualiza()}
+function atualiza(){
+ var t=totais(),c=calc();
+ $('tRec').textContent=brl(t.rec);$('tDiz').textContent=brl(t.diz);$('sug').textContent='Sugestão: '+brl(t.diz*0.1)+' (10% do dízimo)';
+ $('t1').textContent=brl(t.diz+t.jej);$('t2').textContent=brl(t.pou);$('t3').textContent=brl(t.dsp);$('tFat').textContent=brl(soma(D.fat));
+ $('rComb').textContent=brl(c.comb);$('rMer').textContent=brl(c.mer);$('rFast').textContent=brl(c.fast);$('rGas').textContent=brl(c.gas);
+ D.pou.forEach(function(r,i){var e=$('pm'+i);if(!e)return;var v=num(r.v),m=num(r.m);e.textContent=(m>0&&v>0)?('Meta de '+brl(m)+': chega em '+Math.ceil(m/v)+' meses ('+(Math.ceil(m/v)/12).toFixed(1).replace('.',',')+' anos).'):''});
+ $('sR').textContent=brl(t.rec);$('sG').textContent=brl(t.gas);var S=$('sS');S.textContent=brl(t.sal);S.className=t.sal<0?'neg':'';
+ var run=t.rec,lin=[['Receita',t.rec,t.rec],['Dízimo',-t.diz,run-=t.diz],['Fundo de jejum',-t.jej,run-=t.jej],['Viver Previdente',-t.pou,run-=t.pou]];
+ DESP.forEach(function(k){var v=desp(k);if(v)lin.push([k,-v,run-=v])});D.ext.forEach(function(r){var v=num(r.v);if(v)lin.push([r.d||'Outra despesa',-v,run-=v])});
+ $('res').innerHTML='<tr><th>Descrição</th><th>Valor</th><th>Saldo</th></tr>'+lin.map(function(l){return '<tr><td>'+esc(l[0])+'</td><td>'+brl(l[1])+'</td><td>'+brl(l[2])+'</td></tr>'}).join('');
+ $('veredito').innerHTML=t.rec<=0?'<span class="nota">Preencha a receita para ver o saldo.</span>':t.sal>=0?'<span class="ok">Saldo final positivo: '+brl(t.sal)+'. Muito bem!</span>':'<span class="ruim">Saldo final negativo: '+brl(t.sal)+'. Revise as despesas ou os cofrinhos.</span>'}
+function ligar(){
+ [].forEach.call(document.querySelectorAll('[data-a]'),function(e){e.oninput=function(){D[e.getAttribute('data-a')][+e.getAttribute('data-i')][e.getAttribute('data-k')]=e.value;salva();atualiza();if(e.getAttribute('data-a')==='fat')sincFat()}});
+ [].forEach.call(document.querySelectorAll('[data-id]'),function(e){e.oninput=function(){var id=e.getAttribute('data-id');if(id==='jej')D.jej=e.value;else D.des[id.slice(2)]=e.value;salva();atualiza()}});
+ [].forEach.call(document.querySelectorAll('[data-c]'),function(e){e.oninput=function(){D.cal[e.getAttribute('data-c')]=e.value;salva();atualiza()}});
+ [].forEach.call(document.querySelectorAll('[data-add]'),function(b){b.onclick=function(){var a=b.getAttribute('data-add');D[a].push(a==='pou'?{d:'',v:'',m:''}:{d:'',v:''});salva();render()}});
+ [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=function(){D[b.getAttribute('data-del')].splice(+b.getAttribute('data-i'),1);if(!D.fat.length)D.fat=[{d:'',v:''}];salva();render()}});
+ [].forEach.call(document.querySelectorAll('[data-usa]'),function(b){b.onclick=function(){var p=b.getAttribute('data-usa').split(':');D.des[p[0]]=String(Math.round(calc()[p[1]]*100)/100).replace('.',',');salva();render()}});
+ $('usaSug').onclick=function(){D.jej=String(Math.round(totais().diz*10)/100).replace('.',',');salva();render()}}
+function sincFat(){var e=document.querySelector('[data-id="d:Fatura do cartão"]');if(e)e.value=soma(D.fat)>0?String(Math.round(soma(D.fat)*100)/100).replace('.',','):(D.des['Fatura do cartão']||'')}
+$('limpar').onclick=function(){if(!confirm('Apagar todos os valores deste planejamento?'))return;D=novo();salva();render();$('msg').textContent=''};
+function lib(){return new Promise(function(ok,er){if(window.jspdf)return ok();var u=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],i=0;(function t(){if(i>=u.length)return er(new Error('sem biblioteca de PDF'));var s=document.createElement('script');s.src=u[i++];s.onload=function(){ok()};s.onerror=t;document.head.appendChild(s)})()})}
+function dataMeta(m){var d=new Date();d.setMonth(d.getMonth()+m);return String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()}
+function pdfDoc(t,modelo){
+ var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=16,y;
+ function T(tx,x,yy,o){doc.text(String(tx),x,yy,o||{})}
+ function cor(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+ function fc(h){var c=cor(h);doc.setFillColor(c[0],c[1],c[2])}function tc(h){var c=cor(h);doc.setTextColor(c[0],c[1],c[2])}function dc(h){var c=cor(h);doc.setDrawColor(c[0],c[1],c[2])}
+ function cab(sub){doc.setFont('helvetica','bold');doc.setFontSize(10);tc('#5B5548');T('A IGREJA DE JESUS CRISTO DOS SANTOS DOS ÚLTIMOS DIAS',W/2,18,{align:'center'});doc.setFontSize(20);tc('#2C3A46');T('Planejamento Financeiro',W/2,27,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(9);tc('#5B5548');T(sub,W/2,33,{align:'center'});dc('#A9812E');doc.setLineWidth(0.6);doc.line(M,37,W-M,37);y=45}
+ function rod(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};doc.setFont('helvetica','normal');doc.setFontSize(7.5);tc('#8C8C8C');T('Desenvolvido por Commarela · emitido em '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear(),M,290)}
+ function nova(){if(y>276){doc.addPage();y=18}}
+ function sec(tx){nova();doc.setFont('helvetica','bold');doc.setFontSize(11.5);tc('#2C3A46');T(tx,M,y);y+=2;dc('#DCD2B6');doc.setLineWidth(0.3);doc.line(M,y,W-M,y);y+=5}
+ function row(a,b,bold,x0,x1){x0=x0==null?M+2:x0;x1=x1==null?W-M-2:x1;nova();doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(10);tc('#242019');T(a,x0,y);T(b,x1,y,{align:'right'});y+=5.6}
+ var rec=D.rec.filter(function(r){return num(r.v)}),pou=D.pou.filter(function(r){return num(r.v)}),des=[];
+ DESP.forEach(function(k){var v=desp(k);if(v)des.push([k,v])});D.ext.forEach(function(r){var v=num(r.v);if(v)des.push([r.d||'Outra despesa',v])});
+ function saldoBox(x,w,h){var ok=t.sal>=0;fc(ok?'#E7F4F7':'#FDECE8');doc.roundedRect(x,y,w,h,2,2,'F');doc.setFont('helvetica','bold');doc.setFontSize(13);tc(ok?'#2F6B4F':'#9B4436');T('Saldo final',x+4,y+h/2+2);T(brl(t.sal),x+w-4,y+h/2+2,{align:'right'})}
+ if(modelo==='B'){
+  cab('Painel do mês · Viver Previdente');var bw=(W-2*M-8)/3,bl=[['RECEITA',t.rec,'#2C3A46'],['GASTOS',t.rec-t.sal,'#A9812E'],['SALDO',t.sal,t.sal>=0?'#2F6B4F':'#9B4436']];
+  bl.forEach(function(b,i){var x=M+i*(bw+4);fc(b[2]);doc.roundedRect(x,y,bw,20,2,2,'F');doc.setFont('helvetica','normal');doc.setFontSize(8);tc('#FAF6EC');T(b[0],x+4,y+6);doc.setFont('helvetica','bold');doc.setFontSize(12);T(brl(b[1]),x+4,y+15)});y+=30;
+  doc.setFont('helvetica','bold');doc.setFontSize(10);tc('#2C3A46');T('Para onde vai a receita',M,y);y+=4;
+  var pt=[['Dízimo e jejum',t.diz+t.jej,'#2C3A46'],['Viver Previdente',t.pou,'#A9812E'],['Despesas',t.dsp,'#7A8FA0'],['Saldo',Math.max(t.sal,0),'#2F6B4F']],x=M,tot=W-2*M;
+  pt.forEach(function(p){var w=tot*p[1]/t.rec;fc(p[2]);doc.rect(x,y,w,6,'F');x+=w});y+=12;x=M;
+  pt.forEach(function(p){fc(p[2]);doc.rect(x,y-2.5,3,3,'F');doc.setFont('helvetica','normal');doc.setFontSize(8);tc('#242019');T(p[0]+' '+Math.round(p[1]/t.rec*100)+'%',x+4.5,y);x+=tot/4});y+=9;
+  function card(titulo,it,tot2){var h=14+it.length*5.6+8;nova();if(y+h>285){doc.addPage();y=18}dc('#DCD2B6');doc.setLineWidth(0.3);doc.roundedRect(M,y,W-2*M,h,2,2,'S');doc.setFont('helvetica','bold');doc.setFontSize(10.5);tc('#2C3A46');T(titulo,M+4,y+6);var y0=y;y+=12;it.forEach(function(r){row(r[0],brl(r[1]),false,M+5,W-M-5)});dc('#DCD2B6');doc.line(M+4,y-2,W-M-4,y-2);y+=1;row('Total',brl(tot2),true,M+5,W-M-5);y=y0+h+5}
+  card('1º  Dízimo e fundo de jejum',[['Dízimo (10%)',t.diz],['Fundo de jejum',t.jej]],t.diz+t.jej);
+  card('2º  Viver Previdente',pou.map(function(r){return [r.d||'Cofrinho',num(r.v)]}),t.pou);
+  card('3º  Despesas do mês',des,t.dsp);
+ }else if(modelo==='C'){
+  cab('Prioridade e saldo acumulado · Viver Previdente');fc('#2C3A46');doc.rect(M,y-4,W-2*M,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);tc('#FAF6EC');T('DESCRIÇÃO',M+2,y+1);T('RECEITA',M+100,y+1,{align:'right'});T('DESPESA',M+135,y+1,{align:'right'});T('SALDO',W-M-2,y+1,{align:'right'});y+=8;
+  var run=0,n=0;function lin(g,a,r,d){run+=(r||0)-(d||0);nova();if(n++%2===0){fc('#F7F2E4');doc.rect(M,y-4,W-2*M,5.6,'F')}doc.setFont('helvetica','normal');doc.setFontSize(9.5);tc('#242019');T((g?g+'  ':'')+a,M+2,y);if(r)T(brl(r),M+100,y,{align:'right'});if(d)T(brl(d),M+135,y,{align:'right'});doc.setFont('helvetica','bold');tc(run>=0?'#2F6B4F':'#9B4436');T(brl(run),W-M-2,y,{align:'right'});y+=5.6}
+  rec.forEach(function(r){lin('',r.d||'Receita',num(r.v),0)});lin('1º','Dízimo',0,t.diz);if(t.jej)lin('1º','Fundo de jejum',0,t.jej);
+  pou.forEach(function(r){lin('2º',r.d||'Cofrinho',0,num(r.v))});des.forEach(function(r){lin('3º',r[0],0,r[1])});y+=6;
+  var mt=D.pou.filter(function(r){return num(r.m)>0&&num(r.v)>0});
+  if(mt.length){sec('Metas do Viver Previdente');mt.forEach(function(r){var m=Math.ceil(num(r.m)/num(r.v));nova();doc.setFont('helvetica','normal');doc.setFontSize(9.5);tc('#242019');T((r.d||'Cofrinho')+': meta '+brl(num(r.m)),M+2,y);T(m+' meses · '+dataMeta(m),W-M-2,y,{align:'right'});y+=3;fc('#DCD2B6');doc.rect(M+2,y,W-2*M-4,1.4,'F');fc('#A9812E');doc.rect(M+2,y,(W-2*M-4)*0.1,1.4,'F');y+=7});y+=2}
+  nova();if(y>268){doc.addPage();y=18}saldoBox(M,W-2*M,14);
+ }else{
+  cab('Viver Previdente · orçamento do mês');
+  sec('Receitas');rec.forEach(function(r){row(r.d||'Receita',brl(num(r.v)))});row('Total da receita',brl(t.rec),true);y+=3;
+  sec('1º  Dízimo e fundo de jejum');row('Dízimo (10%)',brl(t.diz));row('Fundo de jejum',brl(t.jej));y+=3;
+  sec('2º  Viver Previdente');pou.forEach(function(r){row(r.d||'Cofrinho',brl(num(r.v)))});row('Total',brl(t.pou),true);y+=3;
+  sec('3º  Despesas do mês');des.forEach(function(r){row(r[0],brl(r[1]))});row('Total das despesas',brl(t.dsp),true);y+=4;
+  if(y>262){doc.addPage();y=18}saldoBox(M,W-2*M,16);y+=22;doc.setFont('helvetica','normal');doc.setFontSize(9);tc('#5B5548');T(t.sal>=0?'Saldo positivo: o orçamento fecha.':'Atenção: o saldo precisa ser positivo. Revise as despesas ou os cofrinhos.',M,y)}
+ rod();return doc}
+$('pdf').onclick=function(){
+ var t=totais();if(t.rec<=0){$('msg').textContent='Preencha a receita antes de gerar o PDF.';return}
+ var mo=(document.querySelector('input[name=mod]:checked')||{}).value||'A';
+ $('msg').textContent='Gerando PDF…';
+ lib().then(function(){
+  var doc=pdfDoc(t,mo),nome=(typeof ftaNomeArq==='function')?ftaNomeArq('Viver Previdente','Planejamento Financeiro','pdf'):'Viver Previdente - Planejamento Financeiro.pdf';
+  var b=doc.output('blob'),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  $('msg').textContent='PDF gerado.'}).catch(function(e){$('msg').textContent='Não foi possível gerar o PDF: '+(e&&e.message||e)})};
+render();
+})();
+</script>
+</body>
+</html>

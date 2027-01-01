@@ -34,7 +34,7 @@ var FERR = [
  { id:'lembre', nome:'Lembre de Mim', curto:'Lembre de Mim', desc:'Presentes e Ausentes', icone:'users', papeis:['bispado'], arquivo:'ferramentas/lembre.html', prefixo:'lembrados_' },
  { id:'reuniao', nome:'Presidências', curto:'Presidências', desc:'Atas, caravanas, convites, agenda de almoço e cursos de preparação', icone:'doc', papeis:['bispado'], arquivo:'ferramentas/ata.html', prefixo:'ata_sud_' },
  { id:'jovens', nome:'Crianças e Jovens', curto:'Jovens', desc:'Atividades, metas e cronograma', icone:'star', papeis:['bispado','secretario','presidente'], arquivo:'ferramentas/jovens.html', prefixo:'jov_' },
- { id:'mentores', nome:'Autossuficiência', curto:'Autossuficiência', desc:'Mentores, currículo e plano', icone:'sprout', papeis:['bispado'], arquivo:'ferramentas/autossuficiencia.html', prefixo:'ment_' },
+ { id:'mentores', nome:'Viver Previdente', curto:'Viver Previdente', desc:'Mentores, currículo e plano', icone:'sprout', papeis:['bispado'], arquivo:'ferramentas/autossuficiencia.html', prefixo:'ment_' },
  { id:'comunicacao', nome:'Comunicação', curto:'Comunicação', desc:'Cartas e convites', icone:'mail', papeis:['bispado'], soBispado:true, arquivo:'ferramentas/cartas.html', prefixo:'carta_cm_' }
 ];
 var EXCL = /(pin_hash|pin_ok|bio_id|recolhido|rascunho|sync_cfg|modo_marcacao|ultimo_backup|cabecalho)/;
