@@ -12,6 +12,7 @@ function msg(t,ok){var e=$('inE');if(e){e.style.color=ok?'var(--ok)':'';e.textCo
 function lib(urls,teste){return new Promise(function(res,rej){if(teste()){return res()}var i=0;(function t(){if(i>=urls.length)return rej(new Error('biblioteca indisponível'));var s=document.createElement('script');s.src=urls[i++];s.onload=function(){res()};s.onerror=t;document.head.appendChild(s)})()})}
 function libPdf(){return lib(['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return window.html2canvas}).then(function(){return lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],function(){return window.jspdf})})}
 function libXlsx(){return lib(['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'],function(){return window.XLSX})}
+function relat(blob,nome,titulo,regen){if(window.ftaAbrirRelatorio){window.ftaAbrirRelatorio(nome,blob,titulo,regen);return true}baixar(blob,nome);return false}
 function baixar(blob,nome){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 
 async function ini(){
@@ -173,12 +174,14 @@ function hostPg(){var h=$('inHost');if(!h){h=document.createElement('div');h.id=
 function cel(k,v){var x=v==='ok'?1:v==='na'?2:0;return '<td class="'+(x===1?'okc':x===0?'no':'')+'">'+(x===1?'Okay':x===0?'NOkay':'N/A')+'</td>'}
 function bo(b){return cel('',b?'ok':'nok')}
 function cabPg(tit){var e=ATUAL;return '<h1>'+esc(tit)+'</h1><div class="sub">'+esc(e.nome)+(e.inicio?' · '+dt(e.inicio)+(e.fim&&e.fim!==e.inicio?' a '+dt(e.fim):''):'')+' · '+esc([ls('fta_ala'),ls('fta_estaca')].filter(Boolean).join(' · '))+'</div>'}
+var RG=null;
 async function salvarPdf(pgs,nome){
   var pdf=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
   for(var i=0;i<pgs.length;i++){var cv=await html2canvas(pgs[i],{scale:2.2,backgroundColor:'#ffffff',logging:false,width:794,height:1123,windowWidth:794});if(i>0)pdf.addPage('a4','portrait');pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297,undefined,'FAST')}
-  baixar(pdf.output('blob'),nome);
+  relat(pdf.output('blob'),nome,nome.replace(/\.pdf$/,'').replace(/ \d{4}-\d\d-\d\d \d\d-\d\d$/,''),RG);
 }
 async function pdfChecklist(){
+  RG=pdfChecklist;
   if(!INS.length){msg('Não há inscritos.');return}
   msg('Gerando PDF…',1);
   try{await libPdf();var h=hostPg(),pgs=[],POR=30,tot=Math.ceil(INS.length/POR);
@@ -197,7 +200,7 @@ async function pdfAut(){
     var itens=INS.map(function(x){var s=SENS[x.id]||{};return s.jovem?{jovem:s.jovem,resp1:s.resp1,resp2:s.resp2,aut:s.aut}:null}).filter(Boolean);
     if(!itens.length){msg('Sem dados completos para gerar.');return}
     var bytes=await ftaAutorizacao.gerar({evento:ATUAL,itens:itens});
-    baixar(new Blob([bytes],{type:'application/pdf'}),ftaNomeArq('Crianças e Jovens','Autorizações '+ATUAL.nome,'pdf'));
+    relat(new Blob([bytes],{type:'application/pdf'}),ftaNomeArq('Crianças e Jovens','Autorizações '+ATUAL.nome,'pdf'),'Autorizações · '+ATUAL.nome,pdfAut);
     msg('Autorizações geradas ('+itens.length+'): autorização V.2 e uso de imagem de cada jovem, prontas para imprimir e assinar.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
 async function pdfImagem(){
@@ -208,7 +211,7 @@ async function pdfImagem(){
     var its=[],fora=[];INS.forEach(function(x){var s=SENS[x.id]||{};if(s.jovem&&s.aut&&s.aut.imagem)its.push({jovem:s.jovem,resp1:s.resp1,resp2:s.resp2,aut:s.aut});else fora.push(x.nome)});
     if(!its.length){msg('Nenhum responsável autorizou o uso de imagem neste evento.');return}
     var bytes=await ftaAutorizacao.gerar({evento:ATUAL,itens:its,imagemUnica:true});
-    baixar(new Blob([bytes],{type:'application/pdf'}),ftaNomeArq('Crianças e Jovens','Uso de imagem '+ATUAL.nome,'pdf'));
+    relat(new Blob([bytes],{type:'application/pdf'}),ftaNomeArq('Crianças e Jovens','Uso de imagem '+ATUAL.nome,'pdf'),'Uso de imagem · '+ATUAL.nome,pdfImagem);
     msg('Termo único gerado com '+its.length+(its.length>1?' jovens':' jovem')+'.'+(fora.length?' Fora do termo, sem autorização de imagem: '+fora.join(', ')+'.':''),1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
 /* ---------- Caronas ---------- */
@@ -262,6 +265,7 @@ function tabPg(tit,cols,rows,nome,sub){
     await salvarPdf(pgs,nome)})
 }
 async function pdfCar(tipo){
+  RG=function(){return pdfCar(tipo)};
   var of=ofertas(),pe=INS.filter(function(x){return x.carona==='preciso'});
   if(tipo==='oferece'?!of.length:!pe.length){msg(tipo==='oferece'?'Ninguém ofereceu carona.':'Ninguém pediu carona.');return}
   msg('Gerando PDF…',1);
@@ -271,6 +275,7 @@ async function pdfCar(tipo){
     msg('Relatório gerado.',1)}catch(x){msg('Erro ao gerar o PDF: '+(x&&x.message||x))}
 }
 async function pdfDist(){
+  RG=pdfDist;
   var k=calcCar();if(!k.carros.length&&!k.pas.length){msg('Ninguém usa carona.');return}
   msg('Gerando PDF…',1);
   try{var rows=[];

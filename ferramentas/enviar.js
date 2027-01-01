@@ -48,7 +48,7 @@
       };
       window.salvarArquivo.__fta = true;
     }
-    var ALVOS = [['#pfBaixar','Baixar e enviar'], ['#previaBaixar','Baixar e enviar'], ['#btnPdf','Gerar PDF e enviar'], ['#pdf','Gerar PDF e enviar'], ['#d1','Gerar e enviar'], ['#d2','Gerar e enviar'], ['[id^="pdf_"]','Gerar PDF e enviar'], ['#rCk','Gerar e enviar'], ['#rAu','Gerar e enviar'], ['#rIm','Gerar e enviar'], ['#rp','Gerar e enviar'], ['#rf','Gerar e enviar'], ['[id^="pc_"][id$="_rb"]','Gerar e enviar'], ['[id^="pc_"][id$="_rp"]','Gerar e enviar'], ['[id^="pc_"][id$="_ro"]','Gerar e enviar']];
+    var ALVOS = [['#pfBaixar','Baixar e enviar'], ['#previaBaixar','Baixar e enviar'], ['#btnPdf','Gerar PDF e enviar'], ['#pdf','Gerar PDF e enviar'], ['#d1','Gerar e enviar'], ['#d2','Gerar e enviar'], ['[id^="pdf_"]','Gerar PDF e enviar']];
     function por(){
       ALVOS.forEach(function(a){
         [].forEach.call(document.querySelectorAll(a[0]), function(b){

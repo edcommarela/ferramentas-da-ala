@@ -2512,6 +2512,7 @@ async function garantirPdfJs(){
   document.getElementById('pfAtualizar').addEventListener('click', () => { if(typeof VISTA_ATA!=='undefined' && (['bat','ati','car','pre','con','jov','cns','bis','cbt'].indexOf(VISTA_ATA)>=0)) ataGerar(VISTA_ATA, true); else { const ev = new MouseEvent('click', { bubbles:true, cancelable:true }); ev.__previa = true; document.getElementById('btnPdf').dispatchEvent(ev); } });
 })();
 async function mostrarPreviaPdf(blob, nomeArq){
+  window.__relRegen = null;
   const corpo = document.getElementById('pfCorpo');
   document.getElementById('pfTitulo').textContent = 'Pré-visualização — ' + nomeArq;
   const bx = document.getElementById('pfBaixar');
@@ -2952,6 +2953,7 @@ if(new URLSearchParams(location.search).get('grupo')==='planejamento'){
 }
 </script>
 <script src="orgs.js"></script>
+<script src="previa.js"></script>
 <script src="participacao.js"></script>
 </body>
 </html>
