@@ -29,6 +29,7 @@ button.x{background:#fffdf6;border:1px solid #cdbf94;color:var(--danger);min-hei
 .dia button.pd{padding:7px 10px;font-size:12px;background:#fff;color:var(--soft);border:1px solid var(--line)}
 .dia.p{background:#F5EDC8;border-radius:8px;padding:8px}.dia.p .pdt{font-weight:700;color:#7A6A1C;align-self:center}
 .pf{}#previaFixa{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px;height:70vh}#previaFixa .pf-barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#F2ECDC;border-bottom:1px solid var(--line)}#previaFixa .pf-titulo{flex:1;min-width:120px;font-weight:600;color:var(--navy);font-size:14px}#previaFixa .pf-corpo{flex:1;overflow:auto;padding:12px 8px;text-align:center;background:#F2ECDC;-webkit-overflow-scrolling:touch}#previaFixa canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:100%}#previaFixa .pf-msg{color:var(--soft);font-size:14px;padding:24px 12px;line-height:1.5}
+.bloco{position:relative}.tg{position:absolute;right:10px;top:10px;font:inherit;font-weight:600;font-size:13px;padding:6px 11px;border-radius:9px;border:1px solid var(--gold);background:#fff;color:var(--navy);cursor:pointer}.bloco.tgp>h2,.bloco.tgp>h3{padding-right:96px}.bcorpo.off{display:none}
 .rt{margin-top:8px}.rg{display:grid;grid-template-columns:78px 100px 1fr 42px;gap:6px;align-items:start;margin-top:6px}.rg input,.rg select{margin-top:0;padding:8px 6px;font-size:15px}
 .fm{display:grid;grid-template-columns:1fr 150px 42px;gap:6px;align-items:start;margin-top:6px}.fm input{margin-top:0;padding:8px 10px;font-size:15px}
 .img{display:flex;gap:10px;align-items:center;margin-top:6px}.img img{max-width:140px;max-height:90px;border-radius:8px;border:1px solid var(--line);display:block}
@@ -65,6 +66,14 @@ function telDe(n){var k=sem(n);if(!k)return '';var f=CAD.familias.filter(functio
 function cadNovo(){return {token:'',ala:'',missao:'Missão Porto Alegre Norte',frase:'Somos as respostas das Orações das Mães de nossos Elders',versiculo:'Eis-me aqui, envia-me a mim.',vref:'Isaías 6:8',obs:'Queridas Irmãs, qualquer dificuldade, vejam trocas entre si.',foto:'',fundo:'',familias:[],regras:[],rod:[],rodi:0}}
 function mesNovo(ym){var m={foto:CAD.foto||'',fundo:CAD.fundo||'',frase:CAD.frase,versiculo:CAD.versiculo,vref:CAD.vref,obs:CAD.obs,missao:CAD.missao,dias:{},pday:{}};
   for(var d=1;d<=dim(ym);d++)if(wd(ym,d)===1)m.pday[d]=1;return m}
+var COL={};
+function recolhiveis(){
+  [].forEach.call(document.querySelectorAll('#c .bloco'),function(b){
+    var h=b.querySelector('h2,h3');if(!h||b.__tg)return;b.__tg=1;var k=(h.textContent||'').replace(/\d{4}$/,'').replace(/Calendário de .*/,'Calendário').trim();
+    var c=document.createElement('div');c.className='bcorpo';while(h.nextSibling)c.appendChild(h.nextSibling);b.appendChild(c);
+    var t=document.createElement('button');t.type='button';t.className='tg';b.classList.add('tgp');b.insertBefore(t,b.firstChild);
+    function ap(){var off=!!COL[k];c.classList.toggle('off',off);t.textContent=off?'Expandir':'Recolher';t.setAttribute('aria-expanded',String(!off))}
+    t.onclick=function(){COL[k]=!COL[k];ap()};ap()})}
 function lista(){var dl=$('dlf');if(!dl)return;dl.innerHTML=CAD.familias.filter(function(f){return f.n}).map(function(f){return '<option value="'+esc(f.n)+'">'}).join('')}
 async function carregar(){
   var r=await sb.from('almoco_dados').select('chave').order('chave');
@@ -122,7 +131,7 @@ function tela(){
   h+='</div>';
   h+='<div class="ac"><button id="pdf" type="button">Gerar PDF</button><button class="cl" id="salvar" type="button">Salvar</button>'+(SALVOS.indexOf(YM)>=0?'<button class="pe" id="excl" type="button">Excluir este mês</button>':'')+'</div><p class="nota" id="st"></p>';
   h+='<section id="previaFixa" aria-label="Pré-visualização do PDF"><div class="pf-barra"><span class="pf-titulo" id="pfTitulo">Pré-visualização do PDF</span><button type="button" class="cl" id="pfAtualizar">Atualizar</button><button type="button" class="cl" id="pfBaixar" disabled>Baixar PDF</button></div><div class="pf-corpo" id="pfCorpo"><div class="pf-msg">Toque em "Atualizar" para ver como o calendário vai sair no PDF.</div></div></section>';
-  $('c').innerHTML=h;lista();ligar()}
+  $('c').innerHTML=h;lista();ligar();recolhiveis()}
 function regra(k,r){var m=r.t==='m',o='',d='',i;for(i=1;i<=5;i++)o+='<option value="'+i+'"'+(+r.o===i?' selected':'')+'>'+i+'ª</option>';for(i=0;i<7;i++)d+='<option value="'+i+'"'+(+r.d===i?' selected':'')+'>'+DL[i]+'</option>';
   var tp='<select class="rt" id="rt'+k+'" aria-label="Tipo da regra '+(k+1)+'"><option value="m"'+(m?' selected':'')+'>Dia do mês (ex.: todo dia 13)</option><option value="s"'+(m?'':' selected')+'>Semana e dia da semana (ex.: 2ª sexta)</option></select>';
   var meio=m?'<input id="rn'+k+'" type="number" min="1" max="31" inputmode="numeric" aria-label="Dia do mês" value="'+(+r.n||1)+'"><span class="nota" style="margin:0;align-self:center">de todo mês</span>':'<select id="ro'+k+'" aria-label="Qual semana">'+o+'</select><select id="rd'+k+'" aria-label="Dia da semana">'+d+'</select>';
