@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Concluintes e Fundo Perpétuo</title>
+<title>Fundo Perpétuo</title>
 <style>
 :root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436}
 *{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
@@ -65,7 +65,7 @@ function desenhar(){
   var por={};F.forEach(function(x){var k=x.curso||'Sem certificado informado';por[k]=(por[k]||0)+1});
   var dl='<datalist id="dc">'+cursos.concat(['Educação para um Emprego Melhor','Iniciando e Fortalecendo Meu Negócio','Finanças Pessoais','Encontrando Meu Caminho']).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist><datalist id="dn">'+uniq('nome').map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist><datalist id="dfac">'+uniq('facilitador').concat(FAC?[FAC]:[]).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(v){return '<option value="'+esc(v)+'">'}).join('')+'</datalist>';
   var e=ED||{};
-  var h=dl+'<div class="bloco"><div class="l"><h2>Concluintes e Fundo Perpétuo</h2><span class="tag v">'+L.length+' no banco</span></div><p class="nota">Do certificado até o Fundo Perpétuo: quem concluiu o curso, a documentação encaminhada e quem já usa o FPE. Todos do Bispado veem e editam a mesma lista.</p>'
+  var h=dl+'<div class="bloco"><div class="l"><h2>Fundo Perpétuo</h2><span class="tag v">'+L.length+' no banco</span></div><p class="nota">Do certificado até o Fundo Perpétuo: quem concluiu o curso, a documentação encaminhada e quem já usa o FPE. Todos do Bispado veem e editam a mesma lista.</p>'
    +'<div class="g"><label>Buscar nome<input id="bq" value="'+esc(BUSCA)+'" placeholder="Digite parte do nome"></label><label>Curso<select id="fc">'+opts(cursos,FC,'Todos os cursos')+'</select></label></div>'
    +'<div class="g"><label>Ano da conclusão<select id="fa">'+opts(anos,FA,'Todos os anos')+'</select></label><label>Situação no Fundo Perpétuo<select id="ffp"><option value="">Todas</option><option value="pendente"'+(FF==='pendente'?' selected':'')+'>Documentação pendente</option><option value="aguardando"'+(FF==='aguardando'?' selected':'')+'>Documentação encaminhada, aguardando o FPE</option><option value="usando"'+(FF==='usando'?' selected':'')+'>Usando o FPE</option></select></label></div>'
    +'<div class="res"><span class="tag v">'+F.length+' na lista'+(F.length!==L.length?' (filtrada)':'')+'</span><span class="tag">'+F.filter(function(x){return situ(x)==='pendente'}).length+' sem documentação</span><span class="tag">'+F.filter(function(x){return situ(x)==='aguardando'}).length+' aguardando o FPE</span><span class="tag v">'+F.filter(function(x){return x.usa_fpe}).length+' usando o FPE</span>'+Object.keys(por).map(function(k){return '<span class="tag">'+esc(k)+': '+por[k]+'</span>'}).join('')+'</div>'
