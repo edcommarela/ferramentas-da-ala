@@ -212,11 +212,11 @@ if(TOK)bootNuvem();else ligaPerdi();
 (function(){
  var $=function(i){return document.getElementById(i)};
  if(new URLSearchParams(location.search).get('t')||window.parent===window)return;
- var sg=$('segm'),modo='meu',ok=false;sg.style.display='block';
+ var sg=$('segm'),modo='fam',ok=false;sg.style.display='block';
  function brl(n){return 'R$ '+(Math.round((+n||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
  function lk(tk){return new URL('financas.html?t='+encodeURIComponent(tk),location.href).href}
  function desenha(){
-  sg.innerHTML='<div class="segf"><button type="button" data-m="meu" class="'+(modo==='meu'?'on':'')+'">Meu planejamento</button><button type="button" data-m="fam" class="'+(modo==='fam'?'on':'')+'">Membros</button></div>';
+  sg.innerHTML='';
   $('pess').style.display=modo==='meu'?'':'none';$('flista').style.display=modo==='fam'?'':'none';
   [].forEach.call(sg.querySelectorAll('[data-m]'),function(b){b.onclick=function(){modo=b.getAttribute('data-m');desenha();window.scrollTo(0,0)}});
   if(modo==='fam'&&!ok){ok=true;window.ftaListaLinks({el:$('flista'),tabela:'financas_membros',rpcCriar:'financa_criar',rpcEnviado:'financa_link_enviado',sql:'links individuais e perdi meu link.sql',soBispado:true,

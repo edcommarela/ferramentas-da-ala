@@ -233,7 +233,8 @@ function desenhaTabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button 
 function seg(opts,sel,act){return '<div class="seg'+(opts.length>=6?' s6':'')+'">'+opts.map(function(o){return '<button type="button" class="'+(o[0]===sel?'on':'')+'" data-a="'+act+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'}
 function modoFam(){
   if(FAM){$('segm').innerHTML='';$('lista').innerHTML='';return false}
-  $('segm').innerHTML=seg([['meu','Meu estoque'],['fam','Famílias']],UI.modo||'meu','modo');
+  var LIDER=window.parent!==window;if(LIDER){UI.modo='fam';$('segm').innerHTML='';if($('intro'))$('intro').textContent='Crie o link de uma família e acompanhe o estoque dela. O que você mudar também aparece para a família.'}
+  else $('segm').innerHTML=seg([['meu','Meu estoque'],['fam','Famílias']],UI.modo||'meu','modo');
   if(UI.modo!=='fam'){$('lista').innerHTML='';$('app').style.display='';$('tabs').style.display='';return false}
   $('app').style.display='none';$('tabs').style.display='none';
   if(!UI.listaOk){UI.listaOk=true;window.ftaListaLinks({el:$('lista'),tabela:'estoques',rpcCriar:'estoque_criar',rpcEnviado:'estoque_link_enviado',sql:'estoque das familias.sql',
