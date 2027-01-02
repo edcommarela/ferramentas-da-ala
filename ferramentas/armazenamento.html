@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Estoque da Família</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FAF6EC;--paper-2:#F2ECDC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436;--warn:#8A6A12;--card:#fff;--shadow:rgba(0,0,0,.18)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:12px 14px 84px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:6px 0 2px;color:var(--navy)}
+h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:4px 0;color:var(--navy)}
+h3{font-size:15px;margin:0 0 6px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:4px 0}
+.bloco{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+button{font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer}
+button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}
+button.pq{padding:6px 10px;font-size:13px}
+button.perigo{background:#fff;color:var(--danger);border:1px solid #cdbf94}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.seg button{flex:1;min-width:64px;background:#fff;color:var(--navy);border:1px solid var(--gold);padding:8px 4px;font-size:13px}
+.seg.s6{flex-wrap:nowrap;gap:4px}.seg.s6 button{min-width:0;padding:8px 1px;font-size:12px}
+.seg button.on{background:var(--navy);color:#FAF6EC;border-color:var(--navy)}
+.barra{height:12px;background:var(--paper-2);border-radius:8px;overflow:hidden;margin-top:6px}.barra i{display:block;height:100%;background:var(--gold)}.barra i.ok{background:var(--ok)}
+.grande{font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;line-height:1;color:var(--navy);font-weight:700}
+.alerta{background:#FBEFD0;color:var(--warn);border-radius:9px;padding:8px 10px;font-size:13.5px;font-weight:600;margin-top:10px}
+.alerta.r{background:#F6DDD8;color:var(--danger)}
+.alerta.v{background:#E3F1E9;color:var(--ok)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--navy);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border-radius:0;padding:12px 2px;font-size:12.5px;color:#cfd6dc;font-weight:600}.tabs button.on{color:#fff;box-shadow:inset 0 3px 0 var(--gold)}
+.tabs button span{display:block;font-size:18px;line-height:1.1}
+.grp{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grp.arrastando,.it.arrastando{opacity:.92;box-shadow:0 8px 24px var(--shadow);border-color:var(--gold);position:relative;z-index:5}
+.gh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--paper-2);cursor:pointer}
+.gh b{flex:1;color:var(--navy);font-size:14.5px}.gh small{color:var(--soft);font-size:12.5px}
+.chev{width:22px;text-align:center;color:var(--navy);font-size:15px}
+.alca{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--soft);font-size:18px;line-height:1;padding:8px 4px;border:0;background:none;flex-shrink:0}
+.it{border-top:1px solid var(--line);background:#fff}
+.lin{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.lin .nm{flex:1;min-width:0}.lin .nm b{display:block;font-size:14.5px;color:var(--ink)}.lin .nm span{font-size:12.5px;color:var(--soft)}
+.ck{width:26px;height:26px;border:2px solid var(--navy);border-radius:7px;background:#fff;padding:0;color:#fff;font-size:16px;line-height:20px;flex-shrink:0}.ck.on{background:var(--ok);border-color:var(--ok)}.ck.ro{opacity:.85}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;background:var(--paper-2);color:var(--soft);font-weight:600;margin-left:4px;vertical-align:1px}
+.tag.ok{background:#E3F1E9;color:var(--ok)}.tag.av{background:#FBEFD0;color:var(--warn)}.tag.rd{background:#F6DDD8;color:var(--danger)}.tag.ou{background:#F3E7C4;color:#7a5d12}
+.ico{font-size:16px;color:var(--gold);flex-shrink:0;width:22px;text-align:center}
+.tem{width:74px;padding:6px 8px;font-size:14px;text-align:right}
+.pn{padding:10px 12px 12px 48px;background:#FFFDF6;border-top:1px dashed var(--line);font-size:13.5px}
+.pn dl{margin:0}.pn dt{font-weight:700;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin-top:6px}.pn dd{margin:1px 0 0;color:var(--ink)}
+.pn .av{color:var(--warn);font-weight:600}
+.lote{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13.5px}
+.lote span{flex:1}
+.lote input{padding:6px 8px;font-size:14px}.lote input[type=month]{flex:1;min-width:0}.lote button{white-space:nowrap}.lote{flex-wrap:wrap}
+.fl{display:grid;gap:8px;margin-top:8px}.fl label{font-size:12.5px;color:var(--soft);font-weight:600;display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--gold);border-radius:14px;padding:4px 9px;font-size:13px;color:var(--navy);font-weight:600}.chips input{width:auto;padding:0}
+.step{display:flex;align-items:center;gap:10px;margin-top:6px}.step button{width:40px;height:40px;padding:0;font-size:20px}.step b{min-width:28px;text-align:center;font-size:20px}
+.lnh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.sw{display:flex;align-items:center;gap:10px;margin-top:10px}.sw input{width:22px;height:22px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:left}
+.msg{font-size:13px;color:var(--soft);min-height:18px;margin-top:6px}
+.vazio{padding:14px;text-align:center;color:var(--soft);font-size:13.5px}
+.pesoAviso{font-size:12.5px;color:var(--soft);margin-top:4px}
+details.como{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fffdf6}details.como summary{font-weight:600;color:var(--navy);cursor:pointer}details.como li{margin:5px 0;font-size:13.5px}
+@media(max-width:480px){.grande{font-size:38px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Estoque da Família</h1>
+<p class="nota">Alimentos, água e mochila de saída, pela meta da sua família. Os dados ficam salvos neste aparelho e, com o login, também na nuvem.</p>
+<input type="hidden" id="nomeAla"><input type="hidden" id="nomeEstaca">
+<div id="app"></div>
+<div class="msg" id="msg"></div>
+</main>
+<nav class="tabs" id="tabs" aria-label="Seções"></nav>
+<script src="saida.js"></script>
+<script src="previa.js"></script>
+<script src="armazenamento-pdf.js"></script>
+<script>
+(function(){
+'use strict';
+var KEY='ment_armazenamento_v1',KUI='ment_armazenamento_recolhido';
+var GR=[['3d','3 dias',3],['1s','1 sem.',7],['1m','1 mês',30],['3m','3 meses',90],['6m','6 meses',180],['1a','1 ano',365]];
+var ALL=GR.map(function(g){return g[0]});
+var GNOME={'3d':'3 dias','1s':'1 semana','1m':'1 mês','3m':'3 meses','6m':'6 meses','1a':'1 ano'};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function num(s){var n=parseFloat(String(s==null?'':s).replace(/\./g,function(m,i,t){return /,/.test(t)?'':m}).replace(',','.'));return isFinite(n)?n:0}
+function fmt(n){return (Math.round(n*100)/100).toString().replace('.',',')}
+function fmtQ(q,un){q=+q||0;if(un==='kg')return q<1?Math.round(q*1000)+' g':fmt(q)+' kg';if(un==='L')return q<1?Math.round(q*1000)+' ml':fmt(q)+' L';return Math.round(q)+' un'}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+/* ---------------- modelo padrão ---------------- */
+function A(id,nome,grupo,un,pd,o){return Object.assign({id:id,nome:nome,grupo:grupo,un:un,pd:pd,modo:'dicas',aviso:60,degraus:ALL.slice()},o||{})}
+var SEC={onde:'Pote ou garrafa PET bem fechado',local:'Lugar fresco, seco e escuro (até 24 °C)'};
+var TPL={
+alim:[
+ A('arroz','Arroz branco','Grãos e básicos','kg',0.1,{env:1,tip:{onde:SEC.onde,local:SEC.local,dica:'Passe do pacote para o pote. Congele 24 h antes, para evitar caruncho, e ponha uma folha de louro.',dur:'Branco: até cerca de 30 anos, bem seco e embalado. Integral dura bem menos.',alerta:'Garrafa PET com absorvedor de oxigênio só para produto MUITO seco. Nunca para produto úmido (risco de botulismo).'}}),
+ A('feijao','Feijão preto','Grãos e básicos','kg',0.15,{env:1,tip:{onde:SEC.onde,local:SEC.local,dica:'Passe do pacote para o pote. Congele 24 h antes e ponha uma folha de louro.',dur:'Até cerca de 30 anos, bem seco e embalado.',alerta:'Feijão velho demora mais para cozinhar. Gire o estoque.'}}),
+ A('farinha','Farinha de trigo','Grãos e básicos','kg',0.05,{env:1,degraus:['1s','1m','3m','6m','1a'],tip:{onde:'Pote bem fechado',local:SEC.local,dica:'Congele 24 h antes de guardar. Longe de umidade e de cheiros fortes.',dur:'Cerca de 10 anos, bem vedada.',alerta:'Farinha integral estraga mais rápido.'}}),
+ A('acucar','Açúcar','Grãos e básicos','kg',0.1,{env:1,tip:{onde:'Pote bem fechado',local:SEC.local,dica:'Mantenha seco. Empedrou? Ainda serve.',dur:'Cerca de 30 anos, seco.',alerta:'Umidade e formigas são o problema: vede bem.'}}),
+ A('sal','Sal','Grãos e básicos','kg',0.01,{sug:1,modo:'validade',aviso:180}),
+ A('macarrao','Macarrão','Grãos e básicos','kg',0.1,{sug:1,modo:'validade',aviso:120,degraus:['1s','1m','3m','6m','1a']}),
+ A('oleo','Óleo de soja','Óleo e leite','L',0.033,{obs:'Girar a cada 1 a 2 anos',tip:{onde:'Na própria garrafa, bem fechada',local:'Longe da luz e do calor',dica:'Use o mais antigo primeiro e reponha.',dur:'Gire a cada 1 a 2 anos.',alerta:'Cheiro forte ou de ranço: descarte.'}}),
+ A('leite','Leite em pó ou UHT','Óleo e leite','L',0.25,{tip:{onde:'Leite em pó: lata fechada. UHT: caixa fechada',local:'Fresco e seco',dica:'Prefira o leite em pó para períodos longos.',dur:'Em pó: cerca de 20 anos em lata fechada. UHT: pelo prazo da caixa.',alerta:'Depois de aberto, o leite em pó deve ser usado em poucos meses.'}}),
+ A('cevada','Cevada solúvel','Bebidas e complementos','kg',0.02,{sug:1,modo:'validade',aviso:90,degraus:['1m','3m','6m','1a']}),
+ A('achoc','Achocolatado','Bebidas e complementos','kg',0.03,{sug:1,modo:'validade',aviso:90,degraus:['1m','3m','6m','1a']}),
+ A('sardinha','Sardinha ou atum em lata','Enlatados','un',0.04,{maxd:30,tip:{onde:'Na própria lata',local:SEC.local,dica:'Use o mais antigo primeiro.',dur:'Em geral, 2 a 3 anos.',alerta:'Descarte lata amassada, enferrujada ou estufada.'}}),
+ A('milho','Milho e ervilha em lata','Enlatados','un',0.04,{maxd:30,degraus:['1m','3m','6m','1a'],tip:{onde:'Na própria lata',local:SEC.local,dica:'Use o mais antigo primeiro.',dur:'Em geral, 2 a 3 anos.',alerta:'Descarte lata amassada, enferrujada ou estufada.'}}),
+ A('frutas','Frutas em calda','Enlatados','un',0.03,{sug:1,maxd:30,modo:'validade',aviso:90,degraus:['1m','3m','6m','1a']}),
+ A('extrato','Extrato de tomate','Enlatados','un',0.03,{sug:1,maxd:30,modo:'validade',aviso:90,degraus:['1m','3m','6m','1a']})
+],
+kit:[],moch:[]};
+function K(id,nome,grupo,o){return Object.assign({id:id,nome:nome,grupo:grupo},o||{})}
+TPL.kit=[
+ K('k_agua','Água potável (2 L por pessoa por dia, 3 dias)','Água e comida',{agua:1,perec:1}),
+ K('k_comida','Comida pronta para 3 dias','Água e comida',{perec:1}),
+ K('k_abridor','Abridor de latas','Água e comida'),
+ K('k_socorros','Kit de primeiros socorros','Saúde',{perec:1}),
+ K('k_remedios','Remédios de uso contínuo e receitas','Saúde',{perec:1}),
+ K('k_alcool','Álcool em gel','Saúde'),
+ K('k_higiene','Papel higiênico, sabonete e escova de dentes','Higiene'),
+ K('k_lanterna','Lanterna LED e pilhas reserva','Luz e comunicação',{perec:1}),
+ K('k_radio','Rádio AM/FM a pilha','Luz e comunicação'),
+ K('k_carreg','Carregador portátil de celular','Luz e comunicação'),
+ K('k_docs','Cópias dos documentos e carteira de vacinação','Documentos e dinheiro'),
+ K('k_din','Dinheiro em espécie','Documentos e dinheiro'),
+ K('k_contatos','Lista de contatos (199 Defesa Civil, 193 Bombeiros)','Documentos e dinheiro'),
+ K('k_cobertor','Cobertor ou agasalho','Roupas e utensílios')
+];
+TPL.moch=[
+ K('m_agua','Água (1 garrafa por pessoa)','Água e comida',{peso:1,perec:1}),
+ K('m_comida','Comida pronta (barras, castanhas, enlatados)','Água e comida',{peso:0.8,perec:1}),
+ K('m_abridor','Abridor de latas','Água e comida',{peso:0.1}),
+ K('m_socorros','Kit de primeiros socorros','Saúde',{peso:0.5,perec:1}),
+ K('m_remedios','Remédios de uso contínuo e receitas','Saúde',{peso:0.2,perec:1}),
+ K('m_alcool','Álcool em gel','Saúde',{peso:0.1}),
+ K('m_higiene','Kit de higiene e papel higiênico','Higiene',{peso:0.6}),
+ K('m_lanterna','Lanterna LED e pilhas','Luz e comunicação',{peso:0.3,perec:1}),
+ K('m_radio','Rádio AM/FM a pilha','Luz e comunicação',{peso:0.3}),
+ K('m_carreg','Carregador portátil de celular','Luz e comunicação',{peso:0.3}),
+ K('m_docs','Cópias dos documentos e carteira de vacinação','Documentos e dinheiro',{peso:0.15}),
+ K('m_din','Dinheiro em espécie','Documentos e dinheiro',{peso:0}),
+ K('m_contatos','Lista de contatos (199, 193)','Documentos e dinheiro',{peso:0.02}),
+ K('m_roupa','Muda de roupa e meias','Roupas e utensílios',{peso:0.8}),
+ K('m_utens','Copo, prato e talher','Roupas e utensílios',{peso:0.3}),
+ K('m_manta','Manta térmica','Abrigo e proteção',{peso:0.1}),
+ K('m_saco','Saco de dormir ou cobertor','Abrigo e proteção',{peso:1.2}),
+ K('m_capa','Capa de chuva e agasalho','Abrigo e proteção',{peso:0.6}),
+ K('m_calcado','Calçado fechado','Abrigo e proteção',{peso:0.8}),
+ K('m_lona','Lona impermeável e corda','Abrigo e proteção',{peso:0.7}),
+ K('m_sol','Protetor solar e repelente','Abrigo e proteção',{peso:0.2}),
+ K('m_mascara','Máscaras e óculos de proteção','Abrigo e proteção',{peso:0.1}),
+ K('m_pastilhas','Pastilhas de purificação de água','Sobrevivência',{peso:0.05,perec:1}),
+ K('m_apito','Apito','Sobrevivência',{peso:0.02}),
+ K('m_canivete','Canivete multiuso','Sobrevivência',{peso:0.15}),
+ K('m_fosforo','Fósforos ou isqueiro em pote à prova d\'água','Sobrevivência',{peso:0.05}),
+ K('m_bebe','Necessidades de bebês','Necessidades especiais',{peso:0}),
+ K('m_idoso','Necessidades de idosos','Necessidades especiais',{peso:0}),
+ K('m_pet','Necessidades de animais de estimação','Necessidades especiais',{peso:0})
+];
+var LISTAS=[['alim','Alimentos'],['kit','Kit em casa'],['moch','Mochila']];
+
+/* ---------------- estado ---------------- */
+function novo(){return {v:1,ad:2,cr:0,fcr:0.5,meta:'1m',kcal:2100,aguaOn:false,lpp:2,aguaDias:14,aguaTem:0,kitOn:false,aviso:60,pesoMax:10,
+  L:{alim:clone(TPL.alim),kit:clone(TPL.kit),moch:clone(TPL.moch)},gord:{alim:[],kit:[],moch:[]},est:{},ck:{},kval:{}}}
+var ST,UI;
+function carrega(){
+  try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
+  if(!ST||!ST.L)ST=novo();
+  var b=novo();Object.keys(b).forEach(function(k){if(ST[k]==null)ST[k]=b[k]});
+  ['alim','kit','moch'].forEach(function(k){if(!ST.L[k])ST.L[k]=clone(TPL[k]);if(!ST.gord[k])ST.gord[k]=[]});
+  try{UI=JSON.parse(localStorage.getItem(KUI)||'null')}catch(e){UI=null}
+  UI=Object.assign({tab:'resumo',sub:'kit',deg:null,edit:null,fech:{},abre:null,form:null,etq:{sel:'todos',por:14,cab:true,esc:{}}},UI||{});
+  UI.abre=null;UI.form=null;UI.edit=null;if(!UI.etq)UI.etq={sel:'todos',por:14,cab:true,esc:{}};
+  if(UI.tab==='etiq')UI.tab='resumo';
+}
+var tsv=null;
+function salva(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function salvaUI(){try{localStorage.setItem(KUI,JSON.stringify({tab:UI.tab,sub:UI.sub,deg:UI.deg,fech:UI.fech,etq:UI.etq}))}catch(e){}}
+
+/* ---------------- cálculos ---------------- */
+function eq(){return (+ST.ad||0)+(+ST.cr||0)*(+ST.fcr||0.5)}
+function pessoas(){return (+ST.ad||0)+(+ST.cr||0)}
+function degDias(k){for(var i=0;i<GR.length;i++)if(GR[i][0]===k)return GR[i][2];return 30}
+function degMeta(){return UI.deg||ST.meta}
+function est(id){return ST.est[id]||(ST.est[id]={tem:0,lotes:[]})}
+function tem(it){var e=ST.est[it.id];if(!e)return 0;if(e.lotes&&e.lotes.length)return e.lotes.reduce(function(s,l){return s+(+l.q||0)},0);return +e.tem||0}
+function precisa(it,k){var d=Math.min(degDias(k),it.maxd||1e9),q=(it.pd||0)*d*eq();return it.un==='un'?Math.ceil(q-1e-9):Math.round(q*100)/100}
+function noDeg(it,k){return (it.degraus||ALL).indexOf(k)>=0}
+function itensDeg(k){return ST.L.alim.filter(function(it){return noDeg(it,k)})}
+function completo(it,k){var n=precisa(it,k);return n>0&&tem(it)>=n-1e-9}
+function ultDia(ym){var p=String(ym||'').split('-');if(p.length<2)return null;return new Date(+p[0],+p[1],0)}
+function diasAte(ym){var d=ultDia(ym);if(!d)return null;var h=new Date();h.setHours(0,0,0,0);return Math.ceil((d-h)/86400000)}
+function mesLbl(ym){var p=String(ym||'').split('-');return p.length<2?'':p[1]+'/'+p[0]}
+function lotes(it){var e=ST.est[it.id];return e&&e.lotes?e.lotes.slice().sort(function(a,b){return String(a.v||'9999').localeCompare(String(b.v||'9999'))}):[]}
+function proxVal(it){var l=lotes(it).filter(function(x){return x.v});return l.length?l[0].v:null}
+function situacao(ym,aviso){var d=diasAte(ym);if(d==null)return null;if(d<0)return{c:'rd',t:'vencido',d:d};if(d<=aviso)return{c:'av',t:d<=1?'vence hoje':'vence em '+d+' dias',d:d};return{c:'ok',t:'em dia',d:d}}
+function diasComida(){
+  var es=ST.L.alim.filter(function(it){return !it.sug&&it.pd>0&&it.un!=='un'}),min=null,lim=null;
+  es.forEach(function(it){var d=tem(it)/(it.pd*eq()||1);if(min==null||d<min){min=d;lim=it.nome}});
+  return {dias:min==null?0:min,lim:lim,n:es.length};
+}
+function vencendo(){
+  var r=[];ST.L.alim.forEach(function(it){lotes(it).forEach(function(l){if(!l.v)return;var s=situacao(l.v,it.aviso!=null?it.aviso:ST.aviso);if(s&&s.c!=='ok')r.push({it:it,l:l,s:s})})});
+  r.sort(function(a,b){return a.s.d-b.s.d});return r;
+}
+function kitConta(k){var L=ST.L[k],ok=0;L.forEach(function(it){if(ST.ck[it.id])ok++});return {ok:ok,n:L.length}}
+function pesoMoch(){var s=0;ST.L.moch.forEach(function(it){if(ST.ck[it.id])s+=(+it.peso||0)});return s}
+function grupos(k){
+  var L=ST.L[k],nomes=[];L.forEach(function(it){if(nomes.indexOf(it.grupo)<0)nomes.push(it.grupo)});
+  var o=(ST.gord[k]||[]).filter(function(g){return nomes.indexOf(g)>=0});nomes.forEach(function(g){if(o.indexOf(g)<0)o.push(g)});return o;
+}
+function itensDe(k,g){return ST.L[k].filter(function(it){return it.grupo===g})}
+function reconstroi(k,ordGr,mapa){var L=ST.L[k],out=[];ordGr.forEach(function(g){var ids=mapa&&mapa[g]?mapa[g]:itensDe(k,g).map(function(x){return x.id});ids.forEach(function(id){var it=L.filter(function(x){return x.id===id})[0];if(it)out.push(it)})});ST.L[k]=out;ST.gord[k]=ordGr.slice()}
+
+/* ---------------- telas ---------------- */
+var TABS=[['resumo','▦','Resumo'],['check','☑','Check'],['meta','◎','Meta'],['kit','▣','Kit 72h']];
+function desenhaTabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(UI.tab===t[0]?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
+function seg(opts,sel,act){return '<div class="seg'+(opts.length>=6?' s6':'')+'">'+opts.map(function(o){return '<button type="button" class="'+(o[0]===sel?'on':'')+'" data-a="'+act+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'}
+function render(){
+  desenhaTabs();var h='';
+  if(UI.tab==='resumo')h=vResumo();else if(UI.tab==='check')h=UI.edit?vEditar('alim'):vCheck();else if(UI.tab==='meta')h=vMeta();else if(UI.tab==='kit')h=(UI.edit?vEditar(UI.edit):vKit());else if(UI.tab==='etiq')h=vEtiq();
+  $('app').innerHTML=h;salvaUI();
+}
+function vResumo(){
+  var k=degMeta(),md=degDias(ST.meta),dc=diasComida(),pc=Math.min(1,dc.dias/md),h='';
+  h+='<div class="bloco"><h3>Alimentos</h3><div class="grande">'+Math.floor(dc.dias)+' <span style="font-size:18px;color:var(--soft)">de '+md+' dias</span></div><div class="barra"><i class="'+(pc>=1?'ok':'')+'" style="width:'+Math.round(pc*100)+'%"></i></div>';
+  h+='<p class="nota">Meta: '+GNOME[ST.meta]+' para '+ST.ad+(ST.ad==1?' adulto':' adultos')+(ST.cr?' e '+ST.cr+(ST.cr==1?' criança':' crianças'):'')+'.'+(dc.lim&&dc.dias<md?' O que mais limita agora: '+esc(dc.lim)+'.':'')+'</p></div>';
+  if(ST.aguaOn){var need=ST.lpp*pessoas()*ST.aguaDias,p=need?Math.min(1,ST.aguaTem/need):0;h+='<div class="bloco"><h3>Água</h3><div><b>'+fmt(ST.aguaTem)+'</b> de '+fmt(need)+' L <span class="nota">('+fmt(ST.lpp)+' L por pessoa por dia, '+ST.aguaDias+' dias)</span></div><div class="barra"><i class="'+(p>=1?'ok':'')+'" style="width:'+Math.round(p*100)+'%"></i></div><div class="lnh"><span class="nota">Litros guardados</span><input class="tem" style="width:90px" inputmode="decimal" data-a="aguaTem" value="'+fmt(ST.aguaTem)+'"></div></div>'}
+  var v=vencendo();
+  if(v.length){var venc=v.filter(function(x){return x.s.c==='rd'}).length;h+='<div class="alerta'+(venc?' r':'')+'">'+v.length+(v.length==1?' lote vence':' lotes vencem')+' em até '+ST.aviso+' dias'+(venc?' ('+venc+' já vencido'+(venc>1?'s':'')+')':'')+'.</div><div class="bloco">'+v.slice(0,6).map(function(x){return '<div class="lnh"><span>'+esc(x.it.nome)+' <span class="tag '+x.s.c+'">'+x.s.t+'</span></span><span class="nota">'+mesLbl(x.l.v)+'</span></div>'}).join('')+'</div>'}
+  else h+='<div class="alerta v">Nenhum lote vencendo nos próximos '+ST.aviso+' dias.</div>';
+  if(ST.kitOn){var a=kitConta('kit'),b=kitConta('moch');h+='<div class="bloco"><h3>Kit de 72 horas</h3><div class="lnh"><span>Kit em casa</span><b>'+a.ok+' de '+a.n+'</b></div><div class="lnh"><span>Mochila de saída</span><b>'+b.ok+' de '+b.n+'</b></div></div>'}
+  h+='<div class="bloco"><h3>Reserva financeira</h3><p class="nota">A parte em dinheiro da reserva é feita no Planejamento Financeiro.</p></div>';
+  h+='<div class="ac"><button type="button" data-a="irCheck">+ Adicionar item</button><button type="button" data-a="relatorio">Gerar relatório em PDF</button><button type="button" class="cl" data-a="abrirEtiq">Gerar etiquetas</button></div>';
+  return h;
+}
+function tipBox(it){var t=it.tip;if(!t)return '';return '<dl><dt>Como guardar</dt><dd>'+esc(t.onde||'')+'</dd><dt>Local</dt><dd>'+esc(t.local||'')+'</dd>'+(t.dica?'<dt>Dica</dt><dd>'+esc(t.dica)+'</dd>':'')+(t.dur?'<dt>Duração</dt><dd>'+esc(t.dur)+'</dd>':'')+(t.alerta?'<dd class="av">⚠ '+esc(t.alerta)+'</dd>':'')+'</dl>'}
+function lotesBox(it){
+  var l=lotes(it),h='<dl><dt>Lotes e validade</dt></dl>';
+  if(!l.length)h+='<div class="nota">'+(it.modo==='validade'?'Use o que vence antes primeiro. ':'')+'Cadastre cada pacote ou lote com a validade.</div>';
+  l.forEach(function(x){var s=x.v?situacao(x.v,it.aviso!=null?it.aviso:ST.aviso):null;h+='<div class="lote"><span>'+fmtQ(x.q,it.un)+(x.v?' · vence '+mesLbl(x.v):' · sem validade')+(s?' <span class="tag '+s.c+'">'+s.t+'</span>':'')+'</span><button type="button" class="pq perigo" data-a="delLote" data-id="'+it.id+'" data-l="'+x.id+'" aria-label="Remover lote">✕</button></div>'});
+  h+='<div class="lote"><input inputmode="decimal" placeholder="Qtd ('+it.un+')" data-lq="'+it.id+'" style="width:84px"><input type="month" data-lv="'+it.id+'" aria-label="Validade"><button type="button" class="pq" data-a="addLote" data-id="'+it.id+'">+ Lote</button></div>';
+  h+='<div class="lote"><span class="nota">Envase ou compra (opcional, sai na etiqueta):</span><input type="month" data-lc="'+it.id+'" style="width:150px"></div>';
+  return h;
+}
+function linhaCheck(it,k){
+  var n=precisa(it,k),t=tem(it),ok=n>0&&t>=n-1e-9,ee=ST.est[it.id],temLote=ee&&ee.lotes&&ee.lotes.length,aberto=UI.abre===it.id;
+  var ic=it.tip?'<span class="ico" title="Como guardar">ⓘ</span>':'<span class="ico" title="Validade">📅</span>';
+  var ps=proxVal(it),s=ps?situacao(ps,it.aviso!=null?it.aviso:ST.aviso):null;
+  var h='<div class="it" data-id="'+it.id+'"><div class="lin" data-a="abre" data-id="'+it.id+'"><button type="button" class="ck'+(ok?' on':'')+(temLote?' ro':'')+'" data-a="ck" data-id="'+it.id+'" aria-label="Marcar">'+(ok?'✓':'')+'</button><div class="nm"><b>'+esc(it.nome)+(it.sug?'<span class="tag ou">sugestão</span>':'')+(s&&s.c!=='ok'?'<span class="tag '+s.c+'">'+s.t+'</span>':'')+'</b><span>precisa '+fmtQ(n,it.un)+' · tem</span></div>';
+  h+='<input class="tem" inputmode="decimal" data-a="tem" data-id="'+it.id+'" value="'+(t?fmt(t):'')+'" placeholder="0"'+(temLote?' readonly':'')+'>'+ic+'</div>';
+  if(aberto)h+='<div class="pn">'+(it.modo!=='validade'?tipBox(it):'<div class="nota">Sem informação específica de armazenamento: acompanhe pela validade.</div>')+lotesBox(it)+'</div>';
+  return h+'</div>';
+}
+function vCheck(){
+  var k=degMeta(),its=itensDeg(k),ok=its.filter(function(it){return completo(it,k)}).length;
+  var h='<div class="bloco"><h3>Check por degrau</h3>'+seg(GR.map(function(g){return [g[0],g[1]]}),k,'deg');
+  h+='<div class="lnh"><b>'+ok+' de '+its.length+' itens</b><span class="nota">'+eq().toString().replace('.',',')+' equivalentes de adulto</span></div><div class="barra"><i class="'+(its.length&&ok===its.length?'ok':'')+'" style="width:'+(its.length?Math.round(ok/its.length*100):0)+'%"></i></div>';
+  if(degDias(k)>=180)h+='<div class="alerta">Para períodos longos, priorize grãos secos bem embalados. O óleo deve girar a cada 1 a 2 anos e o leite deve ser em pó.</div>';
+  h+='</div><div class="ac"><button type="button" class="cl pq" data-a="expTudo">Expandir tudo</button><button type="button" class="cl pq" data-a="recTudo">Recolher tudo</button><button type="button" class="cl pq" data-a="editar" data-v="alim">Editar lista</button><button type="button" class="cl pq" data-a="abrirEtiq">Etiquetas</button></div>';
+  grupos('alim').forEach(function(g){
+    var gi=itensDe('alim',g).filter(function(it){return noDeg(it,k)});if(!gi.length)return;
+    var fe=UI.fech['alim|'+g],c=gi.filter(function(it){return completo(it,k)}).length;
+    h+='<div class="grp"><div class="gh" data-a="grupo" data-g="alim|'+esc(g)+'"><span class="chev">'+(fe?'▸':'▾')+'</span><b>'+esc(g)+'</b><small>'+c+' de '+gi.length+'</small></div>'+(fe?'':gi.map(function(it){return linhaCheck(it,k)}).join(''))+'</div>';
+  });
+  return h;
+}
+function vMeta(){
+  var h='<div class="bloco"><h3>Minha família</h3><div class="lnh"><span>Adultos</span><div class="step"><button type="button" data-a="step" data-c="ad" data-d="-1">−</button><b>'+ST.ad+'</b><button type="button" data-a="step" data-c="ad" data-d="1">+</button></div></div>';
+  h+='<div class="lnh"><span>Crianças</span><div class="step"><button type="button" data-a="step" data-c="cr" data-d="-1">−</button><b>'+ST.cr+'</b><button type="button" data-a="step" data-c="cr" data-d="1">+</button></div></div>';
+  h+='<div class="lnh"><span>Cada criança conta como</span><select data-a="fcr" style="width:auto">'+[0.5,0.6,0.75,1].map(function(f){return '<option value="'+f+'"'+(+ST.fcr===f?' selected':'')+'>'+fmt(f)+' adulto</option>'}).join('')+'</select></div>';
+  h+='<p class="nota">Total: '+fmt(eq())+' equivalentes de adulto. As quantidades são calculadas sobre esse número.</p></div>';
+  h+='<div class="bloco"><h3>Meta de alimentos</h3>'+seg(GR.map(function(g){return [g[0],g[1]]}),ST.meta,'meta')+'<p class="nota">Sequência da Igreja: comece por uma semana, depois um mês e três meses. Só depois pense em 6 meses e 1 ano.</p>';
+  h+='<div class="lnh"><span>Calorias por pessoa por dia</span><input data-a="kcal" inputmode="numeric" value="'+ST.kcal+'" style="width:90px;text-align:right"></div><p class="nota">Referência para adultos: 2.000 a 2.400 kcal por dia.</p>';
+  h+='<div class="lnh"><span>Avisar antes de vencer (dias)</span><input data-a="aviso" inputmode="numeric" value="'+ST.aviso+'" style="width:90px;text-align:right"></div></div>';
+  h+='<div class="bloco"><h3>Opcionais</h3><label class="sw"><input type="checkbox" data-a="aguaOn"'+(ST.aguaOn?' checked':'')+'> Controlar a água</label>';
+  if(ST.aguaOn){h+=seg([['2','2 L (Defesa Civil)'],['3.8','3,8 L (Igreja)'],['x','Outro']],(ST.lpp===2?'2':(ST.lpp===3.8?'3.8':'x')),'lpp')+'<div class="lnh"><span>Litros por pessoa por dia</span><input data-a="lppv" inputmode="decimal" value="'+fmt(ST.lpp)+'" style="width:90px;text-align:right"></div><div class="lnh"><span>Dias de água</span><input data-a="aguaDias" inputmode="numeric" value="'+ST.aguaDias+'" style="width:90px;text-align:right"></div>'}
+  h+='<label class="sw"><input type="checkbox" data-a="kitOn"'+(ST.kitOn?' checked':'')+'> Kit de 72 horas e mochila de saída</label>';
+  if(ST.kitOn)h+='<div class="lnh"><span>Peso máximo da mochila por adulto (kg)</span><input data-a="pesoMax" inputmode="decimal" value="'+fmt(ST.pesoMax)+'" style="width:90px;text-align:right"></div>';
+  h+='</div><div class="ac"><button type="button" class="perigo" data-a="limparTudo">Apagar todos os dados</button></div>';
+  return h;
+}
+function linhaKit(it,k){
+  var ck=!!ST.ck[it.id],extra='';
+  if(it.agua)extra='precisa '+fmt(ST.lpp*pessoas()*3)+' L';
+  if(k==='moch'&&it.peso)extra=(extra?extra+' · ':'')+fmt(it.peso)+' kg';
+  var val=ST.kval[it.id],s=val?situacao(val,ST.aviso):null;
+  var h='<div class="it" data-id="'+it.id+'"><div class="lin"><button type="button" class="ck'+(ck?' on':'')+'" data-a="ckKit" data-id="'+it.id+'" aria-label="Marcar">'+(ck?'✓':'')+'</button><div class="nm"><b>'+esc(it.nome)+(s&&s.c!=='ok'?'<span class="tag '+s.c+'">'+s.t+'</span>':'')+'</b>'+(extra?'<span>'+extra+'</span>':'')+'</div>';
+  if(it.perec)h+='<input type="month" data-a="kval" data-id="'+it.id+'" value="'+esc(val||'')+'" style="width:140px;padding:6px 8px;font-size:14px" aria-label="Validade">';
+  return h+'</div></div>';
+}
+function vKit(){
+  if(!ST.kitOn)return '<div class="bloco"><h3>Kit de 72 horas e mochila de saída</h3><p class="nota">É opcional. A Defesa Civil recomenda ter em casa o básico para pelo menos 3 dias, e uma mochila pronta para sair rápido.</p><div class="ac"><button type="button" data-a="ligaKit">Ativar o kit</button></div></div>';
+  var k=UI.sub,c=kitConta(k),h='<div class="bloco">'+seg([['kit','Kit em casa'],['moch','Mochila de saída']],k,'sub')+'<div class="lnh"><b>'+c.ok+' de '+c.n+' itens</b><span class="nota">Revise a cada 6 meses</span></div><div class="barra"><i class="'+(c.n&&c.ok===c.n?'ok':'')+'" style="width:'+(c.n?Math.round(c.ok/c.n*100):0)+'%"></i></div>';
+  if(k==='moch'){var max=ST.pesoMax*(+ST.ad||1),p=pesoMoch();h+='<div class="lnh"><span>Peso da mochila</span><b>'+fmt(p)+' de '+fmt(max)+' kg</b></div><div class="barra"><i style="width:'+Math.min(100,Math.round(p/max*100))+'%;background:'+(p>max?'var(--danger)':'var(--gold)')+'"></i></div><div class="pesoAviso">Deixe a mochila em local de fácil acesso.</div>'}
+  h+='</div><div class="ac"><button type="button" class="cl pq" data-a="expTudo">Expandir tudo</button><button type="button" class="cl pq" data-a="recTudo">Recolher tudo</button><button type="button" class="cl pq" data-a="editar" data-v="'+k+'">Editar lista</button></div>';
+  grupos(k).forEach(function(g){var gi=itensDe(k,g),fe=UI.fech[k+'|'+g],ok=gi.filter(function(it){return ST.ck[it.id]}).length;
+    h+='<div class="grp"><div class="gh" data-a="grupo" data-g="'+k+'|'+esc(g)+'"><span class="chev">'+(fe?'▸':'▾')+'</span><b>'+esc(g)+'</b><small>'+ok+' de '+gi.length+'</small></div>'+(fe?'':gi.map(function(it){return linhaKit(it,k)}).join(''))+'</div>'});
+  return h;
+}
+/* ---- editar lista ---- */
+function vEditar(k){
+  var h='<div class="bloco"><div class="lnh"><h3 style="margin:0">Editar lista — '+LISTAS.filter(function(l){return l[0]===k})[0][1]+'</h3><button type="button" class="pq" data-a="fechaEd">Concluir</button></div><p class="nota">Arraste pela alça ⠿ para mudar a ordem. Itens "padrão" vêm do modelo; "meu item" foi você que criou.</p>';
+  h+='<div class="ac"><button type="button" class="cl pq" data-a="expTudo">Expandir tudo</button><button type="button" class="cl pq" data-a="recTudo">Recolher tudo</button><button type="button" class="pq" data-a="novoItem">+ Adicionar item</button><button type="button" class="cl pq" data-a="inverter">Inverter ordem dos grupos</button></div></div>';
+  if(UI.form)h+=vForm(k);
+  h+='<div id="gl">';
+  grupos(k).forEach(function(g){var gi=itensDe(k,g),fe=UI.fech['ed'+k+'|'+g];
+    h+='<div class="grp" data-g="'+esc(g)+'"><div class="gh" data-a="grupo" data-g="ed'+k+'|'+esc(g)+'"><button type="button" class="alca" data-alca="g" aria-label="Arrastar grupo">⠿</button><span class="chev">'+(fe?'▸':'▾')+'</span><b>'+esc(g)+'</b><small>'+gi.length+'</small></div>';
+    if(!fe){h+='<div class="gitens">'+gi.map(function(it){var pad=TPL[k].some(function(t){return t.id===it.id});
+      return '<div class="it" data-id="'+it.id+'"><div class="lin"><button type="button" class="alca" data-alca="i" aria-label="Arrastar item">⠿</button><div class="nm"><b>'+esc(it.nome)+'<span class="tag'+(pad?'':' ou')+'">'+(pad?'padrão':'meu item')+'</span></b><span>'+(k==='alim'?((it.un==='un'?fmt(it.pd)+' un':fmt(it.pd*1000)+' '+(it.un==='kg'?'g':'ml'))+' por pessoa por dia'):(k==='moch'&&it.peso?fmt(it.peso)+' kg':''))+'</span></div><button type="button" class="pq cl" data-a="edItem" data-id="'+it.id+'" aria-label="Editar">✎</button><button type="button" class="pq perigo" data-a="rmItem" data-id="'+it.id+'" aria-label="Remover">✕</button></div></div>'}).join('')+'</div>'}
+    h+='</div>'});
+  h+='</div>';
+  var rem=TPL[k].filter(function(t){return !ST.L[k].some(function(x){return x.id===t.id})});
+  h+='<div class="bloco"><h3>Removidos do padrão</h3>'+(rem.length?rem.map(function(t){return '<div class="lnh"><span>'+esc(t.nome)+'</span><button type="button" class="pq cl" data-a="restaura" data-id="'+t.id+'">Restaurar</button></div>'}).join(''):'<div class="nota">Nenhum item removido.</div>')+'<div class="ac"><button type="button" class="perigo" data-a="modeloPadrao">↺ Modelo padrão</button></div></div>';
+  return h;
+}
+function vForm(k){
+  var f=UI.form,it=f.id?ST.L[k].filter(function(x){return x.id===f.id})[0]:null;it=it||{};
+  var h='<div class="bloco" id="frm"><h3>'+(f.id?'Editar item':'Novo item')+'</h3><div class="fl"><div><label>Nome</label><input id="f_nome" value="'+esc(it.nome||'')+'"></div><div><label>Grupo</label><input id="f_grupo" list="dl_g" value="'+esc(it.grupo||f.grupo||'')+'"><datalist id="dl_g">'+grupos(k).map(function(g){return '<option value="'+esc(g)+'">'}).join('')+'</datalist></div>';
+  if(k==='alim'){h+='<div><label>Unidade</label><select id="f_un">'+['kg','L','un'].map(function(u){return '<option'+(it.un===u?' selected':'')+'>'+u+'</option>'}).join('')+'</select></div><div><label>Quanto por pessoa por dia (na unidade escolhida, ex.: 0,1 kg)</label><input id="f_pd" inputmode="decimal" value="'+(it.pd!=null?fmt(it.pd):'')+'"></div><div><label>Como acompanhar</label><select id="f_modo"><option value="dicas"'+(it.modo==='dicas'?' selected':'')+'>Com dicas de armazenamento</option><option value="validade"'+(it.modo==='validade'||!it.modo?' selected':'')+'>Só pela validade</option></select></div><div><label>Aviso de validade (dias antes)</label><input id="f_aviso" inputmode="numeric" value="'+(it.aviso!=null?it.aviso:60)+'"></div><div><label>Em quais degraus entra</label><div class="chips">'+GR.map(function(g){return '<label><input type="checkbox" data-d="'+g[0]+'"'+(!it.degraus||it.degraus.indexOf(g[0])>=0?' checked':'')+'>'+g[1]+'</label>'}).join('')+'</div></div>'}
+  else{if(k==='moch')h+='<div><label>Peso aproximado (kg)</label><input id="f_peso" inputmode="decimal" value="'+(it.peso!=null?fmt(it.peso):'')+'"></div>';h+='<label class="sw"><input type="checkbox" id="f_perec"'+(it.perec?' checked':'')+'> Tem validade</label>'}
+  h+='</div><div class="ac"><button type="button" data-a="salvaItem">Salvar</button><button type="button" class="cl" data-a="cancForm">Cancelar</button></div></div>';return h;
+}
+/* ---- etiquetas ---- */
+function itensEtiq(){
+  var E=UI.etq,r=[];
+  ST.L.alim.forEach(function(it){var t=tem(it),l=lotes(it);
+    if(E.sel==='tenho'&&!t)return;if(E.sel==='esc'&&!E.esc[it.id])return;
+    if(l.length)l.forEach(function(x){r.push({nome:it.nome,qtd:fmtQ(x.q,it.un),rotulo:it.env?'Envasado':'Compra',data:x.c?mesLbl(x.c):'',val:x.v?mesLbl(x.v):'',obs:it.obs||''})});
+    else r.push({nome:it.nome,qtd:t?fmtQ(t,it.un):'',rotulo:it.env?'Envasado':'Compra',data:'',val:'',obs:it.obs||''});
+  });return r;
+}
+function vEtiq(){
+  var E=UI.etq,h='<div class="bloco"><div class="lnh"><h3 style="margin:0">Etiquetas</h3><button type="button" class="pq cl" data-a="voltaEtiq">Voltar</button></div><p class="nota">Uma etiqueta para cada reservatório: nome, quantidade e validade.</p></div>';
+  h+='<div class="bloco"><h3>O que imprimir</h3>'+seg([['todos','Todos os itens'],['tenho','Só os que tenho'],['esc','Escolher']],E.sel,'etSel');
+  if(E.sel==='esc')h+=ST.L.alim.map(function(it){var l=lotes(it).length;return '<label class="sw"><input type="checkbox" data-a="etEsc" data-id="'+it.id+'"'+(E.esc[it.id]?' checked':'')+'> '+esc(it.nome)+(l?' <span class="tag">'+l+(l>1?' lotes':' lote')+'</span>':'')+'</label>'}).join('');
+  h+='<p class="nota">'+itensEtiq().length+' etiquetas.</p></div>';
+  h+='<div class="bloco"><h3>Tamanho</h3>'+seg([['14','14 por folha'],['21','21 por folha'],['8','8 grandes']],String(E.por),'etPor')+'<p class="nota">Com linhas de corte. Serve em papel comum ou em folha adesiva A4.</p><label class="sw"><input type="checkbox" data-a="etCab"'+(E.cab?' checked':'')+'> Incluir o cabeçalho (desligue para folha adesiva já cortada)</label></div>';
+  h+='<div class="bloco"><h3>Quando faltar o dado</h3><p class="nota">Sem validade ou quantidade cadastrada, a etiqueta sai com linha em branco para escrever à caneta.</p></div>';
+  h+='<div class="ac"><button type="button" data-a="gerarEtiq">Gerar etiquetas em PDF</button></div>';
+  h+='<details class="como" open><summary>Como fazer</summary><ul><li><b>Imprimir:</b> em folha adesiva A4 (recortar) ou em papel comum.</li><li><b>Papel comum:</b> cole com fita larga transparente, cobrindo a etiqueta toda. Isso protege da umidade e da gordura.</li><li><b>Onde colar:</b> na lateral do pote ou galão, não na tampa, porque a tampa é aberta e trocada.</li><li><b>Ao envasar:</b> escreva a data do dia. Se o produto já tem validade, copie a do pacote.</li><li><b>Caneta:</b> use marcador permanente nas linhas em branco.</li><li><b>Organizar:</b> o que vence antes vai na frente (o primeiro que entra é o primeiro que sai).</li><li><b>Reaproveitar o pote:</b> tire a etiqueta velha antes de colar a nova.</li><li><b>Conferir:</b> a cada 6 meses, com o relatório de vencimentos.</li></ul></details>';
+  return h;
+}
+
+/* ---------------- ações ---------------- */
+function msg(t){$('msg').textContent=t||''}
+function gravaForm(k){
+  var n=($('f_nome').value||'').trim(),g=($('f_grupo').value||'').trim();if(!n){msg('Digite o nome do item.');return false}if(!g)g='Outros';
+  var f=UI.form,it=f.id?ST.L[k].filter(function(x){return x.id===f.id})[0]:null,novoIt=!it;if(!it)it={id:uid()};
+  it.nome=n;it.grupo=g;
+  if(k==='alim'){it.un=$('f_un').value;it.pd=num($('f_pd').value);it.modo=$('f_modo').value;it.aviso=Math.max(0,Math.round(num($('f_aviso').value)));it.degraus=[].map.call(document.querySelectorAll('#frm [data-d]'),function(c){return c.checked?c.getAttribute('data-d'):null}).filter(Boolean);if(!it.degraus.length)it.degraus=ALL.slice();if(novoIt)it.meu=1}
+  else{it.perec=$('f_perec').checked?1:0;if(k==='moch'){it.peso=num($('f_peso').value)}if(novoIt)it.meu=1}
+  if(novoIt)ST.L[k].push(it);
+  var o=grupos(k);reconstroi(k,o);return true;
+}
+function fechaTodos(k,fe){var pre=k;grupos(k).forEach(function(g){UI.fech[pre+'|'+g]=fe;UI.fech['ed'+k+'|'+g]=fe})}
+function ctxLista(){return UI.edit||(UI.tab==='kit'?UI.sub:'alim')}
+function acao(a,el,e){
+  var id=el.getAttribute('data-id'),v=el.getAttribute('data-v'),k;
+  switch(a){
+  case 'abre':if(e.target.closest('button,input'))return;UI.abre=(UI.abre===id?null:id);render();return;
+  case 'ck':{var it=ST.L.alim.filter(function(x){return x.id===id})[0],d=est(id);if(d.lotes&&d.lotes.length){UI.abre=id;render();return}var n=precisa(it,degMeta());d.tem=(tem(it)>=n-1e-9&&n>0)?0:n;salva();render();return}
+  case 'deg':UI.deg=v;render();return;
+  case 'meta':ST.meta=v;UI.deg=null;salva();render();return;
+  case 'grupo':{var gk=el.getAttribute('data-g');UI.fech[gk]=!UI.fech[gk];render();return}
+  case 'expTudo':fechaTodos(ctxLista(),false);render();return;
+  case 'recTudo':fechaTodos(ctxLista(),true);render();return;
+  case 'step':{var c=el.getAttribute('data-c'),dd=+el.getAttribute('data-d');ST[c]=Math.max(c==='ad'?1:0,(+ST[c]||0)+dd);salva();render();return}
+  case 'lpp':if(v==='x'){ST.lpp=ST.lpp===2||ST.lpp===3.8?2.5:ST.lpp}else ST.lpp=+v;salva();render();return;
+  case 'sub':UI.sub=v;render();return;
+  case 'ckKit':ST.ck[id]=!ST.ck[id];salva();render();return;
+  case 'ligaKit':ST.kitOn=true;salva();render();return;
+  case 'irCheck':UI.tab='check';UI.edit='alim';UI.form={id:null};render();return;
+  case 'editar':UI.edit=v;UI.form=null;render();window.scrollTo(0,0);return;
+  case 'fechaEd':UI.edit=null;UI.form=null;render();return;
+  case 'novoItem':UI.form={id:null};render();var fm=$('frm');if(fm)fm.scrollIntoView({block:'start'});return;
+  case 'edItem':UI.form={id:id};render();var f2=$('frm');if(f2)f2.scrollIntoView({block:'start'});return;
+  case 'cancForm':UI.form=null;render();return;
+  case 'salvaItem':k=UI.edit;if(gravaForm(k)){UI.form=null;salva();render();msg('Item salvo.')}return;
+  case 'rmItem':{k=UI.edit;var it2=ST.L[k].filter(function(x){return x.id===id})[0];if(!it2||!confirm('Remover "'+it2.nome+'" da lista?'+(TPL[k].some(function(t){return t.id===id})?' Você pode restaurar depois em "Removidos do padrão".':'')))return;ST.L[k]=ST.L[k].filter(function(x){return x.id!==id});salva();render();return}
+  case 'restaura':{k=UI.edit;var t=TPL[k].filter(function(x){return x.id===id})[0];if(t){ST.L[k].push(clone(t));salva();render()}return}
+  case 'modeloPadrao':k=UI.edit;if(!confirm('Voltar ao modelo padrão? Os itens que você criou e as mudanças nesta lista serão perdidos.'))return;ST.L[k]=clone(TPL[k]);ST.gord[k]=[];salva();render();msg('Lista restaurada ao modelo padrão.');return;
+  case 'inverter':k=UI.edit;reconstroi(k,grupos(k).reverse());salva();render();return;
+  case 'addLote':{var it3=ST.L.alim.filter(function(x){return x.id===id})[0],q=num(document.querySelector('[data-lq="'+id+'"]').value),vv=document.querySelector('[data-lv="'+id+'"]').value,cc=document.querySelector('[data-lc="'+id+'"]').value;
+    if(!q){msg('Digite a quantidade do lote.');return}var d2=est(id);if(!d2.lotes)d2.lotes=[];d2.lotes.push({id:uid(),q:q,v:vv||'',c:cc||''});salva();msg('');render();return}
+  case 'delLote':{var d3=est(id),lid=el.getAttribute('data-l');d3.lotes=(d3.lotes||[]).filter(function(x){return x.id!==lid});salva();render();return}
+  case 'relatorio':gerarRelatorio();return;
+  case 'abrirEtiq':UI.tab='etiq';render();window.scrollTo(0,0);return;
+  case 'voltaEtiq':UI.tab='resumo';render();return;
+  case 'etSel':UI.etq.sel=v;render();return;
+  case 'etPor':UI.etq.por=+v;render();return;
+  case 'gerarEtiq':gerarEtiquetas();return;
+  case 'limparTudo':if(!confirm('Apagar todos os dados do Estoque da Família (meta, estoque, lotes, kit e listas)? Isso não pode ser desfeito.'))return;ST=novo();salva();UI.tab='resumo';render();msg('Dados apagados.');return;
+  }
+}
+function muda(el){
+  var a=el.getAttribute('data-a'),id=el.getAttribute('data-id');
+  if(a==='tem'){var it=ST.L.alim.filter(function(x){return x.id===id})[0];est(id).tem=num(el.value);salva();render();return}
+  if(a==='fcr'){ST.fcr=+el.value;salva();render();return}
+  if(a==='kcal'){ST.kcal=Math.round(num(el.value))||2100;salva();return}
+  if(a==='aviso'){ST.aviso=Math.max(0,Math.round(num(el.value)));salva();return}
+  if(a==='aguaOn'){ST.aguaOn=el.checked;salva();render();return}
+  if(a==='kitOn'){ST.kitOn=el.checked;salva();render();return}
+  if(a==='lppv'){ST.lpp=num(el.value)||2;salva();render();return}
+  if(a==='aguaDias'){ST.aguaDias=Math.max(1,Math.round(num(el.value))||14);salva();return}
+  if(a==='aguaTem'){ST.aguaTem=num(el.value);salva();render();return}
+  if(a==='pesoMax'){ST.pesoMax=num(el.value)||10;salva();return}
+  if(a==='kval'){ST.kval[id]=el.value;salva();render();return}
+  if(a==='etEsc'){UI.etq.esc[id]=el.checked;render();return}
+  if(a==='etCab'){UI.etq.cab=el.checked;salvaUI();return}
+}
+$('app').addEventListener('click',function(e){if(e.target.closest('[data-alca]'))return;var el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='INPUT'||el.tagName==='SELECT')return;acao(el.getAttribute('data-a'),el,e)});
+$('app').addEventListener('change',function(e){var el=e.target.closest('[data-a]');if(el&&(el.tagName==='INPUT'||el.tagName==='SELECT'))muda(el)});
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;UI.tab=b.getAttribute('data-tab');UI.edit=null;UI.form=null;render();window.scrollTo(0,0)});
+
+/* ---------------- arrastar pela alça (mesmo padrão do Planejamento) ---------------- */
+(function(){
+  var arr=null,pid=null,wrap=null,tipo=null;
+  document.addEventListener('pointerdown',function(e){
+    var h=e.target.closest&&e.target.closest('[data-alca]');if(!h||!$('app').contains(h))return;
+    tipo=h.getAttribute('data-alca');arr=h.closest(tipo==='g'?'.grp':'.it');if(!arr)return;wrap=arr.parentElement;
+    pid=e.pointerId;h.setPointerCapture(pid);arr.classList.add('arrastando');e.preventDefault();
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!arr||e.pointerId!==pid)return;
+    var sel=tipo==='g'?':scope > .grp':':scope > .it',outros=[].slice.call(wrap.querySelectorAll(sel)).filter(function(x){return x!==arr});
+    var antes=outros.filter(function(x){var r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2})[0];
+    if(antes){if(arr.nextElementSibling!==antes)wrap.insertBefore(arr,antes)}else if(wrap.lastElementChild!==arr)wrap.appendChild(arr);
+    if(e.clientY<60)window.scrollBy(0,-12);else if(e.clientY>window.innerHeight-60)window.scrollBy(0,12);
+  });
+  function soltar(e){
+    if(!arr||e.pointerId!==pid)return;arr.classList.remove('arrastando');
+    var k=UI.edit,t=tipo,gr=arr.closest('.grp');
+    if(t==='g'){var ord=[].slice.call($('gl').children).map(function(x){return x.getAttribute('data-g')});reconstroi(k,ord)}
+    else{var g=gr.getAttribute('data-g'),ids=[].slice.call(wrap.querySelectorAll(':scope > .it')).map(function(x){return x.getAttribute('data-id')}),m={};m[g]=ids;reconstroi(k,grupos(k),m)}
+    arr=null;salva();render();
+  }
+  document.addEventListener('pointerup',soltar);document.addEventListener('pointercancel',soltar);
+})();
+
+/* ---------------- PDF ---------------- */
+function lib(){return new Promise(function(ok,er){if(window.jspdf)return ok();var u=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],i=0;(function t(){if(i>=u.length)return er(new Error('Não foi possível carregar o gerador de PDF.'));var s=document.createElement('script');s.src=u[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
+var LOGO=null;
+function logo(){if(LOGO!==null)return Promise.resolve(LOGO);return fetch('../icones/logo-classico.png').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){LOGO=fr.result;ok(LOGO)};fr.readAsDataURL(b)})}).catch(function(){LOGO='';return ''})}
+function base(){return {ala:($('nomeAla').value||'').trim(),estaca:($('nomeEstaca').value||'').trim()}}
+function dadosRel(){
+  var k=ST.meta,md=degDias(k),dc=diasComida(),d=base();
+  d.familia='Família: '+ST.ad+(ST.ad==1?' adulto':' adultos')+(ST.cr?' e '+ST.cr+(ST.cr==1?' criança':' crianças'):'')+' = '+fmt(eq())+' equivalentes de adulto';
+  d.metaNome=GNOME[k];d.metaDias=md;d.dias=dc.dias;d.diasTxt=String(Math.floor(dc.dias));d.limitante=dc.dias<md?dc.lim:'';d.avisoDias=ST.aviso;
+  if(ST.aguaOn){var need=ST.lpp*pessoas()*ST.aguaDias;d.agua=fmt(ST.aguaTem)+' de '+fmt(need)+' L ('+fmt(ST.lpp)+' L por pessoa por dia, '+ST.aguaDias+' dias)'}
+  var its=itensDeg(k);
+  d.venc=vencendo().map(function(x){return [x.it.nome,fmtQ(x.l.q,x.it.un),mesLbl(x.l.v),x.s.t,x.s.c==='rd']});
+  d.falta=[];its.forEach(function(it){var n=precisa(it,k),t=tem(it);if(n>t+1e-9)d.falta.push([it.nome,fmtQ(n,it.un),fmtQ(t,it.un),fmtQ(n-t,it.un)])});
+  d.grupos=[];grupos('alim').forEach(function(g){var rows=itensDe('alim',g).filter(function(it){return noDeg(it,k)}).map(function(it){var n=precisa(it,k),t=tem(it),pv=proxVal(it),s=pv?situacao(pv,it.aviso!=null?it.aviso:ST.aviso):null,ok=t>=n-1e-9&&n>0;
+      var sit=ok?'completo':(t>0?'falta '+fmtQ(n-t,it.un):'falta tudo'),cl=ok?'ok':'ruim';if(s&&s.c==='av'){sit=s.t;cl='aviso'}if(s&&s.c==='rd'){sit='vencido';cl='ruim'}
+      return [it.nome,fmtQ(n,it.un),fmtQ(t,it.un),pv?mesLbl(pv):'—',sit,cl]});if(rows.length)d.grupos.push({nome:g,itens:rows})});
+  d.listas=[];
+  if(ST.kitOn){[['kit','Kit de 72 horas em casa'],['moch','Mochila de saída']].forEach(function(p){var c=kitConta(p[0]);
+    d.listas.push({titulo:p[1],resumo:c.ok+' de '+c.n+' itens'+(p[0]==='moch'?' · '+fmt(pesoMoch())+' de '+fmt(ST.pesoMax*(+ST.ad||1))+' kg':'')+'. Revise a cada 6 meses.',
+      grupos:grupos(p[0]).map(function(g){return {nome:g,itens:itensDe(p[0],g).map(function(it){var v=ST.kval[it.id],s=v?situacao(v,ST.aviso):null;return {t:it.nome,ok:!!ST.ck[it.id],v:v?'vence '+mesLbl(v):'',vr:!!(s&&s.c==='rd')}})}})})});
+    d.kit=kitConta('kit').ok+' de '+kitConta('kit').n+' itens';d.moch=kitConta('moch').ok+' de '+kitConta('moch').n+' itens · '+fmt(pesoMoch())+' de '+fmt(ST.pesoMax*(+ST.ad||1))+' kg'}
+  d.fonte='Quantidades por adulto por dia baseadas na cesta básica do DIEESE (região Sul), adaptadas ao hábito da família. Água: Defesa Civil Nacional (2 L por pessoa por dia) e orientação da Igreja. Estimativas: confira sempre a validade das embalagens.';
+  return d;
+}
+function nomeArq(desc){return (typeof ftaNomeArq==='function')?ftaNomeArq('Viver Previdente',desc,'pdf'):'Viver Previdente - '+desc+'.pdf'}
+function gerarRelatorio(){
+  msg('Gerando o relatório…');
+  Promise.all([lib(),logo()]).then(function(r){var d=dadosRel();d.logo=r[1]||null;var doc=window.ftaArmPdf.relatorio(d),b=doc.output('blob');
+    window.ftaAbrirRelatorio(nomeArq('Estoque da Família'),b,'Estoque da Família',gerarRelatorio);msg('Relatório pronto.')}).catch(function(e){msg('Não foi possível gerar o PDF: '+(e&&e.message||e))});
+}
+function gerarEtiquetas(){
+  var its=itensEtiq();if(!its.length){msg('Nenhum item para etiquetar. Escolha outra opção.');return}
+  msg('Gerando as etiquetas…');
+  Promise.all([lib(),logo()]).then(function(r){var d=base();d.logo=r[1]||null;d.etiquetas=its;var doc=window.ftaArmPdf.etiquetas(d,{por:UI.etq.por,cab:UI.etq.cab}),b=doc.output('blob');
+    window.ftaAbrirRelatorio(nomeArq('Estoque da Família Etiquetas'),b,'Etiquetas',gerarEtiquetas);msg(its.length+' etiquetas prontas.')}).catch(function(e){msg('Não foi possível gerar o PDF: '+(e&&e.message||e))});
+}
+
+carrega();
+if(window.ftaSaida)ftaSaida.registrar({sujo:function(){return false},salvar:function(){return true}});
+render();
+window.__armTeste={get ST(){return ST},get UI(){return UI},render:render,precisa:precisa,tem:tem,eq:eq,dadosRel:dadosRel,itensEtiq:itensEtiq,TPL:TPL};
+})();
+</script>
+</body>
+</html>
