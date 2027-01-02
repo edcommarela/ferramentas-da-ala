@@ -32,11 +32,13 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
 .sticky b{display:block;font-size:15px}.sticky .neg{color:#FFC9BF}
 .ok{color:var(--ok);font-weight:700}.ruim{color:var(--danger);font-weight:700}
 @media(max-width:480px){.lin.m{grid-template-columns:1fr 108px 34px}span.meta{display:none}input.meta{grid-column:1/3;grid-row:2}.lin.m .x{grid-row:1;grid-column:3}}
-</style>
+.segf{display:flex;border:1px solid var(--gold);border-radius:10px;overflow:hidden;margin:8px 0}.segf button{flex:1;border-radius:0;background:#fff;color:var(--navy);border:0}.segf button.on{background:var(--navy);color:#FAF6EC}</style>
 </head>
 <body>
 <main>
 <h1>Planejamento Financeiro</h1>
+<div id="segm" style="display:none"></div>
+<div id="pess">
 <p class="nota">Monte o orçamento do mês na ordem de prioridade: dízimo, Viver Previdente e depois as despesas. O saldo final precisa ser positivo. Os dados ficam salvos só neste aparelho.</p>
 <div id="app"></div>
 <div class="bloco"><h2>Modelo do relatório</h2><div class="rd"><label><input type="radio" name="mod" value="A" checked> A · Clássico (lista)</label><label><input type="radio" name="mod" value="B"> B · Painel (blocos e barra)</label><label><input type="radio" name="mod" value="C"> C · Estilo planilha (saldo acumulado)</label></div></div>
@@ -44,12 +46,13 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
 <p class="nota" id="msg" role="status"></p>
 <p class="nota" id="nuv"></p>
 <div id="perdi"></div>
-<div class="bloco" id="lk" style="display:none"><h2>Link individual</h2><p class="nota">Crie o link de um membro para ele fazer o próprio planejamento. Você acompanha tudo na lista.</p><div class="ac"><a href="financas-membros.html"><button type="button">Gerar link individual</button></a></div></div>
-<script>try{if(!location.search.includes("t=")&&window.parent!==window)document.getElementById("lk").style.display="block"}catch(e){}</script>
 <div class="sticky"><div>Receita<b id="sR">R$ 0,00</b></div><div>Gastos<b id="sG">R$ 0,00</b></div><div>Saldo<b id="sS">R$ 0,00</b></div></div>
+</div>
+<div id="flista"></div>
 </main>
 <script src="saida.js"></script>
 <script src="previa.js"></script>
+<script src="lista-links.js"></script>
 <script>
 (function(){
 'use strict';
@@ -203,6 +206,27 @@ async function bootNuvem(){
 }
 render();
 if(TOK)bootNuvem();else ligaPerdi();
+})();
+
+/* Líder: chave Meu planejamento | Membros (só dentro do Ferramentas da Ala e sem link individual) */
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ if(new URLSearchParams(location.search).get('t')||window.parent===window)return;
+ var sg=$('segm'),modo='meu',ok=false;sg.style.display='block';
+ function brl(n){return 'R$ '+(Math.round((+n||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+ function lk(tk){return new URL('financas.html?t='+encodeURIComponent(tk),location.href).href}
+ function desenha(){
+  sg.innerHTML='<div class="segf"><button type="button" data-m="meu" class="'+(modo==='meu'?'on':'')+'">Meu planejamento</button><button type="button" data-m="fam" class="'+(modo==='fam'?'on':'')+'">Membros</button></div>';
+  $('pess').style.display=modo==='meu'?'':'none';$('flista').style.display=modo==='fam'?'':'none';
+  [].forEach.call(sg.querySelectorAll('[data-m]'),function(b){b.onclick=function(){modo=b.getAttribute('data-m');desenha();window.scrollTo(0,0)}});
+  if(modo==='fam'&&!ok){ok=true;window.ftaListaLinks({el:$('flista'),tabela:'financas_membros',rpcCriar:'financa_criar',rpcEnviado:'financa_link_enviado',sql:'links individuais e perdi meu link.sql',soBispado:true,
+   tNovo:'Novo membro',nNovo:'O app cria o planejamento e gera um link individual para você enviar só para a própria pessoa. Os dados são financeiros: abra só para ajudar.',phNome:'Nome (ex.: Maria Silva ou Família Silva)',rotNome:'Nome',phBusca:'Buscar pelo nome',um:'membro',varios:'membros',vazio:'Ninguém ainda. Crie o primeiro acima: o app gera o link individual e você envia pelo WhatsApp.',
+   link:lk,abrir:function(tk){return 'financas.html?t='+encodeURIComponent(tk)+'&por=bispado'},
+   waTexto:function(nome,tk){return 'Paz, '+nome+'! Este é o seu link individual do Planejamento Financeiro. É só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+lk(tk)},
+   apagar:function(nome){return 'Apagar o planejamento de "'+nome+'"? A pessoa perde o acesso e isso não pode ser desfeito.'},
+   resumo:function(x,dias){var r=x.resumo||{};return (r.rec!=null&&r.rec>0?'<div class="nota">Receita '+brl(r.rec)+' · gastos '+brl(r.gas)+'</div><div><span class="tag '+(r.sal<0?'r':'v')+'">Saldo '+brl(r.sal)+'</span>'+(dias>=60?'<span class="tag">sem atualizar há '+dias+' dias</span>':'')+'</div>':'<div class="nota">Ainda sem dados.</div>')}})}
+ }
+ desenha();
 })();
 </script>
 </body>

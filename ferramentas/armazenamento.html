@@ -72,7 +72,9 @@ details.como{margin-top:10px;border:1px solid var(--line);border-radius:10px;pad
 <h1>Estoque da Família</h1>
 <p class="nota" id="intro">Alimentos, água e mochila de saída, pela meta da sua família. Os dados ficam salvos neste aparelho e, com o login, também na nuvem.</p>
 <input type="hidden" id="nomeAla"><input type="hidden" id="nomeEstaca">
+<div id="segm"></div>
 <div id="app"></div>
+<div id="lista"></div>
 <div class="msg" id="nuv"></div>
 <div class="msg" id="msg"></div>
 </main>
@@ -80,6 +82,7 @@ details.como{margin-top:10px;border:1px solid var(--line);border-radius:10px;pad
 <script src="saida.js"></script>
 <script src="previa.js"></script>
 <script src="armazenamento-pdf.js"></script>
+<script src="lista-links.js"></script>
 <script>
 (function(){
 'use strict';
@@ -228,12 +231,28 @@ function reconstroi(k,ordGr,mapa){var L=ST.L[k],out=[];ordGr.forEach(function(g)
 var TABS=[['resumo','▦','Resumo'],['check','☑','Check'],['meta','◎','Meta'],['kit','▣','Kit 72h']];
 function desenhaTabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(UI.tab===t[0]?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
 function seg(opts,sel,act){return '<div class="seg'+(opts.length>=6?' s6':'')+'">'+opts.map(function(o){return '<button type="button" class="'+(o[0]===sel?'on':'')+'" data-a="'+act+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'}
+function modoFam(){
+  if(FAM){$('segm').innerHTML='';$('lista').innerHTML='';return false}
+  $('segm').innerHTML=seg([['meu','Meu estoque'],['fam','Famílias']],UI.modo||'meu','modo');
+  if(UI.modo!=='fam'){$('lista').innerHTML='';$('app').style.display='';$('tabs').style.display='';return false}
+  $('app').style.display='none';$('tabs').style.display='none';
+  if(!UI.listaOk){UI.listaOk=true;window.ftaListaLinks({el:$('lista'),tabela:'estoques',rpcCriar:'estoque_criar',rpcEnviado:'estoque_link_enviado',sql:'estoque das familias.sql',
+    tNovo:'Nova família',nNovo:'O app cria o estoque e gera um link individual para você enviar à família.',phNome:'Nome da família (ex.: Família Silva)',rotNome:'Nome da família',phBusca:'Buscar pelo nome da família',um:'família',varios:'famílias',vazio:'Ainda nenhuma família começou. Crie a primeira acima: o app gera o link individual e você envia pelo WhatsApp.',
+    link:function(tk){return new URL('armazenamento.html?familia=1&t='+encodeURIComponent(tk),location.href).href},
+    abrir:function(tk){return 'armazenamento.html?familia=1&por=bispado&t='+encodeURIComponent(tk)},
+    waTexto:function(nome,tk){return 'Paz, '+nome+'! Este é o link do Estoque da Família, para organizar alimentos, água e mochila de emergência. Abra no celular e, se quiser, use "Adicionar à tela inicial": '+new URL('armazenamento.html?familia=1&t='+encodeURIComponent(tk),location.href).href},
+    apagar:function(nome){return 'Apagar o estoque de "'+nome+'"? A família perde o acesso e isso não pode ser desfeito.'},
+    resumo:function(x,dias){var r=x.resumo||{},md=r.metaDias||0,p=md?Math.min(1,(r.dias||0)/md):0;
+      return (md?'<div class="nota">Alimentos: <b>'+(r.dias||0)+'</b> de '+md+' dias ('+esc(r.meta||'')+')</div><div class="barra"><i class="'+(p>=1?'ok':'')+'" style="width:'+Math.round(p*100)+'%"></i></div>':'<div class="nota">Ainda sem dados.</div>')
+       +'<div>'+(r.vencidos?'<span class="tag r">'+r.vencidos+' vencido'+(r.vencidos>1?'s':'')+'</span>':'')+(r.venc?'<span class="tag">'+r.venc+' lote'+(r.venc>1?'s':'')+' vencendo</span>':'')+(r.falta?'<span class="tag">falta '+r.falta+' iten'+(r.falta>1?'s':'')+'</span>':'')+(md&&!r.falta&&!r.venc?'<span class="tag v">em dia</span>':'')+(dias>=90?'<span class="tag">sem atualizar há '+dias+' dias</span>':'')+'</div>'}})}
+  return true;
+}
 function render(){
+  if(modoFam())return;
   if(CL.inicio){$('tabs').innerHTML='';$('app').innerHTML=vSemLink();return}
   desenhaTabs();var h='';
   if(UI.tab==='resumo')h=vResumo();else if(UI.tab==='check')h=UI.edit?vEditar('alim'):vCheck();else if(UI.tab==='meta')h=vMeta();else if(UI.tab==='kit')h=(UI.edit?vEditar(UI.edit):vKit());else if(UI.tab==='etiq')h=vEtiq();
   if(LID)h='<div class="alerta v">Você está vendo o estoque de <b>'+esc(CL.nome)+'</b> como líder. As mudanças ficam salvas para a família também. <button type="button" class="pq cl" data-a="voltaLista" style="margin-left:6px">Voltar à lista</button></div>'+h;
-  if(!FAM&&UI.tab==='resumo')h+='<div class="bloco"><h3>Estoque das famílias</h3><p class="nota">Crie o link individual de uma família para ela controlar o próprio estoque. Você acompanha tudo na lista.</p><div class="ac"><button type="button" data-a="irLinks">Gerar link individual</button></div></div>';
   $('app').innerHTML=h;salvaUI();
 }
 function vResumo(){
@@ -375,6 +394,7 @@ function acao(a,el,e){
   switch(a){
   case 'abre':if(e.target.closest('button,input'))return;UI.abre=(UI.abre===id?null:id);render();return;
   case 'ck':{var it=ST.L.alim.filter(function(x){return x.id===id})[0],d=est(id);if(d.lotes&&d.lotes.length){UI.abre=id;render();return}var n=precisa(it,degMeta());d.tem=(tem(it)>=n-1e-9&&n>0)?0:n;salva();render();return}
+  case 'modo':UI.modo=v;render();window.scrollTo(0,0);return;
   case 'deg':UI.deg=v;render();return;
   case 'meta':ST.meta=v;UI.deg=null;salva();render();return;
   case 'grupo':{var gk=el.getAttribute('data-g');UI.fech[gk]=!UI.fech[gk];render();return}
@@ -402,7 +422,6 @@ function acao(a,el,e){
   case 'salvarCopia':{var bl=new Blob([JSON.stringify({app:'estoque-familia',v:1,dados:ST})],{type:'application/json'}),nm=(typeof ftaNomeArq==='function')?ftaNomeArq('Estoque da Família','Cópia de segurança','json'):'Estoque da Família - cópia.json',u=URL.createObjectURL(bl),an=document.createElement('a');an.href=u;an.download=nm;document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg('Cópia salva: '+nm);return}
   case 'restCopia':$('fcopia').click();return;
   case 'pedirLink':pedirLink();return;
-  case 'irLinks':location.href='estoques-familias.html';return;
   case 'voltaLista':history.length>1?history.back():(location.href='autossuficiencia.html');return;
   case 'copiaLink':{var lk=linkPessoal();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lk).then(function(){msg('Link copiado.')},function(){prompt('Copie o link:',lk)});else prompt('Copie o link:',lk);return}
   case 'relatorio':gerarRelatorio();return;
@@ -430,6 +449,7 @@ function muda(el){
   if(a==='etEsc'){UI.etq.esc[id]=el.checked;render();return}
   if(a==='etCab'){UI.etq.cab=el.checked;salvaUI();return}
 }
+$('segm').addEventListener('click',function(e){var el=e.target.closest('[data-a="modo"]');if(el)acao('modo',el,e)});
 $('app').addEventListener('click',function(e){if(e.target.closest('[data-alca]'))return;var el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='INPUT'||el.tagName==='SELECT')return;acao(el.getAttribute('data-a'),el,e)});
 $('app').addEventListener('change',function(e){var el=e.target.closest('[data-a]');if(el&&(el.tagName==='INPUT'||el.tagName==='SELECT'))muda(el)});
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;UI.tab=b.getAttribute('data-tab');UI.edit=null;UI.form=null;render();window.scrollTo(0,0)});
