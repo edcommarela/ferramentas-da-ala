@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Estoque da Família</title>
+<link rel="apple-touch-icon" href="../icones/apple-touch-classico.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#FAF6EC;--paper-2:#F2ECDC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436;--warn:#8A6A12;--card:#fff;--shadow:rgba(0,0,0,.18)}
@@ -69,9 +70,10 @@ details.como{margin-top:10px;border:1px solid var(--line);border-radius:10px;pad
 <body>
 <main>
 <h1>Estoque da Família</h1>
-<p class="nota">Alimentos, água e mochila de saída, pela meta da sua família. Os dados ficam salvos neste aparelho e, com o login, também na nuvem.</p>
+<p class="nota" id="intro">Alimentos, água e mochila de saída, pela meta da sua família. Os dados ficam salvos neste aparelho e, com o login, também na nuvem.</p>
 <input type="hidden" id="nomeAla"><input type="hidden" id="nomeEstaca">
 <div id="app"></div>
+<div class="msg" id="nuv"></div>
 <div class="msg" id="msg"></div>
 </main>
 <nav class="tabs" id="tabs" aria-label="Seções"></nav>
@@ -81,7 +83,9 @@ details.como{margin-top:10px;border:1px solid var(--line);border-radius:10px;pad
 <script>
 (function(){
 'use strict';
-var KEY='ment_armazenamento_v1',KUI='ment_armazenamento_recolhido';
+var QS=new URLSearchParams(location.search),FAM=QS.has('familia'),TOK_URL=QS.get('t')||'',LID=FAM&&QS.get('por')==='bispado'; /* FAM = versão das famílias (nuvem da ala por link pessoal); LID = líder abrindo o estoque de uma família */
+var POR=LID?'bispado':'familia',KTOK='estoque_familia_token',KVER='estoque_familia_ver',KSUJO='estoque_familia_sujo';
+var KEY=FAM?'estoque_familia_v1':'ment_armazenamento_v1',KUI=FAM?'estoque_familia_recolhido':'ment_armazenamento_recolhido';
 var GR=[['3d','3 dias',3],['1s','1 sem.',7],['1m','1 mês',30],['3m','3 meses',90],['6m','6 meses',180],['1a','1 ano',365]];
 var ALL=GR.map(function(g){return g[0]});
 var GNOME={'3d':'3 dias','1s':'1 semana','1m':'1 mês','3m':'3 meses','6m':'6 meses','1a':'1 ano'};
@@ -167,19 +171,22 @@ var LISTAS=[['alim','Alimentos'],['kit','Kit em casa'],['moch','Mochila']];
 /* ---------------- estado ---------------- */
 function novo(){return {v:1,ad:2,cr:0,fcr:0.5,meta:'1m',kcal:2100,aguaOn:false,lpp:2,aguaDias:14,aguaTem:0,kitOn:false,aviso:60,pesoMax:10,
   L:{alim:clone(TPL.alim),kit:clone(TPL.kit),moch:clone(TPL.moch)},gord:{alim:[],kit:[],moch:[]},est:{},ck:{},kval:{}}}
-var ST,UI;
+var ST,UI,CL={tok:'',ver:null,sb:null,timer:null,nome:'',ala:'',inicio:false};
+function completa(o){
+  if(!o||!o.L)o=novo();
+  var b=novo();Object.keys(b).forEach(function(k){if(o[k]==null)o[k]=b[k]});
+  ['alim','kit','moch'].forEach(function(k){if(!o.L[k])o.L[k]=clone(TPL[k]);if(!o.gord[k])o.gord[k]=[]});return o;
+}
 function carrega(){
-  try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
-  if(!ST||!ST.L)ST=novo();
-  var b=novo();Object.keys(b).forEach(function(k){if(ST[k]==null)ST[k]=b[k]});
-  ['alim','kit','moch'].forEach(function(k){if(!ST.L[k])ST.L[k]=clone(TPL[k]);if(!ST.gord[k])ST.gord[k]=[]});
+  try{ST=LID?null:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
+  ST=completa(ST);
   try{UI=JSON.parse(localStorage.getItem(KUI)||'null')}catch(e){UI=null}
   UI=Object.assign({tab:'resumo',sub:'kit',deg:null,edit:null,fech:{},abre:null,form:null,etq:{sel:'todos',por:14,cab:true,esc:{}}},UI||{});
   UI.abre=null;UI.form=null;UI.edit=null;if(!UI.etq)UI.etq={sel:'todos',por:14,cab:true,esc:{}};
   if(UI.tab==='etiq')UI.tab='resumo';
 }
 var tsv=null;
-function salva(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function salva(){if(!LID){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}if(CL.tok)agenda()}
 function salvaUI(){try{localStorage.setItem(KUI,JSON.stringify({tab:UI.tab,sub:UI.sub,deg:UI.deg,fech:UI.fech,etq:UI.etq}))}catch(e){}}
 
 /* ---------------- cálculos ---------------- */
@@ -222,8 +229,10 @@ var TABS=[['resumo','▦','Resumo'],['check','☑','Check'],['meta','◎','Meta'
 function desenhaTabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(UI.tab===t[0]?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')}
 function seg(opts,sel,act){return '<div class="seg'+(opts.length>=6?' s6':'')+'">'+opts.map(function(o){return '<button type="button" class="'+(o[0]===sel?'on':'')+'" data-a="'+act+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'}
 function render(){
+  if(CL.inicio){$('tabs').innerHTML='';$('app').innerHTML=vSemLink();return}
   desenhaTabs();var h='';
   if(UI.tab==='resumo')h=vResumo();else if(UI.tab==='check')h=UI.edit?vEditar('alim'):vCheck();else if(UI.tab==='meta')h=vMeta();else if(UI.tab==='kit')h=(UI.edit?vEditar(UI.edit):vKit());else if(UI.tab==='etiq')h=vEtiq();
+  if(LID)h='<div class="alerta v">Você está vendo o estoque de <b>'+esc(CL.nome)+'</b> como líder. As mudanças ficam salvas para a família também. <button type="button" class="pq cl" data-a="voltaLista" style="margin-left:6px">Voltar à lista</button></div>'+h;
   $('app').innerHTML=h;salvaUI();
 }
 function vResumo(){
@@ -235,7 +244,7 @@ function vResumo(){
   if(v.length){var venc=v.filter(function(x){return x.s.c==='rd'}).length;h+='<div class="alerta'+(venc?' r':'')+'">'+v.length+(v.length==1?' lote vence':' lotes vencem')+' em até '+ST.aviso+' dias'+(venc?' ('+venc+' já vencido'+(venc>1?'s':'')+')':'')+'.</div><div class="bloco">'+v.slice(0,6).map(function(x){return '<div class="lnh"><span>'+esc(x.it.nome)+' <span class="tag '+x.s.c+'">'+x.s.t+'</span></span><span class="nota">'+mesLbl(x.l.v)+'</span></div>'}).join('')+'</div>'}
   else h+='<div class="alerta v">Nenhum lote vencendo nos próximos '+ST.aviso+' dias.</div>';
   if(ST.kitOn){var a=kitConta('kit'),b=kitConta('moch');h+='<div class="bloco"><h3>Kit de 72 horas</h3><div class="lnh"><span>Kit em casa</span><b>'+a.ok+' de '+a.n+'</b></div><div class="lnh"><span>Mochila de saída</span><b>'+b.ok+' de '+b.n+'</b></div></div>'}
-  h+='<div class="bloco"><h3>Reserva financeira</h3><p class="nota">A parte em dinheiro da reserva é feita no Planejamento Financeiro.</p></div>';
+  h+='<div class="bloco"><h3>Reserva financeira</h3><p class="nota">'+(FAM?'Lembre também da reserva em dinheiro, que faz parte da preparação da família.':'A parte em dinheiro da reserva é feita no Planejamento Financeiro.')+'</p></div>';
   h+='<div class="ac"><button type="button" data-a="irCheck">+ Adicionar item</button><button type="button" data-a="relatorio">Gerar relatório em PDF</button><button type="button" class="cl" data-a="abrirEtiq">Gerar etiquetas</button></div>';
   return h;
 }
@@ -282,7 +291,7 @@ function vMeta(){
   if(ST.aguaOn){h+=seg([['2','2 L (Defesa Civil)'],['3.8','3,8 L (Igreja)'],['x','Outro']],(ST.lpp===2?'2':(ST.lpp===3.8?'3.8':'x')),'lpp')+'<div class="lnh"><span>Litros por pessoa por dia</span><input data-a="lppv" inputmode="decimal" value="'+fmt(ST.lpp)+'" style="width:90px;text-align:right"></div><div class="lnh"><span>Dias de água</span><input data-a="aguaDias" inputmode="numeric" value="'+ST.aguaDias+'" style="width:90px;text-align:right"></div>'}
   h+='<label class="sw"><input type="checkbox" data-a="kitOn"'+(ST.kitOn?' checked':'')+'> Kit de 72 horas e mochila de saída</label>';
   if(ST.kitOn)h+='<div class="lnh"><span>Peso máximo da mochila por adulto (kg)</span><input data-a="pesoMax" inputmode="decimal" value="'+fmt(ST.pesoMax)+'" style="width:90px;text-align:right"></div>';
-  h+='</div><div class="ac"><button type="button" class="perigo" data-a="limparTudo">Apagar todos os dados</button></div>';
+  h+='</div>'+(FAM&&CL.tok&&!LID?'<div class="bloco"><h3>Seu link pessoal</h3><p class="nota">Guarde este link. Com ele você abre o estoque de <b>'+esc(CL.nome)+'</b> em outro celular. Não passe para quem você não quer que edite.</p><div class="ac"><button type="button" data-a="copiaLink">Copiar link</button></div></div>':'')+'<div class="bloco"><h3>Cópia de segurança</h3><p class="nota">Salve uma cópia em arquivo de vez em quando (no Google Drive, por exemplo). Se trocar de celular, é só restaurar.</p><div class="ac"><button type="button" data-a="salvarCopia">Salvar cópia</button><button type="button" class="cl" data-a="restCopia">Restaurar cópia</button><input type="file" id="fcopia" accept=".json,application/json" hidden></div></div><div class="ac"><button type="button" class="perigo" data-a="limparTudo">Apagar todos os dados</button></div>';
   return h;
 }
 function linhaKit(it,k){
@@ -389,6 +398,11 @@ function acao(a,el,e){
   case 'addLote':{var it3=ST.L.alim.filter(function(x){return x.id===id})[0],q=num(document.querySelector('[data-lq="'+id+'"]').value),vv=document.querySelector('[data-lv="'+id+'"]').value,cc=document.querySelector('[data-lc="'+id+'"]').value;
     if(!q){msg('Digite a quantidade do lote.');return}var d2=est(id);if(!d2.lotes)d2.lotes=[];d2.lotes.push({id:uid(),q:q,v:vv||'',c:cc||''});salva();msg('');render();return}
   case 'delLote':{var d3=est(id),lid=el.getAttribute('data-l');d3.lotes=(d3.lotes||[]).filter(function(x){return x.id!==lid});salva();render();return}
+  case 'salvarCopia':{var bl=new Blob([JSON.stringify({app:'estoque-familia',v:1,dados:ST})],{type:'application/json'}),nm=(typeof ftaNomeArq==='function')?ftaNomeArq('Estoque da Família','Cópia de segurança','json'):'Estoque da Família - cópia.json',u=URL.createObjectURL(bl),an=document.createElement('a');an.href=u;an.download=nm;document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg('Cópia salva: '+nm);return}
+  case 'restCopia':$('fcopia').click();return;
+  case 'pedirLink':pedirLink();return;
+  case 'voltaLista':history.length>1?history.back():(location.href='autossuficiencia.html');return;
+  case 'copiaLink':{var lk=linkPessoal();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lk).then(function(){msg('Link copiado.')},function(){prompt('Copie o link:',lk)});else prompt('Copie o link:',lk);return}
   case 'relatorio':gerarRelatorio();return;
   case 'abrirEtiq':UI.tab='etiq';render();window.scrollTo(0,0);return;
   case 'voltaEtiq':UI.tab='resumo';render();return;
@@ -447,7 +461,7 @@ $('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab
 function lib(){return new Promise(function(ok,er){if(window.jspdf)return ok();var u=['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],i=0;(function t(){if(i>=u.length)return er(new Error('Não foi possível carregar o gerador de PDF.'));var s=document.createElement('script');s.src=u[i++];s.onload=ok;s.onerror=t;document.head.appendChild(s)})()})}
 var LOGO=null;
 function logo(){if(LOGO!==null)return Promise.resolve(LOGO);return fetch('../icones/logo-classico.png').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){LOGO=fr.result;ok(LOGO)};fr.readAsDataURL(b)})}).catch(function(){LOGO='';return ''})}
-function base(){return {ala:($('nomeAla').value||'').trim(),estaca:($('nomeEstaca').value||'').trim()}}
+function base(){if(FAM&&CL.tok)return {ala:CL.ala||'',estaca:CL.nome||''};return {ala:($('nomeAla').value||'').trim(),estaca:($('nomeEstaca').value||'').trim()}}
 function dadosRel(){
   var k=ST.meta,md=degDias(k),dc=diasComida(),d=base();
   d.familia='Família: '+ST.ad+(ST.ad==1?' adulto':' adultos')+(ST.cr?' e '+ST.cr+(ST.cr==1?' criança':' crianças'):'')+' = '+fmt(eq())+' equivalentes de adulto';
@@ -480,7 +494,72 @@ function gerarEtiquetas(){
     window.ftaAbrirRelatorio(nomeArq('Estoque da Família Etiquetas'),b,'Etiquetas',gerarEtiquetas);msg(its.length+' etiquetas prontas.')}).catch(function(e){msg('Não foi possível gerar o PDF: '+(e&&e.message||e))});
 }
 
+$('app').addEventListener('change',function(e){
+  if(e.target.id!=='fcopia'||!e.target.files[0])return;var f=e.target.files[0],fr=new FileReader();
+  fr.onload=function(){try{var o=JSON.parse(fr.result);if(!o||o.app!=='estoque-familia'||!o.dados||!o.dados.L)throw 0;
+    if(!confirm('Restaurar esta cópia? Os dados atuais deste aparelho serão substituídos.'))return;
+    localStorage.setItem(KEY,JSON.stringify(o.dados));carrega();UI.tab='resumo';salva();render();msg('Cópia restaurada.')}catch(x){msg('Este arquivo não é uma cópia do Estoque da Família.')}e.target.value=''};
+  fr.readAsText(f);
+});
+
+/* ---------------- nuvem da ala (só no modo das famílias) ---------------- */
+function setSt(t){$('nuv').textContent=t||''}
+function linkPessoal(){return location.origin+location.pathname+'?familia=1&t='+encodeURIComponent(CL.tok)}
+function ld(src){return new Promise(function(ok,er){var x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=function(){er(new Error('falha'))};document.head.appendChild(x)})}
+async function ligaSb(){if(CL.sb)return CL.sb;await ld('../config.js');await ld('../lib/supabase.js');var c=window.FTA_CONFIG||{};if(!c.url||!window.supabase)throw new Error('sem banco');CL.sb=window.supabase.createClient(c.url,c.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});return CL.sb}
+function manifesto(){try{var base=new URL('.',location.href).href,m={name:'Estoque da Família',short_name:'Estoque',start_url:base+'armazenamento.html?familia=1&t='+encodeURIComponent(CL.tok),scope:base,display:'standalone',background_color:'#FAF6EC',theme_color:'#2C3A46',lang:'pt-BR',icons:[{src:new URL('../icones/icone-classico-192.png',base).href,sizes:'192x192',type:'image/png'},{src:new URL('../icones/icone-classico-512.png',base).href,sizes:'512x512',type:'image/png'}]};
+  var l=document.querySelector('link[rel=manifest]');if(l)l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}catch(e){}}
+function resumoCloud(){
+  var md=degDias(ST.meta),dc=diasComida(),v=vencendo(),f=0;itensDeg(ST.meta).forEach(function(it){if(precisa(it,ST.meta)>tem(it)+1e-9)f++});
+  var r={dias:Math.floor(dc.dias),metaDias:md,meta:GNOME[ST.meta],ad:ST.ad,cr:ST.cr,venc:v.length,vencidos:v.filter(function(x){return x.s.c==='rd'}).length,falta:f,limita:dc.dias<md?dc.lim:''};
+  if(ST.aguaOn)r.agua={tem:ST.aguaTem,need:ST.lpp*pessoas()*ST.aguaDias};if(ST.kitOn){r.kit=kitConta('kit');r.moch=kitConta('moch')}return r;
+}
+function agenda(){try{localStorage.setItem(KSUJO,'1')}catch(e){}clearTimeout(CL.timer);setSt('Alterações ainda não enviadas…');CL.timer=setTimeout(enviar,2500)}
+async function enviar(){
+  if(!CL.tok)return;clearTimeout(CL.timer);
+  try{var sb=await ligaSb(),r=await sb.rpc('estoque_salvar',{p_token:CL.tok,p_dados:ST,p_resumo:resumoCloud(),p_por:POR,p_versao:CL.ver||null});
+    if(r.error)throw r.error;var d=r.data;
+    if(d&&d.ok){CL.ver=d.atualizado_em;try{localStorage.setItem(KVER,CL.ver);localStorage.removeItem(KSUJO)}catch(e){}var h=new Date();setSt('Salvo na nuvem da ala às '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0')+'.')}
+    else if(d&&d.conflito){
+      if(confirm('Este estoque foi alterado por outra pessoa (da família ou da liderança). OK = usar a versão que está na nuvem. Cancelar = manter a versão deste aparelho e enviar por cima.')){ST=completa(d.dados);CL.ver=d.atualizado_em;if(!LID)try{localStorage.setItem(KEY,JSON.stringify(ST));localStorage.setItem(KVER,CL.ver);localStorage.removeItem(KSUJO)}catch(e){}render();setSt('Versão da nuvem carregada.')}
+      else{CL.ver=d.atualizado_em;enviar()}}
+    else setSt('Não foi possível salvar na nuvem agora.');
+  }catch(e){setSt('Sem conexão com a nuvem. Suas mudanças ficam neste aparelho e serão enviadas depois.')}
+}
+function vSemLink(){return '<div class="bloco"><h2>Link individual</h2><p class="nota">Este estoque é aberto pelo link individual que o bispado enviou para a sua família. Use o link completo que você recebeu.</p></div><div class="bloco"><h3>Perdi meu link</h3><p class="nota">Informe o nome da família como foi cadastrado. O bispado recebe o aviso e reenvia o link para você, pelo WhatsApp.</p><div class="fl"><div><label>Nome da família</label><input id="p_nome" maxlength="100" placeholder="Ex.: Família Silva"></div><div><label>Seu telefone ou WhatsApp</label><input id="p_tel" type="tel" maxlength="30"></div></div><p class="nota" id="p_msg"></p><div class="ac"><button type="button" data-a="pedirLink">Pedir meu link</button></div></div>'}
+async function pedirLink(){
+  var n=($('p_nome').value||'').trim(),t=($('p_tel').value||'').trim(),m=$('p_msg');
+  if(n.length<3&&t.replace(/\D/g,'').length<8){m.textContent='Informe o nome da família e o seu telefone.';return}
+  try{var sb=await ligaSb(),r=await sb.rpc('estoque_pedir_link',{p_nome:n,p_tel:t});if(r.error)throw r.error;m.style.color='var(--ok)';m.textContent='Pedido enviado. Se encontrarmos o cadastro, o bispado reenvia o link para você. Se não receber, fale com o bispado.'}
+  catch(e){m.style.color='var(--danger)';m.textContent='Não foi possível enviar agora. Confira a internet e tente de novo.'}
+}
+async function bootNuvem(){
+  var tk=TOK_URL||(function(){try{return localStorage.getItem(KTOK)||''}catch(e){return ''}})();
+  if(!tk){CL.inicio=true;return}
+  CL.tok=tk;
+  try{var sb=await ligaSb(),r=await sb.rpc('estoque_abrir',{p_token:tk});if(r.error)throw r.error;var d=r.data;
+    if(!d||!d.ok){CL.tok='';try{localStorage.removeItem(KTOK)}catch(e){}CL.inicio=true;$('app').innerHTML='<div class="bloco"><p class="nota">Este link não é válido ou o estoque foi apagado.</p></div>'+vSemLink();$('tabs').innerHTML='';return}
+    CL.nome=d.nome||'';CL.ala=d.ala||'';
+    var sujo=false,verLocal=null;try{sujo=!!localStorage.getItem(KSUJO);verLocal=localStorage.getItem(KVER)}catch(e){}
+    if(LID){ST=completa(d.dados);CL.ver=d.atualizado_em}
+    else{
+      try{localStorage.setItem(KTOK,tk)}catch(e){}
+      if(d.atualizado_em!==verLocal&&Object.keys(d.dados||{}).length){
+        if(sujo&&!confirm('Há mudanças neste aparelho que não foram enviadas e também mudanças na nuvem. OK = usar a versão da nuvem. Cancelar = manter a deste aparelho.')){CL.ver=d.atualizado_em;render();enviar();return}
+        ST=completa(d.dados);try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}
+      }
+      CL.ver=d.atualizado_em;try{localStorage.setItem(KVER,CL.ver);if(!sujo)localStorage.removeItem(KSUJO)}catch(e){}
+      if(sujo&&d.atualizado_em===verLocal)enviar();
+    }
+    setSt('Conectado à nuvem da ala.');if(!LID)manifesto();render();
+  }catch(e){setSt('Sem conexão com a nuvem. Usando os dados deste aparelho.')}
+}
+window.addEventListener('online',function(){if(CL.tok)enviar()});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&CL.tok&&localStorage.getItem(KSUJO))enviar()});
+
 carrega();
+if(FAM){$('intro').textContent='Alimentos, água e mochila de saída, pela meta da sua família. Os dados ficam salvos neste aparelho e na nuvem da ala, e os líderes podem ver para ajudar.';var mf=document.createElement('link');mf.rel='manifest';document.head.appendChild(mf);bootNuvem().then(function(){render()})}
+if(FAM&&!TOK_URL){try{if(!localStorage.getItem(KTOK))CL.inicio=true}catch(e){}}
 if(window.ftaSaida)ftaSaida.registrar({sujo:function(){return false},salvar:function(){return true}});
 render();
 window.__armTeste={get ST(){return ST},get UI(){return UI},render:render,precisa:precisa,tem:tem,eq:eq,dadosRel:dadosRel,itensEtiq:itensEtiq,TPL:TPL};

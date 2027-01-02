@@ -241,13 +241,18 @@ async function gerarPdf(d){
   try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
     baixar(await ftaPlano.gerar(d),ftaPlano.nomeArq(d.nome));msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}}
 
+function perdi(){return '<div class="bloco"><h2>Perdi meu link</h2><p class="nota">Informe seu nome completo, como foi cadastrado, e seu telefone. O bispado recebe o aviso e reenvia o link pelo WhatsApp.</p><label for="pn">Seu nome completo</label><input id="pn" maxlength="100"><label for="pt">Telefone / WhatsApp</label><input id="pt" type="tel" maxlength="30"><p class="nota" id="pm"></p><div class="ac"><button id="pp">Pedir meu link</button></div></div>'}
+function ligaPerdi(){var b=$('pp');if(!b)return;b.onclick=async function(){var n=$('pn').value.trim(),t=$('pt').value.trim(),m=$('pm');if(n.length<3){m.textContent='Informe seu nome completo.';return}
+  if(!sb){m.textContent='Não foi possível enviar agora.';return}b.disabled=true;var r=await sb.rpc('plano_pedir_link',{p_nome:n,p_tel:t});b.disabled=false;
+  m.textContent=r.error?'Não foi possível enviar agora. Tente de novo.':'Pedido enviado. Se encontrarmos seu plano, o bispado reenvia o link pelo WhatsApp. Se não receber, fale com o bispado.'}}
 (async function(){
   TOK=new URLSearchParams(location.search).get('t')||'';
   if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta página funciona quando o site está ligado ao banco de dados.</p></div>';return}
-  if(TOK.length<16){$('c').innerHTML='<div class="bloco"><p class="erro">Link inválido. Peça um novo link ao bispado.</p></div>';return}
+  if(!sb&&CFG.url&&CFG.chave&&window.supabase)sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  if(TOK.length<16){$('c').innerHTML='<div class="bloco"><p class="erro">Link inválido. Peça um novo link ao bispado.</p></div>'+perdi();ligaPerdi();return}
   sb=window.supabase.createClient(CFG.url,CFG.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   var r=await sb.rpc('plano_abrir',{p_token:TOK});
-  if(r.error||!r.data||!r.data.ok){$('c').innerHTML='<div class="bloco"><p class="erro">Este link não existe mais. Peça um novo link ao bispado.</p></div>';return}
+  if(r.error||!r.data||!r.data.ok){$('c').innerHTML='<div class="bloco"><p class="erro">Este link não existe mais. Peça um novo link ao bispado.</p></div>'+perdi();ligaPerdi();return}
   D=mescla(r.data.dados);if(!D.nome)D.nome=r.data.nome||'';VER=r.data.atualizado_em;tela();
   document.addEventListener('input',function(ev){if(ev.target&&ev.target.id!=='st')agenda()});
   document.addEventListener('change',function(ev){if(ev.target&&ev.target.name==='rm')agenda()})})();

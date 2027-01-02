@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Planejamentos financeiros</title>
+<style>
+:root{--paper:#FAF6EC;--ink:#242019;--soft:#5B5548;--navy:#2C3A46;--gold:#A9812E;--line:#DCD2B6;--ok:#2F6B4F;--danger:#9B4436;--warn:#8A6A12}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:6px 0 2px;color:var(--navy)}
+.nota{font-size:13px;color:var(--soft);margin:4px 0}
+.bloco{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+button,a.bt{font:inherit;font-weight:600;font-size:14px;padding:8px 13px;border:0;border-radius:9px;background:var(--navy);color:#FAF6EC;cursor:pointer;text-decoration:none;display:inline-block}
+button.cl,a.bt.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.pe{background:#fff;color:var(--danger);border:1px solid #cdbf94}
+.barra{height:10px;background:#F2ECDC;border-radius:8px;overflow:hidden;margin-top:6px}.barra i{display:block;height:100%;background:var(--gold)}.barra i.ok{background:var(--ok)}
+.l{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.l b{color:var(--navy);font-size:16px}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:9px;background:#FBEFD0;color:var(--warn);font-weight:600;margin:6px 6px 0 0}.tag.r{background:#F6DDD8;color:var(--danger)}.tag.v{background:#E3F1E9;color:var(--ok)}
+.ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.erro{color:var(--danger);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Planejamentos financeiros</h1>
+<p class="nota">Pessoas e famílias que usam o Planejamento Financeiro pelo link individual. Os dados são financeiros: abra só para ajudar e não compartilhe. O que você mudar também aparece para a pessoa.</p>
+<div class="bloco"><b style="color:var(--navy)">Nova pessoa ou família</b><p class="nota">O app cria o planejamento e gera um link individual para você enviar só para a própria pessoa.</p><input id="nn" maxlength="100" placeholder="Nome (ex.: Maria Silva ou Família Silva)" aria-label="Nome"><input id="nt" type="tel" maxlength="30" placeholder="Telefone ou WhatsApp (opcional)" aria-label="Telefone" style="margin-top:8px"><div class="ac"><button id="nc" type="button">Criar e gerar link</button></div><div id="nl"></div></div>
+<input id="bs" placeholder="Buscar pelo nome da família" aria-label="Buscar" style="margin-top:12px">
+<div id="n" class="nota"></div>
+<div id="c"></div>
+</main>
+<script src="../config.js"></script>
+<script src="../lib/supabase.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},L=[],sb;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sem(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function link(tk){return new URL('financas.html?t='+encodeURIComponent(tk),location.href).href}
+function wa(nome,tk){return 'https://wa.me/?text='+encodeURIComponent('Paz, '+nome+'! Este é o seu link individual do Planejamento Financeiro. É só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+link(tk))}
+function copia(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){prompt('Copie o link:',t)});prompt('Copie o link:',t);return Promise.resolve(false)}
+async function enviado(x){if(!x||!x.reenvio_em)return;var r=await sb.rpc('financa_link_enviado',{p_id:x.id});if(!r.error){x.reenvio_em=null;x.reenvio_contato='';setTimeout(desenha,1500)}}
+function brl(n){return 'R$ '+(Math.round((+n||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function quando(t){var d=Math.floor((Date.now()-new Date(t))/86400000);return d<=0?'hoje':d===1?'ontem':'há '+d+' dias'}
+function desenha(){
+  var q=sem($('bs').value),v=L.filter(function(x){return !q||sem(x.nome).indexOf(q)>=0}).sort(function(a,b){return (b.reenvio_em?1:0)-(a.reenvio_em?1:0)});
+  $('n').textContent=L.length+(L.length===1?' pessoa':' famílias')+(q?' · '+v.length+' na busca':'');
+  if(!v.length){$('c').innerHTML='<div class="bloco"><p class="nota">'+(L.length?'Ninguém encontrado.':'Ninguém ainda. Crie o primeiro acima.')+'</p></div>';return}
+  $('c').innerHTML=v.map(function(x){var r=x.resumo||{},dias=Math.floor((Date.now()-new Date(x.atualizado_em))/86400000);
+    return '<div class="bloco"><div class="l"><b>'+esc(x.nome)+'</b><span class="nota">'+quando(x.atualizado_em)+(x.atualizado_por==='bispado'?' · líder':'')+'</span></div>'
+     +(x.reenvio_em?'<div class="tag r" style="display:block;margin:8px 0 0;padding:6px 10px">Pediu o link de novo '+quando(x.reenvio_em)+(x.reenvio_contato?' · '+esc(x.reenvio_contato):'')+'. Reenvie abaixo.</div>':'')+(r.rec!=null&&r.rec>0?'<div class="nota">Receita '+brl(r.rec)+' · gastos '+brl(r.gas)+'</div><div><span class="tag '+(r.sal<0?'r':'v')+'">Saldo '+brl(r.sal)+'</span>'+(dias>=60?'<span class="tag">sem atualizar há '+dias+' dias</span>':'')+'</div>':'<div class="nota">Ainda sem dados.</div>')
+     +'<div class="ac"><a class="bt" href="financas.html?t='+encodeURIComponent(x.token)+'&por=bispado">Abrir</a>'+'<button class="cl" data-cp="'+x.id+'">Copiar link</button><a class="bt cl" target="_blank" rel="noopener" data-wa="'+x.id+'" href="'+wa(x.nome,x.token)+'">WhatsApp</a>'+(x.tel?'<span class="nota" style="align-self:center">'+esc(x.tel)+'</span>':'')+'<button class="pe" data-del="'+x.id+'" style="margin-left:auto">Apagar</button></div></div>'}).join('');
+  [].forEach.call(document.querySelectorAll('[data-cp]'),function(b){b.onclick=function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-cp')})[0];copia(link(x.token)).then(function(){b.textContent='Link copiado';enviado(x)})}});
+  [].forEach.call(document.querySelectorAll('[data-wa]'),function(a){a.addEventListener('click',function(){var x=L.filter(function(y){return y.id===a.getAttribute('data-wa')})[0];enviado(x)})});
+  [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!x||!confirm('Apagar o planejamento de "'+x.nome+'"? A família perde o acesso e isso não pode ser desfeito.'))return;var r=await sb.from('financas_membros').delete().eq('id',x.id);if(r.error){$('n').innerHTML='<span class="erro">Não foi possível apagar.</span>';return}L=L.filter(function(y){return y.id!==x.id});desenha()}});
+}
+(async function(){
+  var C=window.FTA_CONFIG||{};
+  if(!C.url||!C.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
+  sb=window.supabase.createClient(C.url,C.chave,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+  var s=await sb.auth.getSession();if(!s.data||!s.data.session){$('c').innerHTML='<div class="bloco"><p class="erro">Entre de novo no site para usar esta parte.</p></div>';return}
+  var p=await sb.rpc('pode_acessar',{p_app:'mentores'});if(!p||p.data!==true){$('c').innerHTML='<div class="bloco"><p class="nota">Você não tem acesso a esta ferramenta.</p></div>';return}
+  var r=await sb.from('financas_membros').select('id,nome,tel,atualizado_em,atualizado_por,token,resumo,reenvio_em,reenvio_contato').order('atualizado_em',{ascending:false});
+  if(r.error){$('c').innerHTML='<div class="bloco"><p class="erro">'+esc(r.error.message||'Erro ao carregar.')+' Se for a primeira vez, rode o arquivo "links individuais e perdi meu link.sql" no Supabase.</p></div>';return}
+  L=r.data||[];desenha();$('bs').oninput=desenha;
+  $('nc').onclick=async function(){var n=$('nn').value.trim(),t=$('nt').value.trim();if(n.length<2){$('nl').innerHTML='<p class="erro">Escreva o nome da família.</p>';return}
+    $('nc').disabled=true;var c=await sb.rpc('financa_criar',{p_nome:n,p_tel:t});$('nc').disabled=false;
+    if(c.error||!c.data){$('nl').innerHTML='<p class="erro">Não foi possível criar. Se for a primeira vez, rode o arquivo "links individuais e perdi meu link.sql" no Supabase.</p>';return}
+    var lk=link(c.data);$('nl').innerHTML='<p class="nota" style="margin-top:10px">Link individual de <b>'+esc(n)+'</b>:</p><input readonly value="'+esc(lk)+'" onclick="this.select()"><div class="ac"><button id="nc1" type="button">Copiar link</button><a class="bt cl" target="_blank" rel="noopener" href="'+wa(n,c.data)+'">Enviar pelo WhatsApp</a></div>';
+    $('nc1').onclick=function(){copia(lk).then(function(){$('nc1').textContent='Link copiado'})};$('nn').value='';$('nt').value='';
+    var r2=await sb.from('financas_membros').select('id,nome,tel,atualizado_em,atualizado_por,token,resumo,reenvio_em,reenvio_contato').order('atualizado_em',{ascending:false});if(!r2.error){L=r2.data||[];desenha()}}})();
+})();
+</script>
+</body>
+</html>

@@ -72,7 +72,7 @@ function mescla(x){var n=novo();Object.keys(x||{}).forEach(function(k){n[k]=x[k]
   [['rendaM','n'],['red','d']].forEach(function(p){var a=n[p[0]];if(!a||!a.length){n[p[0]]=a=[{}]}while(a.length>1){var u=a[a.length-1];if(String(u[p[1]]||'').trim()||String(u.v||'').trim())break;a.pop()}});if(!String(n.ideias||'').trim())n.ideias=IDEIAS;if(!x||!Array.isArray(x.rendaO)){var r1=(n.renda&&n.renda[1])||{};n.rendaO=(r1.d||r1.v)?[{d:r1.d||'',v:r1.v||''}]:[]}while(n.rendaO.length){var uo=n.rendaO[n.rendaO.length-1];if(String(uo.d||'').trim()||String(uo.v||'').trim())break;n.rendaO.pop()}if(n.renda&&n.renda[1]&&n.renda[1].v==='Não se aplica'){n.naoO=true;n.rendaO=[]}if(n.renda&&n.renda[2]&&n.renda[2].v==='Não se aplica'){n.naoG=true;n.renda[2].v=''}if(!Array.isArray(n.extras))n.extras=[];while(n.extras.length){var ux=n.extras[n.extras.length-1];if(String(ux.l||'').trim()||String(ux.v||'').trim())break;n.extras.pop()}if(n.status!=='aprovado'&&!String(n.designado||'').trim())n.designado=DESIG;if(!Array.isArray(n.ajudas))n.ajudas=[];n.ajudas=n.ajudas.map(function(e){return {t:String(e&&e.t||'')}});while(n.ajudas.length>1&&!n.ajudas[n.ajudas.length-1].t.trim())n.ajudas.pop();if(!n.ajudas.length)n.ajudas=[{t:''}];n.naoO=false;n.naoX=false;if(n.renda&&n.renda[1]&&n.renda[1].v==='Não se aplica')n.renda[1]={d:'',v:''};n.naoG=false;if(n.renda&&n.renda[2]&&n.renda[2].v==='Não se aplica')n.renda[2]={d:'',v:''};return n}
 
 async function carregar(){
-  var r=await sb.from('planos_autossuf').select('id,nome,atualizado_em,atualizado_por,token,status:dados->>status').order('atualizado_em',{ascending:false});
+  var r=await sb.from('planos_autossuf').select('id,nome,atualizado_em,atualizado_por,token,reenvio_em,reenvio_contato,status:dados->>status').order('atualizado_em',{ascending:false});
   if(r.error){msg(r.error.message||'Erro ao carregar os planos');LISTA=[]}else LISTA=r.data||[];
   tela()}
 
@@ -89,7 +89,7 @@ function tela(){
   if(LISTA.length>5)h+='<input id="bs" placeholder="Buscar por nome" value="'+esc(BUSCA)+'">';
   var f=LISTA.filter(function(x){return !BUSCA||x.nome.toLowerCase().indexOf(BUSCA.toLowerCase())>=0});
   if(!f.length)h+='<p class="nota">'+(LISTA.length?'Ninguém com esse nome.':'Nenhum plano salvo ainda. Preencha abaixo e toque em Salvar.')+'</p>';
-  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome||'(sem nome)')+(x.id===ID?' <span class="tag">aberto</span>':'')+({enviado:' <span class="tag">Enviado: revisar</span>',aprovado:' <span class="tag">Aprovado</span>',devolvido:' <span class="tag">Devolvido</span>'}[x.status]||'')+'</b><span class="nota">Atualizado em '+dt(x.atualizado_em)+(x.atualizado_por==='membro'?' pelo membro':'')+'</span></div><div class="ac"><button data-ab="'+x.id+'">Abrir</button><button class="cl" data-lk="'+x.id+'">Link do membro</button><button class="cl" data-pdf="'+x.id+'">Gerar PDF</button><button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
+  f.forEach(function(x){h+='<div class="c"><div class="l"><b>'+esc(x.nome||'(sem nome)')+(x.id===ID?' <span class="tag">aberto</span>':'')+({enviado:' <span class="tag">Enviado: revisar</span>',aprovado:' <span class="tag">Aprovado</span>',devolvido:' <span class="tag">Devolvido</span>'}[x.status]||'')+'</b><span class="nota">Atualizado em '+dt(x.atualizado_em)+(x.atualizado_por==='membro'?' pelo membro':'')+'</span></div>'+(x.reenvio_em?'<p class="nota" style="color:var(--danger);font-weight:600">Pediu o link de novo'+(x.reenvio_contato?' · '+esc(x.reenvio_contato):'')+'. Toque em "Link do membro" para reenviar.</p>':'')+'<div class="ac"><button data-ab="'+x.id+'">Abrir</button><button class="cl" data-lk="'+x.id+'">Link do membro</button><button class="cl" data-pdf="'+x.id+'">Gerar PDF</button><button class="pe" data-del="'+x.id+'">Excluir</button></div></div>'});
   h+='</div>';
 
   /* formulário */
@@ -267,12 +267,13 @@ async function criarLink(){
   var d=novo();d.nome=n;var r=await sb.from('planos_autossuf').insert({nome:n,dados:d,atualizado_por:'bispado'}).select('id,nome,token').single();
   if(r.error){msg(r.error.message||'Erro ao criar o link');return}
   await carregar();mostraLink(r.data)}
+async function linkEnviado(x){if(!x||!x.reenvio_em)return;var r=await sb.rpc('plano_link_enviado',{p_id:x.id});if(!r.error){x.reenvio_em=null;x.reenvio_contato=''}}
 function mostraLink(x){
   var u=lk(x),t='Olá! Segue o link para você preencher o seu Plano de Autossuficiência. Ele é só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+u;
   var el=$('lr');if(!el)return;el.innerHTML='<div class="c"><b>Link de '+esc(x.nome)+'</b><input id="lk" readonly value="'+esc(u)+'" onfocus="this.select()"><div class="ac"><button id="lcp">Copiar link</button><button class="cl" id="lwa">Enviar (WhatsApp)</button></div></div>';
   $('lcp').onclick=function(){if(!copia(u))$('lk').select();msg('Link de '+x.nome+' copiado.',1)};
   $('lwa').onclick=function(){if(navigator.share){navigator.share({text:t}).catch(function(e){if(!e||e.name!=='AbortError')window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')})}else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
-  el.scrollIntoView({block:'center'})}
+  el.scrollIntoView({block:'center'});$('lcp').addEventListener('click',function(){linkEnviado(x)});$('lwa').addEventListener('click',function(){linkEnviado(x)})}
 async function salvar(){ler();if(!D.nome){msg('Escreva o nome do membro para salvar.');return}await gravar(false)}
 async function abrir(id){var r=await sb.from('planos_autossuf').select('dados,atualizado_em').eq('id',id).single();if(r.error){msg(r.error.message);return}ID=id;VER=r.data.atualizado_em;D=mescla(r.data.dados);msg('');tela();window.scrollTo(0,0)}
 async function gerarPdf(d){

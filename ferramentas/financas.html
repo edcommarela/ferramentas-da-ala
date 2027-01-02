@@ -42,20 +42,24 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
 <div class="bloco"><h2>Modelo do relatório</h2><div class="rd"><label><input type="radio" name="mod" value="A" checked> A · Clássico (lista)</label><label><input type="radio" name="mod" value="B"> B · Painel (blocos e barra)</label><label><input type="radio" name="mod" value="C"> C · Estilo planilha (saldo acumulado)</label></div></div>
 <div class="ac"><button id="pdf">Gerar PDF</button><button class="cl" id="limpar">Limpar tudo</button></div>
 <p class="nota" id="msg" role="status"></p>
+<p class="nota" id="nuv"></p>
+<div id="perdi"></div>
 <div class="sticky"><div>Receita<b id="sR">R$ 0,00</b></div><div>Gastos<b id="sG">R$ 0,00</b></div><div>Saldo<b id="sS">R$ 0,00</b></div></div>
 </main>
 <script src="saida.js"></script>
 <script>
 (function(){
 'use strict';
-var KEY='fin_planejamento_v1',$=function(i){return document.getElementById(i)};
+var QS=new URLSearchParams(location.search),TOK=QS.get('t')||'',LID=TOK&&QS.get('por')==='bispado',POR=LID?'bispado':'membro',CL={sb:null,ver:null,nome:'',ala:'',timer:null};
+var KEY=TOK?'fin_link_'+TOK.slice(0,10):'fin_planejamento_v1',$=function(i){return document.getElementById(i)};
 var DESP=['Aluguel ou financiamento','Condomínio','IPTU','IPVA','Internet','Energia','Água','Remédios','Van escolar','Academia','Uber ou trem','Supermercado','Fast food','Gás','Combustível','Fatura do cartão'];
 function novo(){return {rec:[{d:'Salário líquido - 1ª quinzena',v:''},{d:'Salário líquido - 2ª quinzena',v:''},{d:'Outros rendimentos',v:''}],jej:'',
  pou:[{d:'Previdência privada',v:'',m:''},{d:'Seguro',v:'',m:''},{d:'Cofrinho de emergências',v:'',m:''},{d:'Cofrinho de manutenção do carro',v:'',m:''},{d:'Cofrinho de manutenção da casa',v:'',m:''},{d:'Cofrinho de férias',v:'',m:''}],
  des:{},ext:[],fat:[{d:'',v:''}],cal:{}}}
 var D=novo();
-try{var s=localStorage.getItem(KEY);if(s){var x=JSON.parse(s);Object.keys(x).forEach(function(k){D[k]=x[k]})}}catch(e){}
-function salva(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function aplica(o){D=novo();Object.keys(o||{}).forEach(function(k){D[k]=o[k]})}
+if(!LID)try{var s=localStorage.getItem(KEY);if(s){aplica(JSON.parse(s))}}catch(e){}
+function salva(){if(!LID){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}if(TOK)agenda()}
 function num(s){s=String(s==null?'':s).replace(/[R$\s]/g,'');if(!s)return 0;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0}
 function brl(n){return 'R$ '+(Math.round(n*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -164,7 +168,37 @@ $('pdf').onclick=function(){
   var doc=pdfDoc(t,mo),nome=(typeof ftaNomeArq==='function')?ftaNomeArq('Viver Previdente','Planejamento Financeiro','pdf'):'Viver Previdente - Planejamento Financeiro.pdf';
   var b=doc.output('blob'),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
   $('msg').textContent='PDF gerado.'}).catch(function(e){$('msg').textContent='Não foi possível gerar o PDF: '+(e&&e.message||e)})};
+
+/* ---------------- link individual (nuvem da ala) ---------------- */
+function setSt(t){$('nuv').textContent=t||''}
+function ld(src){return new Promise(function(ok,er){var x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=function(){er(new Error('falha'))};document.head.appendChild(x)})}
+async function ligaSb(){if(CL.sb)return CL.sb;await ld('../config.js');await ld('../lib/supabase.js');var c=window.FTA_CONFIG||{};if(!c.url||!window.supabase)throw new Error('sem banco');CL.sb=window.supabase.createClient(c.url,c.chave,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});return CL.sb}
+function resumoCloud(){var t=totais();return {rec:Math.round(t.rec*100)/100,gas:Math.round(t.gas*100)/100,sal:Math.round(t.sal*100)/100}}
+function agenda(){clearTimeout(CL.timer);setSt('Alterações ainda não enviadas…');CL.timer=setTimeout(enviar,2500)}
+async function enviar(){
+  clearTimeout(CL.timer);
+  try{var sb=await ligaSb(),r=await sb.rpc('financa_salvar',{p_token:TOK,p_dados:D,p_resumo:resumoCloud(),p_por:POR,p_versao:CL.ver||null});if(r.error)throw r.error;var d=r.data;
+    if(d&&d.ok){CL.ver=d.atualizado_em;var h=new Date();setSt('Salvo na nuvem da ala às '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0')+'.')}
+    else if(d&&d.conflito){if(confirm('Este planejamento foi alterado por outra pessoa (você em outro aparelho ou a liderança). OK = usar a versão da nuvem. Cancelar = manter a deste aparelho e enviar por cima.')){aplica(d.dados);CL.ver=d.atualizado_em;salva0();render();setSt('Versão da nuvem carregada.')}else{CL.ver=d.atualizado_em;enviar()}}
+    else setSt('Não foi possível salvar na nuvem agora.')}
+  catch(e){setSt('Sem conexão com a nuvem. Suas mudanças ficam neste aparelho e serão enviadas depois.')}
+}
+function salva0(){if(!LID){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}}
+function perdiHtml(){return '<details class="bloco"><summary><b>Perdi meu link individual</b></summary><p class="nota">Se você usa o link individual que o bispado enviou e o perdeu, informe seu nome e telefone. O bispado recebe o aviso e reenvia pelo WhatsApp.</p><div class="lin"><span class="t">Seu nome</span><input id="pn" maxlength="100"></div><div class="lin"><span class="t">Telefone / WhatsApp</span><input id="pt" type="tel" maxlength="30"></div><p class="nota" id="pm"></p><div class="ac"><button id="pp" class="cl">Pedir meu link</button></div></details>'}
+function ligaPerdi(){$('perdi').innerHTML=perdiHtml();$('pp').onclick=async function(){var n=$('pn').value.trim(),t=$('pt').value.trim(),m=$('pm');if(n.length<3&&t.replace(/\D/g,'').length<8){m.textContent='Informe seu nome e telefone.';return}
+  try{var sb=await ligaSb(),r=await sb.rpc('financa_pedir_link',{p_nome:n,p_tel:t});if(r.error)throw r.error;m.textContent='Pedido enviado. Se encontrarmos seu cadastro, o bispado reenvia o link pelo WhatsApp. Se não receber, fale com o bispado.'}catch(e){m.textContent='Não foi possível enviar agora. Confira a internet e tente de novo.'}}}
+async function bootNuvem(){
+  try{var sb=await ligaSb(),r=await sb.rpc('financa_abrir',{p_token:TOK});if(r.error)throw r.error;var d=r.data;
+    if(!d||!d.ok){$('app').innerHTML='<section class="bloco"><p class="ruim">Este link não é válido ou o planejamento foi apagado. Peça um novo link ao bispado.</p></section>';ligaPerdi();return}
+    CL.nome=d.nome||'';CL.ala=d.ala||'';CL.ver=d.atualizado_em;
+    if(Object.keys(d.dados||{}).length){aplica(d.dados);salva0()}
+    var h=document.querySelector('h1');if(h&&CL.nome)h.textContent='Planejamento Financeiro · '+CL.nome;
+    if(LID){$('msg').innerHTML='<b>Você está vendo o planejamento de '+esc(CL.nome)+' como líder.</b> As mudanças ficam salvas para a pessoa também.'}
+    setSt('Conectado à nuvem da ala.');render()}
+  catch(e){setSt('Sem conexão com a nuvem. Usando os dados deste aparelho.')}
+}
 render();
+if(TOK)bootNuvem();else ligaPerdi();
 })();
 </script>
 </body>

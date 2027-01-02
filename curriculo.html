@@ -171,10 +171,15 @@ function inicio(){
    +'<label class="chk"><input type="checkbox" id="bco"><span>Aceito que a liderança use meu currículo para me indicar a vagas de emprego (banco de indicações). Posso desmarcar quando quiser.</span></label>'
    +'<p class="nota">Se desmarcar, nada é guardado: você preenche e baixa o PDF na hora.</p><div id="ei" class="erro"></div>'
    +'<div class="linha"><button id="ok">Começar</button></div></div>'
-   +(tk?'<div class="linha"><button class="cl" id="cont">Continuar meu currículo salvo</button></div>':'');
+   +(tk?'<div class="linha"><button class="cl" id="cont">Continuar meu currículo salvo</button></div>':'')
+   +'<details class="sec"><summary><b>Perdi meu link</b></summary><p class="nota">Já começou um currículo e perdeu o link pessoal? Informe seu nome e telefone. O Bispado recebe o aviso e reenvia o link pelo WhatsApp.</p><label for="pn">Seu nome completo</label><input id="pn" type="text" maxlength="100"><label for="pt">Telefone / WhatsApp</label><input id="pt" type="tel" maxlength="30"><div id="pm" class="nota"></div><div class="linha"><button class="cl" id="pp">Pedir meu link</button></div></details>';
   $('m').innerHTML=h;
   [].forEach.call($('m').querySelectorAll('[data-tp]'),function(b){b.onclick=function(){S.tipo=b.getAttribute('data-tp');S.d.nome=$('in').value;S.d.tel=$('it').value;S.d.email=$('ie').value;inicio()}});
   var c=$('cont');if(c)c.onclick=function(){location.href='?t='+encodeURIComponent(tk)};
+  $('pp').onclick=async function(){var n=$('pn').value.trim(),t=$('pt').value.trim(),m=$('pm');if(n.length<3&&t.replace(/\D/g,'').length<8){m.className='erro';m.textContent='Informe seu nome e telefone.';return}
+    $('pp').disabled=true;var r=await sb.rpc('curriculo_pedir_link',{p_nome:n,p_tel:t});$('pp').disabled=false;
+    if(r.error){m.className='erro';m.textContent='Não foi possível enviar agora. Tente de novo.';return}
+    m.className='okm';m.textContent='Pedido enviado. Se encontrarmos seu currículo, o Bispado reenvia o link pelo WhatsApp. Se não receber, fale com o Bispado.'};
   $('sal').onchange=function(){$('ok').textContent=$('sal').checked?'Começar':'Começar sem salvar'};
   $('ok').onclick=async function(){
     var n=$('in').value.trim(),t=$('it').value.trim(),e=$('ie').value.trim(),er=$('ei');

@@ -110,6 +110,7 @@ async function criar(){
   var r=await sb.from('curriculos').insert({tipo:$('nt').value,nome:n,tel:d.tel,email:d.email,dados:d,atualizado_por:'bispado'}).select('token').single();
   if(r.error){msg(r.error.message||'Erro ao criar');return}
   window.open(pub()+'?t='+r.data.token+'&por=bispado','_blank','noopener');msg('Currículo criado. Ele abriu em outra aba.',1);carregar()}
+async function linkEnviado(x){if(!x||!x.reenvio_em)return;var r=await sb.rpc('curriculo_link_enviado',{p_id:x.id});if(!r.error){x.reenvio_em=null;x.reenvio_contato=''}}
 function lk(x,adm){return pub()+'?t='+x.token+(adm?'&por=bispado':'')}
 function desenhar(){
   var u=pub(),t='Monte seu currículo pelo celular e baixe em PDF. Ele fica salvo para você continuar quando quiser e a liderança pode ajudar a melhorar: '+u;
@@ -123,10 +124,11 @@ function desenhar(){
   if(!f.length)h+='<div class="bloco"><p class="nota">Nenhum currículo com esse filtro.</p></div>';
   f.forEach(function(x){var d=x.dados||{},vel=dias(x.atualizado_em)>180,cg=cargo(x);
     h+='<div class="c"><div class="l"><b>'+esc(x.nome)+'</b><span class="tag">'+TP[x.tipo]+'</span></div>'
+    +(x.reenvio_em?'<p class="nota" style="color:var(--danger);font-weight:600">Pediu o link de novo'+(x.reenvio_contato?' · '+esc(x.reenvio_contato):'')+'. Reenvie abaixo.</p>':'')
     +'<p class="nota">'+esc([cg,d.cidade].filter(Boolean).join(' · ')||'Sem cargo ou cidade informados')+'</p>'
     +'<p class="nota">'+esc(d.naoMembro?'Não é membro':[d.alaMembro?'Ala '+d.alaMembro:'',d.estaca?'Estaca '+d.estaca:''].filter(Boolean).join(' · ')||'Ala e estaca não informadas')+'</p>'
     +'<div class="l"><span class="tag">'+SIT[x.situacao]+'</span><span class="tag '+(aceita(x)?'sim':'')+'">'+(aceita(x)?'Aceitou indicação':'Não marcou indicação')+'</span><span class="tag '+(vel?'vel':'')+'">Atualizado '+ha(x.atualizado_em)+(vel?' · desatualizado':'')+'</span></div>'
-    +'<div class="ac"><a class="b" target="_blank" rel="noopener" href="'+pub()+'?t='+encodeURIComponent(x.token)+'&por=bispado">Abrir currículo</a><button class="cl" data-pdf="'+x.id+'">Gerar PDF</button><button class="cl" data-cl="'+x.id+'">Copiar link do membro</button>'+(x.tel?'<a class="b cl" target="_blank" rel="noopener" href="'+wa(x.tel,'Olá, '+x.nome.split(' ')[0]+'! Aqui é da liderança da ala.')+'">WhatsApp</a>':'')+'<button class="pe" data-del="'+x.id+'">Excluir</button></div>'
+    +'<div class="ac"><a class="b" target="_blank" rel="noopener" href="'+pub()+'?t='+encodeURIComponent(x.token)+'&por=bispado">Abrir currículo</a><button class="cl" data-pdf="'+x.id+'">Gerar PDF</button><button class="cl" data-cl="'+x.id+'">Copiar link do membro</button>'+(x.tel?'<a class="b cl" target="_blank" rel="noopener" href="'+wa(x.tel,'Olá, '+x.nome.split(' ')[0]+'! Aqui é da liderança da ala.')+'">WhatsApp</a>':'')+(x.reenvio_em?'<a class="b cl" data-re="'+x.id+'" target="_blank" rel="noopener" href="'+wa(x.reenvio_contato||x.tel,'Olá, '+x.nome.split(' ')[0]+'! Aqui está o link do seu currículo, guarde-o: '+lk(x))+'">Reenviar link (WhatsApp)</a>':'')+'<button class="pe" data-del="'+x.id+'">Excluir</button></div>'
     +'<details><summary>Situação e anotações'+(x.obs?' ✎':'')+'</summary><label class="nota" for="s'+x.id+'">Situação</label><select id="s'+x.id+'">'+Object.keys(SIT).map(function(k){return '<option value="'+k+'"'+(x.situacao===k?' selected':'')+'>'+SIT[k]+'</option>'}).join('')+'</select>'
     +'<label class="nota" for="o'+x.id+'">Anotações (empresa indicada, data, retorno…)</label><textarea id="o'+x.id+'" maxlength="1000">'+esc(x.obs)+'</textarea><div class="ac"><button data-sv="'+x.id+'">Salvar</button></div></details></div>'});
   $('c').innerHTML=h;
@@ -136,7 +138,8 @@ function desenhar(){
   $('fotoR').onclick=function(){try{localStorage.removeItem('curr_convite_foto')}catch(e){}msg('Voltou à foto padrão.',1)};
   $('cp').onclick=function(){try{navigator.clipboard.writeText(u)}catch(e){$('lk').select()}msg('Link copiado.',1)};
   $('nv').onclick=criar;
-  [].forEach.call(document.querySelectorAll('[data-cl]'),function(b){b.onclick=function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-cl')})[0];try{navigator.clipboard.writeText(lk(x))}catch(e){}msg('Link do currículo de '+x.nome+' copiado.',1)}});
+  [].forEach.call(document.querySelectorAll('[data-cl]'),function(b){b.onclick=function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-cl')})[0];try{navigator.clipboard.writeText(lk(x))}catch(e){}msg('Link do currículo de '+x.nome+' copiado.',1);linkEnviado(x)}});
+  [].forEach.call(document.querySelectorAll('[data-re]'),function(a){a.addEventListener('click',function(){linkEnviado(L.filter(function(y){return y.id===a.getAttribute('data-re')})[0])})});
   [].forEach.call(document.querySelectorAll('[data-del]'),function(b){b.onclick=async function(){var x=L.filter(function(y){return y.id===b.getAttribute('data-del')})[0];if(!await ftaConfirmar('Excluir o currículo de '+x.nome+'? O membro perde o link e não dá para desfazer.'))return;var r=await sb.from('curriculos').delete().eq('id',x.id);if(r.error){msg(r.error.message);return}msg('Excluído.',1);carregar()}});
   $('bs').oninput=function(){BUSCA=this.value;var p=this.selectionStart;desenhar();var b=$('bs');b.focus();b.setSelectionRange(p,p)};
   [].forEach.call(document.querySelectorAll('[data-fs]'),function(b){b.onclick=function(){FS=b.getAttribute('data-fs');desenhar()}});
