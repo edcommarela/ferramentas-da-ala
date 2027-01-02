@@ -44,9 +44,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{pa
 <p class="nota" id="msg" role="status"></p>
 <p class="nota" id="nuv"></p>
 <div id="perdi"></div>
+<div class="bloco" id="lk" style="display:none"><h2>Link individual</h2><p class="nota">Crie o link de um membro para ele fazer o próprio planejamento. Você acompanha tudo na lista.</p><div class="ac"><a href="financas-membros.html"><button type="button">Gerar link individual</button></a></div></div>
+<script>try{if(!location.search.includes("t=")&&window.parent!==window)document.getElementById("lk").style.display="block"}catch(e){}</script>
 <div class="sticky"><div>Receita<b id="sR">R$ 0,00</b></div><div>Gastos<b id="sG">R$ 0,00</b></div><div>Saldo<b id="sS">R$ 0,00</b></div></div>
 </main>
 <script src="saida.js"></script>
+<script src="previa.js"></script>
 <script>
 (function(){
 'use strict';
@@ -166,8 +169,9 @@ $('pdf').onclick=function(){
  $('msg').textContent='Gerando PDF…';
  lib().then(function(){
   var doc=pdfDoc(t,mo),nome=(typeof ftaNomeArq==='function')?ftaNomeArq('Viver Previdente','Planejamento Financeiro','pdf'):'Viver Previdente - Planejamento Financeiro.pdf';
-  var b=doc.output('blob'),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
-  $('msg').textContent='PDF gerado.'}).catch(function(e){$('msg').textContent='Não foi possível gerar o PDF: '+(e&&e.message||e)})};
+  var b=doc.output('blob');
+  window.ftaAbrirRelatorio(nome,b,'Planejamento Financeiro',function(){$('pdf').onclick()});
+  $('msg').textContent='PDF pronto na prévia.'}).catch(function(e){$('msg').textContent='Não foi possível gerar o PDF: '+(e&&e.message||e)})};
 
 /* ---------------- link individual (nuvem da ala) ---------------- */
 function setSt(t){$('nuv').textContent=t||''}

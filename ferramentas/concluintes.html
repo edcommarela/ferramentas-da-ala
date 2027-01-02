@@ -32,6 +32,7 @@ button.cl{background:#fff;color:var(--navy);border:1px solid var(--gold)}button.
 <script src="../fundo-cert.js"></script>
 <script src="../fundo-pdf.js"></script>
 <script src="enviar.js"></script>
+<script src="previa.js"></script>
 <script>
 (function(){
 'use strict';
@@ -113,7 +114,7 @@ async function salvar(){
   msg(ED?'Alterações salvas.':'Adicionado ao banco.',1);ED=null;await carregar()}
 async function doc(b,id,tipo){var x=um(id);if(!FAC){msg('Defina primeiro o nome do facilitador.');return}b.disabled=true;
   try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
-    baixarBytes(await ftaFundo.gerar(tipo,x.nome,FAC),ftaFundo.nomeArq(tipo,x.nome));msg('PDF gerado.',1);
+    window.ftaAbrirRelatorio(ftaFundo.nomeArq(tipo,x.nome),new Blob([await ftaFundo.gerar(tipo,x.nome,FAC)],{type:'application/pdf'}),'Carta de '+x.nome,function(){doc(b,id,tipo)});msg('PDF pronto na prévia.',1);
     if(!x.docs_gerados_em)await sb.from('autossuf_concluintes').update({docs_gerados_em:new Date().toISOString()}).eq('id',x.id)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}
 async function salvarFac(){var n=ftaFundo.bonito($('fac').value);if(!ftaFundo.nomeCompleto(n)){msg('Escreva o nome completo do facilitador, com nome e sobrenome.');return}
   var r=await sb.from('fpe_config').upsert({chave:'facilitador',valor:n});if(r.error){msg(r.error.message);return}FAC=n;msg('Facilitador salvo.',1);desenhar()}
@@ -159,7 +160,7 @@ async function relPdf(soFpe){
         doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(36,32,25);doc.text(String(i+1),M,y);doc.text(doc.splitTextToSize(x.nome,temFac?76:92)[0],M+10,y);if(x.usa_fpe&&x.curso_fpe){doc.setFontSize(8);doc.setTextColor(47,107,79);doc.text('FPE: '+x.curso_fpe,M+10,y+3.8);doc.setFontSize(10);doc.setTextColor(36,32,25)}doc.text(dt(x.concluido_em),temFac?M+88:M+105,y);if(x.usa_fpe){doc.setFont('helvetica','bold');doc.setTextColor(47,107,79);doc.text('Usando',temFac?M+112:M+130,y);doc.setFont('helvetica','normal');doc.setTextColor(36,32,25)}if(temFac)doc.text(doc.splitTextToSize(x.facilitador||'',W-M-(M+128))[0],M+128,y);y+=(x.usa_fpe&&x.curso_fpe)?9:6});
       y+=6});
     var n=doc.getNumberOfPages();for(var p=1;p<=n;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120,110,95);doc.text('Página '+p+' de '+n,W/2,290,{align:'center'})}
-    baixar(doc.output('blob'),'Viver Previdente - '+(soFpe?'Fundo Perpétuo':'Concluintes dos Cursos')+' '+agora()+'.pdf');msg('Relatório gerado.',1)}
+    window.ftaAbrirRelatorio('Viver Previdente - '+(soFpe?'Fundo Perpétuo':'Concluintes dos Cursos')+' '+agora()+'.pdf',doc.output('blob'),soFpe?'Fundo Perpétuo':'Concluintes dos Cursos',function(){relPdf(soFpe)});msg('Relatório pronto na prévia.',1)}
   catch(e){msg('Não foi possível gerar: '+(e.message||e))}}
 (async function(){
   if(!CFG.url||!window.supabase){$('c').innerHTML='<p class="erro">Configuração ausente.</p>';return}

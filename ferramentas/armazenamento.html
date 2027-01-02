@@ -233,6 +233,7 @@ function render(){
   desenhaTabs();var h='';
   if(UI.tab==='resumo')h=vResumo();else if(UI.tab==='check')h=UI.edit?vEditar('alim'):vCheck();else if(UI.tab==='meta')h=vMeta();else if(UI.tab==='kit')h=(UI.edit?vEditar(UI.edit):vKit());else if(UI.tab==='etiq')h=vEtiq();
   if(LID)h='<div class="alerta v">Você está vendo o estoque de <b>'+esc(CL.nome)+'</b> como líder. As mudanças ficam salvas para a família também. <button type="button" class="pq cl" data-a="voltaLista" style="margin-left:6px">Voltar à lista</button></div>'+h;
+  if(!FAM&&UI.tab==='resumo')h+='<div class="bloco"><h3>Estoque das famílias</h3><p class="nota">Crie o link individual de uma família para ela controlar o próprio estoque. Você acompanha tudo na lista.</p><div class="ac"><button type="button" data-a="irLinks">Gerar link individual</button></div></div>';
   $('app').innerHTML=h;salvaUI();
 }
 function vResumo(){
@@ -401,6 +402,7 @@ function acao(a,el,e){
   case 'salvarCopia':{var bl=new Blob([JSON.stringify({app:'estoque-familia',v:1,dados:ST})],{type:'application/json'}),nm=(typeof ftaNomeArq==='function')?ftaNomeArq('Estoque da Família','Cópia de segurança','json'):'Estoque da Família - cópia.json',u=URL.createObjectURL(bl),an=document.createElement('a');an.href=u;an.download=nm;document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg('Cópia salva: '+nm);return}
   case 'restCopia':$('fcopia').click();return;
   case 'pedirLink':pedirLink();return;
+  case 'irLinks':location.href='estoques-familias.html';return;
   case 'voltaLista':history.length>1?history.back():(location.href='autossuficiencia.html');return;
   case 'copiaLink':{var lk=linkPessoal();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(lk).then(function(){msg('Link copiado.')},function(){prompt('Copie o link:',lk)});else prompt('Copie o link:',lk);return}
   case 'relatorio':gerarRelatorio();return;

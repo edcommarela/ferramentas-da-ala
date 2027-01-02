@@ -31,6 +31,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;font-size:14px;col
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="saida.js"></script>
+<script src="previa.js"></script>
 <script src="../curriculo-pdf.js"></script>
 <script src="../curriculo-avancado.js"></script>
 <script>
@@ -71,7 +72,7 @@ async function relPdf(b){b.disabled=true;try{
   rows.forEach(function(l){var ps=l.map(function(c,i){return doc.splitTextToSize(String(c),cols[i][1]).slice(0,3)}),h=Math.max.apply(null,ps.map(function(p){return p.length}))*4.6+2;
    if(y+h>H-14){doc.addPage();cab();doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(20,20,24)}
    ps.forEach(function(p,i){doc.text(p,cols[i][0],y)});doc.setDrawColor(225,225,230);doc.setLineWidth(.2);doc.line(M,y+h-3.4,W-M,y+h-3.4);y+=h});
-  var u=URL.createObjectURL(doc.output('blob')),a=document.createElement('a');a.href=u;a.download=ftaNomeArq('Banco de Currículos','Relatório','pdf');document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}
+  window.ftaAbrirRelatorio(ftaNomeArq('Banco de Currículos','Relatório','pdf'),doc.output('blob'),'Banco de Currículos',function(){relPdf(b)});msg('PDF pronto na prévia.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}
 function fotoCV(){try{return localStorage.getItem('curr_convite_foto')||''}catch(e){return ''}}
 function carregaImg(u){return new Promise(function(ok,er){var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){er(new Error('foto indisponível'))};im.src=u})}
 function reduzCV(f,w){return new Promise(function(ok,er){var r=new FileReader();r.onerror=er;r.onload=function(){var im=new Image();im.onerror=er;im.onload=function(){var k=Math.min(1,w/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.82))};im.src=r.result};r.readAsDataURL(f)})}
@@ -154,7 +155,7 @@ function desenhar(){
     if(!window.jspdf)await lib(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
     var d=Object.assign({},x.dados);d.nome=d.nome||x.nome;var r=ftaCurriculo.gerar(x.tipo,d);
     if(!r.cabe){msg('O currículo de '+x.nome+' passou de uma página. Abra o currículo e encurte alguns textos.');b.disabled=false;return}
-    var u2=URL.createObjectURL(r.doc.output('blob')),a=document.createElement('a');a.href=u2;a.download=ftaCurriculo.nomeArq(x.nome);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u2)},4000);msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}});
+    window.ftaAbrirRelatorio(ftaCurriculo.nomeArq(x.nome),r.doc.output('blob'),'Currículo de '+x.nome,function(){b.onclick()});msg('PDF pronto na prévia.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}b.disabled=false}});
 }
 (async function(){
   if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}

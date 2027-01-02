@@ -39,6 +39,7 @@ button.cl,button.fta-env{background:#fff;color:var(--navy);border:1px solid var(
 <main><div id="e" role="status"></div><div id="c"><p class="nota">Carregando…</p></div></main>
 <script src="avisos.js"></script>
 <script src="enviar.js"></script>
+<script src="previa.js"></script>
 <script src="../config.js"></script>
 <script src="../lib/supabase.js"></script>
 <script src="../plano-pdf.js"></script>
@@ -279,7 +280,7 @@ async function abrir(id){var r=await sb.from('planos_autossuf').select('dados,at
 async function gerarPdf(d){
   if(!(d.nome||'').trim()){msg('Escreva o nome do membro.');return}
   try{if(!window.PDFLib)await lib(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']);
-    baixar(await ftaPlano.gerar(d),ftaPlano.nomeArq(d.nome));msg('PDF gerado.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}}
+    window.ftaAbrirRelatorio(ftaPlano.nomeArq(d.nome),new Blob([await ftaPlano.gerar(d)],{type:'application/pdf'}),'Plano de '+d.nome,function(){gerarPdf(d)});msg('PDF pronto na prévia.',1)}catch(e){msg('Não foi possível gerar o PDF: '+(e.message||e))}}
 
 (async function(){
   if(!CFG.url||!CFG.chave||!window.supabase){$('c').innerHTML='<div class="bloco"><p class="nota">Esta parte funciona quando o site está ligado ao banco de dados (Supabase).</p></div>';return}
