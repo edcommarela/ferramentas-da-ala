@@ -39,7 +39,7 @@ var $=function(i){return document.getElementById(i)},L=[],sb;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sem(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function link(tk){return new URL('financas.html?t='+encodeURIComponent(tk),location.href).href}
-function wa(nome,tk){return 'https://wa.me/?text='+encodeURIComponent('Paz, '+nome+'! Este é o seu link individual do Planejamento Financeiro. É só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+link(tk))}
+function wa(nome,tk){return 'https://wa.me/?text='+encodeURIComponent('Este é o seu link individual do Planejamento Financeiro. É só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+link(tk))}
 function copia(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){prompt('Copie o link:',t)});prompt('Copie o link:',t);return Promise.resolve(false)}
 async function enviado(x){if(!x||!x.reenvio_em)return;var r=await sb.rpc('financa_link_enviado',{p_id:x.id});if(!r.error){x.reenvio_em=null;x.reenvio_contato='';setTimeout(desenha,1500)}}
 function brl(n){return 'R$ '+(Math.round((+n||0)*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}

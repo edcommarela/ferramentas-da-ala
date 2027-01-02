@@ -219,10 +219,10 @@ if(TOK)bootNuvem();else ligaPerdi();
   sg.innerHTML='';
   $('pess').style.display=modo==='meu'?'':'none';$('flista').style.display=modo==='fam'?'':'none';
   [].forEach.call(sg.querySelectorAll('[data-m]'),function(b){b.onclick=function(){modo=b.getAttribute('data-m');desenha();window.scrollTo(0,0)}});
-  if(modo==='fam'&&!ok){ok=true;window.ftaListaLinks({el:$('flista'),tabela:'financas_membros',rpcCriar:'financa_criar',rpcEnviado:'financa_link_enviado',sql:'links individuais e perdi meu link.sql',soBispado:true,
+  if(modo==='fam'&&!ok){ok=true;window.ftaListaLinks({el:$('flista'),tabela:'financas_membros',rpcCriar:'financa_criar',rpcEnviado:'financa_link_enviado',rpcEditar:'financa_editar',sql:'links individuais e perdi meu link.sql',soBispado:true,
    tNovo:'Novo membro',nNovo:'O app cria o planejamento e gera um link individual para você enviar só para a própria pessoa. Os dados são financeiros: abra só para ajudar.',phNome:'Nome (ex.: Maria Silva ou Família Silva)',rotNome:'Nome',phBusca:'Buscar pelo nome',um:'membro',varios:'membros',vazio:'Ninguém ainda. Crie o primeiro acima: o app gera o link individual e você envia pelo WhatsApp.',
    link:lk,abrir:function(tk){return 'financas.html?t='+encodeURIComponent(tk)+'&por=bispado'},
-   waTexto:function(nome,tk){return 'Paz, '+nome+'! Este é o seu link individual do Planejamento Financeiro. É só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+lk(tk)},
+   waTexto:function(nome,tk){return 'Este é o seu link individual do Planejamento Financeiro. É só seu, guarde-o. Pode preencher aos poucos, tudo é salvo sozinho: '+lk(tk)},
    apagar:function(nome){return 'Apagar o planejamento de "'+nome+'"? A pessoa perde o acesso e isso não pode ser desfeito.'},
    resumo:function(x,dias){var r=x.resumo||{};return (r.rec!=null&&r.rec>0?'<div class="nota">Receita '+brl(r.rec)+' · gastos '+brl(r.gas)+'</div><div><span class="tag '+(r.sal<0?'r':'v')+'">Saldo '+brl(r.sal)+'</span>'+(dias>=60?'<span class="tag">sem atualizar há '+dias+' dias</span>':'')+'</div>':'<div class="nota">Ainda sem dados.</div>')}})}
  }

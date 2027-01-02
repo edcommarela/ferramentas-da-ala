@@ -237,11 +237,11 @@ function modoFam(){
   else $('segm').innerHTML=seg([['meu','Meu estoque'],['fam','Famílias']],UI.modo||'meu','modo');
   if(UI.modo!=='fam'){$('lista').innerHTML='';$('app').style.display='';$('tabs').style.display='';return false}
   $('app').style.display='none';$('tabs').style.display='none';
-  if(!UI.listaOk){UI.listaOk=true;window.ftaListaLinks({el:$('lista'),tabela:'estoques',rpcCriar:'estoque_criar',rpcEnviado:'estoque_link_enviado',sql:'estoque das familias.sql',
+  if(!UI.listaOk){UI.listaOk=true;window.ftaListaLinks({el:$('lista'),tabela:'estoques',rpcCriar:'estoque_criar',rpcEnviado:'estoque_link_enviado',rpcEditar:'estoque_editar',sql:'estoque das familias.sql',
     tNovo:'Nova família',nNovo:'O app cria o estoque e gera um link individual para você enviar à família.',phNome:'Nome da família (ex.: Família Silva)',rotNome:'Nome da família',phBusca:'Buscar pelo nome da família',um:'família',varios:'famílias',vazio:'Ainda nenhuma família começou. Crie a primeira acima: o app gera o link individual e você envia pelo WhatsApp.',
     link:function(tk){return new URL('armazenamento.html?familia=1&t='+encodeURIComponent(tk),location.href).href},
     abrir:function(tk){return 'armazenamento.html?familia=1&por=bispado&t='+encodeURIComponent(tk)},
-    waTexto:function(nome,tk){return 'Paz, '+nome+'! Este é o link do Estoque da Família, para organizar alimentos, água e mochila de emergência. Abra no celular e, se quiser, use "Adicionar à tela inicial": '+new URL('armazenamento.html?familia=1&t='+encodeURIComponent(tk),location.href).href},
+    waTexto:function(nome,tk){return 'Este é o link do Estoque da Família, para organizar alimentos, água e mochila de emergência. Abra no celular e, se quiser, use "Adicionar à tela inicial": '+new URL('armazenamento.html?familia=1&t='+encodeURIComponent(tk),location.href).href},
     apagar:function(nome){return 'Apagar o estoque de "'+nome+'"? A família perde o acesso e isso não pode ser desfeito.'},
     resumo:function(x,dias){var r=x.resumo||{},md=r.metaDias||0,p=md?Math.min(1,(r.dias||0)/md):0;
       return (md?'<div class="nota">Alimentos: <b>'+(r.dias||0)+'</b> de '+md+' dias ('+esc(r.meta||'')+')</div><div class="barra"><i class="'+(p>=1?'ok':'')+'" style="width:'+Math.round(p*100)+'%"></i></div>':'<div class="nota">Ainda sem dados.</div>')

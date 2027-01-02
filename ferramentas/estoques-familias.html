@@ -39,7 +39,7 @@ var $=function(i){return document.getElementById(i)},L=[],sb;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function sem(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function link(tk){return new URL('armazenamento.html?familia=1&t='+encodeURIComponent(tk),location.href).href}
-function wa(nome,tk){return 'https://wa.me/?text='+encodeURIComponent('Paz, '+nome+'! Este é o link do Estoque da Família, para organizar alimentos, água e mochila de emergência. Abra no celular e, se quiser, use "Adicionar à tela inicial": '+link(tk))}
+function wa(nome,tk){return 'https://wa.me/?text='+encodeURIComponent('Este é o link do Estoque da Família, para organizar alimentos, água e mochila de emergência. Abra no celular e, se quiser, use "Adicionar à tela inicial": '+link(tk))}
 function copia(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){prompt('Copie o link:',t)});prompt('Copie o link:',t);return Promise.resolve(false)}
 async function enviado(x){if(!x||!x.reenvio_em)return;var r=await sb.rpc('estoque_link_enviado',{p_id:x.id});if(!r.error){x.reenvio_em=null;x.reenvio_contato='';setTimeout(desenha,1500)}}
 function quando(t){var d=Math.floor((Date.now()-new Date(t))/86400000);return d<=0?'hoje':d===1?'ontem':'há '+d+' dias'}
